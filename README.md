@@ -48,6 +48,13 @@ Each folder has its own README with the development setup.
 
 [ui/docs/user-guide](ui/docs/user-guide/README.md), also available in the app under **Help**.
 
+## Earlier history
+
+Fihub started as two repositories, now archived. The full code history is in this one, but their issues and pull
+requests stay there: [fihub-backend](https://github.com/Zapharaos/fihub-backend/pulls?q=is%3Apr) and
+[fihub-ui](https://github.com/Zapharaos/fihub-ui/pulls?q=is%3Apr). A `#123` in a commit older than the move refers to
+those repositories, not to this one.
+
 ## License
 
 [MIT](LICENSE)
