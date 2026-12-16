@@ -141,6 +141,9 @@ func Render(notificationType string, data json.RawMessage) (string, string) {
 		}
 		return title, summary
 	}
+	if line := describe(notificationType, fields); line != "" {
+		return title, line
+	}
 	keys := make([]string, 0, len(fields))
 	for k, v := range fields {
 		switch v.(type) {
@@ -158,6 +161,100 @@ func Render(notificationType string, data json.RawMessage) (string, string) {
 		line = line[:300] + "..."
 	}
 	return title, line
+}
+
+// eventLines are the English lines of the events, {key} being replaced by the data field
+var eventLines = map[string]string{
+	models.NotificationLoginNewDevice:        "Sign-in from a new device ({user_agent}, IP {ip_address}). If this was not you, change your password.",
+	models.NotificationPasswordChange:        "Your password was changed. If this was not you, reset it now.",
+	models.NotificationBrokerLinked:          "The broker {broker_name} was linked to your account.",
+	models.NotificationMCPTokenNew:           "The MCP token \"{name}\" was created.",
+	models.NotificationTwoFactorEnabled:      "Two-factor authentication is now enabled on your account.",
+	models.NotificationTwoFactorDisabled:     "Two-factor authentication was disabled on your account.",
+	models.NotificationTwoFactorRecoveryUsed: "A recovery code was used to sign in. Generate new codes if this was not you.",
+	models.NotificationEmailChanged:          "Your email address was changed from {old_email} to {new_email}.",
+	models.NotificationSyncCompleted:         "{imported} new transaction(s) were imported into \"{account_name}\".",
+	models.NotificationSyncFailed:            "The synchronization of \"{account_name}\" failed.",
+	models.NotificationAlertSyncBroken:       "The synchronization of \"{account_name}\" failed {failures} time(s) in a row.",
+	models.NotificationAlertMissingPrice:     "No recent price for {name} ({symbol}) since {last_close}.",
+	models.NotificationAlertConsentExpiring:  "The consent of \"{account_name}\" expires on {expires_at}.",
+	models.NotificationBankConsentExpiring:   "The consent of {bankName} expires in {daysLeft} day(s) ({validUntil}). Reconnect to keep synchronizing.",
+	models.NotificationBankConsentExpired:    "The consent of {bankName} expired on {validUntil}. Reconnect to resume synchronizing.",
+}
+
+// signalLines are the English lines of the analysis signals (ratios are rendered as percentages)
+var signalLines = map[string]string{
+	"deep_drawdown":    "{name} ({symbol}) is down {drawdown} from its high (threshold {threshold}).",
+	"overweight":       "{name} ({symbol}) weighs {weight} of your portfolio (threshold {threshold}).",
+	"underperformance": "{name} ({symbol}) trails {benchmark} by {excess_12m} over 12 months.",
+	"outperformance":   "{name} ({symbol}) beats {benchmark} by {excess_12m} over 12 months.",
+	"duplicate":        "{symbol_a} and {symbol_b} move almost identically (correlation {correlation}).",
+	"idle_cash":        "{ratio} of your portfolio is idle cash (threshold {threshold}).",
+	"target_drift":     "{key} drifts from its target by {drift} (target {target}, actual {actual}).",
+	"stale_price":      "No recent price for {name} ({symbol}) since {last_price_date}.",
+	"trim_candidate":   "{name} ({symbol}) is overweight after a strong run: profit taking could be considered.",
+}
+
+// ratioKeys are the signal params holding a ratio (0.25 = 25 %)
+var ratioKeys = map[string]bool{"drawdown": true, "weight": true, "threshold": true, "excess_12m": true,
+	"ratio": true, "drift": true, "target": true, "actual": true}
+
+// describe returns the English line of an event, "" when it has no template
+func describe(notificationType string, fields map[string]any) string {
+	switch notificationType {
+	case models.NotificationAlertStrongMove:
+		if fields["target"] == "asset" {
+			return fill("{name} ({symbol}) moved by {change_percent} % on {date} (threshold {threshold} %).", fields)
+		}
+		return fill("Your portfolio moved by {change_percent} % on {date} (threshold {threshold} %).", fields)
+	case models.NotificationAnalysisCritical:
+		params, _ := fields["params"].(map[string]any)
+		rule, _ := fields["rule"].(string)
+		tmpl := signalLines[rule]
+		if tmpl == "" {
+			tmpl = strings.ReplaceAll(rule, "_", " ") + " ({symbol})."
+		}
+		merged := map[string]any{"date": fields["date"]}
+		for k, v := range params {
+			if f, ok := v.(float64); ok && ratioKeys[k] {
+				v = fmt.Sprintf("%.1f %%", f*100)
+			} else if ok {
+				v = fmt.Sprintf("%.2f", f)
+			}
+			merged[k] = v
+		}
+		if merged["name"] == nil || merged["name"] == "" {
+			merged["name"] = merged["symbol"]
+		}
+		line := "Critical: " + fill(tmpl, merged)
+		if app := AppURL(); app != "" {
+			line += "\nDetails: " + app + "/dashboard/analysis/signals"
+		}
+		return line
+	}
+	if tmpl, ok := eventLines[notificationType]; ok {
+		return fill(tmpl, fields)
+	}
+	return ""
+}
+
+// fill replaces the {key} placeholders by the fields ("?" when missing)
+func fill(tmpl string, fields map[string]any) string {
+	var b strings.Builder
+	for {
+		i := strings.IndexByte(tmpl, '{')
+		j := strings.IndexByte(tmpl[i+1:], '}')
+		if i < 0 || j < 0 {
+			return b.String() + tmpl
+		}
+		v, ok := fields[tmpl[i+1:i+1+j]]
+		value := fmt.Sprint(v)
+		if !ok || v == nil || value == "" {
+			value = "?"
+		}
+		b.WriteString(tmpl[:i] + value)
+		tmpl = tmpl[i+2+j:]
+	}
 }
 
 // MaskURL hides the secret part of a webhook url (scheme, host and the last 4 characters are kept)

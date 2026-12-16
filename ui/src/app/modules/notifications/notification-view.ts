@@ -1,4 +1,5 @@
 import {ModelsNotification} from '@core/api';
+import {formatSignalParams, signalDescriptionKey} from '../dashboard/analysis/analysis-utils';
 
 export interface NotificationView {
   icon: string;
@@ -22,7 +23,7 @@ function view(icon: string, tone: NotificationView['tone'], key: string, params:
 }
 
 /** Maps a backend notification (type + data) to its presentation (icon, tone, translation keys). */
-export function toNotificationView(n: ModelsNotification): NotificationView {
+export function toNotificationView(n: ModelsNotification, locale = 'en'): NotificationView {
   const data = (n.data ?? {}) as Record<string, unknown>;
   const str = (k: string) => {
     const v = data[k];
@@ -70,10 +71,15 @@ export function toNotificationView(n: ModelsNotification): NotificationView {
     case 'bank_consent_expired':
       return view('pi-exclamation-circle', 'warn', 'bank-consent-expired', {bankName: str('bankName'), validUntil: str('validUntil')});
     case 'analysis_signal_critical': {
-      const params = (data['params'] ?? {}) as Record<string, unknown>;
-      const symbol = typeof params['symbol'] === 'string' ? params['symbol'] : '';
-      return view('pi-exclamation-circle', 'warn', symbol ? 'analysis-signal-critical-asset' : 'analysis-signal-critical',
-        {symbol, rule: str('rule'), date: str('date')});
+      const params = formatSignalParams((data['params'] ?? {}) as Record<string, never>, locale);
+      params['name'] ||= params['symbol'] ?? '';
+      const link = {path: '/dashboard/analysis/signals'};
+      const titleKey = str('title_key');
+      // the signal's own texts carry the asset and its figures; generic text for older notifications without them
+      if (titleKey && params['symbol']) {
+        return {icon: 'pi-exclamation-circle', tone: 'warn', titleKey, bodyKey: signalDescriptionKey(titleKey), params, link};
+      }
+      return {...view('pi-exclamation-circle', 'warn', 'analysis-signal-critical', {rule: str('rule'), date: str('date')}), link};
     }
     case 'portfolio_recap_daily':
     case 'portfolio_recap_weekly':
