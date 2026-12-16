@@ -6,4 +6,5 @@ coverage
 .github
 .env
 *.local.md
-docs
+docs/*
+!docs/user-guide
