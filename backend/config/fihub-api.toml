@@ -1,0 +1,298 @@
+### DO NOT COMMIT ANY ENVIRONMENT CHANGE ON THIS FILE
+### If you need to use another environment, edit this file localy, and do not propagate the changes.
+
+# Specify the application environment
+# Possible values: "production", "development"
+# Default value: "production"
+APP_ENV = "production"
+
+# Specify the logging level
+# Possible values: "debug", "info", "warn", "error"
+# Default value: "debug"
+LOGGER_LEVEL = "debug"
+
+# Specify the default language for the application
+# Used for localization and internationalization
+# Default value: "en"
+DEFAULT_LANGUAGE = "en"
+
+# Specify the default api path
+# This is the base path for all API endpoints
+# Default value: "/api/v1"
+API_BASE_PATH = "/api/v1"
+
+# Specify the server running port. API (including swagger) will be reachable through this port
+# Default value: "8080"
+HTTP_SERVER_PORT = "8080"
+
+# Enable or disable TLS and HTTPS server security (false = HTTPS / true = HTTP)
+# If HTTP_SERVER_ENABLE_TLS = true, HTTP_SERVER_SSL_FILE_CRT and HTTP_SERVER_SSL_FILE_KEY must be specified
+# Default value: "false"
+HTTP_SERVER_ENABLE_TLS = "false"
+
+# TLS certificate file path
+# Default value: "certs/server.rsa.crt"
+HTTP_SERVER_TLS_FILE_CRT = "certs/server.rsa.crt"
+
+# TLS private key file path
+# Default value: "certs/server.rsa.key"
+HTTP_SERVER_TLS_FILE_KEY = "certs/server.rsa.key"
+
+# Enable or disable CORS policy on the API
+# See https://enable-cors.org/
+# Default value: "false"
+HTTP_SERVER_API_ENABLE_CORS = "true"
+
+# Enable or disable API security
+# If unsecured = false, a valid JWT (JSON Web Token) is required to access the API
+# This JWT is delivered using the /auth/token endpoint (which requires a login and a password)
+# If HTTP_SERVER_API_ENABLE_SECURITY = false, no JWT is required and all endpoints can be called freely
+# Default value: "true"
+HTTP_SERVER_API_ENABLE_SECURITY = "true"
+
+# Enable or disable API Gateway mode
+# If HTTP_SERVER_API_ENABLE_GATEWAY_MODE = true, the API will still required a JWT but no validation will be done on this JWT
+# Be aware that in gateway mode, every JWT MUST have been validated by another layer of security (in this case, an API Gateway using the auth-api)
+# The auth-api will be responsible to deliver the tokens (/auth/token) and to validate the tokens using middleware on API protected routes
+# Default value: "false"
+HTTP_SERVER_API_ENABLE_GATEWAY_MODE = "false"
+
+# Specify the allowed origin for CORS (Cross-Origin Resource Sharing)
+# This is used to control which domains can access the API
+# Items must be separated by commas and can include wildcards
+# Default value: "http://localhost:4200" (set your real UI origin(s) in production)
+CORS_ALLOWED_ORIGIN = "http://localhost:4200"
+
+# Number of trusted reverse proxies in front of the API, used to resolve the client IP from X-Forwarded-For
+# (rate limiting). 0 = use the TCP remote address. Never set it higher than the real number of proxies.
+# Default value: "0"
+HTTP_SERVER_API_TRUSTED_PROXIES = "0"
+
+# Authentication cookie (HttpOnly) settings, used by browser clients
+# AUTH_COOKIE_SECURE: send the cookie over HTTPS only. Default: "true" in production, "false" otherwise
+# AUTH_COOKIE_SAMESITE: "strict", "lax" or "none" (none requires Secure). Default: "strict"
+# AUTH_COOKIE_DOMAIN: cookie domain, e.g. ".fihub.com" to share it between app. and api. subdomains. Default: "" (API host)
+AUTH_COOKIE_SECURE = ""
+AUTH_COOKIE_SAMESITE = "strict"
+AUTH_COOKIE_DOMAIN = ""
+
+# Rate limiting on the login endpoint (/auth/token), per client IP
+# Default values: "10" requests per "1m"
+LOGIN_RATE_LIMIT = "10"
+LOGIN_RATE_WINDOW = "1m"
+
+# Specify the port for the Health microservice
+# This port is used to run the gRPC HealthService
+# Default value: "50001"
+HEALTH_MICROSERVICE_PORT = "50001"
+
+# Specify the host for the Health microservice
+# Use "health" when running through Docker, "localhost" otherwise
+# Default value: "health"
+HEALTH_MICROSERVICE_HOST = "health"
+
+# Specify the port for the User microservice
+# This port is used to run the gRPC UserService
+# Default value: "50002"
+USER_MICROSERVICE_PORT = "50002"
+
+# Specify the host for the User microservice
+# Use "user" when running through Docker, "localhost" otherwise
+# Default value: "user"
+USER_MICROSERVICE_HOST = "user"
+
+# Specify the port for the Auth microservice
+# This port is used to run the gRPC AuthService
+# Default value: "50003"
+AUTH_MICROSERVICE_PORT = "50003"
+
+# Specify the host for the Auth microservice
+# Use "server" when running through Docker, "localhost" otherwise
+# Default value: "auth"
+AUTH_MICROSERVICE_HOST = "auth"
+
+# Specify the port for the Security microservice
+# This port is used to run the gRPC SecurityService
+# Default value: "50004"
+SECURITY_MICROSERVICE_PORT = "50004"
+
+# Specify the host for the Security microservice
+# Use "security" when running through Docker, "localhost" otherwise
+# Default value: "security"
+SECURITY_MICROSERVICE_HOST = "security"
+
+# Specify the port for the Broker microservice
+# This port is used to run the gRPC BrokerService
+# Default value: "50005"
+BROKER_MICROSERVICE_PORT = "50005"
+
+# Specify the host for the Broker microservice
+# Use "broker" when running through Docker, "localhost" otherwise
+# Default value: "broker"
+BROKER_MICROSERVICE_HOST = "broker"
+
+# Specify the port for the Transaction microservice
+# This port is used to run the gRPC TransactionService
+# Default value: "50006"
+TRANSACTION_MICROSERVICE_PORT = "50006"
+
+# Specify the host for the Transaction microservice
+# Use "transaction" when running through Docker, "localhost" otherwise
+# Default value: "transaction"
+TRANSACTION_MICROSERVICE_HOST = "transaction"
+
+# Specify the port for the Sync microservice
+# This port is used to communicate with the gRPC SyncService
+# Default value: "50007"
+SYNC_MICROSERVICE_PORT = "50007"
+
+# Specify the host for the Sync microservice
+# Use "sync" when running through Docker, "localhost" otherwise
+# Default value: "sync"
+SYNC_MICROSERVICE_HOST = "sync"
+
+# Specify the port for the Pricing microservice
+# This port is used to communicate with the gRPC PricingService
+# Default value: "50008"
+PRICING_MICROSERVICE_PORT = "50008"
+
+# Specify the host for the Pricing microservice
+# Use "pricing" when running through Docker, "localhost" otherwise
+# Default value: "pricing"
+PRICING_MICROSERVICE_HOST = "pricing"
+
+# Specify the port for the Portfolio microservice
+# This port is used to communicate with the gRPC PortfolioService
+# Default value: "50009"
+PORTFOLIO_MICROSERVICE_PORT = "50009"
+
+# Specify the host for the Portfolio microservice
+# Use "portfolio" when running through Docker, "localhost" otherwise
+# Default value: "portfolio"
+PORTFOLIO_MICROSERVICE_HOST = "portfolio"
+
+# Rate limit of the portfolio recomputations (POST /portfolio/refresh), per user
+# Default value: "6" requests per "1m"
+PORTFOLIO_RATE_LIMIT = "6"
+PORTFOLIO_RATE_WINDOW = "1m"
+
+# Rate limit of the price refreshes and asset searches (POST /asset/prices/refresh, GET /assets/search), per user
+# Default value: "30" requests per "1m"
+PRICING_RATE_LIMIT = "30"
+PRICING_RATE_WINDOW = "1m"
+
+# Rate limit of the synchronization runs and tests (POST /account/{id}/sync/run and /sync/test), per user
+# Default value: "6" requests per "1m"
+SYNC_RATE_LIMIT = "6"
+SYNC_RATE_WINDOW = "1m"
+
+# Bank connections: rate limit of the /bank routes calling Enable Banking (per user), and of the public callback (per IP)
+# Default values: "10" per "1m"
+BANK_RATE_LIMIT = "10"
+BANK_RATE_WINDOW = "1m"
+
+# Page of the UI the bank callback redirects to, with ?bank=connected|error (&reason=<error code>)
+# Default value: "http://localhost:4200/dashboard/accounts"
+BANK_UI_REDIRECT_URL = "http://localhost:4200/dashboard/accounts"
+
+# Specify the PostgreSQL username
+# Used to authenticate with the PostgreSQL database
+# Default value: "postgres"
+POSTGRES_USER = "postgres"
+
+# Specify the PostgreSQL password
+# Used to authenticate with the PostgreSQL database
+# Default value: "postgres"
+POSTGRES_PASSWORD = "postgres"
+
+# Specify the PostgreSQL host
+# Use "postgres" when running through Docker, "localhost" otherwise
+# Default value: "postgres"
+POSTGRES_HOST = "postgres"
+
+# Specify the PostgreSQL database name
+# The name of the database to connect to
+# Default value: "fihub"
+POSTGRES_DB = "fihub"
+
+# Specify the PostgreSQL port
+# The port on which the PostgreSQL server is running
+# Default value: "5432"
+POSTGRES_PORT = "5432"
+
+# Specify the maximum number of open connections in the PostgreSQL connection pool
+# Default value: "30"
+POSTGRES_MAX_OPEN_CONNS = "30"
+
+# Specify the maximum number of idle connections in the PostgreSQL connection pool
+# Default value: "30"
+POSTGRES_MAX_IDLE_CONNS = "30"
+
+# Specify the maximum idle time for connections in the PostgreSQL connection pool
+# Expressed as a Golang duration
+# Default value: "15m"
+POSTGRES_MAX_IDLE_TIME = "15m"
+
+# Specify the maximum number of OTP requests allowed per client
+# Default value: "3"
+OTP_REQUEST_RATE_LIMIT = "3"
+
+# Specify the time window for OTP request limits
+# Expressed as a Golang duration
+# Default value: "24h"
+OTP_REQUEST_RATE_WINDOW = "24h"
+
+# Specify the maximum number of OTP input attempts allowed
+# Default value: "5"
+OTP_INPUT_ATTEMPT_LIMIT = "5"
+
+# Specify the time window for OTP input attempts
+# This value should be the same as OTP_DURATION to ensure proper validation
+# Expressed as a Golang duration
+# Default value: "30m"
+OTP_INPUT_ATTEMPT_WINDOW = "30m"
+
+# Maximum number of requests to the two-factor settings endpoints (setup, confirm, disable, recovery codes)
+# per user and window: they check codes, so they are limited against brute force.
+# The login second factor (/auth/token/2fa) uses LOGIN_RATE_LIMIT per IP, plus a per user limit in the auth service.
+# Default value: "10"
+TWO_FACTOR_RATE_LIMIT = "10"
+
+# Window of TWO_FACTOR_RATE_LIMIT, expressed as a Golang duration
+# Default value: "15m"
+TWO_FACTOR_RATE_WINDOW = "15m"
+
+# Shared secret authenticating gRPC calls between microservices (at least 32 bytes, same value for every service)
+# REQUIRED in production: provide it through the FIHUB_INTERNAL_SERVICE_TOKEN environment variable (.env), never commit it
+# Default value: "" (internal authentication disabled outside production)
+INTERNAL_SERVICE_TOKEN = ""
+
+# Single sign-on with an OpenID Connect provider (Authelia, Authentik, Keycloak, tinyauth, ...). Disabled when OIDC_ISSUER_URL is empty.
+# These keys are only defaults: once saved from the admin panel (Administration > Single sign-on), the stored settings win.
+# OIDC_UI_REDIRECT_URL stays a configuration key. Read by the auth service (FIHUB_OIDC_* in .env reaches every container).
+# Register the client at the provider with the redirect URL OIDC_REDIRECT_URL (the API callback).
+# Provide the secret through the FIHUB_OIDC_CLIENT_SECRET environment variable (.env), never commit it.
+OIDC_ISSUER_URL = ""
+OIDC_CLIENT_ID = ""
+OIDC_CLIENT_SECRET = ""
+# Default value: "" (e.g. "http://localhost:8080/api/v1/auth/oidc/callback")
+OIDC_REDIRECT_URL = ""
+# Name shown on the login button. Default value: ""
+OIDC_PROVIDER_NAME = ""
+# Image shown on the login button (http, https or data:image URL). Default value: ""
+OIDC_ICON_URL = ""
+# Additional scopes ("openid email profile" are always requested). Default value: "groups"
+OIDC_SCOPES = ""
+# UI page opened after a successful login (failures go to /auth?sso_error=<reason> of the same host)
+# Default value: "http://localhost:4200/dashboard"
+OIDC_UI_REDIRECT_URL = "http://localhost:4200/dashboard"
+# Refuse the login when the provider does not mark the email as verified (email_verified claim): an existing
+# account with the same email is opened by the SSO login, so only disable it when the provider owns the emails.
+# Default value: "true"
+OIDC_REQUIRE_VERIFIED_EMAIL = "true"
+# Role synchronization: "group:role,group:role" maps the provider groups (OIDC_ROLES_CLAIM) to fihub role names.
+# At every SSO login the mapped roles are set to match the groups; roles absent from the mapping are left untouched.
+# Empty = no synchronization. Example: "lldap_admin:superadmin,fihub_users:user"
+OIDC_ROLE_MAPPING = ""
+# Claim holding the groups (a list or a comma separated string). Default value: "groups"
+OIDC_ROLES_CLAIM = "groups"

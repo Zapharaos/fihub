@@ -1,0 +1,167 @@
+syntax = "proto3";
+
+package user;
+
+option go_package = "./userpb";
+
+import "google/protobuf/timestamp.proto";
+
+service UserService {
+	rpc CreateUser(CreateUserRequest) returns (CreateUserResponse);
+	rpc GetUser(GetUserRequest) returns (GetUserResponse);
+	rpc GetByEmail(GetByEmailRequest) returns (GetByEmailResponse);
+	rpc UpdateUser(UpdateUserRequest) returns (UpdateUserResponse);
+	rpc UpdateUserPassword(UpdateUserPasswordRequest) returns (UpdateUserPasswordResponse);
+	rpc DeleteUser(DeleteUserRequest) returns (DeleteUserResponse);
+	rpc ListUsers(ListUsersRequest) returns (ListUsersResponse);
+	rpc AuthenticateUser(AuthenticateUserRequest) returns (AuthenticateUserResponse);
+	rpc UpdateUserPreferences(UpdateUserPreferencesRequest) returns (UpdateUserPreferencesResponse);
+	rpc SetUserAvatar(SetUserAvatarRequest) returns (SetUserAvatarResponse);
+	rpc GetUserAvatar(GetUserAvatarRequest) returns (GetUserAvatarResponse);
+	rpc DeleteUserAvatar(DeleteUserAvatarRequest) returns (DeleteUserAvatarResponse);
+}
+
+message User {
+	string id = 1;
+	string email = 2;
+	google.protobuf.Timestamp created_at = 3;
+	google.protobuf.Timestamp updated_at = 4;
+	string first_name = 5;
+	string last_name = 6;
+	string analysis_currency = 7;
+	bool hide_amounts = 8;
+	bool has_avatar = 9;
+	google.protobuf.Timestamp avatar_updated_at = 10;
+	double alert_move_threshold = 11;
+	bool alert_strong_move = 12;
+	bool alert_sync_broken = 13;
+	bool alert_missing_price = 14;
+	bool alert_consent_expiring = 15;
+	bool recap_daily = 17;
+	bool recap_weekly = 18;
+	bool recap_monthly = 19;
+	bool recap_yearly = 20;
+	string date_format = 16;
+}
+
+message CreateUserRequest {
+	string email = 1;
+	string password = 2;
+	string confirmation = 3;
+	bool checkbox = 4;
+	string first_name = 5;
+	string last_name = 6;
+}
+
+message CreateUserResponse {
+	User user = 1;
+}
+
+message GetUserRequest {
+	string id = 1;
+}
+
+message GetUserResponse {
+	User user = 1;
+}
+
+message GetByEmailRequest {
+	string email = 1;
+}
+
+message GetByEmailResponse {
+	User user = 1;
+}
+
+message UpdateUserRequest {
+	string id = 1;
+	string email = 2;
+	string first_name = 3;
+	string last_name = 4;
+}
+
+message UpdateUserResponse {
+	User user = 1;
+}
+
+message UpdateUserPasswordRequest {
+	string id = 1;
+	string password = 2;
+	string confirmation = 3;
+}
+
+message UpdateUserPasswordResponse {
+	bool success = 1;
+}
+
+message DeleteUserRequest {
+	string id = 1;
+}
+
+message DeleteUserResponse {
+	bool success = 1;
+}
+
+message ListUsersRequest {
+}
+
+message ListUsersResponse {
+	repeated User users = 1;
+}
+
+message AuthenticateUserRequest {
+	string email = 1;
+	string password = 2;
+}
+
+message AuthenticateUserResponse {
+	User user = 2;
+}
+
+message UpdateUserPreferencesRequest {
+	string id = 1;
+	optional string analysis_currency = 2;
+	optional bool hide_amounts = 3;
+	optional double alert_move_threshold = 4;
+	optional bool alert_strong_move = 5;
+	optional bool alert_sync_broken = 6;
+	optional bool alert_missing_price = 7;
+	optional bool alert_consent_expiring = 8;
+	optional bool recap_daily = 10;
+	optional bool recap_weekly = 11;
+	optional bool recap_monthly = 12;
+	optional bool recap_yearly = 13;
+	optional string date_format = 9;
+}
+
+message UpdateUserPreferencesResponse {
+	User user = 1;
+}
+
+message SetUserAvatarRequest {
+	string id = 1;
+	string mime_type = 2;
+	bytes data = 3;
+}
+
+message SetUserAvatarResponse {
+	User user = 1;
+}
+
+message GetUserAvatarRequest {
+	string id = 1;
+}
+
+message GetUserAvatarResponse {
+	string mime_type = 1;
+	bytes data = 2;
+	google.protobuf.Timestamp updated_at = 3;
+}
+
+message DeleteUserAvatarRequest {
+	string id = 1;
+}
+
+message DeleteUserAvatarResponse {
+	bool success = 1;
+}

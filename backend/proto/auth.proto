@@ -1,0 +1,343 @@
+syntax = "proto3";
+
+package auth;
+
+option go_package = "./authpb";
+
+import "google/protobuf/timestamp.proto";
+
+service AuthService {
+  rpc GenerateToken (GenerateTokenRequest) returns (GenerateTokenResponse);
+  rpc ValidateToken (ValidateTokenRequest) returns (ValidateTokenResponse);
+  rpc ExtractUserIDFromToken (ExtractUserIDFromTokenRequest) returns (ExtractUserIDFromTokenResponse);
+  rpc GenerateOTP (GenerateOTPRequest) returns (GenerateOTPResponse);
+  rpc ValidateOTP (ValidateOTPRequest) returns (ValidateOTPResponse);
+  rpc ResetForgottenPassword (ResetForgottenPasswordRequest) returns (ResetForgottenPasswordResponse);
+  rpc UpdatePassword (UpdatePasswordRequest) returns (UpdatePasswordResponse);
+  rpc CreateUser (CreateUserRequest) returns (CreateUserResponse);
+  // External login (SSO): opens a session for an identity verified by an OpenID Connect provider, creating the user when signups are enabled
+  rpc GenerateExternalToken (GenerateExternalTokenRequest) returns (GenerateExternalTokenResponse);
+  // Signups: the SIGNUP_ENABLED configuration disables them for good, otherwise the admin setting decides
+  rpc GetSignupSettings (GetSignupSettingsRequest) returns (SignupSettings);
+  rpc SetSignupEnabled (SetSignupEnabledRequest) returns (SignupSettings);
+  // Single sign-on settings (admin panel, environment variables as defaults until first saved)
+  rpc GetOIDCSettings (GetOIDCSettingsRequest) returns (OIDCSettings);        // internal (login flow): includes the secret
+  rpc GetOIDCAdminSettings (GetOIDCSettingsRequest) returns (OIDCSettings);   // admin.settings.update, secret omitted
+  rpc SetOIDCSettings (OIDCSettings) returns (OIDCSettings);                  // admin.settings.update, empty secret keeps the stored one
+  rpc ListSessions (ListSessionsRequest) returns (ListSessionsResponse);
+  rpc RevokeSession (RevokeSessionRequest) returns (RevokeSessionResponse);
+  rpc RevokeOtherSessions (RevokeOtherSessionsRequest) returns (RevokeOtherSessionsResponse);
+  rpc ListMCPTokens (ListMCPTokensRequest) returns (ListMCPTokensResponse);
+  rpc CreateMCPToken (CreateMCPTokenRequest) returns (CreateMCPTokenResponse);
+  rpc RevokeMCPToken (RevokeMCPTokenRequest) returns (RevokeMCPTokenResponse);
+
+  // Two-factor authentication (TOTP, RFC 6238)
+  rpc VerifyTwoFactorLogin (VerifyTwoFactorLoginRequest) returns (GenerateTokenResponse);
+  rpc GetTwoFactorStatus (GetTwoFactorStatusRequest) returns (GetTwoFactorStatusResponse);
+  rpc BeginTwoFactorSetup (BeginTwoFactorSetupRequest) returns (BeginTwoFactorSetupResponse);
+  rpc ConfirmTwoFactorSetup (ConfirmTwoFactorSetupRequest) returns (RecoveryCodesResponse);
+  rpc DisableTwoFactor (DisableTwoFactorRequest) returns (DisableTwoFactorResponse);
+  rpc RegenerateRecoveryCodes (RegenerateRecoveryCodesRequest) returns (RecoveryCodesResponse);
+  // Forgotten password of a user having two-factor authentication enabled: second step after the email code
+  rpc VerifyPasswordResetTwoFactor (VerifyPasswordResetTwoFactorRequest) returns (ValidateOTPResponse);
+
+  // Email change: identity checked first (EMAIL_CHANGE OTP), then a code sent to the new address
+  rpc RequestEmailChange (RequestEmailChangeRequest) returns (RequestEmailChangeResponse);
+  rpc ConfirmEmailChange (ConfirmEmailChangeRequest) returns (ConfirmEmailChangeResponse);
+}
+
+enum OtpPurpose {
+  UNSPECIFIED = 0;
+  PASSWORD_RESET = 1;
+  PASSWORD_CHANGE = 2;
+  USER_SIGNUP = 3;
+  EMAIL_CHANGE = 4; // identity check of an authenticated user before changing the email
+}
+
+message GenerateTokenRequest {
+  string email = 1;
+  string password = 2;
+  string user_agent = 3;
+  string ip_address = 4;
+}
+
+message GenerateTokenResponse {
+  string token = 1; // empty when a second factor is required
+  bool two_factor_required = 2;
+  string challenge_token = 3; // short-lived, single login attempt, to send back with the code
+}
+
+message ValidateTokenRequest {
+  string token = 1;
+}
+
+message ValidateTokenResponse {
+  string user_id = 1;
+  string session_id = 2; // empty for legacy tokens and personal access tokens
+  bool personal_access_token = 3;
+}
+
+message ExtractUserIDFromTokenRequest {
+  string token = 1;
+}
+
+message ExtractUserIDFromTokenResponse {
+  string user_id = 1;
+}
+
+message GenerateOTPRequest {
+  string identifier = 1;
+  OtpPurpose purpose = 2;
+  string language = 3;
+}
+
+message GenerateOTPResponse {
+  string identifier = 1;
+  google.protobuf.Timestamp expires_at = 2;
+  optional string error = 3;
+  string method = 4; // "email" (code sent by email) or "totp" (code from the user's authenticator app)
+}
+
+message ValidateOTPRequest {
+  string identifier = 1;
+  string otp = 2;
+  OtpPurpose purpose = 3;
+}
+
+message ValidateOTPResponse {
+  string request_id = 1;
+  google.protobuf.Timestamp expires_at = 2;
+  // Forgotten password with two-factor authentication enabled: request_id only allows VerifyPasswordResetTwoFactor
+  bool two_factor_required = 3;
+}
+
+message ResetForgottenPasswordRequest {
+  string request_id = 1;
+  string user_id = 2;
+  string password = 3;
+  string confirmation = 4;
+}
+
+message ResetForgottenPasswordResponse {
+  bool success = 1;
+}
+
+message UpdatePasswordRequest {
+  string request_id = 1;
+  string user_id = 2;
+  string password = 3;
+  string confirmation = 4;
+}
+
+message UpdatePasswordResponse {
+  bool success = 1;
+}
+
+message CreateUserRequest {
+  string request_id = 1;
+  string email = 2;
+  string password = 3;
+  string confirmation = 4;
+  bool checkbox = 5;
+  string first_name = 6;
+  string last_name = 7;
+}
+
+message CreateUserResponse {
+  bool success = 1;
+}
+
+message Session {
+  string id = 1;
+  string user_agent = 2;
+  string ip_address = 3;
+  google.protobuf.Timestamp created_at = 4;
+  google.protobuf.Timestamp last_seen_at = 5;
+  google.protobuf.Timestamp expires_at = 6;
+  bool current = 7;
+  string country_code = 8; // ISO 3166-1 alpha-2, empty when unknown
+}
+
+message ListSessionsRequest {
+  string user_id = 1;
+  string current_session_id = 2;
+}
+
+message ListSessionsResponse {
+  repeated Session sessions = 1;
+}
+
+message RevokeSessionRequest {
+  string user_id = 1;
+  string session_id = 2;
+}
+
+message RevokeSessionResponse {
+  bool success = 1;
+}
+
+message RevokeOtherSessionsRequest {
+  string user_id = 1;
+  string current_session_id = 2;
+}
+
+message RevokeOtherSessionsResponse {
+  int64 revoked = 1;
+}
+
+message MCPToken {
+  string id = 1;
+  string name = 2;
+  google.protobuf.Timestamp created_at = 3;
+  google.protobuf.Timestamp expires_at = 4;
+  google.protobuf.Timestamp last_used_at = 5;
+  google.protobuf.Timestamp revoked_at = 6;
+}
+
+message ListMCPTokensRequest {
+  string user_id = 1;
+}
+
+message ListMCPTokensResponse {
+  repeated MCPToken tokens = 1;
+}
+
+message CreateMCPTokenRequest {
+  string user_id = 1;
+  string name = 2;
+  optional int32 expires_days = 3;
+}
+
+message CreateMCPTokenResponse {
+  MCPToken token = 1;
+  string plaintext = 2; // shown once
+}
+
+message RevokeMCPTokenRequest {
+  string user_id = 1;
+  string id = 2;
+}
+
+message RevokeMCPTokenResponse {
+  bool success = 1;
+}
+
+message VerifyTwoFactorLoginRequest {
+  string challenge_token = 1;
+  string code = 2; // authenticator code or recovery code
+  string user_agent = 3;
+  string ip_address = 4;
+}
+
+message GetTwoFactorStatusRequest {
+  string user_id = 1;
+}
+
+message GetTwoFactorStatusResponse {
+  bool enabled = 1;
+  google.protobuf.Timestamp enabled_at = 2;
+  int32 recovery_codes_remaining = 3;
+}
+
+message BeginTwoFactorSetupRequest {
+  string user_id = 1;
+}
+
+message BeginTwoFactorSetupResponse {
+  string secret = 1;      // base32, for manual entry
+  string otpauth_uri = 2; // otpauth://totp/...
+  string qr_code = 3;     // data:image/png;base64,...
+}
+
+message ConfirmTwoFactorSetupRequest {
+  string user_id = 1;
+  string code = 2;
+}
+
+message RecoveryCodesResponse {
+  repeated string recovery_codes = 1; // shown once
+}
+
+message DisableTwoFactorRequest {
+  string user_id = 1;
+  string code = 2; // authenticator code or recovery code
+}
+
+message DisableTwoFactorResponse {
+  bool success = 1;
+}
+
+message RegenerateRecoveryCodesRequest {
+  string user_id = 1;
+  string code = 2; // authenticator code
+}
+
+message VerifyPasswordResetTwoFactorRequest {
+  string user_id = 1;
+  string request_id = 2; // from ValidateOTP (two_factor_required)
+  string code = 3;       // authenticator code or recovery code
+}
+
+message RequestEmailChangeRequest {
+  string user_id = 1;
+  string request_id = 2; // from ValidateOTP (EMAIL_CHANGE)
+  string email = 3;      // new address, receives the confirmation code
+  string language = 4;
+}
+
+message RequestEmailChangeResponse {
+  google.protobuf.Timestamp expires_at = 1;
+}
+
+message ConfirmEmailChangeRequest {
+  string user_id = 1;
+  string code = 2;
+}
+
+message ConfirmEmailChangeResponse {
+  string email = 1;
+}
+
+message GenerateExternalTokenRequest {
+  string email = 1; // verified by the identity provider
+  string first_name = 2;
+  string last_name = 3;
+  string user_agent = 4;
+  string ip_address = 5;
+}
+
+message GenerateExternalTokenResponse {
+  string token = 1;
+  string user_id = 2;
+}
+
+message GetSignupSettingsRequest {}
+
+message SetSignupEnabledRequest {
+  bool enabled = 1;
+}
+
+message SignupSettings {
+  bool enabled = 1; // effective value
+  bool locked = 2;  // disabled by the configuration: the admin setting has no effect
+}
+
+message GetOIDCSettingsRequest {}
+
+message OIDCSettings {
+  bool enabled = 1;
+  string provider_name = 2;
+  string issuer_url = 3;
+  string client_id = 4;
+  string client_secret = 5;        // never returned to the admin panel
+  bool client_secret_set = 6;      // read only
+  string redirect_url = 7;         // API callback registered at the provider
+  repeated string additional_scopes = 8;
+  string role_claim = 9;           // path in the claims, "." separated ("\\." for a literal dot), e.g. groups, realm_access.roles
+  repeated string allowed_roles = 10; // any of them is required to log in (empty: no check)
+  repeated string admin_roles = 11;   // any of them grants the superadmin role (empty: admin not managed)
+  repeated string role_mapping = 12;  // "provider role:fihub role" lines, synced at every login
+  bool skip_email_verified = 13;   // insecure: trust unverified emails
+  bool skip_issuer_check = 14;     // insecure: accept a different issuer name than the discovery URL
+  string icon_url = 15;            // image shown on the login button (http, https or data:image URL)
+}
