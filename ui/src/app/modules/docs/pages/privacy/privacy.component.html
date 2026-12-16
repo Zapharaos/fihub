@@ -1,0 +1,14 @@
+<app-public-header />
+<div class="docs max-w-3xl mx-auto">
+  <section>
+    <h1>{{ 'legal.privacy.title' | translate }}</h1>
+    <div class="text-light">{{ 'legal.updated' | translate }}</div>
+    <p [innerHTML]="'legal.privacy.intro' | translate"></p>
+  </section>
+  @for (s of ('legal.privacy.sections' | translate); track $index) {
+    <section>
+      <h2>{{ s.title }}</h2>
+      <div [innerHTML]="s.body"></div>
+    </section>
+  }
+</div>

@@ -1,0 +1,3028 @@
+{
+    "app": {
+        "title": "Fihub"
+    },
+    "actions": {
+        "actions": "Actions",
+        "back": "Back",
+        "cancel": "Cancel",
+        "close": "Close",
+        "create": "Create",
+        "delete": "Delete",
+        "edit": "Edit",
+        "change": "Change",
+        "logout": "Log out",
+        "save": "Save",
+        "submit": "Submit",
+        "update": "Update",
+        "upload": "Upload",
+        "search-placeholder": "Search...",
+        "sign-in": "Sign in",
+        "sign-up": "Sign up",
+        "retry": "Retry",
+        "view": "Open"
+    },
+    "confirmation": {
+        "cancel": "Cancel",
+        "delete": {
+            "header": "Confirmation",
+            "message": "You cannot undo this action. Are you sure?",
+            "button": "Delete"
+        }
+    },
+    "error": {
+        "default": "An error has occurred.",
+        "required": "This field is required.",
+        "min-length": "This field must be at least {{length}} characters long.",
+        "number-positive": "Number must be at least 0.",
+        "number-positive-strict": "Number must be superior to 0.",
+        "no-permission": "You do not have the permission to access this page.",
+        "max-length": "This field must be at most {{length}} characters long.",
+        "decimal": "Enter a positive number (\".\" or \",\" as separator, up to 18 decimals).",
+        "currency": "Enter a valid currency code (e.g. EUR, USD, BTC)."
+    },
+    "http": {
+        "400": {
+            "summary": "Bad Request",
+            "detail": "Your request is invalid. Please check your input and try again."
+        },
+        "401": {
+            "summary": "Unauthorized",
+            "detail": "You are not authorized to perform this action. Please log in and try again."
+        },
+        "404": {
+            "summary": "Not Found",
+            "detail": "Could not perform the action. The requested item could not be found."
+        },
+        "429": {
+            "summary": "Too Many Requests",
+            "detail": "You have made too many requests in a short period. Please try again later."
+        },
+        "500": {
+            "summary": "Server Error",
+            "detail": "We're experiencing technical difficulties. Please try again later or contact support."
+        }
+    },
+    "messages": {
+        "error": "Error",
+        "success": "Success",
+        "warn": "Warning",
+        "info": "Information"
+    },
+    "router": {
+        "back": "Back"
+    },
+    "search": {
+        "no-results": "No results found"
+    },
+    "footer": {
+        "terms": "Terms",
+        "privacy": "Privacy"
+    },
+    "admin": {
+        "title": "Admin",
+        "overview": {
+            "title": "Overview",
+            "actions": {
+                "brokers": "Manage the brokers"
+            },
+            "wip": "Analytics will be available soon.",
+            "sub-title": "Overview of the application data.",
+            "empty": "No admin section is available for your account.",
+            "tiles": {
+                "manage": "Manage",
+                "brokers-hint": "{{disabled}} disabled",
+                "users-hint": "+{{count}} in the last 30 days",
+                "sync": "Syncs (7 days)",
+                "sync-hint": "{{total}} runs, {{errors}} errors"
+            },
+            "signup": {
+                "title": "Signups",
+                "hint": "Allow new accounts (email signup and first single sign-on login).",
+                "locked": "Disabled by the server configuration (SIGNUP_ENABLED).",
+                "update-error": "The signup setting could not be saved."
+            },
+            "view-all": "View all",
+            "activity": {
+                "title": "Recent activity",
+                "description": "The latest events from the audit trail.",
+                "suspicious": "{{count}} suspicious login(s) in the last 7 days"
+            },
+            "signups": {
+                "title": "New users",
+                "description": "Accounts created in the last 30 days.",
+                "empty": "No new users in the last 30 days."
+            },
+            "config": {
+                "title": "Configuration",
+                "description": "Signups and the main integrations.",
+                "on": "Enabled",
+                "off": "Disabled"
+            }
+        },
+        "brokers": {
+            "title": "Brokers",
+            "sub-title": "View and manage the brokers that the users can select.",
+            "table-column": {
+                "name": "Name",
+                "image": "Image",
+                "disabled": "Status"
+            },
+            "disabled": {
+                "true": "DISABLED",
+                "false": "ENABLED"
+            },
+            "dialog": {
+                "title": "Broker details",
+                "name": "Name",
+                "disabled": "Disabled",
+                "image": {
+                    "label": "Broker's image",
+                    "description": "Upload a new image representing the broker."
+                },
+                "disabled-description": "Forbid users from interacting with the broker."
+            },
+            "error": {
+                "name-required": "Please provide a name.",
+                "name-used": "Broker name is already used."
+            },
+            "messages": {
+                "create-success": "Broker {{name}} has been created.",
+                "update-success": "Broker {{name}} has been updated.",
+                "delete-confirmation": "Deleting this broker will remove all associated transactions.\nYou cannot undo this action. Are you sure?"
+            }
+        },
+        "roles": {
+            "title": "Roles",
+            "sub-title": "View and manage the roles that defines the user's allowed actions.",
+            "table-column": {
+                "name": "Name",
+                "permissions": "Permissions"
+            },
+            "actions": {
+                "add": "Add role",
+                "show-selected": "Show non-selected permissions",
+                "hide-selected": "Hide non-selected permissions"
+            },
+            "messages": {
+                "create-success": "Role {{name}} has been created.",
+                "update-success": "Role {{name}} has been updated.",
+                "delete-success": "Role {{name}} was removed.",
+                "permissions": {
+                    "set-success": "Role permissions have been set.",
+                    "set-error": "Failed to set permissions."
+                }
+            },
+            "form": {
+                "label": {
+                    "name": "Name",
+                    "permissions": {
+                        "title": "Permissions",
+                        "sub-title": "Select the permissions that the role will have.",
+                        "value": "Value",
+                        "scope": "Scope",
+                        "description": "Description"
+                    },
+                    "submit-add": "Add role",
+                    "submit-update": "Edit the role"
+                },
+                "error": {
+                    "name-required": "Please provide a name.",
+                    "name-used": "Role name is already used.",
+                    "permissions-limit": "You can only select up to {{limit}} permissions."
+                },
+                "info": "Information"
+            },
+            "add": {
+                "back": "Roles",
+                "title": "Add a role",
+                "sub-title": "Create a new role with specific permissions."
+            },
+            "update": {
+                "back": "Roles",
+                "title": "Update the role",
+                "sub-title": "Edit the role with the desired permissions."
+            }
+        },
+        "users": {
+            "title": "Users",
+            "sub-title": "View and manage the users.",
+            "table-column": {
+                "email": "Email",
+                "roles": "Roles",
+                "created": "Created",
+                "updated": "Updated"
+            },
+            "actions": {
+                "submit-update": "Update roles",
+                "show-selected": "Show non-selected roles",
+                "hide-selected": "Hide non-selected roles",
+                "edit-roles": "Edit roles"
+            },
+            "form": {
+                "label": {
+                    "roles": {
+                        "title": "Roles",
+                        "sub-title": "Select the roles that the user will have.",
+                        "name": "Name",
+                        "permissions": "Permissions"
+                    }
+                },
+                "error": {
+                    "email-required": "Please provide an email.",
+                    "email-used": "Email is already used."
+                }
+            },
+            "messages": {
+                "update-success": "User roles have been updated.",
+                "delete-success": "User {{email}} has been deleted."
+            },
+            "update": {
+                "back": "Users",
+                "title": "Update the user",
+                "sub-title": "Edit the user's roles."
+            },
+            "delete": {
+                "message": "Delete the user {{email}} and all their data? This cannot be undone."
+            }
+        },
+        "subtitle": "Manage users, roles and brokers.",
+        "audit": {
+            "title": "Audit",
+            "views": {
+                "history": "History",
+                "suspicious": "Suspicious logins",
+                "countries": "Countries"
+            },
+            "historyDesc": "Every recorded action: authentication, administration, transactions and imports.",
+            "suspiciousDesc": "Logins from a country different from the previous session of the user.",
+            "countriesDesc": "Logins by country, from the session geolocation.",
+            "search": "Search",
+            "searchPlaceholder": "Email, IP, resource…",
+            "all": "All",
+            "types": {
+                "label": "Event types",
+                "login_success": "Login",
+                "login_failure": "Failed login",
+                "login_suspicious": "Suspicious login",
+                "logout": "Logout",
+                "password_reset": "Password reset",
+                "password_change": "Password change",
+                "user_register": "Registration",
+                "user_update": "User updated",
+                "user_delete": "User deleted",
+                "user_preferences_update": "Preferences updated",
+                "avatar_update": "Avatar updated",
+                "avatar_delete": "Avatar removed",
+                "session_revoke": "Session revoked",
+                "mcp_token_create": "MCP token created",
+                "mcp_token_revoke": "MCP token revoked",
+                "permission_change": "Permission change",
+                "role_change": "Role change",
+                "broker_change": "Broker change",
+                "user_broker_change": "User broker change",
+                "account_change": "Account changed",
+                "account_sync": "Account synchronization",
+                "asset_change": "Asset change",
+                "transaction_create": "Transaction created",
+                "transaction_update": "Transaction updated",
+                "transaction_delete": "Transaction deleted",
+                "transaction_import": "Transactions imported",
+                "transaction_export": "Transactions exported",
+                "notification_change": "Notification change",
+                "other": "Other"
+            },
+            "status": {
+                "label": "Status",
+                "success": "Success",
+                "failure": "Failure"
+            },
+            "from": "From",
+            "to": "To",
+            "date": "Date",
+            "event": "Event",
+            "user": "User",
+            "userFilter": "Filtered on a user",
+            "country": "Country",
+            "device": "Device",
+            "ip": "IP address",
+            "eventsCount": "{{count}} event(s)",
+            "empty": "No event matches these filters.",
+            "suspiciousEmpty": "No suspicious login.",
+            "viewHistory": "History",
+            "countriesEmpty": "No login recorded yet.",
+            "totalLogins": "Logins",
+            "totalSuspicious": "Suspicious logins",
+            "totalCountries": "Countries",
+            "logins": "Logins",
+            "suspicious": "Suspicious",
+            "share": "Share"
+        },
+        "sync": {
+            "title": "Synchronizations",
+            "nav": "Sync supervision",
+            "subtitle": "Health of the synchronizations of every user.",
+            "window": "Window",
+            "days": "{{count}} days",
+            "stats-error": "The statistics could not be loaded.",
+            "kpi": {
+                "total": "Runs",
+                "success-rate": "Success rate",
+                "success": "{{count}} succeeded",
+                "errors": "Failures",
+                "errors-hint": "Finished in error",
+                "active": "Active",
+                "active-hint": "Queued or running",
+                "duration": "Average duration",
+                "duration-hint": "Finished runs",
+                "imported": "Imported",
+                "imported-hint": "Transactions created"
+            },
+            "by-day": "Runs per day",
+            "no-data": "No data on this period.",
+            "by-provider": "By provider",
+            "by-error": "By error",
+            "runs": "All runs"
+        },
+        "sso": {
+            "title": "Single sign-on",
+            "enabled": "Enable single sign-on",
+            "enabled-hint": "Shows a login button for the OpenID Connect provider below.",
+            "provider-name": "Provider name (login button)",
+            "issuer-url": "Issuer URL",
+            "client-id": "Client ID",
+            "client-secret": "Client secret",
+            "client-secret-set": "Stored: leave empty to keep it",
+            "redirect-url": "Redirect URL",
+            "redirect-url-hint": "The API callback (…/api/v1/auth/oidc/callback), to register at the provider as well. Add one URL per domain fihub is served on.",
+            "add-url": "Add a URL",
+            "remove-url": "Remove this URL",
+            "additional-scopes": "Additional scopes",
+            "additional-scopes-hint": "One per line, requested with openid, email and profile (e.g. groups).",
+            "roles-title": "Roles",
+            "role-claim": "Role claim",
+            "role-claim-hint": "Path of the roles in the provider answer: groups (Authelia, tinyauth), realm_access.roles (Keycloak). Use \\. for a literal dot. Default: groups.",
+            "allowed-roles": "Roles",
+            "allowed-roles-hint": "One per line. A user needs one of them to log in. Empty: no check.",
+            "admin-roles": "Admin roles",
+            "admin-roles-hint": "One per line. One of them grants the superadmin role, removed otherwise. Empty: admin rights are not managed.",
+            "role-mapping": "Role mapping",
+            "role-mapping-hint": "One \"provider role:fihub role\" per line, synced at every login. Other roles are left untouched.",
+            "insecure-title": "Insecure options",
+            "skip-email-verified": "Trust unverified emails",
+            "skip-email-verified-hint": "Accept a login when the provider does not mark the email as verified. Only if the provider owns the emails: the existing account with this email is opened.",
+            "skip-issuer-check": "Do not validate the issuer name",
+            "skip-issuer-check-hint": "Accept an issuer different from the URL above (some providers behind a proxy).",
+            "messages": {
+                "saved": "Single sign-on settings saved."
+            },
+            "errors": {
+                "save": "The single sign-on settings could not be saved.",
+                "oidc-settings-incomplete": "Issuer URL, client ID and redirect URL are required to enable single sign-on.",
+                "oidc-role-mapping-invalid": "Each role mapping line must be \"provider role:fihub role\".",
+                "oidc-settings-invalid": "Invalid settings.",
+                "oidc-icon-url-invalid": "The icon must be an http, https or data:image URL."
+            },
+            "icon-url": "Icon URL (login button)"
+        },
+        "email": {
+            "title": "Email settings",
+            "enabled": "Send notification emails",
+            "enabled-help": "Only affects notification emails. Login codes and password resets are always sent.",
+            "provider": "Provider",
+            "sender-name": "Sender name",
+            "sender-email": "Sender email",
+            "api-key": "API key",
+            "api-key-configured": "Configured",
+            "api-key-keep": "Leave empty to keep the current key.",
+            "status": "Status",
+            "effective-provider": "Effective provider",
+            "source": "Source",
+            "app-env": "Environment",
+            "non-production": "Outside production, emails are only logged, not sent.",
+            "test": "Send test email",
+            "test-sent": "Test email sent.",
+            "saved": "Email settings saved."
+        },
+        "nav": {
+            "general": "General",
+            "access": "Access",
+            "data": "Data",
+            "system": "System"
+        }
+    },
+    "auth": {
+        "form": {
+            "first-name": "First name",
+            "last-name": "Last name",
+            "email": "Email",
+            "pwd": {
+                "password": "Password",
+                "confirmation": "Confirmation",
+                "feedback": {
+                    "header": "Pick a password",
+                    "complexity": {
+                        "weak": "Weak",
+                        "medium": "Medium",
+                        "strong": "Strong"
+                    },
+                    "suggestions": {
+                        "header": "Suggestions",
+                        "li-0": "At least one lowercase",
+                        "li-1": "At least one uppercase",
+                        "li-2": "At least one numeric",
+                        "li-3": "Minimum 8 characters"
+                    }
+                }
+            },
+            "error": {
+                "login": "Invalid email or password.",
+                "email": "Provide a valid email address.",
+                "email-used": "Email is already used.",
+                "password-feedback": "Password length must be from 8 to 64 characters.",
+                "confirmation": "Password confirmation does not match.",
+                "agreement": "You must agree to the terms and conditions.",
+                "verification": "Verification code is invalid.",
+                "email-unchanged": "This is already your email address.",
+                "email-change-expired": "The code expired or too many wrong codes were entered. Please start again."
+            }
+        },
+        "links": {
+            "login": "Log in",
+            "register": "Create an account",
+            "password": "Forgot password"
+        },
+        "messages": {
+            "login-success": "Logged in as {{email}}",
+            "logout-success": "You have been successfully logged out.",
+            "register-success": "Your account was successfully created.",
+            "session-expired": "Your session has expired. Please log in again.",
+            "not-authenticated": "You must be logged in to access this page.",
+            "delete-success": "Your account has been deleted.",
+            "update-success": "Your account has been updated."
+        },
+        "login": {
+            "title": "Log in",
+            "submit": "Connect"
+        },
+        "register": {
+            "title": "Welcome to Fihub",
+            "agreement": "I accept the Terms of Use & Privacy Policy.",
+            "submit": "Register",
+            "disabled": "Signups are closed on this instance."
+        },
+        "otp-flow": {
+            "messages": {
+                "send-success": "A verification code has been sent to your email address.",
+                "request-active": "A verification code was already sent to your email address.",
+                "request-expired": "Your request has expired. Please request a new one.",
+                "use-authenticator": "Enter the code from your authenticator app."
+            },
+            "step": {
+                "init": {
+                    "submit": "Send request"
+                },
+                "verification": {
+                    "label": "Verification code",
+                    "submit": "Verify"
+                }
+            },
+            "password": {
+                "messages": {
+                    "reset-success": "Your password has been reset.",
+                    "change-success": "Your password has been changed."
+                },
+                "reset": {
+                    "title": "Forgot password",
+                    "submit": "Reset"
+                },
+                "change": {
+                    "title": "Change password",
+                    "submit": "Change",
+                    "send-code": "Send me a code by email"
+                }
+            },
+            "start-over": "Start over"
+        },
+        "two-factor": {
+            "title": "Two-factor authentication",
+            "description": "Enter the 6-digit code from your authenticator app.",
+            "recovery-description": "Enter one of the recovery codes you saved when enabling two-factor authentication. Each code can be used once.",
+            "code-label": "Authentication code",
+            "recovery-label": "Recovery code",
+            "submit": "Verify",
+            "use-recovery": "Use a recovery code",
+            "use-app": "Use the authenticator app",
+            "back": "Back to login",
+            "error": {
+                "code-invalid": "Invalid code. Please try again."
+            },
+            "messages": {
+                "challenge-expired": "Your verification expired. Please log in again.",
+                "reset-expired": "The verification expired. Please start again."
+            },
+            "reset-description": "Your account has two-factor authentication: enter the 6-digit code from your authenticator app."
+        },
+        "sso": {
+            "button": "Continue with {{provider}}",
+            "default-provider": "single sign-on",
+            "errors": {
+                "state-invalid": "Single sign-on expired, please try again.",
+                "provider-unavailable": "The identity provider is unreachable.",
+                "provider-denied": "The identity provider refused the login.",
+                "exchange-failed": "Single sign-on failed, please try again.",
+                "token-invalid": "The identity provider answer is invalid.",
+                "email-missing": "The identity provider did not share your email.",
+                "email-unverified": "Your email is not verified by the identity provider.",
+                "signup-disabled": "No account exists for this email and signups are closed.",
+                "login-failed": "Single sign-on failed.",
+                "role-sync-failed": "Your roles could not be synchronized, contact an administrator.",
+                "role-denied": "Your account has none of the roles allowed to log in."
+            }
+        }
+    },
+    "brokers": {
+        "title": "Brokers",
+        "sub-title": "A broker is a third-party service that facilitates transactions between buyers and sellers.",
+        "add-button": "Add broker",
+        "table-column": {
+            "name": "Name",
+            "accounts": "Accounts"
+        },
+        "add": {
+            "back": "Brokers",
+            "title": "Add a broker",
+            "sub-title": "Linking to one of the brokers you are personally using will allow us to list your transactions from the selected broker.",
+            "radio-type": {
+                "manual-name": "Manual",
+                "manual-detail": "You will need to manually import each of your transactions.",
+                "sync-name": "Synchronized",
+                "sync-detail": "We will automatically retrieve each of your transactions."
+            },
+            "label": {
+                "broker": "Select a broker",
+                "type": "Select a configuration type",
+                "api-key": "API Key",
+                "api-secret": "API Secret",
+                "submit": "Add broker"
+            },
+            "error": {
+                "broker-required": "Please select a broker.",
+                "broker-used": "Broker has already been configured.",
+                "type": "Please select a configuration type."
+            }
+        },
+        "messages": {
+            "add-success": "Broker has been added.",
+            "edit-success": "Broker {{name}} has been edited.",
+            "delete-success": "Broker {{name}} was removed.",
+            "delete-confirmation": "Deleting this broker will remove all associated transactions.\nYou cannot undo this action. Are you sure?"
+        },
+        "summary": {
+            "count": "{{brokers}} broker(s), {{accounts}} account(s)",
+            "brokers": "Brokers",
+            "manage-accounts": "Manage the accounts"
+        },
+        "charts": {
+            "by-broker": "Breakdown by broker",
+            "pnl-by-broker": "Unrealized gains by broker"
+        }
+    },
+    "dashboard": {
+        "title": "Dashboard",
+        "welcome": {
+            "title": "Welcome",
+            "sub-title": "Your portfolio analytics will be available here soon. In the meantime, here are some shortcuts."
+        },
+        "shortcuts": {
+            "title": "Shortcuts",
+            "add-transaction": {
+                "title": "Add a transaction",
+                "description": "Manually record a buy, sell, dividend..."
+            },
+            "transactions": {
+                "title": "My transactions",
+                "description": "Browse, filter and export your transactions."
+            },
+            "brokers": {
+                "title": "My brokers",
+                "description": "Manage the brokers you are using."
+            },
+            "accounts": {
+                "title": "My accounts",
+                "description": "Manage your accounts and import your files."
+            },
+            "tax": {
+                "description": "Tax summaries (2086, 2074) and wrapper milestones."
+            }
+        },
+        "subtitle": "Your portfolio at market value.",
+        "error": "Could not load your dashboard.",
+        "empty": {
+            "title": "No transactions yet",
+            "body": "Add your first transaction or link a broker to start tracking your activity."
+        },
+        "kpi": {
+            "total": "Transactions",
+            "total-hint": "Buys: {{buys}} · Sells: {{sells}}",
+            "net-invested": "Net invested",
+            "net-invested-hint": "{{invested}} bought − {{proceeds}} sold",
+            "realized-pnl": "Realized P&L",
+            "realized-pnl-hint": "Average cost method",
+            "positions": "Positions",
+            "positions-hint": "Cost basis: {{cost}}",
+            "market-value": "Market value",
+            "cash": "Cash: {{cash}}",
+            "unrealized-pnl": "Unrealized P&L",
+            "cost-basis": "Cost basis: {{cost}}",
+            "income-fees": "Income {{income}} · Fees {{fees}}",
+            "twr": "Return (TWR)"
+        },
+        "recent": {
+            "title": "Recent transactions",
+            "all": "View all"
+        },
+        "period": {
+            "label": "Period",
+            "1m": "1 month",
+            "3m": "3 months",
+            "6m": "6 months",
+            "ytd": "Year to date",
+            "1y": "1 year",
+            "all": "All"
+        },
+        "currency": {
+            "label": "Currency"
+        },
+        "series": {
+            "title": "Capital invested over time",
+            "empty": "No data for this period.",
+            "aria": "Monthly chart of the net flow, the cost basis and the cumulative net invested",
+            "monthly-flow": "Net flow of the month",
+            "cost-basis": "Cost basis",
+            "cumulative-net": "Cumulative net invested"
+        },
+        "allocation": {
+            "title": "Allocation (cost basis)",
+            "by-asset": "By asset",
+            "by-broker": "By broker",
+            "empty": "No open position.",
+            "aria": "Allocation of the cost basis",
+            "other": "Other",
+            "total": "Total cost basis:",
+            "title-value": "Allocation (market value)",
+            "total-value": "Total:",
+            "center-total": "Total",
+            "group-by-aria": "Group by",
+            "by": {
+                "asset_class": "By asset class",
+                "account": "By account",
+                "broker": "By broker",
+                "country": "By country",
+                "currency": "By currency",
+                "asset": "By asset"
+            }
+        },
+        "positions": {
+            "title": "Open positions",
+            "empty": "No open position for this period.",
+            "asset": "Asset",
+            "quantity": "Quantity",
+            "average-cost": "Average cost",
+            "cost-basis": "Cost basis",
+            "realized-pnl": "Realized P&L",
+            "weight": "Weight",
+            "price": "Price",
+            "market-value": "Value",
+            "unrealized-pnl": "Unrealized P&L",
+            "fees": "Fees",
+            "unpriced": "No market price: the last transaction price is used."
+        },
+        "cost-basis-note": "Values are based on the purchase cost: no market price is available, so no current market value is shown.",
+        "greeting": "Hello, {{name}}",
+        "section-error": "Could not load this section.",
+        "periods": {
+            "1D": "1D",
+            "7D": "7D",
+            "1M": "1M",
+            "3M": "3M",
+            "YTD": "YTD",
+            "1Y": "1Y",
+            "3Y": "3Y",
+            "ALL": "All"
+        },
+        "group": {
+            "broker": "Broker",
+            "country": "Country",
+            "more": "More",
+            "no-country": "Crypto / no country",
+            "total": "Total",
+            "asset": "Asset",
+            "account": "Account",
+            "asset_class": "Asset class",
+            "currency": "Currency"
+        },
+        "status": {
+            "pending": "Computing…",
+            "as-of": "Up to date as of {{date}}",
+            "none": "Not computed yet",
+            "refresh": "Recompute",
+            "refresh-hint": "Recompute the daily history of the portfolio"
+        },
+        "value": {
+            "title": "Value over time",
+            "group": "Split by",
+            "empty": "No data for this period yet.",
+            "total": "Total"
+        },
+        "performance": {
+            "title": "Performance",
+            "portfolio": "Portfolio",
+            "benchmark-placeholder": "Compare with… (e.g. CW8, BTC)",
+            "twr": "Time-weighted return",
+            "xirr": "Annualized return (XIRR)",
+            "gain": "Gain",
+            "net-flows": "Net deposits",
+            "benchmark-twr": "{{symbol}} return",
+            "note": "TWR neutralizes deposits and withdrawals; XIRR is your personal annualized return. The benchmark simulates the same flows invested in the selected asset."
+        },
+        "top-flop": {
+            "title": "Top & flop of the period",
+            "top": "Top",
+            "flop": "Flop"
+        },
+        "income": {
+            "title": "Dividends & interest (12 months)",
+            "total": "Total: {{total}}",
+            "empty": "No income over the last 12 months.",
+            "dividends": "Dividends",
+            "interest": "Interest",
+            "staking": "Staking"
+        },
+        "bank": {
+            "title": "Bank cash flow",
+            "body": "Internal transfers excluded; interest counted as income, fees as expenses.",
+            "no-account": "No bank account linked: connect your bank to track your income and expenses.",
+            "link": "Connect a bank",
+            "income": "Income",
+            "expenses": "Expenses",
+            "net": "Net",
+            "empty": "No movement over the last 12 months."
+        }
+    },
+    "settings": {
+        "title": "Settings",
+        "language": "Language",
+        "account": {
+            "title": "My account",
+            "sub-title": "Manage your account settings.",
+            "details": {
+                "title": "User details"
+            },
+            "security": {
+                "title": "Security"
+            },
+            "actions": {
+                "update-details": "Update your details",
+                "change-password": "Change your password",
+                "delete-account": "Delete account"
+            },
+            "member-since": "Member since {{date}}"
+        },
+        "sub-title": "Manage your account, security and preferences.",
+        "appearance": {
+            "title": "Appearance",
+            "sub-title": "Language and theme of the application."
+        },
+        "theme": {
+            "title": "Theme",
+            "description": "Choose how Fihub looks on your device.",
+            "light": "Light",
+            "dark": "Dark",
+            "system": "System"
+        },
+        "saved": "Settings saved.",
+        "analysis-currency": {
+            "title": "Analysis currency",
+            "description": "All your amounts are converted into this currency for statistics, at the rate of the day of each purchase."
+        },
+        "alerts": {
+            "title": "What raises an alert",
+            "description": "Choose which alerts Fihub watches for you. An alert turned off is never raised, neither in the app nor on your channels.",
+            "threshold": "Daily move threshold",
+            "threshold-invalid": "The threshold must be between 0 and 100 %.",
+            "alert_strong_move": {
+                "title": "Strong moves",
+                "description": "When the portfolio or a position moves more than the threshold in a day."
+            },
+            "alert_sync_broken": {
+                "title": "Broken synchronization",
+                "description": "When an account synchronization keeps failing."
+            },
+            "alert_missing_price": {
+                "title": "Missing prices",
+                "description": "When a held asset has no recent price."
+            },
+            "alert_consent_expiring": {
+                "title": "Expiring bank consent",
+                "description": "When the access to a bank account is about to expire."
+            }
+        },
+        "date-format": {
+            "title": "Date format",
+            "description": "How dates are displayed and entered on this device.",
+            "options": {
+                "auto": "Follow language",
+                "dmy": "Day/Month/Year",
+                "mdy": "Month/Day/Year",
+                "ymd": "ISO (Year-Month-Day)",
+                "long": "Long"
+            }
+        },
+        "recaps": {
+            "title": "Recaps",
+            "description": "Summaries of how your portfolio did over a period. Turn on the ones you want: they always appear in the app, and you can also send them to channels. Messages sent to channels stay short and link to the detailed view in Fihub.",
+            "recap_daily": {
+                "title": "Daily recap",
+                "description": "Each morning: the value and performance of your portfolio the day before, with its best and worst position."
+            },
+            "recap_weekly": {
+                "title": "Weekly recap",
+                "description": "Every Monday: how your portfolio did over the previous week."
+            },
+            "recap_monthly": {
+                "title": "Monthly recap",
+                "description": "On the first of each month: how your portfolio did over the previous month."
+            },
+            "recap_yearly": {
+                "title": "Yearly recap",
+                "description": "On January 1: how your portfolio did over the previous year."
+            },
+            "in-app-only": "In the app only",
+            "channels": "Channel",
+            "channels-help": "Next to each recap, pick a channel to also receive it outside the app. A recap only goes to the channel picked here, whatever the Delivery tab says."
+        }
+    },
+    "transactions": {
+        "title": "Transactions",
+        "sub-title": "Browse all the transactions of your accounts.",
+        "add-button": "Add transaction",
+        "table-column": {
+            "date": "Date",
+            "broker": "Broker",
+            "type": "Type",
+            "asset": "Asset",
+            "quantity": "Quantity",
+            "price": "Total",
+            "priceUnit": "Price/unit",
+            "fee": "Fee",
+            "account": "Account"
+        },
+        "form": {
+            "label": {
+                "date": "Date",
+                "transaction-type": "Select a transaction type",
+                "asset": "Asset",
+                "quantity": "Quantity",
+                "price": "Total amount",
+                "fee": "Fee",
+                "broker": "Select a broker",
+                "submit-add": "Add transaction",
+                "submit-add-continue": "Add and continue",
+                "submit-update": "Edit the transaction",
+                "price-unit": "Unit price",
+                "currency": "Currency",
+                "fee-currency": "Fee currency",
+                "notes": "Notes",
+                "exclude-from-balance": "Historical only: do not change the balance",
+                "account": "Select an account",
+                "time": "Time (optional)"
+            },
+            "error": {
+                "broker-required": "Please select a broker.",
+                "broker-invalid": "Broker is invalid.",
+                "type-required": "Please select a transaction type.",
+                "type-invalid": "Transaction type is invalid.",
+                "asset-required": "Please select an asset.",
+                "date-invalid": "Please select a valid date.",
+                "account-required": "Please select an account.",
+                "account-invalid": "The account is invalid.",
+                "time-invalid": "Invalid time (HH:mm)."
+            },
+            "hint": {
+                "date-utc": "The day and time are saved as entered, whatever your time zone. The time is optional.",
+                "price": "Total amount of the operation.",
+                "price-unit": "Optional: computed from the total and the quantity if empty.",
+                "fee-currency": "Same as the currency",
+                "no-account": "No account: create one from the Accounts page.",
+                "price-unit-computed": "Computed: {{price}} {{currency}} per unit."
+            }
+        },
+        "messages": {
+            "add-success": "Transaction has been added.",
+            "update-success": "Transaction has been saved.",
+            "delete-success": "Transaction has been removed.",
+            "invalid-id": "Invalid transaction."
+        },
+        "add": {
+            "back": "Transactions",
+            "title": "Add a transaction",
+            "sub-title": "Manually add a new transaction with all the data you have."
+        },
+        "update": {
+            "back": "Transaction",
+            "title": "Update the transaction",
+            "sub-title": "Made a mistake? Edit the transaction with the correct data!"
+        },
+        "transaction": {
+            "back": "Transactions",
+            "title": "Transaction details",
+            "sub-title": "Everything there is to see about this transaction.",
+            "overview": {
+                "title": "Overview",
+                "date": "Date",
+                "broker": "Broker",
+                "type": "Transaction type",
+                "asset": "Asset",
+                "quantity": "Quantity",
+                "price": "Total amount",
+                "priceUnit": "Price per unit",
+                "fee": "Fee",
+                "currency": "Currency",
+                "source": "Source",
+                "notes": "Notes",
+                "account": "Account",
+                "external-id": "External ID"
+            },
+            "analytics": {
+                "title": "Analytics"
+            },
+            "error": "This transaction could not be loaded.",
+            "no-notes": "No notes.",
+            "open-broker": "Open {{name}}",
+            "same-asset": "Transactions on this asset",
+            "effect": {
+                "title": "Effect on the position",
+                "quantity": "Quantity",
+                "average-cost": "Average cost",
+                "cost-basis": "Cost basis",
+                "realized-pnl": "Realized P&L",
+                "none": "No effect on a position (cash movement or not computed yet)."
+            },
+            "origin": {
+                "title": "Origin",
+                "manual": "Entered by hand",
+                "csv": "Imported from a file",
+                "api": "Created by a synchronization",
+                "file": "File",
+                "same-import": "Same import",
+                "imports": "Imports",
+                "sync-run": "Synchronization"
+            },
+            "metadata": {
+                "title": "Metadata",
+                "created": "Created",
+                "updated": "Updated"
+            },
+            "bank": {
+                "title": "Bank details",
+                "counterparty": "Counterparty",
+                "iban": "Counterparty IBAN",
+                "code": "Bank transaction code",
+                "mcc": "Merchant category code (MCC)",
+                "remittance": "Raw remittance information",
+                "transfer": "Internal transfer",
+                "open-pair": "Open the other leg of the transfer",
+                "type-hint": "The type is classified automatically (interest, fees, internal transfers).",
+                "change-type": "Change the type"
+            }
+        },
+        "types": {
+            "BUY": "Buy",
+            "SELL": "Sell",
+            "DEPOSIT": "Deposit",
+            "WITHDRAWAL": "Withdrawal",
+            "DIVIDEND": "Dividend",
+            "INTEREST": "Interest",
+            "FEE": "Fee",
+            "TRANSFER_IN": "Transfer in",
+            "TRANSFER_OUT": "Transfer out",
+            "STAKING_REWARD": "Staking reward",
+            "SPLIT": "Split",
+            "SAVEBACK": "Saveback",
+            "ROUND_UP": "Round-up",
+            "SAVINGS_PLAN": "Savings plan"
+        },
+        "sources": {
+            "manual": "Manual",
+            "csv": "CSV import",
+            "api": "Synchronization"
+        },
+        "filters": {
+            "search": "Search (asset, notes)",
+            "broker": "Broker",
+            "asset": "Asset",
+            "types": "Types",
+            "types-selected": "{{count}} type(s)",
+            "period": "Period",
+            "clear": "Clear filters",
+            "account": "Account",
+            "title": "Filters",
+            "from": "From",
+            "to": "To",
+            "accounts": "Accounts",
+            "brokers": "Brokers",
+            "assets": "Assets",
+            "sources": "Sources",
+            "currencies": "Currencies",
+            "all": "All",
+            "n-selected": "{{count}} selected",
+            "presets": {
+                "7d": "7 days",
+                "30d": "30 days",
+                "month": "This month",
+                "last-month": "Last month",
+                "ytd": "Year to date",
+                "last-year": "Last year",
+                "12m": "12 months"
+            },
+            "amount": "Amount",
+            "min": "Min",
+            "max": "Max",
+            "show-results": "Show results",
+            "active": "Active filters",
+            "remove": "Remove",
+            "clear-all": "Clear all",
+            "amount-chip": "{{min}} – {{max}}",
+            "sync-run": "Synchronization",
+            "import": "File import",
+            "quantity": "Quantity",
+            "quantity-chip": "Qty {{min}} – {{max}}"
+        },
+        "export": {
+            "button": "Export",
+            "truncated": "The export was limited to the first 50,000 transactions.",
+            "title": "Export transactions",
+            "format": "Format",
+            "columns-title": "Columns",
+            "custom-columns": "Pick the columns",
+            "presets": {
+                "full": {
+                    "label": "Full",
+                    "hint": "Every column"
+                },
+                "compact": {
+                    "label": "Compact",
+                    "hint": "Essentials only"
+                },
+                "tax": {
+                    "label": "Tax",
+                    "hint": "For the tax return"
+                }
+            },
+            "extra-columns": "Technical columns",
+            "columns": {
+                "date": "Date",
+                "type": "Type",
+                "broker": "Broker",
+                "account": "Account",
+                "asset_symbol": "Symbol",
+                "asset_name": "Asset name",
+                "asset_type": "Asset type",
+                "isin": "ISIN",
+                "quantity": "Quantity",
+                "price_unit": "Unit price",
+                "price": "Amount",
+                "currency": "Currency",
+                "fee": "Fee",
+                "fee_currency": "Fee currency",
+                "source": "Source",
+                "notes": "Notes",
+                "external_id": "External ID",
+                "id": "Transaction ID",
+                "account_id": "Account ID",
+                "asset_id": "Asset ID",
+                "import_filename": "Import file",
+                "sync_run_id": "Sync run ID"
+            },
+            "scope": "Transactions to export",
+            "use-filters": "Apply the {{count}} active filter(s) of the list",
+            "no-filters": "No filter on the table: every transaction of the period. To export only some of them, filter the table first (Filters button), then export.",
+            "delimiter": "Delimiter",
+            "delimiters": {
+                "comma": ",",
+                "semicolon": ";",
+                "tab": "Tab",
+                "pipe": "|"
+            },
+            "decimal": "Decimal separator",
+            "decimals": {
+                "dot": "1.5",
+                "comma": "1,5"
+            },
+            "header": "Header row",
+            "download": "Download",
+            "all-transactions": "All transactions",
+            "filtered": "List filters ({{count}})",
+            "csv-style": "Separators",
+            "csv-styles": {
+                "international": {
+                    "label": "International",
+                    "hint": "English Excel, Google Sheets, Numbers"
+                },
+                "european": {
+                    "label": "European",
+                    "hint": "Excel in French and most European languages"
+                },
+                "custom": {
+                    "label": "Custom",
+                    "hint": "Pick the delimiter, decimal mark and header"
+                }
+            }
+        },
+        "import": {
+            "button": "Import"
+        },
+        "summary": {
+            "count": "Transactions",
+            "filtered": "Matching the filters",
+            "all": "All transactions",
+            "invested": "Invested",
+            "buys": "{{count}} buys",
+            "proceeds": "Proceeds",
+            "sells": "{{count}} sells",
+            "income": "Income",
+            "income-hint": "Dividends, interest, rewards",
+            "fees": "Fees",
+            "scope": "Accounts and period selected"
+        },
+        "empty": {
+            "filtered": "No transaction matches these filters.",
+            "none": "No transaction yet."
+        },
+        "table": {
+            "fee-short": "fee"
+        },
+        "actions": {
+            "filter-asset": "Only this asset"
+        },
+        "types-short": {
+            "BUY": "Buy",
+            "SELL": "Sell",
+            "DEPOSIT": "Deposit",
+            "WITHDRAWAL": "Withdrawal",
+            "DIVIDEND": "Dividend",
+            "INTEREST": "Interest",
+            "FEE": "Fee",
+            "TRANSFER_IN": "Transfer in",
+            "TRANSFER_OUT": "Transfer out",
+            "STAKING_REWARD": "Staking",
+            "SPLIT": "Split",
+            "SAVEBACK": "Saveback",
+            "ROUND_UP": "Round-up",
+            "SAVINGS_PLAN": "Plan"
+        },
+        "type-source": {
+            "auto": "Auto-classified",
+            "manual": "Type edited",
+            "auto-hint": "Type inferred from the bank code and the label; it may be recomputed at each synchronization.",
+            "manual-hint": "Type chosen by you: the synchronization never changes it."
+        }
+    },
+    "home": {
+        "title": "Your portfolio and finances, on your own server",
+        "sub-title": "Fihub is an open-source, self-hosted tracker that gathers your brokers and bank accounts in one place.",
+        "github": "View on GitHub",
+        "features": {
+            "title": "What it does",
+            "portfolio": {
+                "title": "Positions and analysis",
+                "text": "See every position across brokers, with performance, allocation and signals."
+            },
+            "tax": {
+                "title": "Tax report",
+                "text": "Realised gains and income, ready for your yearly declaration."
+            },
+            "simulation": {
+                "title": "Sale simulation and rebalancing",
+                "text": "Check the outcome of a sale before you place it, and steer toward your target allocation."
+            },
+            "sync": {
+                "title": "Bank and broker sync",
+                "text": "Connect bank accounts and brokers to keep transactions and cash flow up to date."
+            },
+            "imports": {
+                "title": "Imports and export",
+                "text": "Import broker statements with presets, and export all your data whenever you want."
+            },
+            "security": {
+                "title": "Security",
+                "text": "Two-factor login with recovery codes, single sign-on through your OIDC provider, and an audit log of sensitive actions."
+            }
+        },
+        "privacy": {
+            "title": "Your data stays with you",
+            "own-server": "Runs on your server: your financial data never leaves it.",
+            "no-tracking": "No analytics, no ads, no third-party tracking.",
+            "open-code": "Every line is open source and can be audited.",
+            "export": "Export everything at any time: no lock-in."
+        },
+        "quickstart": {
+            "title": "Quick start",
+            "text": "Needs Docker. Then open the UI and create your account.",
+            "copy": "Copy commands"
+        },
+        "oss": {
+            "title": "Open source",
+            "text": "Fihub is MIT licensed. Issues, ideas and pull requests are welcome.",
+            "contribute": "Contribute on GitHub"
+        },
+        "footer": {
+            "privacy": "Privacy",
+            "terms": "Terms"
+        },
+        "shots": {
+            "dashboard": "Fihub dashboard: market value, profit and loss, value over time and allocation",
+            "analysis": "Fihub portfolio analysis: performance, risk, concentration and target allocation"
+        }
+    },
+    "assets": {
+        "types": {
+            "crypto": "Crypto",
+            "stock": "Stock",
+            "etf": "ETF",
+            "fund": "Fund",
+            "bond": "Bond",
+            "cash": "Cash",
+            "other": "Other"
+        },
+        "select": {
+            "placeholder": "Search an asset (symbol, name, ISIN)",
+            "create": "Create an asset",
+            "group-local": "My assets",
+            "group-providers": "Market data"
+        },
+        "dialog": {
+            "title": "New asset"
+        },
+        "form": {
+            "label": {
+                "symbol": "Symbol",
+                "name": "Name",
+                "type": "Type",
+                "isin": "ISIN (optional)"
+            },
+            "error": {
+                "isin": "Invalid ISIN (12 characters, e.g. US0378331005).",
+                "exists": "This asset already exists.",
+                "invalid": "The asset is invalid."
+            }
+        },
+        "messages": {
+            "create-success": "Asset {{symbol}} has been created."
+        },
+        "sources": {
+            "yahoo": "Yahoo Finance",
+            "coingecko": "CoinGecko",
+            "manual": "Manual",
+            "none": "No price"
+        },
+        "detail": {
+            "error": "Could not load this asset.",
+            "source": "Price source",
+            "last-price": "last close on {{date}}",
+            "refresh": "Refresh prices",
+            "refresh-queued": "The price refresh has been queued.",
+            "prices": "Price history",
+            "no-prices": "No price for this period.",
+            "manual": {
+                "title": "Manual prices",
+                "hint": "This asset has no market data: enter its value on given dates (e.g. euro fund, unlisted asset).",
+                "date": "Date",
+                "close": "Price",
+                "saved": "The price has been saved.",
+                "error": "The price could not be saved."
+            }
+        },
+        "logo": {
+            "edit": "Edit the logo",
+            "label": "Logo URL",
+            "hint": "An https URL to a square image (PNG, SVG, WebP).",
+            "clear": "Remove the logo",
+            "saved": "Logo updated.",
+            "cleared": "Logo removed."
+        },
+        "country": {
+            "label": "Country (ISO 3166-1, e.g. FR)",
+            "hint": "Issuer country (stocks) or domicile (funds). Empty: no country."
+        },
+        "list": {
+            "title": "Assets",
+            "sub-title": "Every asset you hold, across all your accounts.",
+            "search": "Search an asset (symbol, name)",
+            "empty": "You don't hold any asset yet.",
+            "no-match": "No asset matches your search.",
+            "by-account": "Breakdown by account",
+            "summary": {
+                "count": "Assets held"
+            },
+            "charts": {
+                "by-asset": "Breakdown by asset",
+                "by-class": "Breakdown by asset class"
+            }
+        },
+        "alias": {
+            "label": "Custom name",
+            "placeholder": "e.g. PEA S&P 500",
+            "add": "Add a custom name",
+            "edit": "Rename",
+            "clear": "Remove the name",
+            "saved": "Custom name saved",
+            "cleared": "Custom name removed"
+        }
+    },
+    "nav": {
+        "menu": "Menu",
+        "group": {
+            "portfolio": "Portfolio",
+            "administration": "Administration",
+            "wealth": "Wealth",
+            "analysis": "Analysis",
+            "sync": "Synchronization"
+        },
+        "short": {
+            "search": "Search"
+        }
+    },
+    "profile": {
+        "title": "Profile",
+        "subtitle": "Manage your account, security and sessions.",
+        "tabs": {
+            "account": "Account",
+            "security": "Security",
+            "sessions": "Sessions",
+            "mcp": "MCP",
+            "bank": "Banks",
+            "data": "Data"
+        },
+        "account": {
+            "picture": {
+                "title": "Profile picture",
+                "upload": "Import",
+                "replace": "Replace",
+                "remove": "Remove",
+                "hint": "JPEG, PNG, WebP or GIF, 5 MB max.",
+                "updated": "Profile picture updated.",
+                "removed": "Profile picture removed.",
+                "errors": {
+                    "type": "Unsupported format. Use JPEG, PNG, WebP or GIF.",
+                    "size": "The image is too large (5 MB max)."
+                },
+                "description": "Shown next to your name in the app. JPEG, PNG, WebP or GIF, 5 MB max."
+            },
+            "info": {
+                "title": "Personal information",
+                "first-name": "First name",
+                "last-name": "Last name",
+                "description": "This information is visible on your account.",
+                "change-email": "Change it in Security"
+            },
+            "session": {
+                "title": "Current session",
+                "description": "You are signed in on this device."
+            },
+            "danger": {
+                "title": "Danger zone",
+                "description": "Permanently delete your account and all its data."
+            }
+        },
+        "sessions": {
+            "current": "Current session",
+            "title": "Active sessions",
+            "description": "Devices currently signed in to your account.",
+            "loading": "Loading sessions...",
+            "error": "Unable to load sessions.",
+            "created": "signed in",
+            "last-seen": "last active",
+            "revoke": "Revoke",
+            "revoke-others": "Sign out other sessions",
+            "revoked": "Session revoked.",
+            "revoked-others": "Other sessions signed out.",
+            "empty": "No active sessions."
+        },
+        "mcp": {
+            "connect": {
+                "title": "Connect an MCP client",
+                "description": "Create a token below, then add it as a Bearer header in your MCP client configuration.",
+                "note": "Tokens are accepted by the API as Bearer credentials. The MCP server endpoint itself is not available yet."
+            },
+            "tokens": {
+                "title": "Access tokens",
+                "description": "Personal tokens to access your data from MCP clients. Revoke them at any time.",
+                "create": "Create a token",
+                "created-once": "Copy your token now: it will not be shown again.",
+                "copy": "Copy",
+                "copied": "Token copied.",
+                "loading": "Loading tokens...",
+                "empty": "No tokens yet.",
+                "created": "created",
+                "last-used": "last used",
+                "never": "never",
+                "expires": "expires",
+                "revoke": "Revoke",
+                "revoked": "Token revoked.",
+                "name": "Name",
+                "expires-days": "Expires in (days)",
+                "expires-hint": "Leave empty or 0 for a token that does not expire.",
+                "cancel": "Cancel"
+            },
+            "status": {
+                "active": "Active",
+                "expired": "Expired",
+                "revoked": "Revoked"
+            }
+        },
+        "security": {
+            "description": "Verify it's you with a code sent to your email address, then choose a new password.",
+            "description-totp": "Verify it's you with the code from your authenticator app, then choose a new password.",
+            "password": {
+                "title": "Password",
+                "description": "Change the password you use to log in.",
+                "action": "Change",
+                "page-title": "Change your password"
+            },
+            "steps": {
+                "verify": "Verification",
+                "password": "New password"
+            },
+            "recovery": {
+                "title": "Recovery codes",
+                "action": "Regenerate",
+                "description": "Single-use codes to log in, or reset your password, if you no longer have your authenticator app (lost or new phone). Keep them somewhere safe."
+            },
+            "email": {
+                "title": "Email address",
+                "page-title": "Change your email address",
+                "page-description": "Confirm it's you, then enter the new address: it will receive a code to confirm it.",
+                "steps": {
+                    "address": "New address",
+                    "confirm": "Confirmation"
+                },
+                "current": "Current address: {{email}}",
+                "code-sent": "Enter the code sent to {{email}}.",
+                "send-code": "Send a code",
+                "submit": "Change the email",
+                "messages": {
+                    "changed": "Your email address has been changed."
+                },
+                "change-address": "Use another address",
+                "have-code": "I already have the code sent to {{email}}"
+            }
+        },
+        "two-factor": {
+            "title": "Two-factor authentication",
+            "description": "Protect your account with a code from an authenticator app (Google Authenticator, Microsoft Authenticator, Aegis, 1Password...) in addition to your password.",
+            "enabled": "Enabled",
+            "disabled": "Disabled",
+            "enable": "Enable",
+            "disable": "Disable",
+            "enabled-since": "Enabled since",
+            "setup": {
+                "qr-alt": "Two-factor authentication QR code",
+                "step-install": "Install an authenticator app on your phone.",
+                "step-scan": "Scan this QR code with the app.",
+                "step-code": "Enter the 6-digit code displayed by the app.",
+                "manual": "Cannot scan? Enter this key manually:",
+                "copy-secret": "Copy the key",
+                "confirm": "Enable",
+                "page-title": "Enable two-factor authentication",
+                "steps": {
+                    "link": "Link your app",
+                    "recovery": "Recovery codes"
+                }
+            },
+            "recovery": {
+                "save-warning": "Save these recovery codes in a safe place. Each one lets you log in once if you lose access to your authenticator app. They will not be shown again.",
+                "copy": "Copy",
+                "download": "Download",
+                "saved": "I have saved them",
+                "remaining": "{{count}} recovery code(s) left",
+                "low": "Few recovery codes left: generate new ones.",
+                "regenerate": "Regenerate recovery codes"
+            },
+            "prompt": {
+                "disable": "Enter a code from your authenticator app, or a recovery code, to disable two-factor authentication.",
+                "regenerate": "Enter a code from your authenticator app. Your current recovery codes will stop working."
+            },
+            "messages": {
+                "enabled": "Two-factor authentication enabled.",
+                "disabled": "Two-factor authentication disabled.",
+                "copied": "Copied to clipboard."
+            },
+            "disable-title": "Disable two-factor authentication"
+        },
+        "data": {
+            "sections": {
+                "brokers": "Brokers",
+                "accounts": "Accounts",
+                "assets": "Assets",
+                "transactions": "Transactions"
+            },
+            "export": {
+                "title": "Export my data",
+                "description": "Pick what to back up and the levels: a JSON file Fihub can import again.",
+                "accounts": "Accounts",
+                "all-accounts": "All accounts"
+            },
+            "import": {
+                "title": "Import data",
+                "description": "Import a JSON file exported from Fihub. Existing brokers, accounts and assets are reused; duplicate transactions are skipped.",
+                "dropzone": "Drop the exported JSON file here or click to choose it",
+                "file": "JSON file",
+                "button": "Import",
+                "invalid-file": "The file is not valid JSON.",
+                "result": "Import result",
+                "brokers": "Brokers added: {{added}}",
+                "accounts": "Accounts: {{created}} created, {{existing}} existing",
+                "assets": "Assets: {{created}} created, {{existing}} existing",
+                "transactions": "Transactions: {{created}} created, {{skipped}} skipped",
+                "errors": "{{count}} error(s)",
+                "change": "Click or drop another file to replace it",
+                "preview": "This file holds",
+                "exported-at": "Exported on {{date}}",
+                "added": "{{count}} added",
+                "reused": "{{count}} reused",
+                "skipped": "{{count}} skipped"
+            },
+            "intro": "Download your brokers, accounts, assets and transactions, or restore them from a Fihub JSON file.",
+            "images-note": "Logos and images are not exported: they stay on the server and are matched on import."
+        }
+    },
+    "notifications": {
+        "title": "Notifications",
+        "subtitle": "Stay informed about your account.",
+        "empty": {
+            "title": "No notifications",
+            "body": "New events on your account will appear here."
+        },
+        "unread-only": "Unread only",
+        "mark-all": "Mark all as read",
+        "mark-read": "Mark as read",
+        "delete": "Delete",
+        "types": {
+            "login-new-device": {
+                "title": "New sign-in",
+                "body": "Sign-in from a new device ({{user_agent}}, IP {{ip_address}}). If this was not you, change your password."
+            },
+            "password-changed": {
+                "title": "Password changed",
+                "body": "Your password was changed. If this was not you, contact support immediately."
+            },
+            "broker-linked": {
+                "title": "Broker linked",
+                "body": "The broker {{broker_name}} was added to your account."
+            },
+            "mcp-token-created": {
+                "title": "MCP token created",
+                "body": "The token \"{{name}}\" was created. Revoke it if you did not do this."
+            },
+            "sync-completed": {
+                "title": "Synchronization completed",
+                "body": "{{imported}} new transaction(s) were imported into \"{{account_name}}\"."
+            },
+            "sync-failed": {
+                "title": "Synchronization failed",
+                "body": "The synchronization of \"{{account_name}}\" failed. Open the account sync settings for details."
+            },
+            "unknown": {
+                "title": "Notification",
+                "body": "New activity on your account."
+            },
+            "alert-strong-move-portfolio": {
+                "title": "Strong portfolio move",
+                "body": "Your portfolio moved by {{change_percent}} % on {{date}} (threshold {{threshold}} %)."
+            },
+            "alert-strong-move-asset": {
+                "title": "Strong move: {{symbol}}",
+                "body": "{{name}} ({{symbol}}) moved by {{change_percent}} % on {{date}} (threshold {{threshold}} %)."
+            },
+            "alert-sync-broken": {
+                "title": "Synchronization failing",
+                "body": "The synchronisation of {{account_name}} is failing ({{failures}} consecutive failures)."
+            },
+            "alert-missing-price": {
+                "title": "Missing price",
+                "body": "No recent price for {{name}} ({{symbol}}) since {{last_close}}."
+            },
+            "alert-consent-expiring": {
+                "title": "Bank consent expiring",
+                "body": "The bank consent of {{account_name}} expires on {{expires_at}}."
+            },
+            "analysis-signal-critical": {
+                "title": "Critical analysis signal",
+                "body": "A new critical signal was detected in your portfolio analysis."
+            },
+            "analysis-signal-critical-asset": {
+                "title": "Critical signal on {{symbol}}",
+                "body": "A new critical signal was detected for {{symbol}}. Open the analysis to see the figures."
+            },
+            "bank-consent-expiring": {
+                "title": "Bank consent expiring",
+                "body": "The consent of {{bankName}} expires in {{daysLeft}} day(s). Reconnect to keep synchronizing."
+            },
+            "bank-consent-expired": {
+                "title": "Bank consent expired",
+                "body": "The consent of {{bankName}} has expired. Reconnect the bank to resume synchronization."
+            },
+            "two-factor-enabled": {
+                "title": "Two-factor authentication enabled",
+                "body": "Two-factor authentication was enabled on your account. If this was not you, contact support immediately."
+            },
+            "two-factor-disabled": {
+                "title": "Two-factor authentication disabled",
+                "body": "Two-factor authentication was disabled on your account. If this was not you, change your password immediately."
+            },
+            "two-factor-recovery-used": {
+                "title": "Recovery code used",
+                "body": "A recovery code was used to log in to your account. Generate new codes if you are running low."
+            },
+            "email-changed": {
+                "title": "Email address changed",
+                "body": "The email address of your account was changed from {{old_email}} to {{new_email}}. If this was not you, change your password and contact support immediately."
+            },
+            "recap-daily": {
+                "title": "Daily portfolio recap",
+                "body": "Value {{value}} {{currency}}, {{change}} {{currency}} ({{change_percent}} %) from {{from}} to {{to}}, deposits excluded. Best: {{best}} · Worst: {{worst}}."
+            },
+            "recap-weekly": {
+                "title": "Weekly portfolio recap",
+                "body": "Value {{value}} {{currency}}, {{change}} {{currency}} ({{change_percent}} %) from {{from}} to {{to}}, deposits excluded. Best: {{best}} · Worst: {{worst}}."
+            },
+            "recap-monthly": {
+                "title": "Monthly portfolio recap",
+                "body": "Value {{value}} {{currency}}, {{change}} {{currency}} ({{change_percent}} %) from {{from}} to {{to}}, deposits excluded. Best: {{best}} · Worst: {{worst}}."
+            },
+            "recap-yearly": {
+                "title": "Yearly portfolio recap",
+                "body": "Value {{value}} {{currency}}, {{change}} {{currency}} ({{change_percent}} %) from {{from}} to {{to}}, deposits excluded. Best: {{best}} · Worst: {{worst}}."
+            }
+        },
+        "empty-unread": "No unread notifications.",
+        "view-details": "View details"
+    },
+    "privacy": {
+        "hideAll": "Hide all amounts",
+        "hideAllDesc": "Replaces amounts with asterisks throughout the application."
+    },
+    "cmd": {
+        "open": "Search…",
+        "placeholder": "Search a page or an action…",
+        "empty": "No results",
+        "navigate": "navigate",
+        "select": "select",
+        "recent": "Recent",
+        "group": {
+            "nav": "Navigation",
+            "settings": "Account & settings",
+            "actions": "Actions",
+            "admin": "Administration"
+        }
+    },
+    "accounts": {
+        "title": "Accounts",
+        "sub-title": "Your accounts at your brokers, banks, exchanges and wallets.",
+        "add-button": "Add an account",
+        "show-archived": "Show archived ({{count}})",
+        "archived": "Archived",
+        "empty": "You don't have any account yet. Create one to attach your transactions to it.",
+        "types": {
+            "bank": "Bank account",
+            "brokerage": "Brokerage",
+            "exchange": "Crypto exchange",
+            "wallet": "Crypto wallet",
+            "other": "Other",
+            "pea": "PEA",
+            "pea_pme": "PEA-PME",
+            "cto": "Securities account (CTO)",
+            "assurance_vie": "Life insurance",
+            "per": "Retirement plan (PER)",
+            "savings": "Savings account"
+        },
+        "select": {
+            "placeholder": "Select an account"
+        },
+        "table-column": {
+            "name": "Name",
+            "type": "Type",
+            "currency": "Currency",
+            "transactions": "Transactions",
+            "sync": "Sync",
+            "value": "Value",
+            "pnl": "Unrealized P&L"
+        },
+        "actions": {
+            "import": "Import a file",
+            "archive": "Archive",
+            "unarchive": "Unarchive",
+            "transactions": "Transactions"
+        },
+        "form": {
+            "title-create": "New account",
+            "title-update": "Edit account",
+            "label": {
+                "broker": "Provider",
+                "name": "Account name",
+                "type": "Account type",
+                "currency": "Reference currency",
+                "external-ref": "Reference (optional)",
+                "archived": "Archived account (hidden by default)",
+                "opened-at": "Opening date (optional)",
+                "track-cash": "Track cash"
+            },
+            "hint": {
+                "external-ref": "E.g. masked IBAN, account number, public wallet address.",
+                "opened-at": "Used for the tax milestones (5 years for a PEA, 8 years for a life insurance).",
+                "track-cash": "On: deposits and withdrawals are the money flows (cash balance tracked). Off: every buy and sell is treated as a deposit or withdrawal."
+            },
+            "error": {
+                "broker-required": "Please select a provider.",
+                "name-used": "You already have an account with this name.",
+                "name-invalid": "The name is invalid (1 to 100 characters).",
+                "external-ref-invalid": "The reference is invalid (200 characters max).",
+                "opened-at-invalid": "The opening date is invalid."
+            }
+        },
+        "messages": {
+            "create-success": "The account {{name}} has been created.",
+            "update-success": "The account {{name}} has been saved.",
+            "archive-success": "The account {{name}} has been archived.",
+            "unarchive-success": "The account {{name}} has been unarchived.",
+            "delete-success": "The account {{name}} has been deleted.",
+            "delete-confirmation": "Delete the account {{name}}? This action cannot be undone.",
+            "cascade-header": "This account has transactions",
+            "cascade-confirmation": "The account {{name}} has {{count}} transaction(s). Deleting it will also PERMANENTLY delete all of its transactions. You can archive it instead. Continue?",
+            "cascade-button": "Delete everything"
+        },
+        "credentials": {
+            "title": "API keys",
+            "description": "Used for automatic sync. They are encrypted and never displayed again.",
+            "read-only-warning": "Only use READ-ONLY keys: never enable withdrawal or trading permissions.",
+            "configured": "Configured {{hint}}",
+            "configured-short": "API keys configured",
+            "not-configured": "No key configured.",
+            "label": {
+                "api-key": "API key",
+                "api-secret": "API secret",
+                "passphrase": "Passphrase (optional)"
+            },
+            "hint": {
+                "passphrase": "Only if your platform requires one."
+            },
+            "save": "Save the keys",
+            "replace": "Replace the keys",
+            "delete": "Delete the keys",
+            "messages": {
+                "save-success": "The API keys have been saved.",
+                "save-invalid": "The API keys are invalid.",
+                "delete-success": "The API keys have been deleted.",
+                "delete-confirmation": "Delete the API keys of this account?"
+            }
+        },
+        "sync": {
+            "title": "Sync – {{name}}",
+            "settings": "Sync settings",
+            "run": "Sync now",
+            "not-configured": "Not configured",
+            "never": "Never synced",
+            "no-provider": "No sync source is available for this account type.",
+            "provider-unavailable": "Unavailable for now (not configured on the server or not supported yet).",
+            "add-address": "Add",
+            "test": "Test connection",
+            "test-success": "Connection successful",
+            "disable": "Disable sync",
+            "last-success": "Last successful sync: {{date}}",
+            "tabs": {
+                "settings": "Settings",
+                "history": "History",
+                "balances": "Balances"
+            },
+            "label": {
+                "provider": "Source",
+                "provider-placeholder": "Choose a source",
+                "addresses": "Public addresses",
+                "auto-sync": "Automatic sync (every few hours)"
+            },
+            "hint": {
+                "addresses": "Public addresses only: never enter a private key or recovery phrase."
+            },
+            "placeholder": {
+                "bitcoin": "bc1…, 1… or 3…",
+                "ethereum": "0x…"
+            },
+            "credentials": {
+                "read-only": "This source uses the account's API keys. The key must be READ-ONLY: a key allowing trading or withdrawals will be rejected.",
+                "configured": "API keys are configured for this account.",
+                "missing": "No API keys configured: add them in the account's \"API keys\" section.",
+                "edit": "Manage API keys"
+            },
+            "providers": {
+                "binance": "Binance",
+                "bitcoin": "Bitcoin",
+                "ethereum": "Ethereum",
+                "enablebanking": "Enable Banking"
+            },
+            "status": {
+                "queued": "Queued",
+                "running": "Running",
+                "success": "Succeeded",
+                "error": "Failed",
+                "never": "Never synced"
+            },
+            "trigger": {
+                "manual": "Manual",
+                "schedule": "Automatic",
+                "initial": "Initial (connection)"
+            },
+            "runs": {
+                "date": "Date",
+                "trigger": "Trigger",
+                "status": "Status",
+                "imported": "Imported",
+                "duplicates": "Duplicates",
+                "empty": "No sync yet."
+            },
+            "balances": {
+                "asset": "Asset",
+                "quantity": "Quantity",
+                "as-of": "As of",
+                "empty": "No known balance. Run a sync."
+            },
+            "errors": {
+                "provider-invalid": "This source is not compatible with this account type.",
+                "provider-unavailable": "This source is unavailable for now.",
+                "address-invalid": "One or more addresses are invalid.",
+                "credentials-required": "API keys are required for this source.",
+                "credentials-invalid": "The API keys are invalid or have been revoked.",
+                "key-not-read-only": "The API key has trading or withdrawal rights: use a read-only key.",
+                "permission-denied": "The API key lacks the required read permissions.",
+                "sync-already-running": "A sync is already running.",
+                "sync-not-configured": "Sync is not configured for this account.",
+                "network": "The source is unreachable. It will be retried automatically.",
+                "rate-limited": "Too many requests to the source. It will be retried automatically.",
+                "provider-error": "The source returned an error. It will be retried automatically.",
+                "unknown": "The sync failed."
+            },
+            "messages": {
+                "save-success": "Sync settings saved.",
+                "disable-success": "Sync disabled. Transactions are kept.",
+                "disable-confirmation": "Disable sync for this account? Already imported transactions are kept.",
+                "run-started": "Sync of {{name}} started.",
+                "run-success": "Sync of {{name}} finished: {{imported}} transaction(s) imported.",
+                "run-error": "Sync of {{name}} failed: {{error}}"
+            }
+        },
+        "type-groups": {
+            "envelopes": "Investment wrappers",
+            "savings": "Savings",
+            "crypto": "Crypto",
+            "bank": "Bank",
+            "other": "Other"
+        },
+        "summary": {
+            "value": "Total value",
+            "count": "{{count}} account(s)",
+            "visible": "Visible accounts",
+            "sync": "Synchronized",
+            "sync-errors": "{{count}} in error",
+            "sync-history": "Sync history"
+        },
+        "search": "Search an account or a broker",
+        "no-broker": "No broker",
+        "charts": {
+            "by-account": "Breakdown by account",
+            "by-type": "Breakdown by account type"
+        },
+        "bank-sync": {
+            "menu": "Bank connection",
+            "description": "This account is synchronized through its bank connection (Enable Banking): transactions and balance are imported automatically. API-key sync settings do not apply.",
+            "bank": "Bank",
+            "status": "Status",
+            "consent": "Consent valid until",
+            "last-sync": "Last synchronization",
+            "renew-hint": "The bank consent must be renewed: open the bank connections to renew it.",
+            "manage": "Manage connection",
+            "not-found": "The bank connection of this account cannot be found (deleted?). Reconnect the bank from the bank connections.",
+            "history": "Synchronization history"
+        },
+        "add-manual": "Create manually"
+    },
+    "imports": {
+        "title": "Imports",
+        "new-button": "Import a file",
+        "status": {
+            "new": "New",
+            "duplicate": "Duplicate",
+            "error": "Error"
+        },
+        "summary": {
+            "total": "Rows",
+            "new": "New",
+            "duplicate": "Duplicates",
+            "error": "Errors",
+            "assets-to-create": "Assets to create"
+        },
+        "table-column": {
+            "include": "Import",
+            "include-line": "Import line {{line}}",
+            "line": "Line",
+            "status": "Status",
+            "errors": "Errors"
+        },
+        "row-errors": {
+            "date-invalid": "Invalid date",
+            "quantity-invalid": "Invalid quantity",
+            "quantity-missing": "Missing quantity",
+            "price-invalid": "Invalid price",
+            "fee-invalid": "Invalid fee",
+            "type-unknown": "Unknown type",
+            "type-missing": "Missing type",
+            "asset-missing": "Missing asset",
+            "asset-invalid": "Invalid asset",
+            "isin-invalid": "Invalid ISIN",
+            "currency-invalid": "Invalid currency",
+            "currency-missing": "Missing currency",
+            "duplicate-in-file": "Duplicate in the file",
+            "row-invalid": "Invalid row"
+        },
+        "errors": {
+            "file-required": "Please choose a file.",
+            "file-format": "Unsupported format: CSV or XLSX only.",
+            "file-empty": "The file is empty.",
+            "file-too-large": "The file exceeds the maximum size ({{size}} MiB).",
+            "file-invalid": "The file could not be read.",
+            "file-format-invalid": "Unsupported format: CSV or XLSX only.",
+            "too-many-rows": "The file exceeds 50,000 rows.",
+            "encoding-invalid": "Unsupported file encoding.",
+            "preset-not-detected": "The file format was not recognized: please map the columns manually.",
+            "preset-invalid": "Unknown import format.",
+            "mapping-invalid": "The column mapping is invalid.",
+            "mapping-required": "The column mapping is required.",
+            "account-required": "Please select an account.",
+            "account-invalid": "The account is invalid.",
+            "import-already-committed": "This import has already been committed.",
+            "preview-expired": "The preview expired (30 min): please upload the file again.",
+            "file-too-many-rows": "The file exceeds 50,000 rows.",
+            "format-invalid": "This file format is not accepted by the selected preset (e.g. Ledger Live: CSV only).",
+            "skip-lines-invalid": "The excluded lines are invalid.",
+            "operation-not-confirmed": "The operation was not confirmed.",
+            "credentials-invalid": "The API keys are invalid.",
+            "broker-invalid": "The provider is invalid.",
+            "account-name-invalid": "The account name is invalid.",
+            "account-type-invalid": "The account type is invalid.",
+            "external-ref-invalid": "The reference is invalid (200 characters max).",
+            "import-not-found": "The preview expired (30 min): please upload the file again."
+        },
+        "wizard": {
+            "title": "Import a file",
+            "sub-title": "Import your transactions from a CSV or XLSX export of your broker.",
+            "steps": {
+                "upload": "File",
+                "mapping": "Columns",
+                "preview": "Preview",
+                "result": "Result"
+            },
+            "label": {
+                "account": "Target account",
+                "preset": "Format",
+                "file": "File"
+            },
+            "hint": {
+                "no-account": "You must create an account first:",
+                "preset": "Automatic detection recognizes known exports; \"Generic\" lets you map the columns.",
+                "file": "CSV or XLSX, {{size}} MiB maximum."
+            },
+            "preset-auto": "Automatic detection",
+            "preset-not-validated": "not validated",
+            "dropzone": "Drag and drop your file here or click to choose it",
+            "next": "Next",
+            "detected": "Detected format: {{preset}}",
+            "filter-status": "Filter by status",
+            "include-all": "Include all",
+            "exclude-all": "Exclude all",
+            "to-import": "{{count}} transaction(s) will be imported ({{skipped}} manually excluded).",
+            "commit": "Import {{count}} transaction(s)",
+            "mapping": {
+                "description": "Select the file column matching each piece of information. Fields marked * are required.",
+                "column-placeholder": "File column",
+                "fields": {
+                    "date": "Date",
+                    "type": "Operation type",
+                    "asset_symbol": "Asset symbol",
+                    "asset_isin": "ISIN",
+                    "quantity": "Quantity",
+                    "price": "Total amount",
+                    "price_unit": "Unit price",
+                    "currency": "Currency",
+                    "fee": "Fee",
+                    "fee_currency": "Fee currency",
+                    "external_id": "Unique identifier",
+                    "notes": "Notes"
+                },
+                "date-format": "Date format",
+                "date-format-hint": "\"auto\" or a Go layout (e.g. 02/01/2006 for DD/MM/YYYY).",
+                "decimal-separator": "Decimal separator",
+                "default-type": "Default type",
+                "default-currency": "Default currency",
+                "type-values": "Type mapping",
+                "type-values-hint": "Map the values of the file \"type\" column to transaction types.",
+                "type-value": "Value in the file",
+                "add-type-value": "Add a mapping",
+                "missing": "Fill in the required columns (date, symbol, quantity)."
+            },
+            "template": {
+                "label": "Download the template:"
+            }
+        },
+        "result": {
+            "imported": "Imported",
+            "skipped": "Excluded",
+            "duplicates": "Duplicates",
+            "errors": "Errors",
+            "assets-created": "Assets created",
+            "see-transactions": "See the transactions"
+        },
+        "messages": {
+            "commit-success": "{{count}} transaction(s) imported."
+        },
+        "history": {
+            "title": "Import history",
+            "sub-title": "Your file imports; cancelling an import deletes the transactions it created.",
+            "empty": "No import yet.",
+            "cancel": "Cancel the import",
+            "cancel-header": "Cancel the import",
+            "cancel-confirmation": "The {{count}} transaction(s) imported from {{filename}} will be permanently deleted. Continue?",
+            "cancel-success": "The import {{filename}} has been cancelled.",
+            "column": {
+                "date": "Date",
+                "account": "Account",
+                "file": "File",
+                "preset": "Format"
+            },
+            "cancel-success-count": "The import {{filename}} has been cancelled: {{count}} transaction(s) deleted."
+        }
+    },
+    "tax": {
+        "title": "Tax",
+        "subtitle": "Yearly summaries to help you fill your tax return.",
+        "year": "Tax year",
+        "disclaimer": "Calculation aid only, not tax advice. Check the figures and the rules in force before declaring.",
+        "error": "Could not load the tax summary.",
+        "warnings": "Data quality warnings",
+        "date": "Date",
+        "asset": "Asset",
+        "crypto": {
+            "title": "Crypto-assets (form 2086)",
+            "exempt": "Exempt: disposals ≤ {{threshold}}",
+            "proceeds": "Disposal proceeds",
+            "fees": "Fees",
+            "gain": "Gain / loss",
+            "exchanges": "Crypto-to-crypto exchanges (not taxable)",
+            "empty": "No taxable crypto disposal this year.",
+            "line-212": "Portfolio value (212)",
+            "line-213": "Proceeds (213)",
+            "line-214": "Fees (214)",
+            "line-220": "Net acquisition (220)"
+        },
+        "securities": {
+            "title": "Securities account (form 2074)",
+            "proceeds": "Proceeds",
+            "gains": "Gains",
+            "losses": "Losses",
+            "net": "Net gain",
+            "dividends": "Dividends",
+            "interest": "Interest",
+            "gain": "Gain / loss",
+            "empty": "No disposal on a securities account this year."
+        },
+        "wrappers": {
+            "title": "Wrappers (PEA, life insurance, PER)",
+            "empty": "No wrapper account. Set the type of your accounts:",
+            "opened": "Opened on {{date}}",
+            "no-opened-at": "Set the opening date of the account to follow its milestones.",
+            "milestone": "{{years}}-year milestone on {{date}}",
+            "milestone-reached": "{{years}}-year milestone reached",
+            "flows": "Deposits {{deposits}} · Withdrawals {{withdrawals}}",
+            "ceiling": "Ceiling {{ceiling}} · Remaining {{remaining}}"
+        }
+    },
+    "sync": {
+        "nav": "Sync history",
+        "title": "Sync history",
+        "sub-title": "Every synchronization of your accounts: status, duration, imported transactions.",
+        "manage-accounts": "Manage accounts",
+        "kpi": {
+            "runs": "Runs",
+            "filtered": "Matching the filters",
+            "all": "All accounts",
+            "success-rate": "Success rate",
+            "success-count": "{{count}} succeeded",
+            "errors": "Failures",
+            "errors-hint": "Open a run for the details",
+            "accounts": "Synced accounts",
+            "accounts-hint": "With a provider configured"
+        },
+        "filters": {
+            "search": "Search (user, account)",
+            "accounts": "Accounts",
+            "n-accounts": "{0} accounts",
+            "status": "Status",
+            "trigger": "Trigger",
+            "provider": "Provider",
+            "error": "Error",
+            "period": "Period",
+            "clear": "Clear",
+            "n-selected": "{{count}} selected"
+        },
+        "runs": {
+            "columns": {
+                "started": "Started",
+                "account": "Account",
+                "user": "User",
+                "status": "Status",
+                "trigger": "Trigger",
+                "imported": "Imported",
+                "duplicates": "Duplicates",
+                "duration": "Duration"
+            },
+            "attempt": "Attempt {{n}}",
+            "empty": "No synchronization yet.",
+            "empty-filtered": "No run matches these filters.",
+            "imported-count": "{{count}} transaction(s) imported"
+        },
+        "detail": {
+            "error": "This synchronization could not be loaded.",
+            "title": "Synchronization",
+            "view-transactions": "Created transactions",
+            "imported-hint": "New transactions",
+            "duplicates-hint": "Already known, skipped",
+            "queue": "Queue: {{duration}}",
+            "started": "Started",
+            "finished": "Finished at {{date}}",
+            "timeline": "Timeline",
+            "steps": {
+                "created": "Queued",
+                "started": "Started",
+                "finished": "Finished"
+            },
+            "transactions": "Created transactions",
+            "see-all": "See all",
+            "no-transactions": "This run created no transaction."
+        }
+    },
+    "scope": {
+        "error": "This page could not be loaded.",
+        "accounts-count": "{{count}} account(s)",
+        "positions-count": "{{count}} position(s)",
+        "since": "since {{date}}",
+        "see-transactions": "Transactions",
+        "no-summary": "No figures yet: add transactions to see the value and returns.",
+        "kpi": {
+            "net-invested": "Net invested {{amount}}",
+            "income": "Income",
+            "fees": "Fees {{amount}}",
+            "returns": "Return (TWR)"
+        },
+        "chart": {
+            "title-value": "Value over time",
+            "title-performance": "Performance",
+            "value": "Value",
+            "invested": "Net invested",
+            "metric": {
+                "label": "Metric",
+                "value": "Value",
+                "performance": "Performance %"
+            },
+            "type": {
+                "label": "Chart type",
+                "line": "Line",
+                "area": "Area",
+                "stacked": "Stacked"
+            },
+            "granularity": {
+                "label": "Granularity",
+                "auto": "Auto",
+                "day": "Daily",
+                "week": "Weekly",
+                "month": "Monthly"
+            },
+            "periods": {
+                "1D": "1D",
+                "7D": "7D",
+                "1M": "1M",
+                "3M": "3M",
+                "YTD": "YTD",
+                "1Y": "1Y",
+                "3Y": "3Y",
+                "ALL": "All",
+                "CUSTOM": "Custom"
+            },
+            "custom-placeholder": "Pick a range"
+        },
+        "tabs": {
+            "positions": "Positions",
+            "transactions": "Recent transactions",
+            "accounts": "Accounts",
+            "sync": "Synchronization"
+        },
+        "see-all-transactions": "See the {{count}} transactions",
+        "sync": {
+            "provider": "Provider",
+            "auto-on": "Automatic sync on",
+            "auto-off": "Manual sync only",
+            "last-run": "Last run",
+            "last-success": "Last success",
+            "open-history": "Full history"
+        }
+    },
+    "periods": {
+        "1D": "1D",
+        "7D": "7D",
+        "1M": "1M",
+        "3M": "3M",
+        "YTD": "YTD",
+        "1Y": "1Y",
+        "3Y": "3Y",
+        "ALL": "All",
+        "CUSTOM": "Custom",
+        "long": {
+            "1D": "1 day",
+            "7D": "7 days",
+            "1M": "1 month",
+            "3M": "3 months",
+            "YTD": "Year to date",
+            "1Y": "1 year",
+            "3Y": "3 years",
+            "ALL": "Since inception",
+            "CUSTOM": "Custom period"
+        }
+    },
+    "charts": {
+        "week-of": "Week of"
+    },
+    "help": {
+        "twr": "TWR (time-weighted return): the performance of your investments alone, without the effect of deposits and withdrawals. It compares with an index or a fund. E.g. +10 % means 100 invested at the start of the period are now worth 110.",
+        "xirr": "XIRR (annualized return): your personal yearly return, taking into account when and how much you put in and took out. It is the equivalent yearly interest rate of your real path.",
+        "title": "Help",
+        "toc": "Contents",
+        "previous": "Previous",
+        "next": "Next",
+        "loading": "Loading…",
+        "error": "Unable to load this help page.",
+        "chapters": {
+            "contents": "Contents",
+            "getting-started": "Getting started",
+            "navigation": "Finding your way around",
+            "dashboard": "Dashboard",
+            "accounts-and-brokers": "Accounts and brokers",
+            "transactions": "Transactions",
+            "imports": "File imports",
+            "sync": "Synchronization",
+            "assets": "Assets",
+            "analysis": "Portfolio analysis",
+            "taxes": "Tax",
+            "profile-settings-notifications": "Profile, settings and notifications",
+            "faq-troubleshooting": "FAQ and troubleshooting",
+            "bank-connections": "Bank connections (Enable Banking)"
+        }
+    },
+    "analysis": {
+        "nav": "Analysis",
+        "title": "Portfolio analysis",
+        "subtitle": "Performance, risk and allocation indicators, with the figures that explain them.",
+        "disclaimer": "These are indicators computed from your data, not investment advice. Do your own research before making any decision.",
+        "error": "Unable to load the analysis.",
+        "scope": {
+            "label": "Analysed accounts",
+            "all": "All accounts"
+        },
+        "tabs": {
+            "overview": "Overview",
+            "positions": "Positions",
+            "risk": "Risk / return",
+            "signals": "Signals",
+            "rebalance": "Rebalancing",
+            "settings": "Settings"
+        },
+        "periods": {
+            "1M": "1M",
+            "3M": "3M",
+            "6M": "6M",
+            "YTD": "YTD",
+            "1Y": "1Y",
+            "ALL": "All"
+        },
+        "dimensions": {
+            "asset_type": "Asset class",
+            "country": "Country",
+            "currency": "Currency",
+            "account_type": "Account type",
+            "asset": "Asset"
+        },
+        "kpi": {
+            "market-value": "Market value",
+            "twr": "Performance (TWR)",
+            "xirr": "Annualised return (XIRR)",
+            "volatility": "Volatility",
+            "max-drawdown": "Max drawdown",
+            "sharpe": "Sharpe ratio",
+            "cash": "Cash",
+            "idle-cash": "Idle cash"
+        },
+        "concentration": {
+            "title": "Concentration",
+            "top1": "Top position",
+            "top5": "Top 5 positions",
+            "hhi": "HHI index",
+            "effective": "Effective positions",
+            "hint": "The higher the HHI (and the lower the effective positions), the more concentrated the portfolio."
+        },
+        "allocation": {
+            "title": "Actual vs target allocation",
+            "empty": "No allocation data.",
+            "legend": "Bar: actual weight; line: target.",
+            "edit-targets": "Edit targets"
+        },
+        "duplicates": {
+            "title": "Potential duplicates",
+            "empty": "No duplicate detected.",
+            "pair": "Pair",
+            "correlation": "Correlation",
+            "hint": "Positions that move almost identically: holding both adds little diversification.",
+            "explain": "These 2 lines move together at {{correlation}}: little diversification benefit.",
+            "line_a": "Asset 1",
+            "line_b": "Asset 2",
+            "combined_weight": "Combined weight",
+            "read_me": "A correlation close to 100 % means both lines almost always rise and fall together. Holding both is like betting twice on the same thing: you may consider merging them (fees, wrapper) or replacing one with a different exposure.",
+            "current_weight": "Current weight: {{weight}}"
+        },
+        "buckets": {
+            "reinforce": "Reinforce?",
+            "hold": "Hold",
+            "watch": "Watch",
+            "review": "Review",
+            "none": "n/a"
+        },
+        "positions": {
+            "title": "Positions",
+            "empty": "No position to analyse.",
+            "asset": "Asset",
+            "score": "Score",
+            "bucket": "Indicator",
+            "weight": "Weight",
+            "value": "Value",
+            "twr": "TWR",
+            "excess": "Excess vs index",
+            "vs": "vs {{benchmark}}",
+            "volatility": "Volatility",
+            "max-drawdown": "Max drawdown",
+            "sharpe": "Sharpe",
+            "beta": "Beta",
+            "trend": "Trend"
+        },
+        "risk": {
+            "title": "Risk / return",
+            "hint": "Horizontal axis: volatility; vertical axis: performance (TWR); bubble size: weight in the portfolio."
+        },
+        "severity": {
+            "critical": "Critical",
+            "warning": "Warning",
+            "positive": "Positive",
+            "info": "Info"
+        },
+        "signals": {
+            "title": "Signals",
+            "filter": "Filter by severity",
+            "empty": "No signal for now.",
+            "simulate-sale": "Simulate the sale",
+            "underperformance": {
+                "title": "{{symbol}} underperforms its index",
+                "description": "Gap of {{excess_12m}} over 12 months and {{excess_6m}} over 6 months vs {{benchmark}}."
+            },
+            "overweight": {
+                "title": "{{symbol}} is overweight",
+                "description": "The position is {{weight}} of the portfolio (threshold: {{threshold}})."
+            },
+            "deep_drawdown": {
+                "title": "{{symbol}} in deep drawdown",
+                "description": "Down {{drawdown}} from its high (threshold: {{threshold}})."
+            },
+            "duplicate": {
+                "title": "{{symbol_a}} and {{symbol_b}} overlap",
+                "description": "Correlation of {{correlation}}: these positions move almost identically."
+            },
+            "outperformance": {
+                "title": "{{symbol}} outperforms its index",
+                "description": "Gap of {{excess_12m}} over 12 months vs {{benchmark}}."
+            },
+            "trim_candidate": {
+                "title": "{{symbol}}: profit taking could be considered",
+                "description": "Unrealised gain of {{gain}} for a weight of {{weight}}."
+            },
+            "idle_cash": {
+                "title": "Idle cash",
+                "description": "{{ratio}} of the portfolio is uninvested cash."
+            },
+            "target_drift": {
+                "title": "Drift from target allocation: {{key}}",
+                "description": "Actual weight {{actual}} for a target of {{target}} (drift {{drift}})."
+            },
+            "stale_price": {
+                "title": "{{symbol}} price is stale",
+                "description": "Last known price {{days}} days ago: indicators may be off."
+            }
+        },
+        "simulate": {
+            "title": "Simulate the sale of {{symbol}}",
+            "account": "Account",
+            "account-placeholder": "Choose an account",
+            "quantity": "Quantity",
+            "quantity-all": "Whole position",
+            "run": "Simulate",
+            "error": "The simulation failed.",
+            "proceeds": "Proceeds",
+            "fees": "Estimated fees",
+            "cost-basis": "Cost basis",
+            "realized-pnl": "Realised gain/loss",
+            "tax": "Tax",
+            "taxable-gain": "Taxable gain",
+            "income-tax": "Income tax",
+            "social-charges": "Social charges",
+            "tax-total": "Total tax",
+            "net-proceeds": "Net after tax",
+            "new-weight": "New weight",
+            "disclaimer": "Indicative estimate, regardless of your personal tax situation."
+        },
+        "tax": {
+            "regime": {
+                "pfu": "Flat tax (PFU)",
+                "pea": "PEA (< 5 years)",
+                "pea_closed_5y": "PEA (≥ 5 years)",
+                "assurance_vie": "Life insurance (< 8 years)",
+                "assurance_vie_8y": "Life insurance (≥ 8 years)",
+                "per": "PER",
+                "none": "Not taxable"
+            },
+            "pea_under_5y": "Withdrawal from a PEA under 5 years: the plan is closed and the gain is subject to the flat tax.",
+            "pea_over_5y": "PEA over 5 years: gain exempt from income tax, only social charges apply.",
+            "pfu": "Securities account: gain subject to the 30% flat tax (12.8% income tax + 17.2% social charges).",
+            "loss_offset": "A loss can be offset against gains of the year and of the following 10 years.",
+            "av_under_8y": "Life insurance under 8 years: gains on withdrawals subject to the flat tax.",
+            "av_over_8y": "Life insurance over 8 years: annual allowance of €4,600 (€9,200 for a couple) on gains.",
+            "per_locked": "PER: savings locked until retirement except for early release cases.",
+            "crypto": "Digital assets: gain taxed at the flat tax when converted into legal tender.",
+            "estimate": "Estimate based on the lots held and current tax rates.",
+            "opened_at_unknown": "The opening date of the wrapper is unknown: the tax is estimated with the least favourable rule."
+        },
+        "rebalance": {
+            "extra-cash": "Extra contribution",
+            "allow-sales": "Allow sales",
+            "run": "Compute",
+            "hint": "Cash and the contribution are used first; sales favour the least taxed wrapper and lots at a loss.",
+            "error": "The rebalancing computation failed.",
+            "moves": "Proposed moves",
+            "no-moves": "No move needed.",
+            "total-tax": "Estimated tax",
+            "total-fees": "Estimated fees",
+            "action": "Operation",
+            "actions": {
+                "buy": "Buy",
+                "sell": "Sell"
+            },
+            "quantity": "Quantity",
+            "amount": "Amount",
+            "tax": "Estimated tax",
+            "reason": "Reason",
+            "drift": "Drift from target before / after",
+            "dimension": "Allocation",
+            "before": "Before",
+            "after": "After",
+            "drift-before": "Drift before",
+            "drift-after": "Drift after",
+            "underweight": "Underweight vs target",
+            "overweight": "Overweight vs target",
+            "use_cash": "Investing available cash",
+            "tax_harvest": "Selling a lot at a loss (tax optimisation)",
+            "cheapest_wrapper": "Selling in the least taxed wrapper",
+            "eligibility": "Asset not eligible for this wrapper"
+        },
+        "settings": {
+            "title": "Signal thresholds",
+            "underperf_threshold": "Underperformance vs index",
+            "overweight_threshold": "Maximum position weight",
+            "drawdown_threshold": "Drawdown from high",
+            "outperf_threshold": "Outperformance vs index",
+            "idle_cash_threshold": "Idle cash",
+            "duplicate_correlation": "Duplicate correlation",
+            "notify_critical": "Notify me of critical signals",
+            "saved": "Settings saved.",
+            "save-error": "Unable to save the settings."
+        },
+        "targets": {
+            "title": "Target allocation",
+            "add": "Add a target",
+            "empty": "No target defined.",
+            "dimension": "Dimension",
+            "key": "Value",
+            "target": "Target",
+            "key-placeholder": {
+                "asset_type": "e.g. stock",
+                "country": "e.g. FR",
+                "currency": "e.g. EUR",
+                "asset": "Asset"
+            },
+            "sum-error": "The targets of a dimension cannot sum above 100%.",
+            "saved": "Target allocation saved.",
+            "save-error": "Unable to save the target allocation."
+        },
+        "benchmarks": {
+            "title": "Benchmark per asset",
+            "current": "Current index",
+            "override": "Replace with",
+            "default": "Default",
+            "saved": "Benchmark updated.",
+            "save-error": "Unable to update the benchmark."
+        },
+        "errors": {
+            "position-not-found": "No position for this asset in the selected account.",
+            "account-invalid": "Invalid account.",
+            "asset-invalid": "Invalid asset.",
+            "invalid-quantity": "Invalid quantity: it must be positive and at most the quantity held.",
+            "price-unavailable": "No recent price for this asset: the simulation is not possible.",
+            "targets-invalid": "Invalid targets: each must be between 0 and 100 % and their sum per dimension at most 100 %.",
+            "body-invalid": "Invalid request."
+        },
+        "score": {
+            "label": "Score",
+            "dialog-title": "Score of {{symbol}}",
+            "open": "Explain the score of {{symbol}}",
+            "click-hint": "Click for the details.",
+            "not-computable": "Score not computable: not enough price history yet.",
+            "raw-value": "value:",
+            "no-breakdown": "The details of the score are not available yet.",
+            "reasons": "Linked signals",
+            "how": {
+                "title": "How the score works",
+                "description": "The score (0-100) is the sum of 5 criteria: performance vs the benchmark (35 points), risk-adjusted return (20), trend (15), drawdown (15) and concentration (15).",
+                "buckets": "Reinforce? from {{reinforce}} (never when overweight), Hold from {{hold}}, Watch from {{watch}}, Review below."
+            },
+            "unknown": {
+                "title": "Other factor",
+                "description": "Additional factor computed by the analysis."
+            },
+            "relative_performance": {
+                "title": "Performance vs benchmark",
+                "description": "Excess return over the benchmark: −25 % gives 0 points, +25 % gives 35. Without a benchmark, the TWR from −30 % to +30 %."
+            },
+            "risk_adjusted": {
+                "title": "Risk-adjusted return",
+                "description": "Sharpe ratio (return per unit of volatility): −1 gives 0 points, 1 gives 20; not computable gives a neutral 10."
+            },
+            "concentration": {
+                "title": "Concentration",
+                "description": "Weight of the position: 15 points up to half the overweight threshold, 0 at twice the threshold."
+            },
+            "trend": {
+                "title": "Trend",
+                "description": "Return over the last quarter of the period (at most 91 days): −10 % gives 0 points, +10 % gives 15."
+            },
+            "drawdown": {
+                "title": "Drawdown",
+                "description": "Distance from the highest price: 15 points at the high, 0 at the drawdown threshold of your settings."
+            },
+            "neutral": "not computable: neutral points"
+        },
+        "rules": {
+            "underperformance": "Underperformance vs the index",
+            "overweight": "Overweight position",
+            "deep_drawdown": "Deep drawdown",
+            "duplicate": "Duplicate of another position",
+            "outperformance": "Outperformance vs the index",
+            "trim_candidate": "Profit taking could be considered",
+            "idle_cash": "Idle cash",
+            "target_drift": "Drift from the target allocation",
+            "stale_price": "Stale price"
+        },
+        "hints": {
+            "kpi": {
+                "market-value": "Current value of the analysed positions, in your base currency.",
+                "twr": "Time-weighted return: the performance of your investments, regardless of when you deposited or withdrew money.",
+                "xirr": "Annualised return that accounts for the timing and size of your deposits and withdrawals: your personal return.",
+                "volatility": "How much the value swings (annualised). Higher means a bumpier ride; 15 % is typical of a diversified equity portfolio.",
+                "max-drawdown": "The largest fall from a peak to a trough over the period. It shows the worst loss you would have lived through.",
+                "sharpe": "Return earned per unit of risk. Above 1 is good, below 0 means you were not paid for the risk taken.",
+                "cash": "Uninvested money held in the analysed accounts.",
+                "idle-cash": "Share of the portfolio held as cash. A high share weighs on long-term returns."
+            },
+            "concentration": {
+                "top1": "Weight of your largest position. Above 15-20 %, a single line can strongly move the whole portfolio.",
+                "top5": "Combined weight of your 5 largest positions. The higher, the more you depend on a few lines.",
+                "hhi": "Herfindahl index: sum of the squared weights, from close to 0 (very spread) to 1 (a single line). Below 0.10 is well diversified.",
+                "effective": "{{n}} effective positions: your portfolio behaves like {{rounded}} equally weighted lines. The higher, the better the diversification."
+            }
+        }
+    },
+    "bank": {
+        "title": "Bank connections",
+        "sub-title": "Import your bank accounts and transactions automatically with Enable Banking (PSD2), using your own application.",
+        "guide-link": "Read the step-by-step guide",
+        "settings-entry": "Connect your banks with your own Enable Banking application (BYOK).",
+        "manage": "Manage bank connections",
+        "copy": "Copy",
+        "copied": "Redirect URL copied.",
+        "steps": {
+            "1": "Create an account and an application on the Enable Banking Control Panel:",
+            "2": "Choose Sandbox (test banks) or Production, let Enable Banking generate the key pair and download the private key (.pem).",
+            "3": "Register this redirect URL in the application:",
+            "4": "Enter the application ID and upload the .pem file below."
+        },
+        "environment": {
+            "sandbox": "Sandbox",
+            "production": "Production"
+        },
+        "credentials": {
+            "title": "Enable Banking credentials",
+            "description": "Bring your own key: fihub uses your Enable Banking application to access your banks.",
+            "application-id": "Application ID",
+            "private-key": "Private key (.pem)",
+            "environment": "Environment",
+            "key-loaded": "Key loaded: {{name}}",
+            "key-security": "The file is read in your browser. The key is stored encrypted and never displayed again.",
+            "configured": "Configured: application {{application_id}} ({{environment}}), key {{hint}}.",
+            "saved": "Enable Banking credentials saved.",
+            "removed": "Enable Banking credentials removed.",
+            "remove": "Remove the credentials",
+            "key-dropzone": "Drop your private key here or click to choose it"
+        },
+        "connections": {
+            "title": "Connected banks",
+            "description": "Banks linked with Enable Banking, synchronized automatically.",
+            "add": "Add a bank",
+            "empty": "No bank connected yet.",
+            "accounts": "{{count}} account(s)",
+            "last-sync": "last sync",
+            "expires-in": "Expires in {{days}} d",
+            "expired": "Consent expired",
+            "no-expiry": "No expiry date",
+            "renew": "Renew",
+            "sync": "Sync",
+            "synced": "Synchronization done: {{imported}} imported, {{duplicates}} duplicate(s)."
+        },
+        "status": {
+            "pending": "Pending",
+            "active": "Active",
+            "expiring": "Expiring",
+            "expired": "Expired",
+            "revoked": "Revoked",
+            "error": "Error"
+        },
+        "wizard": {
+            "title": "Add a bank",
+            "country": "Country",
+            "bank": "Bank",
+            "search": "Search a bank…",
+            "beta": "Beta",
+            "empty": "No bank found.",
+            "redirect-notice": "You will be redirected to your bank to grant read-only access."
+        },
+        "delete": {
+            "title": "Delete the connection",
+            "message": "Delete the connection to {{name}}? Access is revoked; imported transactions are kept.",
+            "archive": "Archive the accounts of this connection",
+            "success": "Connection to {{name}} deleted."
+        },
+        "banner": {
+            "expiring-one": "The bank consent of {{name}} expires in {{days}} day(s).",
+            "expired-one": "The bank consent of {{name}} has expired: synchronization is stopped.",
+            "many": "{{count}} bank connections need to be renewed.",
+            "reconnect": "Reconnect",
+            "manage": "Manage"
+        },
+        "return": {
+            "connected": "Bank connected. Your accounts are being imported.",
+            "error": "Bank connection failed"
+        },
+        "errors": {
+            "bank-credentials-invalid": "Enable Banking rejected the application ID or the private key.",
+            "bank-credentials-missing": "Enter your Enable Banking credentials first.",
+            "bank-private-key-invalid": "The file is not a valid PEM private key.",
+            "bank-environment-invalid": "Invalid environment (sandbox or production).",
+            "bank-session-expired": "The bank consent has expired. Renew the connection.",
+            "bank-state-invalid": "The bank authorization expired or was already used. Please start again.",
+            "bank-country-invalid": "Unsupported country.",
+            "bank-aspsp-invalid": "Unknown bank.",
+            "provider-unavailable": "Enable Banking is temporarily unavailable. Try again later.",
+            "unknown": "An error occurred with the bank connection."
+        },
+        "connect-button": "Connect a bank"
+    },
+    "notification-settings": {
+        "title": "Notification settings",
+        "subtitle": "Choose where notifications go, which alerts are raised and which recaps you get.",
+        "types": {
+            "email": "Email",
+            "discord": "Discord",
+            "slack": "Slack",
+            "webhook": "Webhook"
+        },
+        "channels": {
+            "title": "Channels",
+            "empty": "No channel yet.",
+            "disabled": "Disabled",
+            "test": "Test",
+            "test-sent": "Test notification sent.",
+            "url-keep": "Leave empty to keep the current URL.",
+            "email-help": "Notifications are sent to your account email address.",
+            "webhook-help": "A JSON POST is sent with this shape:",
+            "description": "Where your notifications can be sent outside Fihub. Add a channel here first, then choose what it receives in the Delivery and Recaps tabs."
+        },
+        "rules": {
+            "title": "Delivery",
+            "all": "All notifications",
+            "no-channels": "Add a channel to configure delivery rules.",
+            "description": "Choose, for each channel, which notifications it receives and how often: as they happen (instant), or grouped in one summary per day or per week. Set a value for all notifications, then refine it per category or per event if you want: the most specific choice wins, and \"Inherit\" follows the line above.",
+            "all-help": "Default for every notification on this channel.",
+            "alert-off": "Turned off in the Alerts tab: never raised."
+        },
+        "values": {
+            "inherit": "Inherit",
+            "off": "Off",
+            "instant": "Instant",
+            "daily": "Daily",
+            "weekly": "Weekly"
+        },
+        "categories": {
+            "security": "Security",
+            "sync": "Synchronization",
+            "alerts": "Portfolio alerts",
+            "bank": "Bank connections",
+            "analysis": "Portfolio analysis",
+            "recaps": "Recaps"
+        },
+        "fields": {
+            "type": {
+                "title": "Where to send",
+                "description": "The service that receives the notifications. It cannot be changed once the channel is created."
+            },
+            "name": {
+                "title": "Channel name",
+                "description": "A name to recognise this channel in your settings, for example \"Personal Discord\"."
+            },
+            "url": {
+                "title": "Webhook address",
+                "discord": "In Discord: channel settings > Integrations > Webhooks > New webhook, then copy its URL.",
+                "slack": "In Slack: create an Incoming Webhook for your workspace and copy its URL.",
+                "webhook": "The https address that will receive a JSON POST for each notification.",
+                "email": ""
+            },
+            "username": {
+                "title": "Sender name",
+                "description": "The name shown as the author of the messages. Defaults to Fihub."
+            },
+            "icon": {
+                "title": "Sender image",
+                "description": "Address of the image shown next to the messages (https). Defaults to the Fihub icon."
+            },
+            "enabled": {
+                "title": "Active",
+                "description": "Turn off to pause this channel without deleting it or its rules."
+            }
+        },
+        "events": {
+            "login_new_device": {
+                "title": "Sign-in from a new device",
+                "description": "When someone signs in to your account from a device or browser not seen before."
+            },
+            "password_changed": {
+                "title": "Password changed",
+                "description": "When your account password is changed or reset."
+            },
+            "mcp_token_created": {
+                "title": "New MCP access token",
+                "description": "When an access token for AI assistants (MCP) is created on your account."
+            },
+            "two_factor_enabled": {
+                "title": "Two-factor authentication enabled",
+                "description": "When two-factor authentication is turned on for your account."
+            },
+            "two_factor_disabled": {
+                "title": "Two-factor authentication disabled",
+                "description": "When two-factor authentication is turned off for your account."
+            },
+            "two_factor_recovery_used": {
+                "title": "Recovery code used",
+                "description": "When a two-factor recovery code is used to sign in."
+            },
+            "email_changed": {
+                "title": "Email address changed",
+                "description": "When the email address of your account is changed."
+            },
+            "sync_completed": {
+                "title": "Synchronization completed",
+                "description": "When an account synchronization finishes and imports transactions."
+            },
+            "sync_failed": {
+                "title": "Synchronization failed",
+                "description": "When an account synchronization fails."
+            },
+            "broker_linked": {
+                "title": "Broker linked",
+                "description": "When a broker is linked to your account."
+            },
+            "alert_sync_broken": {
+                "title": "Broken synchronization",
+                "description": "When an account synchronization keeps failing over several attempts."
+            },
+            "alert_strong_move": {
+                "title": "Strong move",
+                "description": "When your portfolio or a position moves more than your threshold in a day."
+            },
+            "alert_missing_price": {
+                "title": "Missing price",
+                "description": "When an asset you hold has no recent price."
+            },
+            "alert_consent_expiring": {
+                "title": "Expiring account access",
+                "description": "When the access to a synchronized account is about to expire."
+            },
+            "bank_consent_expiring": {
+                "title": "Bank consent expiring",
+                "description": "When the consent given to your bank is about to expire (14, 7 and 1 day before)."
+            },
+            "bank_consent_expired": {
+                "title": "Bank consent expired",
+                "description": "When the consent given to your bank has expired and synchronization stops."
+            },
+            "analysis_signal_critical": {
+                "title": "Critical analysis signal",
+                "description": "When the portfolio analysis detects a new critical issue."
+            },
+            "portfolio_recap_daily": {
+                "title": "Daily recap",
+                "description": "Each morning: the value and performance of your portfolio the day before, with its best and worst position."
+            },
+            "portfolio_recap_weekly": {
+                "title": "Weekly recap",
+                "description": "Every Monday: how your portfolio did over the previous week."
+            },
+            "portfolio_recap_monthly": {
+                "title": "Monthly recap",
+                "description": "On the first of each month: how your portfolio did over the previous month."
+            },
+            "portfolio_recap_yearly": {
+                "title": "Yearly recap",
+                "description": "On January 1: how your portfolio did over the previous year."
+            }
+        },
+        "category-help": {
+            "security": "Sign-ins and changes to your account security.",
+            "sync": "Account and broker synchronizations.",
+            "alerts": "Market moves and data issues on your portfolio.",
+            "bank": "The consent that lets Fihub read your bank accounts.",
+            "analysis": "Issues found by the portfolio analysis.",
+            "recaps": "Periodic summaries of your portfolio."
+        },
+        "tabs": {
+            "channels": "Channels",
+            "alerts": "Alerts",
+            "delivery": "Delivery",
+            "recaps": "Recaps"
+        }
+    },
+    "export": {
+        "button-selected": "Export ({{count}})",
+        "brokers": {
+            "title": "Export brokers"
+        },
+        "accounts": {
+            "title": "Export accounts"
+        },
+        "assets": {
+            "title": "Export assets"
+        },
+        "what": "What to export",
+        "levels": "Levels",
+        "tree": {
+            "summary": "{{brokers}} brokers · {{accounts}} accounts · {{assets}} assets",
+            "select-all": "Select all",
+            "clear": "Clear",
+            "search": "Search",
+            "empty": "Nothing to export yet",
+            "archived": "Archived"
+        },
+        "positions": {
+            "presets": {
+                "full": {
+                    "hint": "Every column: quantity, PRU, price, cost, value, P&L, income, fees, weight"
+                },
+                "compact": {
+                    "hint": "Symbol, asset, quantity, PRU, value and P&L"
+                },
+                "tax": {
+                    "hint": "Cost basis, realized gains, income and fees"
+                }
+            },
+            "columns": {
+                "asset_symbol": "Symbol",
+                "asset_name": "Asset",
+                "asset_type": "Asset type",
+                "accounts": "Accounts",
+                "quantity": "Quantity",
+                "currency": "Currency",
+                "average_cost": "Average cost (PRU)",
+                "price": "Price",
+                "cost_basis": "Cost basis",
+                "market_value": "Market value",
+                "unrealized_pnl": "Unrealized P&L",
+                "unrealized_pnl_percent": "Unrealized P&L (%)",
+                "realized_pnl": "Realized P&L",
+                "income": "Income",
+                "fees": "Fees",
+                "weight": "Weight (%)",
+                "asset_id": "Asset ID"
+            }
+        },
+        "content": {
+            "period-hint": "The transactions of the selected accounts and assets; leave the dates empty for all of them.",
+            "transactions": {
+                "label": "Add the transactions",
+                "hint": "The operations of the selected accounts and assets, in the same file (XLSX: second sheet)"
+            },
+            "finer-filters": "For finer filters (type, amount, source…), filter the table of the",
+            "finer-filters-link": "Transactions page",
+            "csv-two-files": "A CSV holds a single table: the transactions come as a second file. XLSX and JSON hold both in one file.",
+            "columns": {
+                "positions": "Positions",
+                "transactions": "Transactions"
+            }
+        }
+    },
+    "legal": {
+        "updated": "Last updated: December 16, 2026",
+        "privacy": {
+            "title": "Privacy notice",
+            "intro": "Fihub is open-source software that anyone can host. This notice describes what <strong>this instance</strong> stores and shares. The Fihub project itself receives none of your data.",
+            "sections": [
+                {
+                    "title": "Who is responsible",
+                    "body": "<p>The person or organisation running this instance (its administrator) is the data controller under the GDPR. Contact them for any question or request about your data. If you host Fihub only for yourself or your household, the GDPR does not apply to that use.</p>"
+                },
+                {
+                    "title": "What is stored",
+                    "body": "<ul><li><strong>Account:</strong> email, first and last name, password hash, preferences, two-factor secrets and recovery codes.</li><li><strong>Financial data:</strong> the accounts, transactions, assets and imports you add or sync.</li><li><strong>Security:</strong> sessions (IP address, browser, approximate country from a local GeoIP database) and an audit log of sensitive actions, kept 365 days by default.</li><li><strong>Bank and broker credentials</strong>, when you connect them, stored encrypted.</li></ul>"
+                },
+                {
+                    "title": "Why",
+                    "body": "<p>Only to provide the service you use (contract) and to keep accounts secure (legitimate interest). There is no advertising, no analytics and no profiling.</p>"
+                },
+                {
+                    "title": "Who receives data",
+                    "body": "<p>Data stays on this server, except when a feature needs a third party:</p><ul><li>Market prices: Yahoo Finance and CoinGecko receive asset symbols only.</li><li>Bank sync (Enable Banking), if you connect a bank.</li><li>Email delivery (Brevo or SendGrid), if the administrator enables email.</li><li>Single sign-on, if you sign in through an identity provider.</li><li>Notification channels you set up yourself (Discord, Slack, webhooks).</li></ul>"
+                },
+                {
+                    "title": "Cookies",
+                    "body": "<p>Only a cookie strictly needed to keep you signed in, plus your theme and language saved in your browser. No consent banner is needed because nothing is used for tracking.</p>"
+                },
+                {
+                    "title": "Your rights",
+                    "body": "<p>You can access, correct, export and delete your data. You can export transactions and delete your account yourself from your profile. For anything else, contact the administrator. In France you can also complain to the CNIL (cnil.fr).</p>"
+                }
+            ]
+        },
+        "terms": {
+            "title": "Terms of use",
+            "intro": "These terms apply to your use of <strong>this instance</strong> of Fihub. Its administrator may add their own rules.",
+            "sections": [
+                {
+                    "title": "The software",
+                    "body": "<p>Fihub is free, open-source software under the <a href=\"https://github.com/Zapharaos/fihub-backend/blob/main/LICENSE\" target=\"_blank\" rel=\"noopener\">MIT licence</a>. It is provided as is, without warranty of any kind.</p>"
+                },
+                {
+                    "title": "Not financial advice",
+                    "body": "<p>Figures, analyses, signals, simulations and tax reports are computed from your data and may be incomplete or wrong. They are not investment, tax or legal advice. Check them before acting, in particular before filing a tax return.</p>"
+                },
+                {
+                    "title": "Your account",
+                    "body": "<p>Keep your credentials safe and enable two-factor login. You are responsible for the data you add and for using bank and broker connections in line with their own terms.</p>"
+                },
+                {
+                    "title": "Availability",
+                    "body": "<p>The administrator may change, suspend or stop this instance. Export your data regularly.</p>"
+                },
+                {
+                    "title": "Liability",
+                    "body": "<p>To the extent permitted by law, neither the Fihub contributors nor the administrator are liable for losses resulting from the use of the software, except as required by mandatory law.</p>"
+                }
+            ]
+        }
+    }
+}

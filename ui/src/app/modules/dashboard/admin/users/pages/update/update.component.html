@@ -1,0 +1,97 @@
+<app-dashboard-content-layout
+  level="section"
+  title="admin.users.update.title"
+  subTitle="admin.users.update.sub-title"
+  backRoute="/dashboard/admin/users"
+  backTitle="admin.users.update.back"
+  [contentTemplate]="contentTemplate"
+></app-dashboard-content-layout>
+
+<ng-template #contentTemplate>
+  <form [formGroup]="formService.getForm()" (ngSubmit)="submit()" class="flex flex-col gap-6 w-full">
+
+    <!-- Roles -->
+    <section class="rounded-xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900/40 p-6 sm:p-8">
+      <div class="flex flex-col gap-0.5 mb-5">
+        <h2 class="text-base font-semibold m-0">{{ 'admin.users.form.label.roles.title' | translate }}</h2>
+        <p class="text-xs text-surface-500 dark:text-surface-400 m-0">{{ 'admin.users.form.label.roles.sub-title' | translate }}</p>
+      </div>
+      <div class="rounded-xl border border-surface-200 dark:border-surface-800 overflow-hidden">
+        <p-table
+          #dt
+          id="roles"
+          dataKey="id"
+          [value]="showSelectedRolesOnly ? userRoles : roles"
+          [globalFilterFields]="tablePropertiesFilter"
+          selectionMode="multiple" [(selection)]="userRoles"
+          (onRowSelect)="onRowSelect($event)" (onRowUnselect)="onRowUnselect($event)"
+          (onHeaderCheckboxToggle)="onHeaderCheckboxToggle($event)"
+          [loading]="loading" [showLoader]="false"
+          [rowHover]="true" styleClass="data-table checkable-override-selectable !border-0 !rounded-none"
+          [sortMode]="'multiple'" [multiSortMeta]="[{field: 'value', order: 1}]"
+          [paginator]="true" [rows]="25" [rowsPerPageOptions]="[25, 50, 100]" [showCurrentPageReport]="true"
+          >
+          <ng-template #caption>
+            <div class="flex flex-wrap items-center justify-between gap-3">
+
+              <p-button size="small" severity="secondary" [outlined]="true" (click)="toggleSelectedRolesOnly()" pRipple
+                icon="pi {{ showSelectedRolesOnly ? 'pi-eye' : 'pi-eye-slash' }}"
+                label="{{ (showSelectedRolesOnly ? 'admin.users.actions.show-selected' : 'admin.users.actions.hide-selected') | translate }}"
+                />
+                <span class="relative w-full sm:w-64">
+          <i class="pi pi-search absolute left-3 top-1/2 -translate-y-1/2 text-surface-400 text-xs"></i>
+          <input pInputText pSize="small" type="text"
+            (input)="applyFilterGlobal($event, dt, 'contains')"
+            placeholder="{{'actions.search-placeholder' | translate}}"
+            class="w-full !pl-9" />
+        </span>
+                </div>
+              </ng-template>
+
+              <ng-template pTemplate="header">
+                <tr>
+                  <th class="!w-14"><p-tableHeaderCheckbox /></th>
+                  <th pSortableColumn="value">{{ 'admin.users.form.label.roles.name' | translate }} <p-sortIcon field="value" /></th>
+                  <th pSortableColumn="scope">{{ 'admin.users.form.label.roles.permissions' | translate }} <p-sortIcon field="scope" /></th>
+                </tr>
+              </ng-template>
+
+              <ng-template pTemplate="loadingbody">
+                @for (i of [1, 2, 3, 4, 5]; track i) {
+                  <tr>
+                    <td><p-skeleton width="100%"></p-skeleton></td>
+                    <td><p-skeleton width="100%"></p-skeleton></td>
+                    <td><p-skeleton width="100%"></p-skeleton></td>
+                  </tr>
+                }
+              </ng-template>
+
+              <ng-template pTemplate="body" let-role>
+                <tr [pSelectableRow]="role">
+                  <td>
+                    <p-tableCheckbox [value]="role" />
+                  </td>
+                  <td class="font-medium">
+                    {{role.name}}
+                  </td>
+                  <td class="font-mono tabular-nums">{{ role.permissions?.length ?? 0 }}</td>
+                </tr>
+              </ng-template>
+            </p-table>
+      </div>
+    </section>
+
+    <!--  Submit  -->
+    <div class="flex justify-end">
+      <p-button [disabled]="formService.isSubmitDisabled()"
+        [loading]="loading"
+        (click)="submit()"
+        size="small"
+        icon="pi pi-check"
+        label="{{ 'admin.users.actions.submit-update' | translate}}"
+        pRipple
+        type="submit"
+        />
+    </div>
+  </form>
+</ng-template>

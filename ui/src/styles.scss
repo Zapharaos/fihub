@@ -1,0 +1,491 @@
+/* You can add global styles to this file, and also import other style files */
+
+@use "primeicons/primeicons.css";
+
+@use "assets/styles/docs";
+@use "assets/styles/flags";
+@use "assets/styles/leaflet";
+@use "assets/styles/primeng";
+@use "assets/styles/themes";
+
+@layer tailwind-base, primeng, tailwind-utilities;
+
+@layer tailwind-base {
+  @tailwind base;
+}
+
+@layer tailwind-utilities {
+  @tailwind components;
+  @tailwind utilities;
+}
+
+:root {
+  /* Compact base scale for a denser, more modern feel (PrimeNG uses rem). */
+  font-size: 15px;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  font-feature-settings: 'cv11', 'ss01';
+  letter-spacing: -0.006em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  @apply bg-surface-50 text-surface-800;
+}
+
+html.dark body {
+  @apply bg-surface-950 text-surface-100;
+}
+
+/* Ensure PrimeNG components (incl. overlays appended to body) use the app font. */
+.p-component {
+  font-family: 'Inter', system-ui, sans-serif;
+  letter-spacing: -0.006em;
+}
+
+/*
+ * Global compact ("small") sizing for every PrimeNG control, including the
+ * <p-password> component which does not expose a `size` input. !important is
+ * used so the rules win regardless of the runtime style-injection order.
+ */
+.p-inputtext,
+.p-select-label,
+.p-datepicker-input,
+.p-textarea {
+  font-size: 0.8125rem !important;
+  padding-block: 0.4rem !important;
+}
+
+.p-button {
+  font-size: 0.8125rem !important;
+  padding-block: 0.4rem !important;
+}
+
+.p-button.p-button-icon-only {
+  width: 2rem !important;
+  height: 2rem !important;
+  padding: 0 !important;
+}
+
+.p-select-dropdown {
+  width: 2.25rem !important;
+}
+
+/* Compact select / multiselect / datepicker overlays (incl. empty/no-results). */
+.p-select-option,
+.p-multiselect-option,
+.p-multiselect-label,
+.p-select-empty-message,
+.p-multiselect-empty-message,
+.p-datepicker {
+  font-size: 0.8125rem !important;
+}
+
+.p-select-option,
+.p-multiselect-option,
+.p-select-empty-message,
+.p-multiselect-empty-message {
+  padding-block: 0.4rem !important;
+}
+
+/*
+ * Round the drawer close (X) button. The `.p-drawer-close-button` is the
+ * <p-button> host; the hover background lives on the inner <button>, which the
+ * global `.p-button` padding-block would otherwise stretch into an ellipse — so
+ * force it square here.
+ */
+.p-drawer-close-button .p-button {
+  width: 2rem !important;
+  height: 2rem !important;
+  padding: 0 !important;
+  border-radius: 9999px !important;
+}
+
+/* Smoothly animate the row-hover highlight on data tables. */
+.p-datatable-tbody > tr {
+  transition: background-color 0.15s ease;
+}
+
+/* Slightly smaller checkbox to match the denser scale. */
+.p-checkbox {
+  width: 1.15rem !important;
+  height: 1.15rem !important;
+}
+
+.p-checkbox .p-checkbox-box {
+  width: 1.15rem !important;
+  height: 1.15rem !important;
+}
+
+/* Vertically center the trigger text in selects/multiselects: the label is a
+   block whose height can exceed its line-height (theme min-height, chips row…),
+   which otherwise top-aligns the text. Flex-centering keeps it centered always. */
+.p-select-label,
+.p-multiselect-label {
+  display: flex !important;
+  align-items: center !important;
+}
+
+/* Smaller, tighter tooltips. */
+.p-tooltip .p-tooltip-text {
+  font-size: 0.72rem !important;
+  line-height: 1.35 !important;
+  padding: 0.3rem 0.5rem !important;
+  max-width: 15rem;
+  font-weight: 400;
+}
+
+/* ── Data-table density (app-wide, single source of truth) ──────────────────
+   Keep every table harmonious without per-table overrides:
+   - column headers are small UPPERCASE labels that clearly stand out from rows;
+   - data rows are noticeably smaller than the default;
+   - tags inside tables are compact. */
+.p-datatable-thead > tr > th {
+  font-size: 0.75rem !important;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.p-datatable-tbody > tr > td {
+  font-size: 0.8125rem !important;
+}
+.p-datatable .p-tag {
+  font-size: 0.68rem !important;
+  padding: 0.1rem 0.4rem !important;
+  font-weight: 600;
+}
+
+/* Dialog close button: same circular hover target as the drawer one above. */
+.p-dialog-close-button {
+  width: 2.25rem !important;
+  height: 2.25rem !important;
+  min-width: 2.25rem !important;
+  padding: 0 !important;
+  border-radius: 9999px !important;
+  flex: 0 0 auto;
+}
+
+/* ── Mobile: denser & smaller ────────────────────────────────────────────────
+   Phones should feel more compact than desktop, not larger. Everything here is
+   rem-based, so shrinking the root font size scales the whole UI down together —
+   fonts, control heights, paddings and Tailwind gaps — in one lever. */
+@media (max-width: 767.98px) {
+  :root {
+    font-size: 13px;
+  }
+
+  /* Dialogs pin a fixed rem width without per-dialog `[breakpoints]`. Cap every
+     dialog to the viewport so none overflow horizontally; content scrolls
+     vertically instead. */
+  .p-dialog {
+    max-width: 96vw !important;
+    max-height: 90vh !important;
+  }
+}
+
+
+:root {
+  // Header
+  --header-height: 4rem;
+
+  // Container
+  --dynamic-container-padding: 16px;
+
+  // Table
+  --p-datatable-header-background: transparent;
+  --p-datatable-header-cell-background: transparent;
+  --p-datatable-row-background: transparent;
+  --p-datatable-row-color: var(--p-text-muted-color);
+  --p-datatable-column-title-font-weight: 700;
+
+  // Tabs
+  --p-tabs-tablist-background: transparent;
+  --p-tabs-tabpanel-background: transparent;
+}
+
+@media screen and (min-width: 768px) {
+  :root {
+    --dynamic-container-padding:24px
+  }
+}
+
+@media screen and (min-width: 1024px) {
+  :root {
+    --dynamic-container-padding:32px
+  }
+}
+
+@media screen and (min-width: 1440px) {
+  :root {
+    --dynamic-container-padding:64px
+  }
+}
+
+@media screen and (min-width: 1920px) {
+  :root {
+    --dynamic-container-padding:160px
+  }
+}
+
+@media screen and (min-width: 1921px) {
+  :root {
+    --dynamic-container-padding:0
+  }
+}
+
+// Utils
+
+.bg {
+  background-color: var(--ground-background);
+}
+
+// App - Panel
+
+app-panel .p-listbox {
+  --p-listbox-background: transparent;
+  --p-listbox-border-color: transparent;
+  --p-listbox-shadow: none;
+}
+app-panel .p-listbox-header .p-inputtext {
+  padding-block: 0.25rem;
+}
+
+// Auth form - Centered
+.content-wrapper app-login,
+.content-wrapper app-register,
+.content-wrapper app-auth-form {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+}
+
+// Text
+
+.text-light {
+  color: var(--text-secondary-color);
+}
+
+// Forms: full width of the page container, like purch.
+.dashboard-form {
+  width: 100%;
+}
+
+
+/* Sidebar / burger menu: accent bar on the active nav entry. */
+.nav-active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.5rem;
+  bottom: 0.5rem;
+  width: 3px;
+  border-radius: 9999px;
+  background: var(--p-primary-500);
+}
+
+/* Tables as cards (same look as purch's list tables): rounded bordered frame. */
+.p-datatable {
+  border: 1px solid var(--p-surface-200);
+  border-radius: 0.75rem;
+  overflow: hidden;
+}
+html.dark .p-datatable {
+  border-color: var(--p-surface-800);
+}
+
+/* Shared building blocks of the data pages (KPI tiles, section cards, amounts). */
+@layer tailwind-utilities {
+  .kpi-tile {
+    @apply rounded-xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900/30 p-4 flex flex-col gap-1 min-w-0;
+  }
+  .kpi-label {
+    @apply text-xs font-medium text-surface-500 dark:text-surface-400 truncate;
+  }
+  .kpi-value {
+    @apply text-xl font-semibold tracking-tight tabular-nums truncate;
+  }
+  .kpi-hint {
+    @apply text-xs text-surface-500 dark:text-surface-400 truncate;
+  }
+  .section-card {
+    @apply rounded-xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900/30;
+  }
+  .section-title {
+    @apply text-sm font-semibold m-0;
+  }
+  .amount {
+    @apply font-mono tabular-nums;
+  }
+}
+
+@layer tailwind-utilities {
+  .detail-item {
+    @apply flex flex-col gap-0.5 min-w-0;
+  }
+  .detail-item dt {
+    @apply text-xs text-surface-500 dark:text-surface-400;
+  }
+  .detail-item dd {
+    @apply m-0 text-sm;
+  }
+}
+
+/* ── Data tables of the portfolio pages (transactions, brokers, accounts, positions) ─────────────────────────
+   One shared, airy style: apply with styleClass="data-table". Generous rows and cell padding (wider between
+   numeric columns), quiet headers (the sorted column is only tinted, no solid block), monospace amounts
+   right-aligned, secondary lines spaced, narrow actions column, light group rows. */
+.p-datatable.data-table {
+  --data-table-head-bg: var(--p-surface-50);
+  --data-table-line: var(--p-surface-100);
+  --data-table-group-bg: color-mix(in srgb, var(--p-surface-100) 45%, transparent);
+
+  .p-datatable-thead > tr > th {
+    padding: 0.7rem 1rem !important;
+    font-size: 0.6875rem !important;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: var(--p-surface-500);
+    background: var(--data-table-head-bg) !important;
+    border-bottom: 1px solid var(--p-surface-200);
+    white-space: nowrap;
+  }
+  .p-datatable-thead > tr > th.p-datatable-sortable-column:hover {
+    color: var(--p-text-color);
+  }
+  /* sorted column: text and icon tinted only */
+  .p-datatable-thead > tr > th.p-datatable-column-sorted,
+  .p-datatable-thead > tr > th.p-datatable-column-sorted:hover {
+    background: var(--data-table-head-bg) !important;
+    color: var(--p-text-color) !important;
+  }
+  .p-datatable-thead > tr > th .p-datatable-sort-icon {
+    width: 0.65rem;
+    height: 0.65rem;
+    margin-left: 0.35rem;
+    color: var(--p-surface-400);
+  }
+  .p-datatable-thead > tr > th.p-datatable-column-sorted .p-datatable-sort-icon {
+    color: var(--p-primary-500) !important;
+  }
+
+  .p-datatable-tbody > tr > td {
+    padding: 0.85rem 1rem !important;
+    vertical-align: middle;
+    border-color: var(--data-table-line);
+    line-height: 1.35;
+  }
+  .p-datatable-tbody > tr:last-child > td {
+    border-bottom: 0;
+  }
+
+  /* numeric columns: monospace, right-aligned, extra room on the left */
+  th.num, td.num {
+    text-align: right !important;
+    padding-left: 1.75rem !important;
+    white-space: nowrap;
+  }
+  td.num {
+    font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+    font-variant-numeric: tabular-nums;
+  }
+  th:first-child, td:first-child {
+    padding-left: 1.25rem !important;
+  }
+  th:last-child, td:last-child {
+    padding-right: 1.25rem !important;
+  }
+
+  /* secondary text below the main value (asset name, fee, percentage...) */
+  .cell-sub {
+    display: block;
+    margin-top: 0.25rem;
+    font-size: 0.72rem;
+    line-height: 1.2;
+    color: var(--p-surface-500);
+  }
+  td.num .cell-sub {
+    color: inherit;
+    opacity: 0.85;
+  }
+
+  /* actions column: narrow, right-aligned */
+  th.col-actions, td.col-actions {
+    width: 3.25rem;
+    padding-left: 0.25rem !important;
+    padding-right: 0.75rem !important;
+    text-align: right;
+  }
+  /* the actions stay visible at the right edge when a wide table scrolls horizontally */
+  td.col-actions {
+    position: sticky;
+    right: 0;
+    z-index: 1;
+    background: var(--p-datatable-row-background, var(--p-content-background));
+  }
+  .p-datatable-tbody > tr:hover > td.col-actions {
+    background: var(--p-datatable-row-hover-background, var(--p-content-background));
+  }
+
+  /* group header rows (accounts by broker): light, compact */
+  .p-datatable-tbody > tr.group-row > td {
+    padding-top: 0.6rem !important;
+    padding-bottom: 0.6rem !important;
+    background: var(--data-table-group-bg) !important;
+    border-bottom: 1px solid var(--data-table-line);
+    font-size: 0.75rem !important;
+  }
+}
+html.dark .p-datatable.data-table {
+  --data-table-head-bg: color-mix(in srgb, var(--p-surface-900) 70%, transparent);
+  --data-table-line: var(--p-surface-800);
+  --data-table-group-bg: color-mix(in srgb, var(--p-surface-800) 35%, transparent);
+
+  .p-datatable-thead > tr > th {
+    color: var(--p-surface-400);
+    border-bottom-color: var(--p-surface-800);
+  }
+}
+
+/* Labeled control groups of the portfolio charts (measure, chart type, granularity). */
+@layer tailwind-utilities {
+  .chart-controls {
+    @apply flex flex-wrap items-end gap-x-6 gap-y-3;
+  }
+  .chart-control {
+    @apply flex flex-col gap-1.5;
+  }
+  .chart-control-label {
+    @apply text-[11px] font-medium uppercase tracking-wide text-surface-500 dark:text-surface-400;
+  }
+}
+
+/* Popup menus: a sensible width, smaller labels, and red destructive items (styleClass "text-red-500"), icon and hover included. */
+.p-menu.p-menu-overlay, .p-tieredmenu-overlay, .p-contextmenu {
+  min-width: 12rem;
+  font-size: 0.875rem;
+}
+.p-menu-item.text-red-500, .p-tieredmenu-item.text-red-500, .p-contextmenu-item.text-red-500 {
+  .p-menu-item-icon, .p-tieredmenu-item-icon, .p-contextmenu-item-icon, .p-menu-item-label, .p-tieredmenu-item-label,
+  .p-contextmenu-item-label {
+    color: var(--p-red-500);
+  }
+  .p-menu-item-content:hover, &.p-focus .p-menu-item-content,
+  .p-tieredmenu-item-content:hover, &.p-focus .p-tieredmenu-item-content,
+  .p-contextmenu-item-content:hover, &.p-focus .p-contextmenu-item-content {
+    background: color-mix(in srgb, var(--p-red-500) 10%, transparent);
+  }
+}
+/* A separator before the destructive item reads better than a flat list */
+.p-menu-separator, .p-tieredmenu-separator { margin: 0.25rem 0.375rem; }
+
+// Admin pages carry their own side navigation: give them more room than the default max-w-6xl
+.content-wrapper:has(app-admin-layout) {
+  max-width: 96rem;
+}

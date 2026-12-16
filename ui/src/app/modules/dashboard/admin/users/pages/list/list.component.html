@@ -1,0 +1,104 @@
+<app-dashboard-content-layout
+  level="section"
+  title="admin.users.title"
+  subTitle="admin.users.sub-title"
+  [actionsTemplate]="actionsTemplate"
+  [contentTemplate]="contentTemplate"
+></app-dashboard-content-layout>
+
+<ng-template #actionsTemplate>
+  <span class="relative w-full sm:w-64">
+    <i class="pi pi-search absolute left-3 top-1/2 -translate-y-1/2 text-surface-400 text-xs"></i>
+    <input pInputText pSize="small" type="text"
+      (input)="applyFilterGlobal($event, dt, 'contains')"
+      placeholder="{{'actions.search-placeholder' | translate}}"
+      class="w-full !pl-9" />
+  </span>
+  </ng-template>
+
+  <ng-template #contentTemplate>
+    <div class="rounded-xl border border-surface-200 dark:border-surface-800 overflow-hidden">
+<p-table
+      styleClass="data-table !border-0 !rounded-none"
+      [tableStyle]="{'min-width': '40rem'}"
+      #dt
+      dataKey="id"
+      [value]="users"
+      [globalFilterFields]="tablePropertiesFilter"
+      [loading]="loading"
+      [showLoader]="false"
+      [rowHover]="true"
+      
+      sortField="updated_at" [sortOrder]="-1"
+      selectionMode="single" [(selection)]="user" (onRowSelect)="onRowSelect()">
+      <ng-template pTemplate="header">
+        <tr>
+          <th pSortableColumn="email">{{ 'admin.users.table-column.email' | translate }} <p-sortIcon field="email" /></th>
+          <th pSortableColumn="roleValues">{{ 'admin.users.table-column.roles' | translate }} <p-sortIcon field="roleValues" /></th>
+          <th pSortableColumn="created_at">{{ 'admin.users.table-column.created' | translate }} <p-sortIcon field="created_at" /></th>
+          <th pSortableColumn="updated_at">{{ 'admin.users.table-column.updated' | translate }} <p-sortIcon field="updated_at" /></th>
+          <th class="col-actions"></th>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="loadingbody">
+        @for (i of [1, 2, 3, 4, 5]; track i) {
+          <tr>
+            <td><p-skeleton width="100%"></p-skeleton></td>
+            <td><p-skeleton width="100%"></p-skeleton></td>
+            <td><p-skeleton width="100%"></p-skeleton></td>
+            <td><p-skeleton width="100%"></p-skeleton></td>
+            <td></td>
+          </tr>
+        }
+      </ng-template>
+
+      <ng-template pTemplate="emptymessage">
+          <tr>
+            <td colspan="5" class="text-center text-sm text-surface-500 py-10">{{ 'search.no-results' | translate }}</td>
+          </tr>
+        </ng-template>
+
+        <ng-template pTemplate="body" let-user>
+        <ng-container *appPermission="'admin.users.update'; else noPermission">
+          <tr [pSelectableRow]="user">
+            <ng-container *ngTemplateOutlet="row; context: {$implicit: user}"></ng-container>
+          </tr>
+        </ng-container>
+        <ng-template #noPermission>
+          <tr>
+            <ng-container *ngTemplateOutlet="row; context: {$implicit: user}"></ng-container>
+          </tr>
+        </ng-template>
+      </ng-template>
+
+      <ng-template #row let-user>
+        <td>
+          <div class="flex items-center gap-3 min-w-0">
+            <app-user-avatar [name]="user.email" sizeClass="w-8 h-8 text-[11px]" />
+            <span class="font-medium truncate">{{ user.email }}</span>
+          </div>
+        </td>
+        <td>
+          @if (user.roles && user.roles.length === 1) {
+            <p-tag [value]="user.roles[0].name" />
+          }
+          @if (user.roles && user.roles.length > 1) {
+            <span class="text-sm text-surface-600 dark:text-surface-300">{{ user.roles.length }}</span>
+          }
+        </td>
+        <td class="text-surface-500 whitespace-nowrap">
+          {{ user.created_at | utcDate }}
+        </td>
+        <td class="text-surface-500 whitespace-nowrap">
+          {{ user.updated_at | utcDate }}
+        </td>
+        <td class="col-actions" (click)="$event.stopPropagation()">
+          @if (rowMenu(user).length) {
+            <app-row-menu [items]="rowMenu(user)" />
+          }
+        </td>
+      </ng-template>
+    </p-table>
+</div>
+  </ng-template>

@@ -1,0 +1,14 @@
+// Logo
+img {
+  width: 140px;
+  height: 97px;
+}
+
+form {
+  background: var(--card-background);
+
+  // Raw form: sits inside a card that already has a background
+  &.form-raw {
+    background: transparent;
+  }
+}

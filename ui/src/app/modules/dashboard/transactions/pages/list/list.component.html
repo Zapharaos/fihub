@@ -1,0 +1,228 @@
+<app-dashboard-content-layout
+  title="transactions.title"
+  subTitle="transactions.sub-title"
+  [actionsTemplate]="actionsTemplate"
+  [contentTemplate]="contentTemplate"
+></app-dashboard-content-layout>
+
+<ng-template #actionsTemplate>
+  <p-button [routerLink]="'/dashboard/imports'" severity="secondary" [outlined]="true" icon="pi pi-upload"
+            [label]="'transactions.import.button' | translate" styleClass="max-sm:!hidden" />
+  <p-button [routerLink]="'/dashboard/transactions/add'" icon="pi pi-plus" [label]="'transactions.add-button' | translate" />
+</ng-template>
+
+<ng-template #contentTemplate>
+  <!-- Summary strip -->
+  <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
+    <div class="kpi-tile">
+      <span class="kpi-label">{{ 'transactions.summary.count' | translate }}</span>
+      <span class="kpi-value">@if (loading && !totalRecords) { <p-skeleton width="3rem" height="1.5rem" /> } @else { {{ totalRecords }} }</span>
+      <span class="kpi-hint">{{ (filterCount ? 'transactions.summary.filtered' : 'transactions.summary.all') | translate }}</span>
+    </div>
+    @if (stats?.totals; as totals) {
+      <div class="kpi-tile">
+        <span class="kpi-label">{{ 'transactions.summary.invested' | translate }}</span>
+        <span class="kpi-value">{{ totals.total_invested | money: stats?.currency }}</span>
+        <span class="kpi-hint">{{ 'transactions.summary.buys' | translate: {count: totals.buy_count ?? 0} }}</span>
+      </div>
+      <div class="kpi-tile">
+        <span class="kpi-label">{{ 'transactions.summary.proceeds' | translate }}</span>
+        <span class="kpi-value">{{ totals.total_proceeds | money: stats?.currency }}</span>
+        <span class="kpi-hint">{{ 'transactions.summary.sells' | translate: {count: totals.sell_count ?? 0} }}</span>
+      </div>
+      <div class="kpi-tile">
+        <span class="kpi-label">{{ 'transactions.summary.income' | translate }}</span>
+        <span class="kpi-value text-green-600 dark:text-green-400">{{ totals.total_income | money: stats?.currency }}</span>
+        <span class="kpi-hint">{{ 'transactions.summary.income-hint' | translate }}</span>
+      </div>
+      <div class="kpi-tile max-lg:col-span-2">
+        <span class="kpi-label">{{ 'transactions.summary.fees' | translate }}</span>
+        <span class="kpi-value">{{ totals.total_fees | money: stats?.currency }}</span>
+        <span class="kpi-hint">{{ 'transactions.summary.scope' | translate }}</span>
+      </div>
+    } @else {
+      @for (i of [1, 2, 3, 4]; track i) {
+        <div class="kpi-tile" [class.max-lg:col-span-2]="i === 4"><p-skeleton width="60%" /><p-skeleton width="40%" height="1.5rem" /></div>
+      }
+    }
+  </div>
+
+  <!-- Toolbar: search grows, buttons never wrap under it -->
+  <div class="flex items-center gap-2" role="search">
+    <span class="relative flex-1 min-w-0">
+      <i class="pi pi-search absolute left-3 top-1/2 -translate-y-1/2 text-surface-400 text-xs"></i>
+      <input pInputText pSize="small" type="search" class="w-full !pl-9"
+        [ngModel]="searchText"
+        (ngModelChange)="onSearchInput($event)"
+        [attr.aria-label]="'transactions.filters.search' | translate"
+        placeholder="{{'transactions.filters.search' | translate}}" />
+    </span>
+    <p-button size="small" severity="secondary" [outlined]="true" icon="pi pi-sliders-h"
+              [label]="'transactions.filters.title' | translate" styleClass="shrink-0 whitespace-nowrap"
+              [badge]="filterCount > 0 ? '' + filterCount : undefined" badgeSeverity="contrast"
+              (click)="filtersVisible = true" />
+    <p-button size="small" severity="secondary" [outlined]="true" icon="pi pi-download"
+              [label]="'transactions.export.button' | translate" styleClass="shrink-0 whitespace-nowrap max-sm:!hidden"
+              (click)="exportVisible = true" />
+    <p-button size="small" severity="secondary" [outlined]="true" icon="pi pi-download" styleClass="sm:!hidden"
+              [ariaLabel]="'transactions.export.button' | translate" (click)="exportVisible = true" />
+  </div>
+
+  <!-- Active filters -->
+  @if (chips.length) {
+    <div class="flex flex-wrap items-center gap-1.5 -mt-2" [attr.aria-label]="'transactions.filters.active' | translate">
+      @for (chip of chips; track chip.key + (chip.value ?? '')) {
+        <button type="button" (click)="removeChip(chip)"
+                class="inline-flex items-center gap-1.5 h-7 pl-2.5 pr-2 rounded-full text-xs bg-surface-100 dark:bg-surface-800 text-surface-700 dark:text-surface-200 hover:bg-surface-200 dark:hover:bg-surface-700 transition-colors"
+                [attr.aria-label]="('transactions.filters.remove' | translate) + ' ' + chipLabel(chip)">
+          <i class="pi {{ chipIcon(chip) }} !text-[10px] text-surface-500"></i>
+          <span class="max-w-[12rem] truncate">{{ chipLabel(chip) }}</span>
+          <i class="pi pi-times !text-[9px] text-surface-400"></i>
+        </button>
+      }
+      <button type="button" (click)="clearFilters()" class="h-7 px-2 text-xs text-primary-600 dark:text-primary-400 hover:underline">
+        {{ 'transactions.filters.clear-all' | translate }}
+      </button>
+    </div>
+  }
+
+  <div class="rounded-xl border border-surface-200 dark:border-surface-800 overflow-x-auto bg-surface-0 dark:bg-surface-900/30">
+  <p-table
+    styleClass="data-table !border-0 !rounded-none"
+    [tableStyle]="{ 'min-width': '64rem' }"
+    dataKey="id"
+    [value]="transactions"
+    [lazy]="true"
+    (onLazyLoad)="onLazyLoad($event)"
+    [paginator]="true"
+    [rows]="filters.pageSize"
+    [first]="first"
+    [totalRecords]="totalRecords"
+    [rowsPerPageOptions]="pageSizes"
+    [showCurrentPageReport]="true"
+    currentPageReportTemplate="{first} - {last} / {totalRecords}"
+    [sortField]="tableSort.field"
+    [sortOrder]="tableSort.order"
+    [loading]="loading"
+    [showLoader]="false"
+    [rowHover]="true">
+    <ng-template pTemplate="header">
+      <tr>
+        <th pSortableColumn="date" class="w-36">{{ 'transactions.table-column.date' | translate }} <p-sortIcon field="date" /></th>
+        <th pSortableColumn="asset">{{ 'transactions.table-column.asset' | translate }} <p-sortIcon field="asset" /></th>
+        <th>{{ 'transactions.table-column.type' | translate }}</th>
+        <th pSortableColumn="quantity" class="num w-32">{{ 'transactions.table-column.quantity' | translate }} <p-sortIcon field="quantity" /></th>
+        <th class="num w-36">{{ 'transactions.table-column.priceUnit' | translate }}</th>
+        <th pSortableColumn="price" class="num w-40">{{ 'transactions.table-column.price' | translate }} <p-sortIcon field="price" /></th>
+        <th>{{ 'transactions.table-column.account' | translate }}</th>
+        <th class="col-actions"></th>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="loadingbody">
+      @for (i of [1, 2, 3, 4, 5, 6]; track i) {
+        <tr>
+          <td><p-skeleton width="5rem" /></td>
+          <td><div class="flex items-center gap-3"><p-skeleton shape="circle" size="2rem" /><p-skeleton width="8rem" /></div></td>
+          <td><p-skeleton width="4rem" /></td>
+          <td><p-skeleton width="100%" /></td>
+          <td><p-skeleton width="100%" /></td>
+          <td><p-skeleton width="100%" /></td>
+          <td><p-skeleton width="7rem" /></td>
+          <td></td>
+        </tr>
+      }
+    </ng-template>
+
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="8">
+          <div class="flex flex-col items-center gap-3 py-12 text-center">
+            <span class="w-12 h-12 rounded-full bg-surface-100 dark:bg-surface-800 flex items-center justify-center"><i class="pi pi-book text-xl text-surface-400"></i></span>
+            @if (filterCount) {
+              <span class="text-sm text-surface-500">{{ 'transactions.empty.filtered' | translate }}</span>
+              <p-button size="small" severity="secondary" [outlined]="true" icon="pi pi-filter-slash" [label]="'transactions.filters.clear-all' | translate" (click)="clearFilters()" />
+            } @else {
+              <span class="text-sm text-surface-500">{{ 'transactions.empty.none' | translate }}</span>
+              <p-button size="small" icon="pi pi-plus" [label]="'transactions.add-button' | translate" routerLink="/dashboard/transactions/add" />
+            }
+          </div>
+        </td>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="body" let-transaction>
+      <tr class="cursor-pointer" (click)="open(transaction, $event)" (auxclick)="open(transaction, $event)" (keydown.enter)="open(transaction, $event)" tabindex="0">
+        <td class="whitespace-nowrap text-surface-600 dark:text-surface-300">
+          {{ transaction.date | utcDate }}
+          @if (timeOf(transaction.date); as time) { <span class="cell-sub">{{ time }}</span> }
+        </td>
+        <td>
+          <div class="flex items-center gap-3 min-w-0">
+            <app-entity-avatar [src]="transaction.asset?.logo_url" [name]="transaction.asset?.symbol || transaction.asset?.name" size="md" />
+            <div class="flex flex-col min-w-0">
+              <!-- A real link: right click / middle click / Ctrl+click open the transaction in a new tab -->
+              <a class="font-medium truncate text-inherit no-underline hover:underline" [routerLink]="['/dashboard/transactions', transaction.id]"
+                 (click)="$event.stopPropagation(); open(transaction, $event)" (auxclick)="$event.stopPropagation()">{{ transaction.asset?.symbol || '—' }}</a>
+              @if (transaction.counterparty_name) {
+                <span class="cell-sub truncate max-w-[16rem]" [title]="transaction.counterparty_iban ?? ''">{{ transaction.counterparty_name }}</span>
+              } @else {
+                <span class="cell-sub truncate max-w-[16rem]">{{ transaction.asset?.name | assetName: transaction.asset?.id }}</span>
+              }
+            </div>
+          </div>
+        </td>
+        <td>
+          <div class="flex items-center gap-1.5">
+            <app-transaction-type [type]="transaction.transaction_type" />
+            @if (transaction.source && transaction.source !== 'manual') {
+              <i class="pi {{ sourceIcons[transaction.source] }} !text-[11px] text-surface-400"
+                 [pTooltip]="('transactions.sources.' + transaction.source) | translate" tooltipPosition="top"></i>
+            }
+            @if (transaction.source === 'api' && transaction.type_source === 'manual') {
+              <i class="pi pi-user-edit !text-[11px] text-surface-400" data-testid="type-manual"
+                 [pTooltip]="'transactions.type-source.manual-hint' | translate" tooltipPosition="top"></i>
+            }
+          </div>
+        </td>
+        <td class="num">{{ transaction.quantity | decimalAmount }}</td>
+        <td class="num text-surface-600 dark:text-surface-300">
+          <span [pTooltip]="transaction.price_unit | decimalAmount: transaction.currency" tooltipPosition="top">{{ transaction.price_unit | decimalAmount: transaction.currency : displayDigits }}</span>
+        </td>
+        <td class="num">
+          <span class="font-medium">{{ transaction.price | decimalAmount: transaction.currency }}</span>
+          @if (transaction.fee && transaction.fee !== '0') {
+            <span class="cell-sub">{{ 'transactions.table.fee-short' | translate }} {{ transaction.fee | decimalAmount: (transaction.fee_currency || transaction.currency) }}</span>
+          }
+        </td>
+        <td>
+          <div class="flex items-center gap-2 min-w-0">
+            <app-entity-avatar [src]="transaction.broker?.imageUrl" [name]="transaction.broker?.name" size="sm" />
+            <div class="flex flex-col min-w-0">
+              <span class="truncate max-w-[12rem]">{{ transaction.account?.name ?? transaction.broker?.name }}</span>
+              @if (transaction.account) {
+                <span class="cell-sub truncate max-w-[12rem]">{{ transaction.broker?.name }}</span>
+              }
+            </div>
+          </div>
+        </td>
+        <td class="col-actions" (click)="$event.stopPropagation()">
+          <app-row-menu [items]="rowMenu(transaction)" />
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+  </div>
+
+  <app-transaction-filter-drawer
+    [(visible)]="filtersVisible"
+    [filters]="filters"
+    [accounts]="accounts"
+    [brokers]="brokers"
+    [knownAssets]="knownAssetList"
+    (assetsLoaded)="onAssetsLoaded($event)"
+    (filtersChange)="onDrawerChange($event)" />
+
+  <app-transaction-export-dialog [(visible)]="exportVisible" [filters]="filters"
+    [filterGroups]="exportFilterGroups()" />
+</ng-template>

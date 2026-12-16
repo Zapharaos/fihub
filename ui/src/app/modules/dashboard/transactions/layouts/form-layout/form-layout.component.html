@@ -1,0 +1,171 @@
+<form [formGroup]="formService.getForm()" (ngSubmit)="submit()" class="flex flex-col gap-10 w-full dashboard-form">
+
+  <!--  Form fields  -->
+  <div class="grid grid-cols-12 gap-x-4 gap-y-8">
+
+    <!-- Account & date -->
+    <div class="col-span-12 grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="flex flex-col gap-2">
+        <label for="account" class="font-medium">{{'transactions.form.label.account' | translate}}</label>
+        <app-account-select formControlName="account" inputId="account" [groups]="accountGroups" [loading]="loading" />
+        @if (!loading && !accountGroups.length) {
+          <small class="text-light">{{'transactions.form.hint.no-account' | translate}}</small>
+        }
+        @if (formService.hasSpecifiedErrors('account', ['required'], ['submit-required'])) {
+          <p-message severity="error" variant="simple" size="small">{{'transactions.form.error.account-required' | translate}}</p-message>
+        }
+        @if (formService.hasSpecifiedError('account', 'submit-invalid')) {
+          <p-message severity="error" variant="simple" size="small">{{'transactions.form.error.account-invalid' | translate}}</p-message>
+        }
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <label for="date" class="font-medium">{{'transactions.form.label.date' | translate}}</label>
+        <div class="flex gap-2">
+          <p-datePicker formControlName="date" inputId="date" [showIcon]="true" [maxDate]="today" class="flex-1" fluid />
+          <p-datePicker formControlName="time" inputId="time" [timeOnly]="true" hourFormat="24" [showIcon]="true"
+            iconDisplay="input" [showClear]="true" class="w-40" fluid
+            [placeholder]="'transactions.form.label.time' | translate" [ariaLabel]="'transactions.form.label.time' | translate" />
+        </div>
+        <small class="text-light">{{'transactions.form.hint.date-utc' | translate}}</small>
+        @if (formService.hasSpecifiedErrors('date', ['required'], ['submit-invalid'])) {
+          <p-message severity="error" variant="simple" size="small">{{'transactions.form.error.date-invalid' | translate}}</p-message>
+        }
+      </div>
+    </div>
+
+    <!-- Type & asset -->
+    <div class="col-span-12 grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="flex flex-col gap-2">
+        <label for="transaction_type" class="font-medium">{{'transactions.form.label.transaction-type' | translate}}</label>
+        <p-select formControlName="transaction_type"
+          [options]="transactionTypes"
+          placeholder="{{'transactions.form.label.transaction-type' | translate}}"
+          inputId="transaction_type">
+          <ng-template #selectedItem let-type>{{ transactionTypeLabel(type) | translate }}</ng-template>
+          <ng-template #item let-type>{{ transactionTypeLabel(type) | translate }}</ng-template>
+        </p-select>
+        @if (formService.hasSpecifiedErrors('transaction_type', ['required'], ['submit-required'])) {
+          <p-message severity="error" variant="simple" size="small">{{'transactions.form.error.type-required' | translate}}</p-message>
+        }
+        @if (formService.hasSpecifiedError('transaction_type', 'submit-invalid')) {
+          <p-message severity="error" variant="simple" size="small">{{'transactions.form.error.type-invalid' | translate}}</p-message>
+        }
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <label for="asset" class="font-medium">{{'transactions.form.label.asset' | translate}}</label>
+        <app-asset-select formControlName="asset" inputId="asset" [allowCreate]="true" [providerSearch]="true" />
+        @if (formService.hasSpecifiedErrors('asset', ['required'], ['submit-invalid'])) {
+          <p-message severity="error" variant="simple" size="small">{{'transactions.form.error.asset-required' | translate}}</p-message>
+        }
+      </div>
+    </div>
+
+    <!-- Quantity & price -->
+    <div class="col-span-12 grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="flex flex-col gap-2">
+        <label for="quantity" class="font-medium">{{'transactions.form.label.quantity' | translate}}</label>
+        <input pInputText formControlName="quantity" id="quantity" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00" />
+        @if (formService.hasSpecifiedErrorTouched('quantity', 'required')) {
+          <p-message severity="error" variant="simple" size="small">{{'error.required' | translate}}</p-message>
+        }
+        @if (formService.hasSpecifiedErrors('quantity', ['decimal'], [])) {
+          <p-message severity="error" variant="simple" size="small">{{'error.decimal' | translate}}</p-message>
+        }
+      </div>
+      <div class="flex flex-col gap-2">
+        <label for="price" class="font-medium">{{'transactions.form.label.price' | translate}}</label>
+        <input pInputText formControlName="price" id="price" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00" />
+        <small class="text-light">{{'transactions.form.hint.price' | translate}}</small>
+        @if (formService.hasSpecifiedErrorTouched('price', 'required')) {
+          <p-message severity="error" variant="simple" size="small">{{'error.required' | translate}}</p-message>
+        }
+        @if (formService.hasSpecifiedErrors('price', ['decimal'], [])) {
+          <p-message severity="error" variant="simple" size="small">{{'error.decimal' | translate}}</p-message>
+        }
+      </div>
+      <div class="flex flex-col gap-2">
+        <label for="price_unit" class="font-medium">{{'transactions.form.label.price-unit' | translate}}</label>
+        <input pInputText formControlName="price_unit" id="price_unit" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00" />
+        @if (computedUnitPrice; as unitPrice) {
+          <small class="text-light">{{'transactions.form.hint.price-unit-computed' | translate: {price: unitPrice, currency: unitPriceCurrency} }}</small>
+        } @else {
+          <small class="text-light">{{'transactions.form.hint.price-unit' | translate}}</small>
+        }
+        @if (formService.hasSpecifiedErrors('price_unit', ['decimal'], [])) {
+          <p-message severity="error" variant="simple" size="small">{{'error.decimal' | translate}}</p-message>
+        }
+      </div>
+    </div>
+
+    <!-- Currency & fee -->
+    <div class="col-span-12 grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="flex flex-col gap-2">
+        <label for="currency" class="font-medium">{{'transactions.form.label.currency' | translate}}</label>
+        <p-select formControlName="currency" [options]="currencies" [editable]="true" [showClear]="false" inputId="currency" />
+        @if (formService.hasSpecifiedErrors('currency', ['currency', 'required'], [])) {
+          <p-message severity="error" variant="simple" size="small">{{'error.currency' | translate}}</p-message>
+        }
+      </div>
+      <div class="flex flex-col gap-2">
+        <label for="fee" class="font-medium">{{'transactions.form.label.fee' | translate}}</label>
+        <input pInputText formControlName="fee" id="fee" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00" />
+        @if (formService.hasSpecifiedErrorTouched('fee', 'required')) {
+          <p-message severity="error" variant="simple" size="small">{{'error.required' | translate}}</p-message>
+        }
+        @if (formService.hasSpecifiedErrors('fee', ['decimal'], [])) {
+          <p-message severity="error" variant="simple" size="small">{{'error.decimal' | translate}}</p-message>
+        }
+      </div>
+      <div class="flex flex-col gap-2">
+        <label for="fee_currency" class="font-medium">{{'transactions.form.label.fee-currency' | translate}}</label>
+        <p-select formControlName="fee_currency" [options]="currencies" [editable]="true" [showClear]="true" inputId="fee_currency" placeholder="{{'transactions.form.hint.fee-currency' | translate}}" />
+        @if (formService.hasSpecifiedErrors('fee_currency', ['currency', 'required'], [])) {
+          <p-message severity="error" variant="simple" size="small">{{'error.currency' | translate}}</p-message>
+        }
+      </div>
+    </div>
+
+    <!-- Exclude from balance -->
+    <div class="col-span-12 flex items-center gap-2">
+      <p-checkbox [binary]="true" formControlName="exclude_from_balance" inputId="exclude_from_balance" />
+      <label for="exclude_from_balance">{{'transactions.form.label.exclude-from-balance' | translate}}</label>
+    </div>
+
+    <!-- Notes -->
+    <div class="col-span-12 flex flex-col gap-2">
+      <label for="notes" class="font-medium">{{'transactions.form.label.notes' | translate}}</label>
+      <textarea pTextarea formControlName="notes" id="notes" rows="3" [maxlength]="notesMaxLength" [autoResize]="true"></textarea>
+      @if (formService.hasSpecifiedErrors('notes', ['maxlength'], [])) {
+        <p-message severity="error" variant="simple" size="small">{{'error.max-length' | translate: {length: notesMaxLength} }}</p-message>
+      }
+    </div>
+
+  </div>
+
+  <!--  Submit  -->
+  <div class="flex flex-wrap gap-3">
+    <p-button [disabled]="formService.isSubmitDisabled()"
+      [loading]="loading"
+      icon="pi pi-check"
+      label="{{submitLabel | translate}}"
+      type="submit"
+      class="w-fit"
+      />
+    @if (isCreateForm) {
+      <!-- Adds the transaction and keeps the values, to enter similar transactions quickly -->
+      <p-button [disabled]="formService.isSubmitDisabled()"
+        [loading]="loading"
+        [outlined]="true"
+        severity="secondary"
+        icon="pi pi-plus"
+        label="{{'transactions.form.label.submit-add-continue' | translate}}"
+        type="button"
+        (click)="submit(true)"
+        class="w-fit"
+        />
+    }
+  </div>
+
+</form>

@@ -1,0 +1,85 @@
+<div class="flex flex-col gap-6">
+  <!-- Profile picture -->
+  <section class="rounded-xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900/40 p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center gap-6">
+    @if (avatarUrl) {
+      <img [src]="avatarUrl" alt="" class="w-20 h-20 shrink-0 rounded-full object-cover"/>
+    } @else {
+      <span class="inline-flex items-center justify-center w-20 h-20 shrink-0 rounded-full bg-surface-200 dark:bg-surface-700 text-surface-700 dark:text-surface-100 text-2xl font-semibold uppercase">{{ initial }}</span>
+    }
+    <div class="flex flex-col gap-1 flex-1">
+      <h2 class="text-base font-semibold m-0">{{ 'profile.account.picture.title' | translate }}</h2>
+      <p class="text-xs text-surface-500 dark:text-surface-400 m-0">{{ 'profile.account.picture.description' | translate }}</p>
+    </div>
+    <div class="flex items-center gap-2">
+      <input #avatarInput type="file" class="hidden" accept="image/jpeg,image/png,image/webp,image/gif" (change)="onAvatarSelected($event)"/>
+      <p-button size="small" severity="secondary" icon="pi pi-upload" [loading]="avatarBusy" (onClick)="avatarInput.click()"
+                label="{{ (user?.has_avatar ? 'profile.account.picture.replace' : 'profile.account.picture.upload') | translate }}"/>
+      @if (user?.has_avatar) {
+        <p-button size="small" severity="secondary" [outlined]="true" icon="pi pi-trash" [disabled]="avatarBusy" (onClick)="removeAvatar()"
+                  label="{{ 'profile.account.picture.remove' | translate }}"/>
+      }
+    </div>
+  </section>
+
+  <!-- Personal information -->
+  <section class="rounded-xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900/40 p-6 sm:p-8">
+    <div class="flex flex-wrap items-start justify-between gap-3 mb-6">
+      <div class="flex flex-col gap-0.5">
+        <h2 class="text-base font-semibold m-0">{{ 'profile.account.info.title' | translate }}</h2>
+        <p class="text-xs text-surface-500 dark:text-surface-400 m-0">{{ 'profile.account.info.description' | translate }}</p>
+      </div>
+      @if (roleNames.length) {
+        <div class="flex flex-wrap gap-1.5">
+          @for (role of roleNames; track role) {
+            <span class="px-2 py-0.5 rounded-full text-xs bg-primary-50 dark:bg-primary-500/10 text-primary-600 dark:text-primary-400">{{ role }}</span>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="flex flex-col gap-5">
+      <div class="flex flex-col gap-1.5">
+        <span class="text-xs font-medium uppercase tracking-wide text-surface-500">{{ 'auth.form.email' | translate }}</span>
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+          <span class="text-surface-700 dark:text-surface-200">{{ user?.email }}</span>
+          <a routerLink="/profile/security/email" class="text-primary-500 hover:underline text-xs">{{ 'profile.account.info.change-email' | translate }}</a>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+        <div class="flex flex-col gap-1.5">
+          <label for="firstName" class="text-xs font-medium uppercase tracking-wide text-surface-500">{{ 'profile.account.info.first-name' | translate }}</label>
+          <input pInputText id="firstName" class="w-full" maxlength="100" autocomplete="given-name" [(ngModel)]="firstName"/>
+        </div>
+        <div class="flex flex-col gap-1.5">
+          <label for="lastName" class="text-xs font-medium uppercase tracking-wide text-surface-500">{{ 'profile.account.info.last-name' | translate }}</label>
+          <input pInputText id="lastName" class="w-full" maxlength="100" autocomplete="family-name" [(ngModel)]="lastName"/>
+        </div>
+      </div>
+
+      <div class="flex justify-end pt-1">
+        <p-button size="small" [loading]="savingNames" (onClick)="saveNames()" label="{{ 'actions.save' | translate }}"/>
+      </div>
+    </div>
+  </section>
+
+  <!-- Current session -->
+  <section class="rounded-xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900/40 p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div class="flex flex-col gap-0.5">
+      <h2 class="text-base font-semibold m-0">{{ 'profile.account.session.title' | translate }}</h2>
+      <p class="text-xs text-surface-500 dark:text-surface-400 m-0">{{ 'profile.account.session.description' | translate }}</p>
+    </div>
+    <p-button size="small" severity="secondary" [outlined]="true" icon="pi pi-sign-out" (onClick)="logout()"
+              label="{{ 'actions.logout' | translate }}"/>
+  </section>
+
+  <!-- Danger zone -->
+  <section class="rounded-xl border border-red-200 dark:border-red-900/50 bg-red-50/40 dark:bg-red-950/20 p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div class="flex flex-col gap-0.5">
+      <h2 class="text-base font-semibold m-0 text-red-700 dark:text-red-400">{{ 'profile.account.danger.title' | translate }}</h2>
+      <p class="text-xs text-red-600/80 dark:text-red-400/70 m-0">{{ 'profile.account.danger.description' | translate }}</p>
+    </div>
+    <p-button size="small" severity="danger" icon="pi pi-trash" (onClick)="onDelete($event)"
+              label="{{ 'settings.account.actions.delete-account' | translate }}"/>
+  </section>
+</div>

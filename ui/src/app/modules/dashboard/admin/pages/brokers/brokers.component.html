@@ -1,0 +1,207 @@
+<app-dashboard-content-layout
+  level="section"
+  title="admin.brokers.title"
+  subTitle="admin.brokers.sub-title"
+  [actionsTemplate]="actionsTemplate"
+  [contentTemplate]="contentTemplate"
+></app-dashboard-content-layout>
+
+<ng-template #actionsTemplate>
+  <span class="relative w-full sm:w-64">
+    <i class="pi pi-search absolute left-3 top-1/2 -translate-y-1/2 text-surface-400 text-xs"></i>
+    <input pInputText pSize="small" type="text"
+      (input)="applyFilterGlobal($event, dt, 'contains')"
+      placeholder="{{'actions.search-placeholder' | translate}}"
+      class="w-full !pl-9" />
+  </span>
+    <p-button *appPermission="'admin.brokers.create'"
+      (click)="openDialog(DialogMode.CREATE)"
+      [disabled]="loading"
+      label="{{'brokers.add-button' | translate}}"
+      icon="pi pi-plus" />
+    </ng-template>
+
+    <ng-template #contentTemplate>
+      <div class="rounded-xl border border-surface-200 dark:border-surface-800 overflow-hidden">
+<p-table
+        styleClass="data-table !border-0 !rounded-none"
+        #dt
+        dataKey="id"
+        [value]="brokers"
+        [globalFilterFields]="tablePropertiesFilter"
+        [loading]="loading"
+        [showLoader]="false"
+        (onRowSelect)="onRowSelect()"
+        
+        sortField="name" [sortOrder]="1"
+        selectionMode="single"
+        [(selection)]="broker">
+        <ng-template pTemplate="header">
+          <tr>
+            <th>{{ 'admin.brokers.table-column.name' | translate }}</th>
+            <th>{{ 'admin.brokers.table-column.disabled' | translate }}</th>
+            <th class="col-actions"></th>
+          </tr>
+        </ng-template>
+
+        <ng-template pTemplate="loadingbody">
+          @for (i of [1, 2, 3, 4, 5]; track i) {
+            <tr>
+              <td><p-skeleton width="100%"></p-skeleton></td>
+              <td><p-skeleton width="100%"></p-skeleton></td>
+              <td><p-skeleton width="100%"></p-skeleton></td>
+            </tr>
+          }
+        </ng-template>
+
+        <ng-template pTemplate="emptymessage">
+          <tr>
+            <td colspan="3" class="text-center text-sm text-surface-500 py-10">{{ 'search.no-results' | translate }}</td>
+          </tr>
+        </ng-template>
+
+        <ng-template pTemplate="body" let-broker>
+          <ng-container *appPermission="'admin.brokers.update'; else noPermission">
+            <tr [pSelectableRow]="broker">
+              <ng-container *ngTemplateOutlet="row; context: {$implicit: broker}"></ng-container>
+            </tr>
+          </ng-container>
+          <ng-template #noPermission>
+            <tr>
+              <ng-container *ngTemplateOutlet="row; context: {$implicit: broker}"></ng-container>
+            </tr>
+          </ng-template>
+        </ng-template>
+
+        <ng-template #row let-broker>
+          <td>
+            <div class="flex items-center gap-3">
+              <app-entity-avatar [src]="broker.imageUrl" [name]="broker.name" size="md" />
+              <span class="font-medium">{{ broker.name }}</span>
+            </div>
+          </td>
+          <td>
+            <p-tag [value]="getStatusValue(broker.disabled)" [severity]="getStatusSeverity(broker.disabled)" />
+          </td>
+          <td class="col-actions" (click)="$event.stopPropagation()">
+            @if (rowMenu(broker).length) {
+              <app-row-menu [items]="rowMenu(broker)" />
+            }
+          </td>
+              </ng-template>
+            </p-table>
+</div>
+          </ng-template>
+
+          <p-dialog [modal]="true"
+            [(visible)]="dialogVisible"
+            [draggable]="false"
+            [style]="{ width: '26rem' }"
+            (onHide)="closeDialog()"
+            header="{{ dialogService.getLabelTitle() | translate }}">
+            <ng-template #content>
+
+              @if (!dialogService.isActive(DialogMode.IMAGE)) {
+                <form
+                  (ngSubmit)="dialogService.submit()"
+                  [formGroup]="formService.getForm()"
+                  class="flex flex-col gap-4 pt-2 w-full">
+                  <!--  Form fields  -->
+                  <div class="flex flex-col gap-4">
+                    <!-- Name -->
+                    <div class="flex flex-col gap-1.5">
+                      <label for="name" class="text-xs font-medium uppercase tracking-wide text-surface-500">{{'admin.brokers.dialog.name' | translate}}</label>
+                      <input formControlName="name"
+                        pInputText
+                        type="text"
+                        id="name"
+                        class="w-full"
+                        />
+                        @if (formService.hasSpecifiedErrors('name', ['required'], ['submit-required'])) {
+                          <small class="text-red-500">{{'admin.brokers.error.name-required' | translate}}</small>
+                        }
+                        @if (formService.hasSpecifiedError('name', 'submit-used')) {
+                          <small class="text-red-500">{{'admin.brokers.error.name-used' | translate}}</small>
+                        }
+                      </div>
+                      <!-- Disabled -->
+                      <div class="flex flex-col gap-1.5">
+                        <div class="flex flex-row justify-between items-center">
+                          <label for="disabled" class="text-xs font-medium uppercase tracking-wide text-surface-500">{{'admin.brokers.dialog.disabled' | translate}}</label>
+                          <p-toggleswitch formControlName="disabled" class="flex flex-end"/>
+                        </div>
+                        <p class="text-xs text-surface-500 dark:text-surface-400 m-0">{{ 'admin.brokers.dialog.disabled-description' | translate }}</p>
+                      </div>
+                    </div>
+                    @if (dialogService.isActive(DialogMode.UPDATE)) {
+                      <div
+                        class="flex flex-col gap-2">
+                        <label for="image" class="text-xs font-medium uppercase tracking-wide text-surface-500">{{'admin.brokers.dialog.image.label' | translate}}</label>
+                        <div class="flex flex-row gap-4 items-center">
+                          @if (broker.imageUrl) {
+                            <img
+                              [src]="broker.imageUrl"
+                              [alt]="broker.name"
+                              class="rounded-full w-10 h-10"
+                              />
+                          }
+                          <p-fileupload
+                            #fu
+                            mode="basic"
+                            chooseLabel="{{'actions.upload' | translate}}"
+                            chooseIcon="pi pi-upload"
+                            accept="image/*"
+                            maxFileSize="1000000"
+                            [auto]="true"
+                            customUpload
+                            (onUpload)="uploadBrokerImage($event)"
+                            (uploadHandler)="uploadBrokerImage($event)"
+                            [chooseButtonProps]="fileUploadPropsUpdate"
+                            />
+                          </div>
+                        </div>
+                      }
+                    </form>
+                  }
+
+                  <!-- Image -->
+                  @if (dialogService.isActive(DialogMode.IMAGE)) {
+                    <div
+                      class="flex flex-col gap-4">
+                      <div class="flex flex-col gap-4">
+                        <p class="text-xs text-surface-500 dark:text-surface-400 m-0">{{'admin.brokers.dialog.image.description' | translate}}</p>
+                      </div>
+                      <div class="flex flex-col gap-5 justify-evenly items-center">
+                        <p-fileupload
+                          #fu
+                          mode="basic"
+                          chooseLabel="{{'actions.upload' | translate}}"
+                          chooseIcon="pi pi-upload"
+                          accept="image/*"
+                          maxFileSize="1000000"
+                          [auto]="true"
+                          customUpload
+                          (onUpload)="uploadBrokerImage($event)"
+                          (uploadHandler)="uploadBrokerImage($event)"
+                          [chooseButtonProps]="fileUploadPropsCreate"
+                          />
+                        </div>
+                      </div>
+                    }
+                  </ng-template>
+
+                  @if (!dialogService.isActive(DialogMode.IMAGE)) {
+                    <ng-template #footer>
+                      <p-button (click)="closeDialog()"
+                        size="small"
+                        severity="secondary"
+                        [text]="true"
+                        label="{{dialogService.getLabelClose() | translate}}"/>
+                        <p-button (click)="dialogService.submit()"
+                          size="small"
+                          [disabled]="formService.isSubmitDisabled()"
+                          [loading]="loading"
+                          label="{{dialogService.getLabelSubmit() | translate}}"/>
+                        </ng-template>
+                      }
+                    </p-dialog>

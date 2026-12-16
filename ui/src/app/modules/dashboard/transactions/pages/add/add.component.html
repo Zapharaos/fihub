@@ -1,0 +1,11 @@
+<app-dashboard-content-layout
+  title="transactions.add.title"
+  subTitle="transactions.add.sub-title"
+  backRoute="/dashboard/transactions"
+  backTitle="transactions.add.back"
+  [contentTemplate]="contentTemplate"
+></app-dashboard-content-layout>
+
+<ng-template #contentTemplate>
+  <app-transactions-form-layout></app-transactions-form-layout>
+</ng-template>
