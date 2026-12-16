@@ -2949,7 +2949,7 @@
         },
         "quickstart": {
             "title": "Démarrage rapide",
-            "text": "Nécessite Docker. Ouvrez ensuite l'interface et créez votre compte.",
+            "text": "Nécessite Docker et un reverse proxy en HTTPS. Ouvrez ensuite l'application et créez votre compte. Le guide complet est dans deploy/README.md.",
             "copy": "Copier les commandes"
         },
         "oss": {
