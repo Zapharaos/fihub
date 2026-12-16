@@ -31,7 +31,7 @@ jobs:
 
       # Build only (no push): checks that every production image still builds
       - name: Build production image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: backend
           file: backend/cmd/${{ matrix.service }}/Dockerfile
