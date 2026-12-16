@@ -1,6 +1,6 @@
 import {RouterLink} from '@angular/router';
 import {Component, inject, OnInit, signal} from '@angular/core';
-import {TranslatePipe} from '@ngx-translate/core';
+import {TranslatePipe, TranslateService} from '@ngx-translate/core';
 import {Button} from 'primeng/button';
 import {ToggleSwitch} from 'primeng/toggleswitch';
 import {Paginator, PaginatorState} from 'primeng/paginator';
@@ -58,7 +58,7 @@ const PAGE_SIZE = 20;
                   @if (!n.read_at) {
                     <span class="w-1.5 h-1.5 rounded-full bg-primary-500 shrink-0"></span>
                   }
-                  {{ v.titleKey | translate }}
+                  {{ v.titleKey | translate: v.params }}
                 </span>
                 <span class="text-sm text-surface-600 dark:text-surface-300">{{ v.bodyKey | translate: v.params }}</span>
                 @if (v.link) {
@@ -112,6 +112,7 @@ export class NotificationsComponent implements OnInit {
   protected readonly items = signal<ModelsNotification[]>([]);
   protected readonly total = signal(0);
   protected readonly unread = signal(0);
+  private readonly translate = inject(TranslateService);
   protected readonly page = signal(1);
   protected readonly loading = signal(true);
   protected readonly unreadOnly = signal(false);
@@ -121,7 +122,7 @@ export class NotificationsComponent implements OnInit {
   }
 
   protected view(n: ModelsNotification): NotificationView {
-    return toNotificationView(n);
+    return toNotificationView(n, this.translate.getCurrentLang() || 'en');
   }
 
   protected toneClass(v: NotificationView): string {

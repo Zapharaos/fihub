@@ -86,7 +86,7 @@ func TestNotifyQueues(t *testing.T) {
 func TestRenderAndMask(t *testing.T) {
 	title, line := notifications.Render(models.NotificationSyncFailed, json.RawMessage(`{"account_name":"Binance","error_code":"auth","nested":{"x":1}}`))
 	assert.Equal(t, "Synchronization failed", title)
-	assert.Equal(t, "account name: Binance, error code: auth", line)
+	assert.Equal(t, `The synchronization of "Binance" failed.`, line)
 
 	_, line = notifications.Render(models.NotificationRecapDaily, json.RawMessage(`{"summary":"Portfolio up.","url":"https://app/dashboard?period=1D"}`))
 	assert.Equal(t, "Portfolio up.\nDetails: https://app/dashboard?period=1D", line)
@@ -95,4 +95,14 @@ func TestRenderAndMask(t *testing.T) {
 	assert.Equal(t, "https://discord.com/****oken", masked)
 	assert.NotContains(t, masked, "secret")
 	assert.Equal(t, "", notifications.MaskURL(""))
+}
+
+func TestRenderReadableLines(t *testing.T) {
+	_, line := notifications.Render(models.NotificationAnalysisCritical, []byte(`{"rule":"deep_drawdown","severity":"critical",
+		"title_key":"x","date":"2026-12-16","params":{"symbol":"AIR.PA","name":"Airbus","drawdown":-0.423,"threshold":0.2}}`))
+	assert.Contains(t, line, "Airbus (AIR.PA) is down -42.3 % from its high (threshold 20.0 %).")
+	_, line = notifications.Render(models.NotificationAlertStrongMove, []byte(`{"target":"asset","symbol":"AIR.PA","name":"Airbus","change_percent":"-6.1","threshold":"5","date":"2026-12-16"}`))
+	assert.Equal(t, "Airbus (AIR.PA) moved by -6.1 % on 2026-12-16 (threshold 5 %).", line)
+	_, line = notifications.Render(models.NotificationSyncFailed, []byte(`{}`))
+	assert.Equal(t, `The synchronization of "?" failed.`, line)
 }

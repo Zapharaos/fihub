@@ -55,10 +55,13 @@ describe('toNotificationView', () => {
   });
 
   it('should map the critical analysis signals, with the asset when the signal has one', () => {
-    const asset = toNotificationView({type: 'analysis_signal_critical', data: {rule: 'deep_drawdown', params: {symbol: 'AIR.PA'}, date: '2026-12-10'}});
-    expect(asset.titleKey).toBe('notifications.types.analysis-signal-critical-asset.title');
-    expect(asset.params).toEqual({symbol: 'AIR.PA', rule: 'deep_drawdown', date: '2026-12-10'});
-    expect(asset.tone).toBe('warn');
+    const asset = toNotificationView({type: 'analysis_signal_critical', data: {rule: 'deep_drawdown',
+      title_key: 'analysis.signals.deep_drawdown.title', params: {symbol: 'AIR.PA', drawdown: -0.423}, date: '2026-12-10'}});
+    expect(asset.titleKey).toBe('analysis.signals.deep_drawdown.title');
+    expect(asset.bodyKey).toBe('analysis.signals.deep_drawdown.description');
+    expect(asset.params['symbol']).toBe('AIR.PA');
+    expect(asset.params['drawdown']).toContain('42.3');
+    expect(asset.link?.path).toBe('/dashboard/analysis/signals');
     expect(toNotificationView({type: 'analysis_signal_critical', data: {rule: 'idle_cash'}}).titleKey)
       .toBe('notifications.types.analysis-signal-critical.title');
   });
