@@ -420,6 +420,11 @@ func (r *PostgresBankRepository) LinkAccounts(userID, connectionID uuid.UUID, as
 		ON CONFLICT (name) DO UPDATE SET name = EXCLUDED.name RETURNING id`, ledger.Truncate(aspspName, 100)); err != nil {
 		return nil, err
 	}
+	// and shows in the user's brokers list
+	if _, err = tx.Exec(`INSERT INTO user_brokers (user_id, broker_id) VALUES ($1, $2) ON CONFLICT DO NOTHING`,
+		userID, brokerID); err != nil {
+		return nil, err
+	}
 
 	for _, link := range links {
 		iban := strings.ToUpper(strings.ReplaceAll(link.IBAN, " ", ""))
