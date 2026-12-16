@@ -31,7 +31,7 @@ RUN CGO_ENABLED=0 go build -trimpath -v \
 FROM golang:1.27-alpine AS build-migrate
 RUN CGO_ENABLED=0 go install github.com/pressly/goose/v3/cmd/goose@v3.26.0
 
-FROM alpine:3.22 AS migrate
+FROM alpine:3.24 AS migrate
 COPY --from=build-migrate /go/bin/goose /usr/local/bin/goose
 COPY migrations /migrations
 USER 65534:65534
@@ -41,7 +41,7 @@ ENTRYPOINT ["goose"]
 CMD ["up"]
 
 # Alpine (not scratch) so that the container healthcheck can call wget
-FROM alpine:3.22 AS production
+FROM alpine:3.24 AS production
 
 RUN apk add --no-cache ca-certificates tzdata
 
