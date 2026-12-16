@@ -1229,7 +1229,7 @@
         },
         "quickstart": {
             "title": "Quick start",
-            "text": "Needs Docker. Then open the UI and create your account.",
+            "text": "Needs Docker and a reverse proxy with HTTPS. Then open the app and create your account. The full guide is in deploy/README.md.",
             "copy": "Copy commands"
         },
         "oss": {

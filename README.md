@@ -9,6 +9,8 @@ Fihub is a self-hosted portfolio tracker. It brings together the transactions of
 platforms and wallets in one place, then computes the value, performance, allocation and tax summaries of your wealth.
 Your data stays on your server.
 
+![Fihub dashboard](ui/src/assets/screenshots/dashboard-dark.webp)
+
 ## Features
 
 - **Accounts and brokers**: one place for every account, wallet and broker.
@@ -27,7 +29,7 @@ Requirements: Docker with Compose v2, and a reverse proxy with HTTPS in front of
 git clone https://github.com/Zapharaos/fihub.git
 cd fihub/deploy
 cp .env.example .env && chmod 600 .env   # then fill in the secrets and the version
-./deploy.sh v0.1.0
+./deploy.sh <version>                    # a release tag, see the GitHub releases
 ```
 
 The full guide (images, configuration, backups, upgrades) is in [deploy/README.md](deploy/README.md).

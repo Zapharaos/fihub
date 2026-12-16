@@ -24,9 +24,9 @@ export class HomeComponent implements OnInit {
   ];
   protected readonly privacyPoints = ['own-server', 'no-tracking', 'open-code', 'export'];
   protected readonly installCommands = [
-    'git clone https://github.com/Zapharaos/fihub.git && cd fihub/backend',
-    'cp .env.example .env   # set FIHUB_JWT_SIGNING_KEY and FIHUB_INTERNAL_SERVICE_TOKEN',
-    'docker compose --profile monolith up -d',
+    'git clone https://github.com/Zapharaos/fihub.git && cd fihub/deploy',
+    'cp .env.example .env   # fill in the public URL and the secrets',
+    './deploy.sh <version>  # a release tag, see the GitHub releases',
   ].join('\n');
   protected readonly copied = signal(false);
 

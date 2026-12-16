@@ -25,7 +25,7 @@ openssl rand -base64 32   # for FIHUB_ENCRYPTION_KEY
 Fill in `.env` (public URL, secrets, version), then:
 
 ```sh
-./deploy.sh v0.1.0
+./deploy.sh <version>   # a release tag, see the GitHub releases
 ```
 
 The app listens on `FIHUB_PORT` (default `8080`). Point your reverse proxy to it.
