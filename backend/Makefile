@@ -24,7 +24,7 @@ SWAGGER_UI_PORT = 80
 SWAG_VERSION = v1.16.4
 GO_IMAGE = golang:1.27
 OPENAPI_GENERATOR_IMAGE = openapitools/openapi-generator-cli:v7.11.0
-# Generated Angular client goes straight into the UI repository
+# Generated Angular client goes straight into the UI folder of the monorepo
 UI_API_DIR ?= ../ui/src/app/core/api
 
 # Build services

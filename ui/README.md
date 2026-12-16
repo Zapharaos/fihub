@@ -7,8 +7,8 @@ Built with Angular 21 and server-side rendering (SSR). It needs the Fihub backen
 
 ## Self-hosting
 
-The easiest way to run the whole app (backend, database and this UI) is the Docker Compose setup of the backend:
-see [backend/deploy](../backend/deploy/README.md). The UI image is
+The easiest way to run the whole app (backend, database and this UI) is the Docker Compose setup in
+[deploy/](../deploy/README.md). The UI image is
 `ghcr.io/zapharaos/fihub-ui`, listening on port `4000`.
 
 ### API URL

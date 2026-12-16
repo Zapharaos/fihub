@@ -8,7 +8,7 @@ It works with the Fihub web app in [`../ui`](../ui). See the [main README](../RE
 ## Self-hosting
 
 Prebuilt Docker images and a ready-to-use Docker Compose setup (backend, PostgreSQL, Redis and the web app) are in
-[deploy/](deploy/README.md). The rest of this README is for development.
+[deploy/](../deploy/README.md) at the repository root. The rest of this README is for development.
 
 ## Dependencies
 
@@ -299,7 +299,7 @@ broker sync for those.
 
 ## Production
 
-To self-host with the prebuilt images, follow [deploy/README.md](deploy/README.md).
+To self-host with the prebuilt images, follow [deploy/README.md](../deploy/README.md).
 
 To run production images built from source instead: use the same `.env` as in development, with the required secrets
 set and without `FIHUB_APP_ENV=development`, then:

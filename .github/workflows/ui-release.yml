@@ -1,6 +1,6 @@
 name: UI release image
 
-# main -> sha-<commit> ; tag vX.Y.Z -> vX.Y.Z (+ sha-<commit>). Pushed to GHCR, deployed by tag (see backend/deploy/README.md).
+# main -> sha-<commit> ; tag vX.Y.Z -> vX.Y.Z (+ sha-<commit>). Pushed to GHCR, deployed by tag (see deploy/README.md).
 on:
   push:
     branches: [ main ]

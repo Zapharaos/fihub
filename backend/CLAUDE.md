@@ -1,5 +1,7 @@
 # Instructions for AI agents
 
+See also the root `../CLAUDE.md` for the rules that span the whole monorepo.
+
 ## Generated code: never write it by hand
 
 The following files are generated. Never write or patch them yourself, and never hand-write their equivalent

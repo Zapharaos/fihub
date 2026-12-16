@@ -27,7 +27,7 @@ RUN CGO_ENABLED=0 go build -trimpath -v \
     -ldflags "-s -w -X github.com/Zapharaos/fihub-backend/internal/app.Version=${VERSION} -X github.com/Zapharaos/fihub-backend/internal/app.BuildDate=${BUILD_DATE}" \
     -o fihub
 
-# Migrations runner: goose + the SQL files of this exact version (run once before the app, see deploy/compose.yml)
+# Migrations runner: goose + the SQL files of this exact version (run once before the app, see deploy/compose.yml at the repository root)
 FROM golang:1.27-alpine AS build-migrate
 RUN CGO_ENABLED=0 go install github.com/pressly/goose/v3/cmd/goose@v3.26.0
 

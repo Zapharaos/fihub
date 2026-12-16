@@ -25,19 +25,20 @@ Requirements: Docker with Compose v2, and a reverse proxy with HTTPS in front of
 
 ```sh
 git clone https://github.com/Zapharaos/fihub.git
-cd fihub/backend/deploy
+cd fihub/deploy
 cp .env.example .env && chmod 600 .env   # then fill in the secrets and the version
 ./deploy.sh v0.1.0
 ```
 
-The full guide (images, configuration, backups, upgrades) is in [backend/deploy/README.md](backend/deploy/README.md).
+The full guide (images, configuration, backups, upgrades) is in [deploy/README.md](deploy/README.md).
 
 ## Repository layout
 
 | Folder | Content |
 |---|---|
-| [`backend/`](backend/README.md) | Go services (API gateway, auth, portfolio, sync, ...), PostgreSQL migrations, Docker deployment |
+| [`backend/`](backend/README.md) | Go services (API gateway, auth, portfolio, sync, ...), PostgreSQL migrations |
 | [`ui/`](ui/README.md) | Angular web app with server-side rendering, user guide |
+| [`deploy/`](deploy/README.md) | Self-hosting with the prebuilt images: Docker Compose, deploy, backup and rollback script |
 
 Each folder has its own README with the development setup.
 
