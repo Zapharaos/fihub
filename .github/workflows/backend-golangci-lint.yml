@@ -1,10 +1,17 @@
-name: golangci-lint
+name: Backend lint
 
 on:
   pull_request:
     branches:
       - main
       - develop
+    paths:
+      - 'backend/**'
+      - '.github/workflows/backend-golangci-lint.yml'
+
+defaults:
+  run:
+    working-directory: backend
 
 permissions:
   # Optional: allow write access to checks to allow the action to annotate code in the PR.
@@ -27,9 +34,10 @@ jobs:
 
       - uses: actions/setup-go@v7
         with:
-          go-version-file: go.mod
+          go-version-file: backend/go.mod
 
       - name: golangci-lint
         uses: golangci/golangci-lint-action@v9
         with:
           version: latest
+          working-directory: backend

@@ -1,18 +1,14 @@
-![GitHub Release](https://img.shields.io/github/v/release/zapharaos/fihub-ui)
-![GitHub Actions Workflow Status](https://img.shields.io/github/actions/workflow/status/zapharaos/fihub-ui/angular.yml)
-![GitHub License](https://img.shields.io/github/license/zapharaos/fihub-ui)
-
-# fihub-ui
+# Fihub web app
 
 The web app of Fihub, a self-hosted portfolio tracker. It brings together the transactions of all your brokers, banks,
 crypto platforms and wallets, then shows the value, performance, allocation and tax summaries of your wealth.
 
-Built with Angular 21 and server-side rendering (SSR). It needs the [Fihub backend](https://github.com/Zapharaos/fihub-backend).
+Built with Angular 21 and server-side rendering (SSR). It needs the Fihub backend in [`../backend`](../backend). See the [main README](../README.md) for an overview.
 
 ## Self-hosting
 
 The easiest way to run the whole app (backend, database and this UI) is the Docker Compose setup of the backend:
-see [fihub-backend/deploy](https://github.com/Zapharaos/fihub-backend/tree/main/deploy). The UI image is
+see [backend/deploy](../backend/deploy/README.md). The UI image is
 `ghcr.io/zapharaos/fihub-ui`, listening on port `4000`.
 
 ### API URL

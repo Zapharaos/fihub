@@ -1,6 +1,6 @@
-name: Release image
+name: UI release image
 
-# main -> sha-<commit> ; tag vX.Y.Z -> vX.Y.Z (+ sha-<commit>). Pushed to GHCR, deployed by tag (see deploy/README.md in fihub-backend).
+# main -> sha-<commit> ; tag vX.Y.Z -> vX.Y.Z (+ sha-<commit>). Pushed to GHCR, deployed by tag (see backend/deploy/README.md).
 on:
   push:
     branches: [ main ]
@@ -35,9 +35,9 @@ jobs:
 
       - uses: docker/build-push-action@v6
         with:
-          context: .
+          context: ui
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-from: type=gha,scope=fihub-ui
+          cache-to: type=gha,mode=max,scope=fihub-ui

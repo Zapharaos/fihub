@@ -1,10 +1,17 @@
-name: Docker
+name: Backend Docker
 
 on:
   pull_request:
     branches:
       - main
       - develop
+    paths:
+      - 'backend/**'
+      - '.github/workflows/backend-docker.yml'
+
+defaults:
+  run:
+    working-directory: backend
 
 jobs:
 
@@ -26,8 +33,8 @@ jobs:
       - name: Build production image
         uses: docker/build-push-action@v6
         with:
-          context: .
-          file: cmd/${{ matrix.service }}/Dockerfile
+          context: backend
+          file: backend/cmd/${{ matrix.service }}/Dockerfile
           target: production
           push: false
           cache-from: type=gha,scope=${{ matrix.service }}

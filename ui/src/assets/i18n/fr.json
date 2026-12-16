@@ -3004,7 +3004,7 @@
             "sections": [
                 {
                     "title": "Le logiciel",
-                    "body": "<p>Fihub est un logiciel libre et open source sous <a href=\"https://github.com/Zapharaos/fihub-backend/blob/main/LICENSE\" target=\"_blank\" rel=\"noopener\">licence MIT</a>. Il est fourni en l'état, sans garantie d'aucune sorte.</p>"
+                    "body": "<p>Fihub est un logiciel libre et open source sous <a href=\"https://github.com/Zapharaos/fihub/blob/main/LICENSE\" target=\"_blank\" rel=\"noopener\">licence MIT</a>. Il est fourni en l'état, sans garantie d'aucune sorte.</p>"
                 },
                 {
                     "title": "Pas un conseil financier",

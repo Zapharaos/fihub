@@ -1,7 +1,7 @@
 version: 2
 updates:
   - package-ecosystem: gomod
-    directory: /
+    directory: /backend
     schedule:
       interval: weekly
     groups:
@@ -12,6 +12,16 @@ updates:
         patterns:
           - "golang.org/x/*"
 
+  - package-ecosystem: npm
+    directory: /ui
+    schedule:
+      interval: weekly
+    groups:
+      angular:
+        patterns:
+          - "@angular/*"
+          - "@angular-devkit/*"
+
   - package-ecosystem: github-actions
     directory: /
     schedule:
@@ -20,6 +30,7 @@ updates:
   # One Dockerfile per service under cmd/
   - package-ecosystem: docker
     directories:
-      - /cmd/*
+      - /backend/cmd/*
+      - /ui
     schedule:
       interval: weekly

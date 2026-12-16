@@ -13,7 +13,7 @@ import {AuthService} from '@core/api';
   styleUrl: './home.component.scss'
 })
 export class HomeComponent implements OnInit {
-  protected readonly repoUrl = 'https://github.com/Zapharaos/fihub-backend';
+  protected readonly repoUrl = 'https://github.com/Zapharaos/fihub';
   protected readonly features = [
     {key: 'portfolio', icon: 'pi-chart-line'},
     {key: 'sync', icon: 'pi-sync'},
@@ -24,7 +24,7 @@ export class HomeComponent implements OnInit {
   ];
   protected readonly privacyPoints = ['own-server', 'no-tracking', 'open-code', 'export'];
   protected readonly installCommands = [
-    'git clone https://github.com/Zapharaos/fihub-backend.git && cd fihub-backend',
+    'git clone https://github.com/Zapharaos/fihub.git && cd fihub/backend',
     'cp .env.example .env   # set FIHUB_JWT_SIGNING_KEY and FIHUB_INTERNAL_SERVICE_TOKEN',
     'docker compose --profile monolith up -d',
   ].join('\n');

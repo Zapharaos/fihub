@@ -1,10 +1,17 @@
-name: Migrations
+name: Backend migrations
 
 on:
   pull_request:
     branches:
       - main
       - develop
+    paths:
+      - 'backend/**'
+      - '.github/workflows/backend-migrations.yml'
+
+defaults:
+  run:
+    working-directory: backend
 
 jobs:
 
@@ -34,7 +41,7 @@ jobs:
 
       - uses: actions/setup-go@v7
         with:
-          go-version-file: go.mod
+          go-version-file: backend/go.mod
 
       - name: Install goose
         run: go install github.com/pressly/goose/v3/cmd/goose@v3.30.2

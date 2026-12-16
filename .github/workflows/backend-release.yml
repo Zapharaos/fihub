@@ -1,6 +1,6 @@
-name: Release images
+name: Backend release images
 
-# main -> sha-<commit> ; tag vX.Y.Z -> vX.Y.Z (+ sha-<commit>). Pushed to GHCR, deployed by tag (see deploy/README.md in fihub-backend).
+# main -> sha-<commit> ; tag vX.Y.Z -> vX.Y.Z (+ sha-<commit>). Pushed to GHCR, deployed by tag (see backend/deploy/README.md).
 on:
   push:
     branches: [ main ]
@@ -43,8 +43,8 @@ jobs:
 
       - uses: docker/build-push-action@v6
         with:
-          context: .
-          file: cmd/fihub/Dockerfile
+          context: backend
+          file: backend/cmd/fihub/Dockerfile
           target: ${{ matrix.target }}
           push: true
           tags: ${{ steps.meta.outputs.tags }}

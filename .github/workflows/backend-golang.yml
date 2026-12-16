@@ -1,10 +1,17 @@
-name: Golang
+name: Backend Go
 
 on:
   pull_request:
     branches:
       - main
       - develop
+    paths:
+      - 'backend/**'
+      - '.github/workflows/backend-golang.yml'
+
+defaults:
+  run:
+    working-directory: backend
 
 jobs:
 
@@ -22,7 +29,7 @@ jobs:
       - name: Setup Go
         uses: actions/setup-go@v7
         with:
-          go-version-file: go.mod
+          go-version-file: backend/go.mod
 
       - name: Install dependencies
         run: go mod download
@@ -37,6 +44,8 @@ jobs:
         uses: codecov/codecov-action@v7
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
+          files: backend/coverage.out
+          flags: backend
 
       - name: Vulnerability check
         run: go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
@@ -51,7 +60,7 @@ jobs:
       - name: Setup Go
         uses: actions/setup-go@v7
         with:
-          go-version-file: go.mod
+          go-version-file: backend/go.mod
 
       - name: Setup protoc
         uses: arduino/setup-protoc@v3

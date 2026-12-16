@@ -1,16 +1,9 @@
-![GitHub Release](https://img.shields.io/github/v/release/zapharaos/fihub-backend)
-![GitHub Actions Workflow Status](https://img.shields.io/github/actions/workflow/status/zapharaos/fihub-backend/golang.yml)
-[![codecov](https://codecov.io/gh/Zapharaos/fihub-backend/graph/badge.svg?token=BL7YP0GTK9)](https://codecov.io/gh/Zapharaos/fihub-backend)
-
-![GitHub License](https://img.shields.io/github/license/zapharaos/fihub-backend)
-[![Go Report Card](https://goreportcard.com/badge/github.com/Zapharaos/fihub-backend)](https://goreportcard.com/report/github.com/Zapharaos/fihub-backend)
-
-# fihub-backend
+# Fihub backend
 
 The backend of Fihub, a self-hosted portfolio tracker. It stores users' financial transactions, imports them from
 files, brokers and banks, and computes the value, performance, allocation and tax summaries of their wealth.
 
-It works with the [Fihub web app](https://github.com/Zapharaos/fihub-ui).
+It works with the Fihub web app in [`../ui`](../ui). See the [main README](../README.md) for an overview.
 
 ## Self-hosting
 
@@ -93,7 +86,7 @@ goose -dir migrations postgres "host=localhost port=5432 user=postgres password=
 curl http://localhost:8080/api/v1/health
 ```
 
-Then start the UI from `fihub-ui` (`npm install && npm start`) and open http://localhost:4200.
+Then start the UI from `../ui` (`npm install && npm start`) and open http://localhost:4200.
 
 PostgreSQL is not published on the host by default. To reach it (migrations, debugging), the `dev` profile publishes
 it on `127.0.0.1:5432` (`make dev*` already enables it):
@@ -174,7 +167,7 @@ Environment variables must point to the databases on the host (`FIHUB_POSTGRES_H
 - Create a `Go build` configuration.
 - Set the `Package path` to `github.com/Zapharaos/fihub-backend/cmd/fihub` (or `cmd/<service>` for one microservice).
 - Enable `Run after build`.
-- Set the `Working directory` to the root of the project `fihub-backend`.
+- Set the `Working directory` to the `backend` folder.
 - Add `Environment variables` to override any config variables that you need (`FIHUB_` prefix, `FIHUB_APP_ENV=development`).
 
 ### Tests

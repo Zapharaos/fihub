@@ -19,5 +19,5 @@ import {Button} from 'primeng/button';
   `,
 })
 export class PublicHeaderComponent {
-  protected readonly repoUrl = 'https://github.com/Zapharaos/fihub-backend';
+  protected readonly repoUrl = 'https://github.com/Zapharaos/fihub';
 }

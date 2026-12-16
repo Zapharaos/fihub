@@ -3,17 +3,17 @@
 ## Generated code: never write it by hand
 
 The following files are generated. Never write or patch them yourself, and never hand-write their equivalent
-in the UI repository:
+in the UI (`../ui`):
 
 | Output | Command | Needs |
 |---|---|---|
 | `docs/swagger.yaml` (git-ignored) | `make swagger-init` | Docker |
-| Angular API client in `../fihub-ui/src/app/core/api` | `make swagger-gen` (after `swagger-init`) | Docker |
+| Angular API client in `../ui/src/app/core/api` | `make swagger-gen` (after `swagger-init`) | Docker |
 | `gen/go/**` (protobuf / gRPC) | `make proto-gen` | `protoc` + Go plugins |
 | `test/mocks/**` | `make mocks` (or the matching `go generate`) | `mockgen` |
 
 When the API or a swag annotation changes, regenerate both the spec and the Angular client, then commit the client
-in the UI repository.
+in `ui/` with the backend change.
 
 ### When Docker is needed
 

@@ -25,7 +25,7 @@ SWAG_VERSION = v1.16.4
 GO_IMAGE = golang:1.27
 OPENAPI_GENERATOR_IMAGE = openapitools/openapi-generator-cli:v7.11.0
 # Generated Angular client goes straight into the UI repository
-UI_API_DIR ?= ../fihub-ui/src/app/core/api
+UI_API_DIR ?= ../ui/src/app/core/api
 
 # Build services
 build:

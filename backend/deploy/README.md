@@ -15,8 +15,8 @@ Tags: `vX.Y.Z` for releases, `sha-<commit>` for every commit on `main`. There is
 Requirements: Docker with Compose v2, and a reverse proxy with HTTPS in front of the app (the auth cookie is `Secure`).
 
 ```sh
-git clone https://github.com/Zapharaos/fihub-backend.git
-cd fihub-backend/deploy
+git clone https://github.com/Zapharaos/fihub.git
+cd fihub/backend/deploy
 cp .env.example .env && chmod 600 .env
 openssl rand -base64 48   # for POSTGRES_PASSWORD, FIHUB_REDIS_PASSWORD, FIHUB_JWT_SIGNING_KEY, FIHUB_INTERNAL_SERVICE_TOKEN
 openssl rand -base64 32   # for FIHUB_ENCRYPTION_KEY
