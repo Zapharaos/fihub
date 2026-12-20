@@ -84,13 +84,9 @@ func parseTransactionInput(in *transactionpb.TransactionInput) (models.Transacti
 // fillAccount checks that the account of a transaction input belongs to its user and copies its broker.
 // It returns a gRPC status error.
 func fillAccount(input *models.TransactionInput) error {
-	account, ok, err := repositories.Accounts().Get(input.UserID, input.AccountID)
+	account, err := getWritableAccount(input.UserID, input.AccountID)
 	if err != nil {
-		zap.L().Error("Get account", zap.String("account_id", input.AccountID.String()), zap.Error(err))
-		return status.Error(codes.Internal, "Failed to get account")
-	}
-	if !ok {
-		return status.Error(codes.NotFound, models.ErrAccountNotFound.Error())
+		return err
 	}
 	input.BrokerID = account.BrokerID
 	return nil
@@ -358,6 +354,10 @@ func (s *Service) UpdateTransaction(ctx context.Context, req *transactionpb.Upda
 			Transaction: nil,
 		}, status.Error(codes.PermissionDenied, "Transaction does not belong to user")
 	}
+	// Nor moved out of an archived account
+	if _, err := getWritableAccount(userID, oldTransaction.AccountID); err != nil {
+		return &transactionpb.UpdateTransactionResponse{}, err
+	}
 
 	// Update the transaction
 	err = repositories.R().Update(transactionInput)
@@ -418,6 +418,9 @@ func (s *Service) DeleteTransaction(ctx context.Context, req *transactionpb.Dele
 	if t.UserID != userID {
 		zap.L().Warn("Transaction does not belong to user", zap.String("uuid", transactionID.String()))
 		return &transactionpb.DeleteTransactionResponse{}, status.Error(codes.PermissionDenied, "Transaction does not belong to user")
+	}
+	if _, err := getWritableAccount(userID, t.AccountID); err != nil {
+		return &transactionpb.DeleteTransactionResponse{}, err
 	}
 
 	// Remove transaction

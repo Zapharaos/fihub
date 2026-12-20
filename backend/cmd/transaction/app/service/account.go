@@ -41,6 +41,19 @@ func getOwnedAccount(userID, accountID uuid.UUID) (models.Account, error) {
 	return account, nil
 }
 
+// getWritableAccount returns an account of the user that is not archived: a closed account is read-only
+// (Aborted status account-archived, HTTP 409), unarchive it first
+func getWritableAccount(userID, accountID uuid.UUID) (models.Account, error) {
+	account, err := getOwnedAccount(userID, accountID)
+	if err != nil {
+		return account, err
+	}
+	if account.Archived {
+		return account, status.Error(codes.Aborted, models.ErrAccountArchived.Error())
+	}
+	return account, nil
+}
+
 // CreateAccount implements the CreateAccount RPC method.
 func (s *Service) CreateAccount(ctx context.Context, req *transactionpb.CreateAccountRequest) (*transactionpb.AccountResponse, error) {
 	userID, err := uuid.Parse(req.GetUserId())
@@ -88,6 +101,12 @@ func (s *Service) UpdateAccount(ctx context.Context, req *transactionpb.UpdateAc
 	input.Normalize()
 	if ok, err := input.IsValid(false); !ok {
 		return &transactionpb.AccountResponse{}, status.Error(codes.InvalidArgument, err.Error())
+	}
+	// An archived account only accepts being unarchived
+	if input.Archived {
+		if _, err := getWritableAccount(userID, accountID); err != nil {
+			return &transactionpb.AccountResponse{}, err
+		}
 	}
 
 	if err := repositories.Accounts().Update(userID, accountID, input); err != nil {
@@ -146,7 +165,7 @@ func (s *Service) SetAccountCredentials(ctx context.Context, req *transactionpb.
 	if ok, err := input.IsValid(); !ok {
 		return &transactionpb.AccountCredentialsResponse{}, status.Error(codes.InvalidArgument, err.Error())
 	}
-	if _, err := getOwnedAccount(userID, accountID); err != nil {
+	if _, err := getWritableAccount(userID, accountID); err != nil {
 		return &transactionpb.AccountCredentialsResponse{}, err
 	}
 

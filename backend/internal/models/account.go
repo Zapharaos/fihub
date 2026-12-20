@@ -45,6 +45,7 @@ var (
 	ErrAccountInvalid         = errors.New("account-invalid")
 	ErrAccountExists          = errors.New("account-name-used")
 	ErrAccountNotEmpty        = errors.New("account-not-empty")
+	ErrAccountArchived        = errors.New("account-archived")
 	ErrAccountNameInvalid     = errors.New("account-name-invalid")
 	ErrAccountTypeInvalid     = errors.New("account-type-invalid")
 	ErrAccountExternalRefLong = errors.New("external-ref-invalid")

@@ -148,7 +148,14 @@
                             [customUpload]="true"
                             (onSelect)="onImageSelect($event)"
                             [chooseButtonProps]="fileUploadProps"
-                            />
+                            >
+                            <!-- Replaces PrimeNG's untranslated "No file chosen": the preview already shows the image -->
+                            <ng-template #filelabel>
+                              @if (pendingImage) {
+                                <span class="text-xs text-surface-500 truncate max-w-40">{{ pendingImage.name }}</span>
+                              }
+                            </ng-template>
+                          </p-fileupload>
                         </div>
                         <p class="text-xs text-surface-500 dark:text-surface-400 m-0">{{'admin.brokers.dialog.image.description' | translate}}</p>
                       </div>
