@@ -37,6 +37,8 @@
     </div>
   </div>
 
+  <app-portfolio-chart [breakdowns]="['broker', 'total']" [filterKinds]="['brokers']" />
+
   <!-- Breakdown -->
   @if (!summariesLoading) {
     <div class="grid grid-cols-1 md:grid-cols-2 gap-3">

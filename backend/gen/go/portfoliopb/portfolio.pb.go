@@ -613,9 +613,11 @@ type GetPositionsRequest struct {
 	// Default: the last snapshot day
 	Date string `protobuf:"bytes,3,opt,name=date,proto3" json:"date,omitempty"`
 	// Accounts of these brokers (combined with account_ids: intersection)
-	BrokerIds     []string `protobuf:"bytes,4,rep,name=broker_ids,json=brokerIds,proto3" json:"broker_ids,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	BrokerIds []string `protobuf:"bytes,4,rep,name=broker_ids,json=brokerIds,proto3" json:"broker_ids,omitempty"`
+	// Assets left out of the positions and of their totals
+	ExcludeAssetIds []string `protobuf:"bytes,5,rep,name=exclude_asset_ids,json=excludeAssetIds,proto3" json:"exclude_asset_ids,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *GetPositionsRequest) Reset() {
@@ -672,6 +674,13 @@ func (x *GetPositionsRequest) GetDate() string {
 func (x *GetPositionsRequest) GetBrokerIds() []string {
 	if x != nil {
 		return x.BrokerIds
+	}
+	return nil
+}
+
+func (x *GetPositionsRequest) GetExcludeAssetIds() []string {
+	if x != nil {
+		return x.ExcludeAssetIds
 	}
 	return nil
 }
@@ -961,7 +970,8 @@ type SeriesPoint struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Date  string                 `protobuf:"bytes,1,opt,name=date,proto3" json:"date,omitempty"`
 	Value string                 `protobuf:"bytes,2,opt,name=value,proto3" json:"value,omitempty"`
-	// Total series only: cost basis of the positions and cumulative net external flows
+	// Total series: cost basis of the positions and cumulative net external flows. Account and broker series: the
+	// cumulative net external flows; asset series: the cost basis of the position.
 	CostBasis     string `protobuf:"bytes,3,opt,name=cost_basis,json=costBasis,proto3" json:"cost_basis,omitempty"`
 	NetInvested   string `protobuf:"bytes,4,opt,name=net_invested,json=netInvested,proto3" json:"net_invested,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -1092,14 +1102,16 @@ type GetValueSeriesRequest struct {
 	AccountIds []string               `protobuf:"bytes,2,rep,name=account_ids,json=accountIds,proto3" json:"account_ids,omitempty"`
 	From       string                 `protobuf:"bytes,3,opt,name=from,proto3" json:"from,omitempty"`
 	To         string                 `protobuf:"bytes,4,opt,name=to,proto3" json:"to,omitempty"`
-	// total | account | asset_class | currency
+	// total | account | broker | asset | asset_class | currency | country
 	GroupBy string `protobuf:"bytes,5,opt,name=group_by,json=groupBy,proto3" json:"group_by,omitempty"`
 	// day | week | month
 	Granularity string `protobuf:"bytes,6,opt,name=granularity,proto3" json:"granularity,omitempty"`
 	// Accounts of these brokers (combined with account_ids: intersection)
-	BrokerIds     []string `protobuf:"bytes,7,rep,name=broker_ids,json=brokerIds,proto3" json:"broker_ids,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	BrokerIds []string `protobuf:"bytes,7,rep,name=broker_ids,json=brokerIds,proto3" json:"broker_ids,omitempty"`
+	// Assets left out of the series (total and asset groups)
+	ExcludeAssetIds []string `protobuf:"bytes,8,rep,name=exclude_asset_ids,json=excludeAssetIds,proto3" json:"exclude_asset_ids,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *GetValueSeriesRequest) Reset() {
@@ -1177,6 +1189,13 @@ func (x *GetValueSeriesRequest) GetGranularity() string {
 func (x *GetValueSeriesRequest) GetBrokerIds() []string {
 	if x != nil {
 		return x.BrokerIds
+	}
+	return nil
+}
+
+func (x *GetValueSeriesRequest) GetExcludeAssetIds() []string {
+	if x != nil {
+		return x.ExcludeAssetIds
 	}
 	return nil
 }
@@ -1675,9 +1694,11 @@ type GetPerformanceRequest struct {
 	// day | week | month (points)
 	Granularity string `protobuf:"bytes,7,opt,name=granularity,proto3" json:"granularity,omitempty"`
 	// Accounts of these brokers (combined with account_ids: intersection)
-	BrokerIds     []string `protobuf:"bytes,8,rep,name=broker_ids,json=brokerIds,proto3" json:"broker_ids,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	BrokerIds []string `protobuf:"bytes,8,rep,name=broker_ids,json=brokerIds,proto3" json:"broker_ids,omitempty"`
+	// Assets left out: their value, and their purchases and sales as external flows
+	ExcludeAssetIds []string `protobuf:"bytes,9,rep,name=exclude_asset_ids,json=excludeAssetIds,proto3" json:"exclude_asset_ids,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *GetPerformanceRequest) Reset() {
@@ -1762,6 +1783,13 @@ func (x *GetPerformanceRequest) GetGranularity() string {
 func (x *GetPerformanceRequest) GetBrokerIds() []string {
 	if x != nil {
 		return x.BrokerIds
+	}
+	return nil
+}
+
+func (x *GetPerformanceRequest) GetExcludeAssetIds() []string {
+	if x != nil {
+		return x.ExcludeAssetIds
 	}
 	return nil
 }
@@ -6274,14 +6302,15 @@ const file_portfolio_proto_rawDesc = "" +
 	"\x0eunrealized_pnl\x18\x04 \x01(\tR\runrealizedPnl\x12!\n" +
 	"\frealized_pnl\x18\x05 \x01(\tR\vrealizedPnl\x12\x16\n" +
 	"\x06income\x18\x06 \x01(\tR\x06income\x12\x12\n" +
-	"\x04fees\x18\a \x01(\tR\x04fees\"\x82\x01\n" +
+	"\x04fees\x18\a \x01(\tR\x04fees\"\xae\x01\n" +
 	"\x13GetPositionsRequest\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x1f\n" +
 	"\vaccount_ids\x18\x02 \x03(\tR\n" +
 	"accountIds\x12\x12\n" +
 	"\x04date\x18\x03 \x01(\tR\x04date\x12\x1d\n" +
 	"\n" +
-	"broker_ids\x18\x04 \x03(\tR\tbrokerIds\"\xb5\x01\n" +
+	"broker_ids\x18\x04 \x03(\tR\tbrokerIds\x12*\n" +
+	"\x11exclude_asset_ids\x18\x05 \x03(\tR\x0fexcludeAssetIds\"\xb5\x01\n" +
 	"\x14GetPositionsResponse\x12\x12\n" +
 	"\x04date\x18\x01 \x01(\tR\x04date\x12#\n" +
 	"\rbase_currency\x18\x02 \x01(\tR\fbaseCurrency\x121\n" +
@@ -6314,7 +6343,7 @@ const file_portfolio_proto_rawDesc = "" +
 	"\x06Series\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05label\x18\x02 \x01(\tR\x05label\x12.\n" +
-	"\x06points\x18\x03 \x03(\v2\x16.portfolio.SeriesPointR\x06points\"\xd1\x01\n" +
+	"\x06points\x18\x03 \x03(\v2\x16.portfolio.SeriesPointR\x06points\"\xfd\x01\n" +
 	"\x15GetValueSeriesRequest\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x1f\n" +
 	"\vaccount_ids\x18\x02 \x03(\tR\n" +
@@ -6324,7 +6353,8 @@ const file_portfolio_proto_rawDesc = "" +
 	"\bgroup_by\x18\x05 \x01(\tR\agroupBy\x12 \n" +
 	"\vgranularity\x18\x06 \x01(\tR\vgranularity\x12\x1d\n" +
 	"\n" +
-	"broker_ids\x18\a \x03(\tR\tbrokerIds\"\xc9\x01\n" +
+	"broker_ids\x18\a \x03(\tR\tbrokerIds\x12*\n" +
+	"\x11exclude_asset_ids\x18\b \x03(\tR\x0fexcludeAssetIds\"\xc9\x01\n" +
 	"\x16GetValueSeriesResponse\x12#\n" +
 	"\rbase_currency\x18\x01 \x01(\tR\fbaseCurrency\x12\x19\n" +
 	"\bgroup_by\x18\x02 \x01(\tR\agroupBy\x12 \n" +
@@ -6366,7 +6396,7 @@ const file_portfolio_proto_rawDesc = "" +
 	"\x03twr\x18\x05 \x01(\tR\x03twr\x12\x17\n" +
 	"\x04xirr\x18\x06 \x01(\tH\x00R\x04xirr\x88\x01\x01\x12\x12\n" +
 	"\x04gain\x18\a \x01(\tR\x04gainB\a\n" +
-	"\x05_xirr\"\xfc\x01\n" +
+	"\x05_xirr\"\xa8\x02\n" +
 	"\x15GetPerformanceRequest\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x1f\n" +
 	"\vaccount_ids\x18\x02 \x03(\tR\n" +
@@ -6377,7 +6407,8 @@ const file_portfolio_proto_rawDesc = "" +
 	"\x12benchmark_asset_id\x18\x06 \x01(\tR\x10benchmarkAssetId\x12 \n" +
 	"\vgranularity\x18\a \x01(\tR\vgranularity\x12\x1d\n" +
 	"\n" +
-	"broker_ids\x18\b \x03(\tR\tbrokerIds\"\xb1\x03\n" +
+	"broker_ids\x18\b \x03(\tR\tbrokerIds\x12*\n" +
+	"\x11exclude_asset_ids\x18\t \x03(\tR\x0fexcludeAssetIds\"\xb1\x03\n" +
 	"\x16GetPerformanceResponse\x12\x16\n" +
 	"\x06period\x18\x01 \x01(\tR\x06period\x12\x12\n" +
 	"\x04from\x18\x02 \x01(\tR\x04from\x12\x0e\n" +

@@ -101,6 +101,7 @@ func RefreshPortfolio(w http.ResponseWriter, r *http.Request) {
 // @Param 			account_id 	query 	[]string 	false 	"account ids (repeatable)" collectionFormat(multi)
 // @Param 			broker_id 	query 	[]string 	false 	"broker ids (repeatable): their accounts, intersected with account_id" collectionFormat(multi)
 // @Param 			date 		query 	string 		false 	"day (YYYY-MM-DD)"
+// @Param 			exclude_asset_id 	query 	[]string 	false 	"assets left out (repeatable)" collectionFormat(multi)
 // @Security 		Bearer
 // @Success 		200 {object} 	models.PortfolioPositions 	"positions"
 // @Failure 		400 {object} 	render.ErrorResponse 		"Bad Request (date-invalid, account-invalid)"
@@ -114,7 +115,7 @@ func GetPortfolioPositions(w http.ResponseWriter, r *http.Request) {
 	}
 	q := r.URL.Query()
 	response, err := clients.C().Portfolio().GetPositions(r.Context(), &portfoliopb.GetPositionsRequest{
-		UserId: userID, AccountIds: q["account_id"], BrokerIds: q["broker_id"], Date: q.Get("date"),
+		UserId: userID, AccountIds: q["account_id"], BrokerIds: q["broker_id"], Date: q.Get("date"), ExcludeAssetIds: q["exclude_asset_id"],
 	})
 	if err != nil {
 		portfolioError(w, r, err, "Get portfolio positions")
@@ -174,8 +175,9 @@ func GetPortfolioAssetPosition(w http.ResponseWriter, r *http.Request) {
 // @Param 			broker_id 	query 	[]string 	false 	"broker ids (repeatable): their accounts, intersected with account_id" collectionFormat(multi)
 // @Param 			from 		query 	string 		false 	"first day (YYYY-MM-DD, default: the first snapshot)"
 // @Param 			to 			query 	string 		false 	"last day (YYYY-MM-DD, default: the last snapshot)"
-// @Param 			group_by 	query 	string 		false 	"total (default), account, asset_class, currency, country" Enums(total, account, asset_class, currency, country)
+// @Param 			group_by 	query 	string 		false 	"total (default), account, broker, asset, asset_class, currency, country" Enums(total, account, broker, asset, asset_class, currency, country)
 // @Param 			granularity query 	string 		false 	"day (default), week, month" Enums(day, week, month)
+// @Param 			exclude_asset_id 	query 	[]string 	false 	"assets left out (repeatable)" collectionFormat(multi)
 // @Security 		Bearer
 // @Success 		200 {object} 	models.PortfolioValueSeries 	"series"
 // @Failure 		400 {object} 	render.ErrorResponse 		"Bad Request (date-invalid, group-by-invalid, granularity-invalid, account-invalid)"
@@ -190,7 +192,7 @@ func GetPortfolioSeries(w http.ResponseWriter, r *http.Request) {
 	q := r.URL.Query()
 	response, err := clients.C().Portfolio().GetValueSeries(r.Context(), &portfoliopb.GetValueSeriesRequest{
 		UserId: userID, AccountIds: q["account_id"], BrokerIds: q["broker_id"], From: q.Get("from"), To: q.Get("to"),
-		GroupBy: q.Get("group_by"), Granularity: q.Get("granularity"),
+		GroupBy: q.Get("group_by"), Granularity: q.Get("granularity"), ExcludeAssetIds: q["exclude_asset_id"],
 	})
 	if err != nil {
 		portfolioError(w, r, err, "Get portfolio series")
@@ -252,6 +254,7 @@ func GetPortfolioAllocation(w http.ResponseWriter, r *http.Request) {
 // @Param 			to 					query 	string 		false 	"CUSTOM: last day (YYYY-MM-DD)"
 // @Param 			benchmark_asset_id 	query 	string 		false 	"benchmark asset ID (e.g. an MSCI World ETF, BTC)"
 // @Param 			granularity 		query 	string 		false 	"points: day (default), week, month" Enums(day, week, month)
+// @Param 			exclude_asset_id 	query 	[]string 	false 	"assets left out: their value, and their purchases and sales as external flows (repeatable)" collectionFormat(multi)
 // @Security 		Bearer
 // @Success 		200 {object} 	models.PortfolioPerformance 	"performance"
 // @Failure 		400 {object} 	render.ErrorResponse 		"Bad Request (period-invalid, date-invalid, benchmark-invalid, granularity-invalid, account-invalid)"
@@ -266,7 +269,7 @@ func GetPortfolioPerformance(w http.ResponseWriter, r *http.Request) {
 	}
 	q := r.URL.Query()
 	response, err := clients.C().Portfolio().GetPerformance(r.Context(), &portfoliopb.GetPerformanceRequest{
-		UserId: userID, AccountIds: q["account_id"], BrokerIds: q["broker_id"], Period: q.Get("period"), From: q.Get("from"), To: q.Get("to"),
+		UserId: userID, AccountIds: q["account_id"], BrokerIds: q["broker_id"], Period: q.Get("period"), From: q.Get("from"), To: q.Get("to"), ExcludeAssetIds: q["exclude_asset_id"],
 		BenchmarkAssetId: q.Get("benchmark_asset_id"), Granularity: q.Get("granularity"),
 	})
 	if err != nil {

@@ -2140,6 +2140,7 @@
             "title-performance": "Performance",
             "value": "Valeur",
             "invested": "Net investi",
+            "gain": "Gain",
             "metric": {
                 "label": "Mesure",
                 "value": "Valeur",
@@ -3023,6 +3024,33 @@
                     "body": "<p>Dans les limites permises par la loi, ni les contributeurs de Fihub ni l'administrateur ne sont responsables des pertes liées à l'utilisation du logiciel, sauf disposition légale impérative.</p>"
                 }
             ]
+        }
+    },
+    "view": {
+        "options": "Options",
+        "filters": {
+            "title": "Filtres",
+            "hint": "Exclus de cette vue seulement : rien n'est supprimé ni masqué ailleurs.",
+            "accounts": "Exclure des comptes",
+            "brokers": "Exclure des courtiers",
+            "assets": "Exclure des actifs",
+            "none": "Aucun",
+            "clear": "Effacer les filtres",
+            "everything-excluded": "Tous les comptes sont exclus de cette vue."
+        },
+        "compare": {
+            "title-account": "Comparer les comptes",
+            "title-broker": "Comparer les courtiers",
+            "title-asset": "Comparer les actifs",
+            "performance-hint": "Gain rapporté au montant investi de chaque élément."
+        },
+        "breakdown": {
+            "label": "Répartir par",
+            "total": "Total",
+            "account": "Compte",
+            "broker": "Courtier",
+            "asset": "Actif",
+            "stacked-hint": "Vue en aire : les éléments sont empilés."
         }
     }
 }

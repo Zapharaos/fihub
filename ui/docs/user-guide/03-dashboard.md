@@ -19,7 +19,9 @@ The daily portfolio history is computed on the server. An indicator shows **Comp
 - **Top & flop of the period**.
 - **Dividends & interest (12 months)**: dividends, interest, staking.
 - **Open positions**: quantity, average cost, price, value, unrealized gain, weight, fees. A note flags assets without a market price (the last transaction price is used instead).
-- **Recent transactions** with a **View all** link.
+- **Recent transactions** with a **View all** link (transactions of a same day ordered by creation date).
+
+The **Filters** button, next to the period, excludes accounts, brokers or assets from every section of the dashboard for the current visit only.
 - **Bank flows**: section marked "Coming soon".
 
 ## Understanding TWR and XIRR

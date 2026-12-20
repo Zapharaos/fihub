@@ -27,16 +27,17 @@ JOIN accounts AS ac ON t.account_id = ac.id
 JOIN assets AS a ON t.asset_id = a.id
 LEFT JOIN imports AS i ON t.import_id = i.id`
 
-// transactionSortSQL is the whitelist of ORDER BY clauses (keys validated by models.IsValidTransactionSort)
+// transactionSortSQL is the whitelist of ORDER BY clauses (keys validated by models.IsValidTransactionSort); the
+// creation date orders the transactions of a same date (often a day without time)
 var transactionSortSQL = map[string]string{
-	"date":      "t.date ASC, t.id ASC",
-	"-date":     "t.date DESC, t.id DESC",
-	"price":     "t.price ASC, t.date DESC, t.id DESC",
-	"-price":    "t.price DESC, t.date DESC, t.id DESC",
-	"quantity":  "t.quantity ASC, t.date DESC, t.id DESC",
-	"-quantity": "t.quantity DESC, t.date DESC, t.id DESC",
-	"asset":     "a.symbol ASC, t.date DESC, t.id DESC",
-	"-asset":    "a.symbol DESC, t.date DESC, t.id DESC",
+	"date":      "t.date ASC, t.created_at ASC, t.id ASC",
+	"-date":     "t.date DESC, t.created_at DESC, t.id DESC",
+	"price":     "t.price ASC, t.date DESC, t.created_at DESC, t.id DESC",
+	"-price":    "t.price DESC, t.date DESC, t.created_at DESC, t.id DESC",
+	"quantity":  "t.quantity ASC, t.date DESC, t.created_at DESC, t.id DESC",
+	"-quantity": "t.quantity DESC, t.date DESC, t.created_at DESC, t.id DESC",
+	"asset":     "a.symbol ASC, t.date DESC, t.created_at DESC, t.id DESC",
+	"-asset":    "a.symbol DESC, t.date DESC, t.created_at DESC, t.id DESC",
 }
 
 // PostgresRepository is a postgres interface for Repository

@@ -25,10 +25,12 @@ export namespace ModelsPortfolioValueSeries {
         Week: 'week' as GranularityEnum,
         Month: 'month' as GranularityEnum
     };
-    export type GroupByEnum = 'total' | 'account' | 'asset_class' | 'currency' | 'country';
+    export type GroupByEnum = 'total' | 'account' | 'broker' | 'asset' | 'asset_class' | 'currency' | 'country';
     export const GroupByEnum = {
         Total: 'total' as GroupByEnum,
         Account: 'account' as GroupByEnum,
+        Broker: 'broker' as GroupByEnum,
+        Asset: 'asset' as GroupByEnum,
         AssetClass: 'asset_class' as GroupByEnum,
         Currency: 'currency' as GroupByEnum,
         Country: 'country' as GroupByEnum

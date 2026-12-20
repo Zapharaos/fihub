@@ -110,6 +110,8 @@ message GetPositionsRequest {
   string date = 3;
   // Accounts of these brokers (combined with account_ids: intersection)
   repeated string broker_ids = 4;
+  // Assets left out of the positions and of their totals
+  repeated string exclude_asset_ids = 5;
 }
 
 message GetPositionsResponse {
@@ -145,7 +147,8 @@ message GetAssetPositionResponse {
 message SeriesPoint {
   string date = 1;
   string value = 2;
-  // Total series only: cost basis of the positions and cumulative net external flows
+  // Total series: cost basis of the positions and cumulative net external flows. Account and broker series: the
+  // cumulative net external flows; asset series: the cost basis of the position.
   string cost_basis = 3;
   string net_invested = 4;
 }
@@ -161,12 +164,14 @@ message GetValueSeriesRequest {
   repeated string account_ids = 2;
   string from = 3;
   string to = 4;
-  // total | account | asset_class | currency
+  // total | account | broker | asset | asset_class | currency | country
   string group_by = 5;
   // day | week | month
   string granularity = 6;
   // Accounts of these brokers (combined with account_ids: intersection)
   repeated string broker_ids = 7;
+  // Assets left out of the series (total and asset groups)
+  repeated string exclude_asset_ids = 8;
 }
 
 message GetValueSeriesResponse {
@@ -234,6 +239,8 @@ message GetPerformanceRequest {
   string granularity = 7;
   // Accounts of these brokers (combined with account_ids: intersection)
   repeated string broker_ids = 8;
+  // Assets left out: their value, and their purchases and sales as external flows
+  repeated string exclude_asset_ids = 9;
 }
 
 message GetPerformanceResponse {

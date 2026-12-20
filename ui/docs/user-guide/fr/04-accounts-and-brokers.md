@@ -7,7 +7,7 @@
 
 ## Page Comptes (`/dashboard/accounts`)
 
-En-tête : valeur totale, nombre de comptes affichés, comptes synchronisés (et ceux en erreur), lien vers l'historique des synchros. Des graphiques montrent la répartition **par compte** et **par type de compte**. Les comptes sont groupés (Enveloppes, Épargne, Crypto, Banque, Autre) et filtrables via « Rechercher un compte ou un courtier ».
+En-tête : valeur totale, nombre de comptes affichés, comptes synchronisés (et ceux en erreur), lien vers l'historique des synchros. Un graphique compare la valeur ou la performance des comptes (voir [Graphiques du portefeuille](#graphiques-du-portefeuille)), et des graphiques montrent la répartition **par compte** et **par type de compte**. Les comptes sont groupés (Enveloppes, Épargne, Crypto, Banque, Autre) et filtrables via « Rechercher un compte ou un courtier ».
 
 Colonnes : nom, type, devise, nombre de transactions, état de synchronisation, valeur, plus/moins-value latente.
 
@@ -38,11 +38,23 @@ Section **Clés API** d'un compte : clé, secret et passphrase (seulement si la 
 
 ### Détail d'un compte (`/dashboard/accounts/:id`)
 
-Indicateurs (net investi, revenus, frais, performance TWR), graphique configurable (mesure Valeur / Performance %, type Ligne / Aire / Empilé, granularité Auto / Jour / Semaine / Mois, période y compris personnalisée) et onglets **Positions**, **Transactions récentes**, **Synchronisation** (fournisseur, mode automatique ou manuel, dernière exécution, dernier succès).
+Indicateurs (net investi, revenus, frais, performance TWR), le [graphique du portefeuille](#graphiques-du-portefeuille) (réparti par actif ; sur un courtier, aussi par compte) et onglets **Positions**, **Transactions récentes**, **Synchronisation** (fournisseur, mode automatique ou manuel, dernière exécution, dernier succès). Les transactions récentes d'un même jour sont triées par date de création. L'onglet ouvert est conservé au retour d'une transaction.
+
+### Graphiques du portefeuille
+
+Les pages d'un compte, d'un courtier, des comptes, des courtiers et des actifs partagent le même graphique :
+
+- Dans la barre : la mesure (**Valeur** ou **Performance %**) et les périodes courantes (1M, YTD, 1A, Tout).
+- **Options** ouvre un panneau latéral avec toutes les périodes (dont une plage personnalisée), **Répartir par** (total, compte, courtier ou actif selon la page), le type de graphique (**Ligne** ou **Aire** ; réparti par élément, la vue en aire les empile), la granularité et les **filtres**.
+- **Valeur** : valeur, net investi et gain (valeur moins net investi). Survolez le graphique pour lire les chiffres d'un jour.
+- **Performance %** : TWR, XIRR, gain et apports nets pour le total ; réparti par élément, le gain rapporté au montant investi dans chaque élément.
+- Les **filtres** excluent des comptes, des courtiers ou des actifs du graphique seulement : rien n'est masqué ailleurs et ils sont réinitialisés quand vous quittez la page. Un actif exclu est retiré de la valeur ; ses achats comptent comme des retraits et ses ventes et revenus comme des apports, donc le net investi et le TWR sont ceux du reste du portefeuille. Exclure un compte ou un courtier le retire entièrement.
+
+Le graphique ne modifie pas les tableaux en dessous (positions, transactions récentes, comptes).
 
 ## Page Courtiers (`/dashboard/brokers`)
 
-Liste des courtiers que vous utilisez avec leur nombre de comptes, et des graphiques de **répartition par courtier** et de **plus-values latentes par courtier**.
+Liste des courtiers que vous utilisez avec leur nombre de comptes, un graphique qui les compare (voir [Graphiques du portefeuille](#graphiques-du-portefeuille)), et des graphiques de **répartition par courtier** et de **plus-values latentes par courtier**.
 
 ### Ajouter un courtier (`/dashboard/brokers/add`)
 
