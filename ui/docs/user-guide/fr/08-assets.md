@@ -2,7 +2,7 @@
 
 ## Liste (`/dashboard/assets`)
 
-Tous les actifs que vous détenez, sur l'ensemble de vos comptes : nombre d'actifs détenus, répartition **par actif** et **par classe d'actif**, et **détail par compte**. Recherche par symbole ou nom.
+Tous les actifs que vous détenez, sur l'ensemble de vos comptes : un graphique qui compare leur valeur ou leur performance (voir [Graphiques du portefeuille](04-accounts-and-brokers.md#graphiques-du-portefeuille)), nombre d'actifs détenus, répartition **par actif** et **par classe d'actif**, et **détail par compte**. Recherche par symbole ou nom.
 
 Types d'actifs : Crypto, Action, ETF, Fonds, Obligation, Liquidités, Autre.
 

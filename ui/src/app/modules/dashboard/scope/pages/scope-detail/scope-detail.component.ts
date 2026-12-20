@@ -1,5 +1,5 @@
 import {BackLinkDirective} from "@shared/directives/back-link.directive";
-import {Component, computed, DestroyRef, inject, OnInit, signal} from '@angular/core';
+import {Component, computed, DestroyRef, ElementRef, inject, OnInit, signal, viewChild} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {FormsModule} from '@angular/forms';
 import {ActivatedRoute, Router, RouterLink} from '@angular/router';
@@ -15,10 +15,8 @@ import {
   AccountsService,
   BrokerService,
   ModelsAccount,
-  ModelsPortfolioPerformance,
   ModelsPortfolioPositions,
   ModelsPortfolioSummary,
-  ModelsPortfolioValueSeries,
   ModelsSyncRun,
   ModelsSyncSettings,
   ModelsTransaction,
@@ -32,30 +30,17 @@ import {handleErrors} from '@shared/utils/errors';
 import {MoneyPipe} from '@shared/pipes/money.pipe';
 import {DecimalAmountPipe} from '@shared/pipes/decimal-amount.pipe';
 import {PercentValuePipe} from '@shared/pipes/percent-value.pipe';
-import {PeriodSelectorComponent} from '@shared/components/period-selector/period-selector.component';
-import {portfolioGroupLabel} from '@shared/utils/portfolio-groups';
 import {UtcDatePipe} from '@shared/pipes/utc-date.pipe';
-import {LineChartComponent} from '@shared/components/charts/line-chart.component';
-import {StackedAreaChartComponent} from '@shared/components/charts/stacked-area-chart.component';
 import {EntityAvatarComponent} from '@shared/components/entity-avatar/entity-avatar.component';
-import {LineInput, num, StackInput} from '@shared/utils/portfolio-charts';
 import {signClass} from '@shared/utils/portfolio';
 import {accountTypeLabel} from '@shared/utils/accounts';
 import {transactionTypeLabel, transactionTypeSeverity} from '@shared/utils/transaction-types';
 import {SyncRunsTableComponent} from '@modules/dashboard/sync/components/sync-runs-table.component';
 import {SyncStatusTagComponent} from '@modules/dashboard/sync/components/sync-status-tag.component';
 import {formatDuration, SYNC_RUNS_PAGE_SIZE} from '@modules/dashboard/sync/utils/sync-runs';
-import {
-  CHART_GRANULARITIES,
-  ChartGranularity,
-  ChartMetric,
-  ChartPeriod,
-  chartRange,
-  ChartType,
-  resolveGranularity
-} from '../../utils/scope-chart';
 
 
+import {PortfolioChartComponent} from '@shared/components/portfolio-view/portfolio-chart.component';
 import {AssetNamePipe} from "@shared/pipes/asset-name.pipe";
 import {InfoHintComponent} from "@shared/components/info-hint/info-hint.component";
 import {TransactionTypeComponent} from "@shared/components/transaction-type/transaction-type.component";
@@ -68,8 +53,8 @@ import {TransactionExportDialogComponent} from "@modules/dashboard/transactions/
 @Component({
   selector: 'app-scope-detail',
   imports: [TransactionExportDialogComponent, TransactionTypeComponent, InfoHintComponent, AssetNamePipe, BackLinkDirective, 
-    FormsModule, RouterLink, TranslatePipe, Button, SelectButton, Skeleton, PercentValuePipe, PeriodSelectorComponent, Tag, TableModule,
-    Tabs, TabList, Tab, TabPanels, TabPanel, MoneyPipe, DecimalAmountPipe, UtcDatePipe, LineChartComponent, StackedAreaChartComponent,
+    FormsModule, RouterLink, TranslatePipe, Button, SelectButton, Skeleton, PercentValuePipe, PortfolioChartComponent, Tag, TableModule,
+    Tabs, TabList, Tab, TabPanels, TabPanel, MoneyPipe, DecimalAmountPipe, UtcDatePipe,
     EntityAvatarComponent, SyncRunsTableComponent, SyncStatusTagComponent, AccountActionsComponent,
   ],
   templateUrl: './scope-detail.component.html',
@@ -108,22 +93,6 @@ export class ScopeDetailComponent implements OnInit {
   /** Broker page: its accounts summaries. */
   protected readonly accounts = signal<ModelsPortfolioSummary[]>([]);
 
-  // Chart
-  protected period: ChartPeriod = '1Y';
-  protected customRange: Date[] | null = null;
-  protected granularity: ChartGranularity = 'auto';
-  protected metric: ChartMetric = 'value';
-  protected chartType: ChartType = 'area';
-  protected readonly metricOptions = [{v: 'value', l: 'scope.chart.metric.value'}, {v: 'performance', l: 'scope.chart.metric.performance'}];
-  protected readonly chartTypeOptions = [{v: 'line', i: 'pi-chart-line'}, {v: 'area', i: 'pi-wave-pulse'}, {v: 'stacked', i: 'pi-chart-bar'}];
-  protected readonly chartTypeOptionsPerf = this.chartTypeOptions.slice(0, 2);
-  /** Granularity of the loaded points (date labels of the chart). */
-  protected readonly usedGranularity = signal<'day' | 'week' | 'month'>('day');
-  protected readonly granularityOptions = CHART_GRANULARITIES.map(value => ({value, label: `scope.chart.granularity.${value}`}));
-  protected readonly chartLoading = signal(false);
-  protected readonly series = signal<ModelsPortfolioValueSeries | undefined>(undefined);
-  protected readonly performance = signal<ModelsPortfolioPerformance | undefined>(undefined);
-
   // Tabs
   protected readonly positions = signal<ModelsPortfolioPositions | undefined>(undefined);
   protected readonly positionsLoading = signal(true);
@@ -137,6 +106,7 @@ export class ScopeDetailComponent implements OnInit {
   protected runsPage = 1;
   protected runsPageSize = SYNC_RUNS_PAGE_SIZE;
   protected tab = 'positions';
+  private readonly tabsRef = viewChild('tabs', {read: ElementRef});
 
   protected readonly currency = computed(() => this.baseCurrency());
   protected readonly title = computed(() => this.kind === 'account'
@@ -151,32 +121,6 @@ export class ScopeDetailComponent implements OnInit {
   protected readonly hasSync = computed(() => this.kind === 'account' && (!!this.account()?.sync_provider || !!this.account()?.bank_connection_id));
   protected readonly syncProvider = computed(() => this.account()?.sync_provider || (this.account()?.bank_connection_id ? 'enablebanking' : ''));
 
-  protected readonly valueDates = computed(() => (this.series()?.series?.[0]?.points ?? []).map(p => p.date ?? ''));
-  protected readonly valueLines = computed<LineInput[]>(() => {
-    const s = this.series()?.series ?? [];
-    if (!s.length) return [];
-    // Total of every series per date (the stacked view groups the series)
-    const dates = this.valueDates();
-    const totals = dates.map((_, i) => s.reduce((sum, serie) => sum + num(serie.points?.[i]?.value), 0));
-    const invested = dates.map((_, i) => s.reduce((sum, serie) => sum + num(serie.points?.[i]?.net_invested), 0));
-    return [
-      {key: 'value', label: this.translateService.instant('scope.chart.value'), values: totals},
-      {key: 'invested', label: this.translateService.instant('scope.chart.invested'), values: invested, dashed: true, color: '#94a3b8'},
-    ];
-  });
-  protected readonly stackSeries = computed<StackInput[]>(() => {
-    const group = this.series()?.group_by ?? 'total';
-    return (this.series()?.series ?? []).map(s => ({
-      key: s.key ?? '',
-      label: portfolioGroupLabel(group, s.key, s.label, k => this.translateService.instant(k), this.locale),
-      points: s.points ?? [],
-    }));
-  });
-  protected readonly perfDates = computed(() => (this.performance()?.points ?? []).map(p => p.date ?? ''));
-  protected readonly perfLines = computed<LineInput[]>(() => [{
-    key: 'twr', label: 'TWR', values: (this.performance()?.points ?? []).map(p => num(p.twr)),
-  }]);
-
   ngOnInit(): void {
     this.route.data.pipe(
       switchMap(data => this.route.paramMap.pipe(map(params => ({kind: (data['kind'] ?? 'account') as ScopeKind, id: params.get('id') ?? ''})))),
@@ -184,18 +128,18 @@ export class ScopeDetailComponent implements OnInit {
     ).subscribe(({kind, id}) => {
       this.kind = kind;
       this.id = id;
-      this.tab = 'positions';
+      this.accountIds = kind === 'account' ? [id] : undefined;
+      this.brokerIds = kind === 'broker' ? [id] : undefined;
+      // the tab is kept in the URL: back from a transaction returns to it
+      this.tab = this.route.snapshot.queryParamMap.get('tab') ?? 'positions';
       this.load();
     });
   }
 
-  private get accountIds(): string[] | undefined {
-    return this.kind === 'account' ? [this.id] : undefined;
-  }
+  /** Scope of the page, kept as stable arrays (inputs of the chart). */
+  protected accountIds: string[] | undefined;
+  protected brokerIds: string[] | undefined;
 
-  private get brokerIds(): string[] | undefined {
-    return this.kind === 'broker' ? [this.id] : undefined;
-  }
 
   protected load(): void {
     this.loading.set(true);
@@ -221,9 +165,12 @@ export class ScopeDetailComponent implements OnInit {
         this.broker.set(e.broker);
         this.baseCurrency.set(s.base);
         this.loading.set(false);
-        this.loadChart();
         this.loadPositions();
         this.loadTransactions();
+        if (this.tab !== 'positions') {
+          // back on a tab: bring the tabs into view once rendered
+          setTimeout(() => this.tabsRef()?.nativeElement.scrollIntoView({block: 'start'}));
+        }
         if (this.hasSync()) {
           this.loadSync();
         }
@@ -236,55 +183,16 @@ export class ScopeDetailComponent implements OnInit {
     });
   }
 
-  // Chart
-
-  protected onChartOption(): void {
-    // the performance chart has no stacked view
-    if (this.metric === 'performance' && this.chartType === 'stacked') {
-      this.chartType = 'area';
-    }
-    this.loadChart();
-  }
-
-  protected loadChart(): void {
-    const range = chartRange(this.period, this.customRange);
-    const granularity = resolveGranularity(this.granularity, range, this.summary()?.first_date);
-    this.usedGranularity.set(granularity);
-    this.chartLoading.set(true);
-    if (this.metric === 'performance') {
-      const period = this.period === 'CUSTOM' ? 'CUSTOM' : this.period;
-      this.portfolioService.getPortfolioPerformance(this.accountIds, this.brokerIds, period,
-        this.period === 'CUSTOM' ? range.from : undefined, this.period === 'CUSTOM' ? range.to : undefined, undefined, granularity)
-        .subscribe({
-          next: p => {
-            this.performance.set(p);
-            this.baseCurrency.set(this.baseCurrency() ?? p.base_currency);
-            this.chartLoading.set(false);
-          },
-          error: () => {
-            this.performance.set(undefined);
-            this.chartLoading.set(false);
-          },
-        });
-      return;
-    }
-    const groupBy = this.chartType === 'stacked' ? (this.kind === 'broker' ? 'account' : 'asset_class') : 'total';
-    this.portfolioService.getPortfolioSeries(this.accountIds, this.brokerIds, range.from, range.to, groupBy, granularity).subscribe({
-      next: s => {
-        this.series.set(s);
-        this.baseCurrency.set(this.baseCurrency() ?? s.base_currency);
-        this.chartLoading.set(false);
-      },
-      error: () => {
-        this.series.set(undefined);
-        this.chartLoading.set(false);
-      },
-    });
+  /** Keeps the selected tab in the URL (replaced, no history entry). */
+  protected onTab(tab: string | number | undefined): void {
+    this.tab = String(tab ?? 'positions');
+    void this.router.navigate([], {relativeTo: this.route, queryParams: {tab: this.tab === 'positions' ? null : this.tab},
+      queryParamsHandling: 'merge', replaceUrl: true});
   }
 
   // Tabs
 
-  private loadPositions(): void {
+  protected loadPositions(): void {
     this.positionsLoading.set(true);
     this.portfolioService.getPortfolioPositions(this.accountIds, this.brokerIds).subscribe({
       next: p => {

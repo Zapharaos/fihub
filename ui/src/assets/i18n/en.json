@@ -2197,6 +2197,7 @@
             "title-performance": "Performance",
             "value": "Value",
             "invested": "Net invested",
+            "gain": "Gain",
             "metric": {
                 "label": "Metric",
                 "value": "Value",
@@ -3023,6 +3024,33 @@
                     "body": "<p>To the extent permitted by law, neither the Fihub contributors nor the administrator are liable for losses resulting from the use of the software, except as required by mandatory law.</p>"
                 }
             ]
+        }
+    },
+    "view": {
+        "options": "Options",
+        "filters": {
+            "title": "Filters",
+            "hint": "Left out of this view only: nothing is deleted or hidden elsewhere.",
+            "accounts": "Exclude accounts",
+            "brokers": "Exclude brokers",
+            "assets": "Exclude assets",
+            "none": "None",
+            "clear": "Clear the filters",
+            "everything-excluded": "Every account is excluded from this view."
+        },
+        "compare": {
+            "title-account": "Compare accounts",
+            "title-broker": "Compare brokers",
+            "title-asset": "Compare assets",
+            "performance-hint": "Gain over the invested amount of each element."
+        },
+        "breakdown": {
+            "label": "Split by",
+            "total": "Total",
+            "account": "Account",
+            "broker": "Broker",
+            "asset": "Asset",
+            "stacked-hint": "Area view: the elements are stacked."
         }
     }
 }

@@ -7,7 +7,7 @@
 
 ## Accounts page (`/dashboard/accounts`)
 
-Header: total value, number of accounts shown, synchronized accounts (and those in error), link to the sync history. Charts show the breakdown **By account** and **by account type**. Accounts are grouped (Investment wrappers, Savings, Crypto, Bank, Other) and can be filtered with "Search an account or a broker".
+Header: total value, number of accounts shown, synchronized accounts (and those in error), link to the sync history. A chart compares the value or performance of the accounts (see [Portfolio charts](#portfolio-charts)), and charts show the breakdown **By account** and **by account type**. Accounts are grouped (Investment wrappers, Savings, Crypto, Bank, Other) and can be filtered with "Search an account or a broker".
 
 Columns: name, type, currency, number of transactions, sync status, value, unrealized gain/loss.
 
@@ -38,11 +38,23 @@ Click **Add an account**, then fill in:
 
 ### Account detail (`/dashboard/accounts/:id`)
 
-Indicators (net invested, income, fees, TWR performance), configurable chart (measure Value / Performance %, type Line / Area / Stacked, granularity Auto / Day / Week / Month, period including custom) and the **Positions**, **Recent transactions** and **Synchronization** tabs (provider, automatic or manual mode, last run, last success).
+Indicators (net invested, income, fees, TWR performance), the [portfolio chart](#portfolio-charts) (split by asset; on a broker, also by account) and the **Positions**, **Recent transactions** and **Synchronization** tabs (provider, automatic or manual mode, last run, last success). Recent transactions of a same day are ordered by their creation date. The open tab is kept when you come back from a transaction.
+
+### Portfolio charts
+
+The account, broker, accounts, brokers and assets pages share one chart:
+
+- In the bar: the measure (**Value** or **Performance %**) and the usual periods (1M, YTD, 1Y, All).
+- **Options** opens a side panel with every period (custom range included), **Split by** (total, account, broker or asset, depending on the page), the chart type (**Line** or **Area**; split by element, the area view stacks them), the granularity and the **filters**.
+- **Value**: value, net invested and gain (value minus net invested). Hover the chart to read the figures of a day.
+- **Performance %**: TWR, XIRR, gain and net contributions for the total; split by element, the gain over the amount invested in each element.
+- **Filters** exclude accounts, brokers or assets from the chart only: nothing is hidden elsewhere and they are reset when you leave the page. An excluded asset is taken out of the value; its purchases count as withdrawals and its sales and income as deposits, so the net invested and the TWR are those of the rest of the portfolio. Excluding an account or a broker removes it entirely.
+
+The chart does not change the tables below it (positions, recent transactions, accounts).
 
 ## Brokers page (`/dashboard/brokers`)
 
-List of the brokers you use with their number of accounts, plus **Breakdown by broker** and **Unrealized gains by broker** charts.
+List of the brokers you use with their number of accounts, a chart comparing them (see [Portfolio charts](#portfolio-charts)), plus **Breakdown by broker** and **Unrealized gains by broker** charts.
 
 ### Add a broker (`/dashboard/brokers/add`)
 

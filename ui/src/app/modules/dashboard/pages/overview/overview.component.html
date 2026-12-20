@@ -78,7 +78,14 @@
     <!-- Period selector -->
     <div class="flex flex-wrap items-center justify-between gap-3">
       <app-period-selector [period]="period" (changed)="onPeriodChange($event)" />
+      <span class="relative inline-flex">
+        <p-button size="small" severity="secondary" [outlined]="true" icon="pi pi-filter" [label]="'view.filters.title' | translate" (click)="filtersVisible = true" />
+        @if (filtered()) { <p-badge [value]="filtered()" severity="contrast" class="absolute -top-2 -right-2" /> }
+      </span>
     </div>
+    <p-drawer [(visible)]="filtersVisible" position="right" appendTo="body" styleClass="!w-[24rem] !max-w-full" [header]="'view.filters.title' | translate">
+      <app-view-filters [filter]="filter()" (filterChange)="onFilter($event)" (accounts)="onScopeAccounts($event)" />
+    </p-drawer>
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
       <!-- Value over time -->

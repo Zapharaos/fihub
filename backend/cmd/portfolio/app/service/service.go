@@ -404,6 +404,10 @@ func (s *Service) GetPositions(ctx context.Context, req *portfoliopb.GetPosition
 	if err != nil {
 		return response, err
 	}
+	excluded, err := parseAssetSet(req.GetExcludeAssetIds())
+	if err != nil {
+		return response, err
+	}
 	sc, err := s.scope(ctx, req.GetUserId(), req.GetAccountIds(), true, req.GetBrokerIds()...)
 	if err != nil {
 		return response, err
@@ -420,7 +424,16 @@ func (s *Service) GetPositions(ctx context.Context, req *portfoliopb.GetPosition
 		return response, internal(err, "Failed to get the positions")
 	}
 	held := make([]portfolio.PositionSnapshot, 0, len(rows))
+	// excluded assets: left out of the positions, their value, cost and P&L taken out of the totals
+	var exValue, exCost, exRealized, exIncome, exFees decimal.Decimal
 	for _, p := range rows {
+		if excluded[p.AssetID] {
+			exRealized, exIncome, exFees = exRealized.Add(p.RealizedBase), exIncome.Add(p.IncomeBase), exFees.Add(p.FeesBase)
+			if !p.Quantity.IsZero() {
+				exValue, exCost = exValue.Add(p.MarketValueBase), exCost.Add(p.CostBasisBase)
+			}
+			continue
+		}
 		if !p.Quantity.IsZero() {
 			held = append(held, p)
 		}
@@ -445,6 +458,8 @@ func (s *Service) GetPositions(ctx context.Context, req *portfoliopb.GetPosition
 			value, cash, cost = value.Add(a.MarketValue), cash.Add(a.Cash), cost.Add(a.CostBasis)
 		}
 	}
+	value, cost = value.Sub(exValue), cost.Sub(exCost)
+	realized, income, fees = realized.Sub(exRealized), income.Sub(exIncome), fees.Sub(exFees)
 	response.Totals = &portfoliopb.PositionTotals{MarketValue: amount(value), Cash: amount(cash), CostBasis: amount(cost),
 		UnrealizedPnl: amount(unrealized), RealizedPnl: amount(realized), Income: amount(income), Fees: amount(fees)}
 	return response, nil
@@ -508,10 +523,81 @@ type series struct {
 	order  []string
 	labels map[string]string
 	values map[string]map[time.Time]decimal.Decimal
+	// invested per day (account / broker: cumulative net external flows, asset: cost basis)
+	invested map[string]map[time.Time]decimal.Decimal
 }
 
 func newSeries() *series {
-	return &series{labels: map[string]string{}, values: map[string]map[time.Time]decimal.Decimal{}}
+	return &series{labels: map[string]string{}, values: map[string]map[time.Time]decimal.Decimal{},
+		invested: map[string]map[time.Time]decimal.Decimal{}}
+}
+
+// setInvested sets the invested amount of a group on a day
+func (s *series) setInvested(key string, day time.Time, value decimal.Decimal) {
+	if s.invested[key] == nil {
+		s.invested[key] = map[time.Time]decimal.Decimal{}
+	}
+	s.invested[key][day] = value
+}
+
+// addInvested adds to the invested amount of a group on a day
+func (s *series) addInvested(key string, day time.Time, value decimal.Decimal) {
+	if s.invested[key] == nil {
+		s.invested[key] = map[time.Time]decimal.Decimal{}
+	}
+	s.invested[key][day] = s.invested[key][day].Add(value)
+}
+
+// excludedDay is what the excluded assets weigh in a view on a day: their value, and the money they took from (+)
+// or gave back to (-) the rest of the view
+type excludedDay struct {
+	value, flow decimal.Decimal
+}
+
+// excludedDays returns, per day up to end, the value of the excluded assets and their flows with the rest of the
+// view. A purchase takes money out of the view, a sale and the income bring it back: the change of the cost basis
+// minus the change of the realized P&L and of the income (fees are in the cost basis and the realized P&L).
+func excludedDays(ctx context.Context, sc scope, excluded map[uuid.UUID]bool, end time.Time) (map[time.Time]excludedDay, error) {
+	days := map[time.Time]excludedDay{}
+	if len(excluded) == 0 {
+		return days, nil
+	}
+	// shortcut: reads every position snapshot of the scope; filter by asset in the repository if it gets slow
+	positions, err := repositories.R().PositionSnapshots(ctx, sc.filter(time.Time{}, end))
+	if err != nil {
+		return nil, internal(err, "Failed to get the position snapshots")
+	}
+	type key struct{ account, asset uuid.UUID }
+	prev := map[key]portfolio.PositionSnapshot{}
+	for _, p := range positions {
+		if !excluded[p.AssetID] {
+			continue
+		}
+		k := key{p.AccountID, p.AssetID}
+		before := prev[k]
+		prev[k] = p
+		moved := p.CostBasisBase.Sub(before.CostBasisBase).Sub(p.RealizedBase.Sub(before.RealizedBase)).Sub(p.IncomeBase.Sub(before.IncomeBase))
+		d := days[p.Date]
+		d.flow = d.flow.Add(moved)
+		if !p.Quantity.IsZero() {
+			d.value = d.value.Add(p.MarketValueBase)
+		}
+		days[p.Date] = d
+	}
+	return days, nil
+}
+
+// parseAssetSet parses asset ids into a set (an invalid id is rejected)
+func parseAssetSet(ids []string) (map[uuid.UUID]bool, error) {
+	set := make(map[uuid.UUID]bool, len(ids))
+	for _, id := range ids {
+		parsed, err := uuid.Parse(id)
+		if err != nil {
+			return nil, invalid(ErrAssetInvalid)
+		}
+		set[parsed] = true
+	}
+	return set, nil
 }
 
 func (s *series) add(key, label string, day time.Time, value decimal.Decimal) {
@@ -557,8 +643,12 @@ func (s *Service) GetValueSeries(ctx context.Context, req *portfoliopb.GetValueS
 		group = GroupTotal
 	}
 	if group != GroupTotal && group != GroupAccount && group != GroupAssetClass && group != GroupCurrency &&
-		group != GroupCountry {
+		group != GroupCountry && group != GroupBroker && group != GroupAsset {
 		return response, invalid(ErrGroupInvalid)
+	}
+	excluded, err := parseAssetSet(req.GetExcludeAssetIds())
+	if err != nil {
+		return response, err
 	}
 	from, err := parseDay(req.GetFrom())
 	if err != nil {
@@ -611,6 +701,30 @@ func (s *Service) GetValueSeries(ctx context.Context, req *portfoliopb.GetValueS
 			}
 			t.value, t.cost, t.flow = t.value.Add(a.MarketValue), t.cost.Add(a.CostBasis), t.flow.Add(a.NetExternalFlow)
 		}
+		// excluded assets: out of the value and the cost basis, their purchases and sales become external flows
+		ex, err := excludedDays(ctx, sc, excluded, end)
+		if err != nil {
+			return response, err
+		}
+		for day, e := range ex {
+			t := byDay[day]
+			if t == nil {
+				t = &total{}
+				byDay[day] = t
+			}
+			t.value, t.flow = t.value.Sub(e.value), t.flow.Sub(e.flow)
+		}
+		if len(excluded) > 0 {
+			held, err := repo.PositionSnapshots(ctx, sc.filter(start, end))
+			if err != nil {
+				return response, internal(err, "Failed to get the position snapshots")
+			}
+			for _, p := range held {
+				if t := byDay[p.Date]; t != nil && excluded[p.AssetID] && !p.Quantity.IsZero() {
+					t.cost = t.cost.Sub(p.CostBasisBase)
+				}
+			}
+		}
 		invested := decimal.Zero
 		for d := *sc.first; d.Before(start); d = d.AddDate(0, 0, 1) {
 			if t := byDay[d]; t != nil {
@@ -638,10 +752,18 @@ func (s *Service) GetValueSeries(ctx context.Context, req *portfoliopb.GetValueS
 	}
 
 	acc := newSeries()
-	if group == GroupAccount {
+	if group == GroupAccount || group == GroupBroker {
+		// accounts are ordered by day: the running flows of a group are its cumulative net invested amount
+		flows := map[string]decimal.Decimal{}
 		for _, a := range accounts {
+			key, label := a.AccountID.String(), sc.accountName(a.AccountID)
+			if group == GroupBroker {
+				key, label = sc.accountBroker(a.AccountID)
+			}
+			flows[key] = flows[key].Add(a.NetExternalFlow)
 			if !a.Date.Before(start) {
-				acc.add(a.AccountID.String(), sc.accountName(a.AccountID), a.Date, a.MarketValue)
+				acc.add(key, label, a.Date, a.MarketValue)
+				acc.setInvested(key, a.Date, flows[key])
 			}
 		}
 	} else {
@@ -650,10 +772,13 @@ func (s *Service) GetValueSeries(ctx context.Context, req *portfoliopb.GetValueS
 			return response, internal(err, "Failed to get the position snapshots")
 		}
 		for _, p := range positions {
-			if p.Quantity.IsZero() {
+			if p.Quantity.IsZero() || excluded[p.AssetID] {
 				continue
 			}
 			switch group {
+			case GroupAsset:
+				acc.add(p.AssetID.String(), assetLabel(sc.asset(p.AssetID)), p.Date, p.MarketValueBase)
+				acc.addInvested(p.AssetID.String(), p.Date, p.CostBasisBase)
 			case GroupAssetClass:
 				t := string(sc.asset(p.AssetID).Type)
 				acc.add(t, t, p.Date, p.MarketValueBase)
@@ -665,7 +790,7 @@ func (s *Service) GetValueSeries(ctx context.Context, req *portfoliopb.GetValueS
 			}
 		}
 		for _, a := range accounts {
-			if a.Date.Before(start) || a.Cash.IsZero() {
+			if group == GroupAsset || a.Date.Before(start) || a.Cash.IsZero() {
 				continue
 			}
 			key := cashKey
@@ -677,8 +802,23 @@ func (s *Service) GetValueSeries(ctx context.Context, req *portfoliopb.GetValueS
 	}
 	for _, key := range acc.order {
 		out := &portfoliopb.Series{Key: key, Label: acc.labels[key], Points: []*portfoliopb.SeriesPoint{}}
-		for _, i := range kept {
-			out.Points = append(out.Points, &portfoliopb.SeriesPoint{Date: dayString(days[i]), Value: amount(acc.values[key][days[i]])})
+		invested, last := acc.invested[key], decimal.Zero
+		next := 0
+		for d, day := range days {
+			if v, ok := invested[day]; ok {
+				last = v
+			} else if group == GroupAsset {
+				// a position not held that day has no cost (no carry-over, unlike the accounts without snapshot)
+				last = decimal.Zero
+			}
+			if next < len(kept) && kept[next] == d {
+				next++
+				point := &portfoliopb.SeriesPoint{Date: dayString(day), Value: amount(acc.values[key][day])}
+				if invested != nil {
+					point.NetInvested = amount(last)
+				}
+				out.Points = append(out.Points, point)
+			}
 		}
 		response.Series = append(response.Series, out)
 	}
@@ -866,6 +1006,10 @@ func (s *Service) GetPerformance(ctx context.Context, req *portfoliopb.GetPerfor
 			return response, invalid(ErrBenchmarkInvalid)
 		}
 	}
+	excluded, err := parseAssetSet(req.GetExcludeAssetIds())
+	if err != nil {
+		return response, err
+	}
 	sc, err := s.scope(ctx, req.GetUserId(), req.GetAccountIds(), false, req.GetBrokerIds()...)
 	if err != nil {
 		return response, err
@@ -888,6 +1032,16 @@ func (s *Service) GetPerformance(ctx context.Context, req *portfoliopb.GetPerfor
 		return response, internal(err, "Failed to get the account snapshots")
 	}
 	points, income, fees := dailyPoints(accounts, base, end)
+	// excluded assets: out of the value, their purchases and sales are external flows of the view
+	ex, err := excludedDays(ctx, sc, excluded, end)
+	if err != nil {
+		return response, err
+	}
+	for i := range points {
+		if e, ok := ex[points[i].Date]; ok {
+			points[i].Value, points[i].Flow = points[i].Value.Sub(e.value), points[i].Flow.Sub(e.flow)
+		}
+	}
 	twr, cumulative := portfolio.TWR(points)
 	netFlows := decimal.Zero
 	invested := make([]decimal.Decimal, len(points))

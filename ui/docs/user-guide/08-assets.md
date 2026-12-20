@@ -2,7 +2,7 @@
 
 ## List (`/dashboard/assets`)
 
-All the assets you hold, across all your accounts: number of assets held, breakdown **By asset** and **by asset class**, and **Breakdown by account**. Search by symbol or name.
+All the assets you hold, across all your accounts: a chart comparing their value or performance (see [Portfolio charts](04-accounts-and-brokers.md#portfolio-charts)), number of assets held, breakdown **By asset** and **by asset class**, and **Breakdown by account**. Search by symbol or name.
 
 Asset types: Crypto, Stock, ETF, Fund, Bond, Cash, Other.
 

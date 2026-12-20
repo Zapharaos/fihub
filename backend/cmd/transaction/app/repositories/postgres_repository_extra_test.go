@@ -158,7 +158,7 @@ func TestPostgresRepository_List(t *testing.T) {
 				m.ExpectQuery("SELECT COUNT.*"+where).
 					WithArgs(fullFilter.UserID, sqlxmock.AnyArg(), sqlxmock.AnyArg(), sqlxmock.AnyArg(), "EUR", sqlxmock.AnyArg(), sqlxmock.AnyArg(), `%50\%\_off%`).
 					WillReturnRows(sqlxmock.NewRows([]string{"count"}).AddRow(12))
-				m.ExpectQuery(where + ` ORDER BY t.price DESC, t.date DESC, t.id DESC LIMIT \$9 OFFSET \$10`).
+				m.ExpectQuery(where + ` ORDER BY t.price DESC, t.date DESC, t.created_at DESC, t.id DESC LIMIT \$9 OFFSET \$10`).
 					WillReturnRows(transactionRows(2))
 			},
 			expectCount: 2,

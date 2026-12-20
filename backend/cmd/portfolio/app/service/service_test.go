@@ -241,8 +241,53 @@ func TestGetValueSeries(t *testing.T) {
 	require.Len(t, r.GetSeries(), 1)
 	assert.Equal(t, "25600", r.GetSeries()[0].GetPoints()[0].GetValue())
 
-	_, err = svc.GetValueSeries(ctx(), &portfoliopb.GetValueSeriesRequest{UserId: user.String(), GroupBy: "asset"})
+	// by asset: one series per held asset, its value and its cost basis; excluding an asset takes it out of the total
+	r, err = svc.GetValueSeries(ctx(), &portfoliopb.GetValueSeriesRequest{UserId: user.String(), GroupBy: "asset", Granularity: "month"})
+	require.NoError(t, err)
+	require.NotEmpty(t, r.GetSeries())
+	byAsset := r.GetSeries()[0]
+	assetValue, _ := decimal.NewFromString(byAsset.GetPoints()[0].GetValue())
+	assetCost, _ := decimal.NewFromString(byAsset.GetPoints()[0].GetNetInvested())
+	assert.True(t, assetValue.IsPositive() && assetCost.IsPositive(), "value and cost basis of the asset")
+	r, err = svc.GetValueSeries(ctx(), &portfoliopb.GetValueSeriesRequest{UserId: user.String(), ExcludeAssetIds: []string{byAsset.GetKey()}})
+	require.NoError(t, err)
+	excludedLast := r.GetSeries()[0].GetPoints()[9]
+	assert.Equal(t, decimal.RequireFromString("25600").Sub(assetValue).String(), excludedLast.GetValue())
+	assert.Equal(t, decimal.RequireFromString("20500").Sub(assetCost).String(), excludedLast.GetCostBasis())
+
+	// by broker: the accounts of a broker summed, with their cumulative net invested
+	r, err = svc.GetValueSeries(ctx(), &portfoliopb.GetValueSeriesRequest{UserId: user.String(), GroupBy: "broker", Granularity: "month"})
+	require.NoError(t, err)
+	require.NotEmpty(t, r.GetSeries())
+	total, invested := decimal.Zero, decimal.Zero
+	for _, serie := range r.GetSeries() {
+		total = total.Add(decimal.RequireFromString(serie.GetPoints()[0].GetValue()))
+		invested = invested.Add(decimal.RequireFromString(serie.GetPoints()[0].GetNetInvested()))
+	}
+	assert.Equal(t, "25600", total.String())
+	assert.Equal(t, "20395", invested.String())
+
+	// every asset excluded: only the cash is left, its purchases are withdrawals of the view (no gain, TWR 0)
+	r, err = svc.GetValueSeries(ctx(), &portfoliopb.GetValueSeriesRequest{UserId: user.String(), GroupBy: "asset"})
+	require.NoError(t, err)
+	var all []string
+	for _, serie := range r.GetSeries() {
+		all = append(all, serie.GetKey())
+	}
+	r, err = svc.GetValueSeries(ctx(), &portfoliopb.GetValueSeriesRequest{UserId: user.String(), ExcludeAssetIds: all})
+	require.NoError(t, err)
+	cashOnly := r.GetSeries()[0].GetPoints()[9]
+	assert.Equal(t, cashOnly.GetValue(), cashOnly.GetNetInvested(), "cash only: value = net invested")
+	perf, err := svc.GetPerformance(ctx(), &portfoliopb.GetPerformanceRequest{UserId: user.String(), ExcludeAssetIds: all})
+	require.NoError(t, err)
+	assert.Equal(t, "0", perf.GetTwr())
+	_, err = svc.GetPerformance(ctx(), &portfoliopb.GetPerformanceRequest{UserId: user.String(), ExcludeAssetIds: []string{"x"}})
+	assertCode(t, err, codes.InvalidArgument, "asset-invalid")
+
+	_, err = svc.GetValueSeries(ctx(), &portfoliopb.GetValueSeriesRequest{UserId: user.String(), GroupBy: "sector"})
 	assertCode(t, err, codes.InvalidArgument, "group-by-invalid")
+	_, err = svc.GetValueSeries(ctx(), &portfoliopb.GetValueSeriesRequest{UserId: user.String(), ExcludeAssetIds: []string{"x"}})
+	assertCode(t, err, codes.InvalidArgument, "asset-invalid")
 	_, err = svc.GetValueSeries(ctx(), &portfoliopb.GetValueSeriesRequest{UserId: user.String(), Granularity: "year"})
 	assertCode(t, err, codes.InvalidArgument, "granularity-invalid")
 	_, err = svc.GetValueSeries(ctx(), &portfoliopb.GetValueSeriesRequest{UserId: user.String(), From: "2024-02-01", To: "2024-01-01"})

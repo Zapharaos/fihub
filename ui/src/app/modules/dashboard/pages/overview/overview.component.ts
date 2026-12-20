@@ -35,6 +35,10 @@ import {LineChartComponent} from '@shared/components/charts/line-chart.component
 import {BarChartComponent} from '@shared/components/charts/bar-chart.component';
 import {DecimalAmountPipe} from '@shared/pipes/decimal-amount.pipe';
 import {PercentValuePipe} from '@shared/pipes/percent-value.pipe';
+import {Drawer} from 'primeng/drawer';
+import {Badge} from 'primeng/badge';
+import {ViewFiltersComponent} from '@shared/components/portfolio-view/view-filters.component';
+import {EMPTY_VIEW_FILTER, filterCount, ViewAccount, ViewFilter, viewScope} from '@shared/components/portfolio-view/view-filter';
 import {PeriodSelectorComponent} from '@shared/components/period-selector/period-selector.component';
 import {portfolioGroupLabel} from '@shared/utils/portfolio-groups';
 import {MoneyPipe} from '@shared/pipes/money.pipe';
@@ -70,7 +74,7 @@ export const ALLOCATION_GROUPS: AllocationGroup[] = ['asset_class', 'account', '
  */
 @Component({
   selector: 'app-overview',
-  imports: [TransactionTypeComponent, InfoHintComponent, LocalDatePipe, AssetNamePipe, EntityAvatarComponent, 
+  imports: [Drawer, Badge, ViewFiltersComponent, TransactionTypeComponent, InfoHintComponent, LocalDatePipe, AssetNamePipe, EntityAvatarComponent, 
     FormsModule, RouterLink, TranslatePipe, ButtonModule, SelectButton, TableModule, Tooltip, Menu, PercentValuePipe, PeriodSelectorComponent,
     ListSkeletonComponent, StatCardsSkeletonComponent, UtcDatePipe, DecimalAmountPipe, MoneyPipe, AllocationDonutComponent,
     StackedAreaChartComponent, LineChartComponent, BarChartComponent, AssetSelectComponent,
@@ -210,9 +214,9 @@ export class OverviewComponent implements OnInit {
     forkJoin({
       recent: this.transactionsService.getTransactions(1, 5, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, '-date'),
       status: this.portfolioService.getPortfolioStatus(),
-      positions: this.portfolioService.getPortfolioPositions(),
-      topFlop: this.portfolioService.getPortfolioTopFlop(undefined, undefined, this.period, undefined, undefined, 5).pipe(catchError(() => of(undefined))),
-      income: this.portfolioService.getPortfolioIncome(undefined, undefined, monthsAgoStartDay(11)).pipe(catchError(() => of(undefined))),
+      positions: this.portfolioService.getPortfolioPositions(this.view().accountIds, undefined, undefined, this.view().excludeAssetIds),
+      topFlop: this.portfolioService.getPortfolioTopFlop(this.view().accountIds, undefined, this.period, undefined, undefined, 5).pipe(catchError(() => of(undefined))),
+      income: this.portfolioService.getPortfolioIncome(this.view().accountIds, undefined, monthsAgoStartDay(11)).pipe(catchError(() => of(undefined))),
       cashFlow: this.transactionsService.getCashFlow(monthsAgoStartDay(11)).pipe(catchError(() => of(undefined))),
     }).subscribe({
       next: r => {
@@ -247,10 +251,26 @@ export class OverviewComponent implements OnInit {
     this.granularity.set(periodGranularity(period));
     this.loadSeries();
     this.loadPerformance();
-    this.portfolioService.getPortfolioTopFlop(undefined, undefined, period, undefined, undefined, 5).subscribe({
+    this.portfolioService.getPortfolioTopFlop(this.view().accountIds, undefined, period, undefined, undefined, 5).subscribe({
       next: t => this.topFlop.set(t),
       error: () => this.topFlop.set(undefined),
     });
+  }
+
+  /** Elements left out of the dashboard (this view only). */
+  protected filtersVisible = false;
+  protected readonly filter = signal<ViewFilter>(EMPTY_VIEW_FILTER);
+  protected readonly filtered = computed(() => filterCount(this.filter()));
+  private readonly scopeAccounts = signal<ViewAccount[]>([]);
+  protected readonly view = computed(() => viewScope(this.scopeAccounts(), undefined, undefined, this.filter()));
+
+  protected onFilter(filter: ViewFilter): void {
+    this.filter.set(filter);
+    this.load();
+  }
+
+  protected onScopeAccounts(accounts: ViewAccount[]): void {
+    this.scopeAccounts.set(accounts);
   }
 
   protected onSeriesGroupChange(group: SeriesGroup | null): void {
@@ -306,7 +326,8 @@ export class OverviewComponent implements OnInit {
 
   private loadSeries(): void {
     this.seriesLoading.set(true);
-    this.portfolioService.getPortfolioSeries(undefined, undefined, periodStartDay(this.period), undefined, this.seriesGroup, periodGranularity(this.period)).subscribe({
+    this.portfolioService.getPortfolioSeries(this.view().accountIds, undefined, periodStartDay(this.period), undefined, this.seriesGroup,
+      periodGranularity(this.period), this.view().excludeAssetIds).subscribe({
       next: s => {
         this.series.set(s);
         this.seriesLoading.set(false);
@@ -320,7 +341,7 @@ export class OverviewComponent implements OnInit {
 
   private loadAllocation(): void {
     this.allocationLoading.set(true);
-    this.portfolioService.getPortfolioAllocation(undefined, undefined, undefined, this.allocationGroup).subscribe({
+    this.portfolioService.getPortfolioAllocation(this.view().accountIds, undefined, undefined, this.allocationGroup).subscribe({
       next: a => {
         this.allocation.set(a);
         this.allocationLoading.set(false);
@@ -334,7 +355,7 @@ export class OverviewComponent implements OnInit {
 
   private loadPerformance(): void {
     this.performanceLoading.set(true);
-    this.portfolioService.getPortfolioPerformance(undefined, undefined, this.period, undefined, undefined, this.benchmark?.id, periodGranularity(this.period)).subscribe({
+    this.portfolioService.getPortfolioPerformance(this.view().accountIds, undefined, this.period, undefined, undefined, this.benchmark?.id, periodGranularity(this.period)).subscribe({
       next: p => {
         this.performance.set(p);
         this.performanceLoading.set(false);

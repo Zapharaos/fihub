@@ -19,7 +19,9 @@ L'historique quotidien du portefeuille est calculé côté serveur. Un indicateu
 - **Top & flop de la période**.
 - **Dividendes & intérêts (12 mois)** : dividendes, intérêts, staking.
 - **Positions ouvertes** : quantité, coût moyen, cours, valeur, PV latente, poids, frais. Une mention signale les actifs sans cours de marché (le dernier prix de transaction est alors utilisé).
-- **Transactions récentes** avec un lien **Tout voir**.
+- **Transactions récentes** avec un lien **Tout voir** (les transactions d'un même jour triées par date de création).
+
+Le bouton **Filtres**, à côté de la période, exclut des comptes, des courtiers ou des actifs de toutes les sections du tableau de bord, pour la visite en cours seulement.
 - **Flux bancaires** : section annoncée « Bientôt ».
 
 ## Comprendre TWR et XIRR

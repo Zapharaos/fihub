@@ -30,9 +30,10 @@ import {TransactionExportDialogComponent} from "@modules/dashboard/transactions/
 
 import {AllocationDonutComponent} from "@modules/dashboard/pages/overview/allocation-donut.component";
 import {Allocation, allocationFrom, allocationTotal} from "@modules/dashboard/pages/overview/chart-utils";
+import {PortfolioChartComponent} from '@shared/components/portfolio-view/portfolio-chart.component';
 @Component({
     selector: 'app-brokers-list',
-    imports: [AllocationDonutComponent, 
+    imports: [AllocationDonutComponent, PortfolioChartComponent, 
     TranslatePipe,
     TableModule,
     InputTextModule,

@@ -27,10 +27,11 @@ import {allocationFrom, allocationTotal} from "@modules/dashboard/pages/overview
 import {AssetAliasService} from "@shared/services/asset-alias.service";
 import {TranslateService} from "@ngx-translate/core";
 import {TransactionExportDialogComponent} from "@modules/dashboard/transactions/components/export-dialog/export-dialog.component";
+import {PortfolioChartComponent} from '@shared/components/portfolio-view/portfolio-chart.component';
 /** Every asset currently held, across all accounts, with the per-account breakdown (expandable rows). */
 @Component({
   selector: 'app-assets-list',
-  imports: [AllocationDonutComponent, AssetNamePipe, 
+  imports: [AllocationDonutComponent, PortfolioChartComponent, AssetNamePipe, 
     FormsModule, RouterLink, TranslatePipe, TableModule, Tooltip, InputText, IconField, InputIcon, Button,
     DashboardContentLayoutComponent, ListSkeletonComponent, DecimalAmountPipe, PercentValuePipe, MoneyPipe,
     TransactionExportDialogComponent,

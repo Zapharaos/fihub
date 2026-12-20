@@ -114,7 +114,7 @@ type PortfolioSeries struct {
 // PortfolioValueSeries are the value series of a period
 type PortfolioValueSeries struct {
 	BaseCurrency string            `json:"base_currency"`
-	GroupBy      string            `json:"group_by" enums:"total,account,asset_class,currency,country"`
+	GroupBy      string            `json:"group_by" enums:"total,account,broker,asset,asset_class,currency,country"`
 	Granularity  string            `json:"granularity" enums:"day,week,month"`
 	From         string            `json:"from"`
 	To           string            `json:"to"`

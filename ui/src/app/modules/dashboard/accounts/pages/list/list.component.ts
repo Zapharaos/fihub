@@ -45,9 +45,10 @@ const brokerKey = (a: AccountWithImage) => a.broker?.id ?? '';
 /** localStorage key of the collapsed brokers of the accounts page. */
 const COLLAPSED_KEY = 'accounts.collapsedBrokers';
 
+import {PortfolioChartComponent} from '@shared/components/portfolio-view/portfolio-chart.component';
 @Component({
   selector: 'app-accounts-list',
-  imports: [Menu, AllocationDonutComponent, 
+  imports: [Menu, AllocationDonutComponent, PortfolioChartComponent, 
     DashboardContentLayoutComponent,
     TranslatePipe,
     FormsModule,

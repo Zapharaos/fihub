@@ -88,68 +88,12 @@
       <div class="rounded-xl border border-dashed border-surface-300 dark:border-surface-700 p-6 text-center text-sm text-surface-500">{{ 'scope.no-summary' | translate }}</div>
     }
 
-    <!-- Chart -->
-    <section class="section-card p-5 flex flex-col gap-4 transition-opacity" [class.opacity-60]="chartLoading()" [attr.aria-busy]="chartLoading()">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-2">
-          <h2 class="section-title">{{ (metric === 'value' ? 'scope.chart.title-value' : 'scope.chart.title-performance') | translate }}</h2>
-          @if (chartLoading()) { <i class="pi pi-spin pi-spinner text-xs text-surface-400"></i> }
-        </div>
-        <app-period-selector [(period)]="period" [(customRange)]="customRange" [allowCustom]="true" (changed)="loadChart()" />
-      </div>
-      <div class="chart-controls">
-        <div class="chart-control">
-          <span class="chart-control-label">{{ 'scope.chart.metric.label' | translate }}</span>
-          <p-selectbutton size="small" [options]="metricOptions" optionValue="v" [allowEmpty]="false" [(ngModel)]="metric" (ngModelChange)="onChartOption()"
-                          [ariaLabel]="'scope.chart.metric.label' | translate">
-            <ng-template #item let-o>{{ o.l | translate }}</ng-template>
-          </p-selectbutton>
-        </div>
-        <div class="chart-control">
-          <span class="chart-control-label">{{ 'scope.chart.type.label' | translate }}</span>
-          <p-selectbutton size="small" [options]="metric === 'value' ? chartTypeOptions : chartTypeOptionsPerf" optionValue="v" [allowEmpty]="false"
-                          [(ngModel)]="chartType" (ngModelChange)="onChartOption()" [ariaLabel]="'scope.chart.type.label' | translate">
-            <ng-template #item let-o><i class="pi {{ o.i }} !text-xs mr-1.5"></i>{{ ('scope.chart.type.' + o.v) | translate }}</ng-template>
-          </p-selectbutton>
-        </div>
-        <div class="chart-control">
-          <span class="chart-control-label">{{ 'scope.chart.granularity.label' | translate }}</span>
-          <p-selectbutton size="small" [options]="granularityOptions" optionValue="value" [allowEmpty]="false" [(ngModel)]="granularity"
-                          (ngModelChange)="onChartOption()" [ariaLabel]="'scope.chart.granularity.label' | translate">
-            <ng-template #item let-o>{{ o.label | translate }}</ng-template>
-          </p-selectbutton>
-        </div>
-      </div>
-
-      @if (metric === 'value') {
-        @if (valueDates().length < 2) {
-          <div class="h-48 flex items-center justify-center text-sm text-surface-500">{{ chartLoading() ? '' : ('dashboard.value.empty' | translate) }}</div>
-        } @else if (chartType === 'stacked') {
-          <app-stacked-area-chart [otherLabel]="'dashboard.allocation.other' | translate" [series]="stackSeries()" [locale]="locale" [currency]="currency()" [granularity]="usedGranularity()" [ariaLabel]="'scope.chart.title-value' | translate" />
-        } @else {
-          <app-line-chart [dates]="valueDates()" [lines]="valueLines()" [area]="chartType === 'area'" [locale]="locale" [currency]="currency()" [granularity]="usedGranularity()"
-                          [ariaLabel]="'scope.chart.title-value' | translate" />
-        }
-      } @else {
-        @if (perfDates().length < 2) {
-          <div class="h-48 flex items-center justify-center text-sm text-surface-500">{{ chartLoading() ? '' : ('dashboard.value.empty' | translate) }}</div>
-        } @else {
-          @if (performance(); as p) {
-            <dl class="grid grid-cols-2 sm:grid-cols-4 gap-3 m-0">
-              <div class="detail-item"><dt>TWR</dt><dd class="font-semibold" [class]="signClass(p.twr)">{{ p.twr | pct: 'ratio' }}</dd></div>
-              <div class="detail-item"><dt>XIRR</dt><dd class="font-semibold" [class]="signClass(p.xirr)">{{ p.xirr | pct: 'ratio' }}</dd></div>
-              <div class="detail-item"><dt>{{ 'dashboard.performance.gain' | translate }}</dt><dd class="font-semibold" [class]="signClass(p.gain)">{{ p.gain | money: currency() }}</dd></div>
-              <div class="detail-item"><dt>{{ 'dashboard.performance.net-flows' | translate }}</dt><dd class="font-semibold">{{ p.net_flows | money: currency() }}</dd></div>
-            </dl>
-          }
-          <app-line-chart [dates]="perfDates()" [lines]="perfLines()" format="percent" [includeZero]="true" [area]="chartType !== 'line'" [locale]="locale" [granularity]="usedGranularity()"
-                          [ariaLabel]="'scope.chart.title-performance' | translate" />
-        }
-      }
-    </section>
+    <!-- Chart: its period and filters drive the KPIs and the tabs -->
+    <app-portfolio-chart [accountIds]="accountIds" [brokerIds]="brokerIds" [breakdowns]="kind === 'broker' ? ['total', 'account', 'asset'] : ['total', 'asset']"
+                         [filterKinds]="kind === 'broker' ? ['accounts', 'assets'] : ['assets']" />
 
     <!-- Tabs -->
-    <p-tabs [(value)]="tab" class="section-card overflow-hidden">
+    <p-tabs #tabs [value]="tab" (valueChange)="onTab($event)" class="section-card overflow-hidden scroll-mt-4">
       <p-tablist>
         <p-tab value="positions"><i class="pi pi-chart-pie !text-xs mr-2"></i>{{ 'scope.tabs.positions' | translate }}</p-tab>
         <p-tab value="transactions"><i class="pi pi-book !text-xs mr-2"></i>{{ 'scope.tabs.transactions' | translate }}</p-tab>
