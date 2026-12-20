@@ -9,7 +9,7 @@ import {
   BrokerImageService,
   TransactionWithImage,
 } from "@shared/services/broker-image.service";
-import {AccountGroup, groupAccountsByBroker} from "@shared/utils/accounts";
+import {AccountGroup, accountHasPositions, groupAccountsByBroker} from "@shared/utils/accounts";
 import {AccountSelectComponent} from "@shared/components/account-select/account-select.component";
 import {NotificationService} from "@shared/services/notification.service";
 import {FormBuilder, ReactiveFormsModule, Validators} from "@angular/forms";
@@ -36,6 +36,9 @@ import {AssetSelectComponent} from "@shared/components/asset-select/asset-select
 
 export const NOTES_MAX_LENGTH = 500;
 
+/** Transaction types of a cash-only account (savings, bank): no asset involved. */
+const CASH_TRANSACTION_TYPES: ModelsTransactionType[] = ['DEPOSIT', 'WITHDRAWAL', 'INTEREST', 'FEE', 'TRANSFER_IN', 'TRANSFER_OUT'];
+
 @Component({
     selector: 'app-transactions-form-layout',
   imports: [
@@ -56,7 +59,6 @@ export const NOTES_MAX_LENGTH = 500;
 })
 export class FormLayoutComponent implements OnInit {
 
-  protected readonly transactionTypes = TRANSACTION_TYPES;
   protected readonly transactionTypeLabel = transactionTypeLabel;
   protected readonly currencies = COMMON_CURRENCIES;
   protected readonly notesMaxLength = NOTES_MAX_LENGTH;
@@ -199,6 +201,20 @@ export class FormLayoutComponent implements OnInit {
     });
   }
 
+  /** Whether the selected account only holds cash (savings, bank): no asset, quantity nor unit price. */
+  get cashOnly(): boolean {
+    const id = this.formService.getFormValue()?.account;
+    const account = this.accounts.find(a => a.id === id);
+    return !!account && !accountHasPositions(account.type);
+  }
+
+  /** Transaction types offered for the selected account (the current type of an edited transaction stays listed). */
+  get transactionTypes(): ModelsTransactionType[] {
+    if (!this.cashOnly) return TRANSACTION_TYPES;
+    const current = this.formService.getFormValue()?.transaction_type;
+    return current && !CASH_TRANSACTION_TYPES.includes(current) ? [...CASH_TRANSACTION_TYPES, current] : CASH_TRANSACTION_TYPES;
+  }
+
   /** Unit price computed live from the total amount and the quantity (null until both are valid). */
   get computedUnitPrice(): string | null {
     const value = this.formService.getFormValue();
@@ -216,6 +232,20 @@ export class FormLayoutComponent implements OnInit {
     const currency = normalizeCurrency(value.currency) ?? DEFAULT_CURRENCY;
     const priceUnit = normalizeDecimal(value.price_unit);
     const notes = (value.notes ?? '').trim();
+    // A cash-only account moves cash: no asset, quantity nor unit price (the amount is the price)
+    if (this.cashOnly) {
+      return {
+        account_id: value.account ?? undefined,
+        date: toUtcIso(value.date, formatTime(value.time)),
+        transaction_type: value.transaction_type as ModelsTransactionType,
+        price: normalizeDecimal(value.price) ?? undefined,
+        currency: currency,
+        fee: normalizeDecimal(value.fee) ?? '0',
+        fee_currency: normalizeCurrency(value.fee_currency) ?? currency,
+        notes: notes || undefined,
+        exclude_from_balance: !!value.exclude_from_balance,
+      };
+    }
     return {
       account_id: value.account ?? undefined,
       asset_id: value.asset?.id,

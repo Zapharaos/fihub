@@ -53,6 +53,7 @@
         }
       </div>
 
+      @if (!cashOnly) {
       <div class="flex flex-col gap-2">
         <label for="asset" class="font-medium">{{'transactions.form.label.asset' | translate}}</label>
         <app-asset-select formControlName="asset" inputId="asset" [allowCreate]="true" [providerSearch]="true" />
@@ -60,10 +61,12 @@
           <p-message severity="error" variant="simple" size="small">{{'transactions.form.error.asset-required' | translate}}</p-message>
         }
       </div>
+      }
     </div>
 
     <!-- Quantity & price -->
     <div class="col-span-12 grid grid-cols-1 md:grid-cols-3 gap-4">
+      @if (!cashOnly) {
       <div class="flex flex-col gap-2">
         <label for="quantity" class="font-medium">{{'transactions.form.label.quantity' | translate}}</label>
         <input pInputText formControlName="quantity" id="quantity" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00" />
@@ -74,10 +77,13 @@
           <p-message severity="error" variant="simple" size="small">{{'error.decimal' | translate}}</p-message>
         }
       </div>
+      }
       <div class="flex flex-col gap-2">
-        <label for="price" class="font-medium">{{'transactions.form.label.price' | translate}}</label>
+        <label for="price" class="font-medium">{{(cashOnly ? 'transactions.form.label.amount' : 'transactions.form.label.price') | translate}}</label>
         <input pInputText formControlName="price" id="price" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00" />
-        <small class="text-light">{{'transactions.form.hint.price' | translate}}</small>
+        @if (!cashOnly) {
+          <small class="text-light">{{'transactions.form.hint.price' | translate}}</small>
+        }
         @if (formService.hasSpecifiedErrorTouched('price', 'required')) {
           <p-message severity="error" variant="simple" size="small">{{'error.required' | translate}}</p-message>
         }
@@ -85,6 +91,7 @@
           <p-message severity="error" variant="simple" size="small">{{'error.decimal' | translate}}</p-message>
         }
       </div>
+      @if (!cashOnly) {
       <div class="flex flex-col gap-2">
         <label for="price_unit" class="font-medium">{{'transactions.form.label.price-unit' | translate}}</label>
         <input pInputText formControlName="price_unit" id="price_unit" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00" />
@@ -97,6 +104,7 @@
           <p-message severity="error" variant="simple" size="small">{{'error.decimal' | translate}}</p-message>
         }
       </div>
+      }
     </div>
 
     <!-- Currency & fee -->

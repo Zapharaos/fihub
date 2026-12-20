@@ -59,52 +59,7 @@
         }
       </div>
 
-      <!-- Configuration selection -->
-      @if (formService.isFieldValuable('broker')) {
-        <app-radio-cards
-          [fieldLabel]="'brokers.add.label.type'"
-          [items]="configs"
-          [form]="formService.getForm()"
-          [control]="'config'"
-          [controlError]="'brokers.add.error.type'"
-          class="col-span-12"
-        ></app-radio-cards>
-      }
-
-      <!-- ConfigurationType - Synchronized -->
-      @if (formService.isFieldValueEqual('config', configSynchronized)) {
-        <div
-          class="col-span-12 grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <!-- API Key -->
-          <div class="flex flex-col gap-2">
-            <label for="apiKey" class="font-medium">{{'brokers.add.label.api-key' | translate}}</label>
-            <input formControlName="apiKey"
-              pInputText
-              type="text"
-              id="apiKey"
-              />
-              @if (formService.hasErrorTouched('apiKey')) {
-                <p-message severity="error" variant="simple" size="small">
-                  {{'error.required' | translate}}
-                </p-message>
-              }
-            </div>
-            <!-- API Secret -->
-            <div class="flex flex-col gap-2">
-              <label for="apiSecret" class="font-medium">{{'brokers.add.label.api-secret' | translate}}</label>
-              <input formControlName="apiSecret"
-                pInputText
-                type="text"
-                id="apiSecret"
-                />
-                @if (formService.hasErrorTouched('apiSecret')) {
-                  <p-message severity="error" variant="simple" size="small">
-                    {{'error.required' | translate}}
-                  </p-message>
-                }
-              </div>
-            </div>
-          }
+      <p class="col-span-12 text-sm text-light m-0">{{'brokers.add.hint.sync' | translate}}</p>
 
         </div>
 

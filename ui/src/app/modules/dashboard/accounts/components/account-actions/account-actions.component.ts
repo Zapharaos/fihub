@@ -44,7 +44,7 @@ export function isBankLinked(account: ModelsAccount | null | undefined): boolean
     AccountBankSyncDialogComponent],
   template: `
     <div class="flex items-center justify-end gap-1" [class.gap-2]="mode === 'header'">
-      @if (canSync) {
+      @if (canSync && !account?.archived) {
         @if (mode === 'header') {
           <p-button size="small" severity="secondary" [outlined]="true" icon="pi pi-refresh" [label]="'accounts.sync.run' | translate"
                     (click)="runSync()" [disabled]="syncing || !!account?.archived" [loading]="syncing" />
@@ -154,13 +154,18 @@ export class AccountActionsComponent implements OnChanges, OnDestroy {
     if (this.mode === 'row') {
       items.push({label: t('actions.view'), icon: 'pi pi-eye', command: () => this.router.navigate(['/dashboard/accounts', account.id])});
     }
-    items.push({label: t('actions.edit'), icon: 'pi pi-pencil', command: () => this.openEdit()});
-    items.push(this.bankLinked
-      ? {label: t('accounts.bank-sync.menu'), icon: 'pi pi-building-columns', command: () => this.openSync()}
-      : {label: t('accounts.sync.settings'), icon: 'pi pi-cog', command: () => this.openSync()});
+    // An archived (closed) account is read-only: its history stays visible, unarchive it to change it
+    if (!account.archived) {
+      items.push({label: t('actions.edit'), icon: 'pi pi-pencil', command: () => this.openEdit()});
+      items.push(this.bankLinked
+        ? {label: t('accounts.bank-sync.menu'), icon: 'pi pi-building-columns', command: () => this.openSync()}
+        : {label: t('accounts.sync.settings'), icon: 'pi pi-cog', command: () => this.openSync()});
+    }
     if (this.mode === 'row') {
+      if (!account.archived) {
+        items.push({label: t('accounts.actions.import'), icon: 'pi pi-upload', command: () => this.router.navigate(['/dashboard/imports/new'], {queryParams: {account_id: account.id}})});
+      }
       items.push(
-        {label: t('accounts.actions.import'), icon: 'pi pi-upload', command: () => this.router.navigate(['/dashboard/imports/new'], {queryParams: {account_id: account.id}})},
         {label: t('accounts.actions.transactions'), icon: 'pi pi-list', command: () => this.router.navigate(['/dashboard/transactions'], {queryParams: {account_id: account.id}})},
         {label: t('transactions.export.button'), icon: 'pi pi-download', command: () => this.exportRequested.emit()},
       );
