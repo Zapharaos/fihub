@@ -76,6 +76,7 @@ func ListImportPresets(w http.ResponseWriter, r *http.Request) {
 // @Failure 		404 {object} 	render.ErrorResponse 	"Not Found (account-not-found)"
 // @Failure 		413 {object} 	render.ErrorResponse 	"Request Entity Too Large (file-too-large)"
 // @Failure 		500 {object} 	render.ErrorResponse 	"Internal Server Error"
+// @Failure 		409 {object} 	render.ErrorResponse 	"Conflict (account-archived: the account is archived, unarchive it first)"
 // @Router /api/v1/import/preview [post]
 func PreviewImport(w http.ResponseWriter, r *http.Request) {
 	userID, ok := U().GetUserIDFromContext(r)

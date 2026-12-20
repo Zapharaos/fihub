@@ -3,7 +3,7 @@
 Only visible to accounts with the matching permissions; each section only appears if you have its permission.
 
 - **Overview**: tiles linking to the sections available to you.
-- **Brokers** (`admin.brokers.list`): create, edit (name, image, **Disabled** status to stop users from interacting with it) or delete a broker. Deleting a broker deletes all its transactions.
+- **Brokers** (`admin.brokers.list`): create, edit (name, image, **Disabled** status to stop users from interacting with it) or delete a broker. The image is picked in the same form, previewed, and saved with the broker when you click **Create** or **Save**. Deleting a broker deletes all its transactions.
 - **Roles** (`admin.roles.*`): create and edit roles by selecting their permissions (value, scope, description), up to a maximum number of permissions per role.
 - **Users** (`admin.users.*`): view users and edit their roles.
 - **Audit** (`admin.audit.list`): **History** (every action, filterable by search, event type, status and period), **Suspicious sign-ins** (country different from the previous session) and **Countries** (sign-ins per country).

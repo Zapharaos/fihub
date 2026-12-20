@@ -41,7 +41,7 @@ var (
 // @Success 			200 {object} 		models.Transaction 		"transaction"
 // @Failure 			400 {object} 		render.ErrorResponse 			"Bad Request (account-required, asset-invalid, currency-invalid, quantity-invalid, price-invalid, fee-invalid, type-invalid, date-invalid, notes-invalid)"
 // @Failure 			404 {object} 		render.ErrorResponse 			"Not Found (account-not-found)"
-// @Failure 			409 {object} 		render.ErrorResponse 			"Conflict (transaction-duplicate)"
+// @Failure 			409 {object} 		render.ErrorResponse 			"Conflict (transaction-duplicate, account-archived)"
 // @Failure 			401 {string} 		string 							"Permission denied"
 // @Failure 			500 {object} 		render.ErrorResponse 			"Internal Server Error"
 // @Router /api/v1/transaction [post]
@@ -184,7 +184,7 @@ func GetTransaction(w http.ResponseWriter, r *http.Request) {
 // @Security 		Bearer
 // @Success 		200 {object} 	models.Transaction 	"transaction"
 // @Failure 		400 {object} 	render.ErrorResponse 		"Bad Request (account-required, asset-invalid, currency-invalid, quantity-invalid, price-invalid, fee-invalid, type-invalid, date-invalid, notes-invalid)"
-// @Failure 		409 {object} 	render.ErrorResponse 		"Conflict (transaction-duplicate)"
+// @Failure 		409 {object} 	render.ErrorResponse 		"Conflict (transaction-duplicate, account-archived)"
 // @Failure 		401 {string} 	string 						"Permission denied"
 // @Failure			404	{object}	render.ErrorResponse		"Not Found (account-not-found)"
 // @Failure 		500 {object} 	render.ErrorResponse 		"Internal Server Error"
@@ -270,6 +270,7 @@ func UpdateTransaction(w http.ResponseWriter, r *http.Request) {
 // @Failure 		401 {string} 	string 					"Permission denied"
 // @Failure			404	{object}	render.ErrorResponse	"Not Found"
 // @Failure 		500 {object} 	render.ErrorResponse 	"Internal Server Error"
+// @Failure 		409 {object} 	render.ErrorResponse 	"Conflict (account-archived: the account is archived, unarchive it first)"
 // @Router /api/v1/transaction/{id} [delete]
 func DeleteTransaction(w http.ResponseWriter, r *http.Request) {
 
