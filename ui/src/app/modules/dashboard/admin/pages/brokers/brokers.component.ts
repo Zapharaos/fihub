@@ -265,6 +265,8 @@ export class BrokersComponent implements OnInit {
     this.clearImage();
     this.pendingImage = file;
     this.imagePreview = URL.createObjectURL(file);
+    // A new image alone is a change worth saving
+    this.formService.getForm().markAsDirty();
   }
 
   clearImage() {
