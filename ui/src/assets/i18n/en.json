@@ -1410,12 +1410,12 @@
         "mcp": {
             "connect": {
                 "title": "Connect an MCP client",
-                "description": "Create a token below, then add it as a Bearer header in your MCP client configuration.",
-                "note": "Tokens are accepted by the API as Bearer credentials. The MCP server endpoint itself is not available yet."
+                "description": "The configuration your MCP client will need, with a token created below.",
+                "note": "The MCP server is not available yet: until then, tokens give access to nothing. They are not accepted by the rest of the API."
             },
             "tokens": {
                 "title": "Access tokens",
-                "description": "Personal tokens to access your data from MCP clients. Revoke them at any time.",
+                "description": "Personal tokens to access your data from MCP clients. Revoke them at any time. Changing your password revokes them all.",
                 "create": "Create a token",
                 "created-once": "Copy your token now: it will not be shown again.",
                 "copy": "Copy",

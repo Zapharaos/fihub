@@ -12,9 +12,11 @@ import (
 	"github.com/Zapharaos/fihub-backend/test/mocks"
 	"github.com/stretchr/testify/assert"
 	"go.uber.org/mock/gomock"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 )
 
-// TestAuthMiddleware_SessionAndPersonalAccessToken tests the session ID in the context and the personal access token restrictions
+// TestAuthMiddleware_SessionAndPersonalAccessToken tests the session ID in the context and the refusal of the personal access tokens
 func TestAuthMiddleware_SessionAndPersonalAccessToken(t *testing.T) {
 	tests := []struct {
 		name       string
@@ -25,10 +27,7 @@ func TestAuthMiddleware_SessionAndPersonalAccessToken(t *testing.T) {
 	}{
 		{"session id is exposed", "/api/v1/transaction", &authpb.ValidateTokenResponse{UserId: "u", SessionId: "s1"}, http.StatusOK, "s1"},
 		{"token without session", "/api/v1/transaction", &authpb.ValidateTokenResponse{UserId: "u"}, http.StatusOK, ""},
-		{"personal access token reads data", "/api/v1/transaction", &authpb.ValidateTokenResponse{UserId: "u", PersonalAccessToken: true}, http.StatusOK, ""},
-		{"personal access token cannot list sessions", "/api/v1/user/me/sessions", &authpb.ValidateTokenResponse{UserId: "u", PersonalAccessToken: true}, http.StatusForbidden, ""},
-		{"personal access token cannot manage tokens", "/api/v1/user/me/mcp/tokens", &authpb.ValidateTokenResponse{UserId: "u", PersonalAccessToken: true}, http.StatusForbidden, ""},
-		{"personal access token cannot change the password", "/api/v1/user/me/password", &authpb.ValidateTokenResponse{UserId: "u", PersonalAccessToken: true}, http.StatusForbidden, ""},
+		{"personal access token is refused", "/api/v1/transaction", &authpb.ValidateTokenResponse{UserId: "u", PersonalAccessToken: true}, http.StatusForbidden, ""},
 		{"a session token manages its sessions", "/api/v1/user/me/sessions", &authpb.ValidateTokenResponse{UserId: "u", SessionId: "s1"}, http.StatusOK, "s1"},
 	}
 	for _, tt := range tests {
@@ -51,6 +50,29 @@ func TestAuthMiddleware_SessionAndPersonalAccessToken(t *testing.T) {
 			if tt.expectCode == http.StatusOK {
 				assert.Equal(t, tt.expectSess, session)
 			}
+		})
+	}
+}
+
+// TestAuthMiddleware_ValidationErrors tests that an outage is not answered like a refused token
+func TestAuthMiddleware_ValidationErrors(t *testing.T) {
+	for code, want := range map[codes.Code]int{
+		codes.Unauthenticated:  http.StatusUnauthorized,
+		codes.InvalidArgument:  http.StatusUnauthorized,
+		codes.Internal:         http.StatusServiceUnavailable,
+		codes.Unavailable:      http.StatusServiceUnavailable,
+		codes.DeadlineExceeded: http.StatusServiceUnavailable,
+	} {
+		t.Run(code.String(), func(t *testing.T) {
+			authClient := mocks.NewMockAuthServiceClient(gomock.NewController(t))
+			authClient.EXPECT().ValidateToken(gomock.Any(), gomock.Any()).Return(nil, status.Error(code, "boom"))
+			clients.ReplaceGlobals(clients.NewClients(clients.WithAuthClient(authClient)))
+
+			req := httptest.NewRequest(http.MethodGet, "/api/v1/transaction", nil)
+			req.Header.Set("Authorization", "Bearer some-token")
+			rec := httptest.NewRecorder()
+			AuthMiddleware(server.Config{Security: true})(http.NotFoundHandler()).ServeHTTP(rec, req)
+			assert.Equal(t, want, rec.Code)
 		})
 	}
 }

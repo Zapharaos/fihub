@@ -42,7 +42,7 @@ func (s *AuthService) ResetForgottenPassword(ctx context.Context, req *authpb.Re
 	otp.CleanupRedisKey(ctx, otp.BuildOtpRequestKey(req.GetUserId(), purpose))
 
 	// Every session is closed : whoever knew the previous password is logged out
-	s.afterPasswordChange(req.GetUserId(), uuid.Nil)
+	s.afterPasswordChange(req.GetUserId(), true)
 
 	return &authpb.ResetForgottenPasswordResponse{
 		Success: true,
@@ -75,7 +75,7 @@ func (s *AuthService) UpdatePassword(ctx context.Context, req *authpb.UpdatePass
 	// Delete the key from Redis
 	otp.CleanupRedisKey(ctx, otp.BuildOtpRequestKey(req.GetUserId(), purpose))
 
-	s.notifyPasswordChanged(req.GetUserId())
+	s.afterPasswordChange(req.GetUserId(), false)
 
 	return &authpb.UpdatePasswordResponse{
 		Success: true,
@@ -119,22 +119,20 @@ func (s *AuthService) CreateUser(ctx context.Context, req *authpb.CreateUserRequ
 	}, nil
 }
 
-// notifyPasswordChanged notifies the user that its password changed
-func (s *AuthService) notifyPasswordChanged(userID string) {
-	if id, err := uuid.Parse(userID); err == nil {
-		notifications.Notify(id, models.NotificationPasswordChange, nil)
-	}
-}
-
-// afterPasswordChange notifies the user and closes its sessions (but keepID)
-func (s *AuthService) afterPasswordChange(userID string, keepID uuid.UUID) {
+// afterPasswordChange revokes the personal access tokens of the user, closes its sessions if asked, and notifies it
+func (s *AuthService) afterPasswordChange(userID string, closeSessions bool) {
 	id, err := uuid.Parse(userID)
 	if err != nil {
 		return
 	}
 	if repository := repositories.R(); repository != nil {
-		if _, err = repository.RevokeOtherSessions(id, keepID); err != nil {
-			zap.L().Warn("failed to revoke the sessions", zap.Error(err))
+		if err = repository.RevokeAllMCPTokens(id); err != nil {
+			zap.L().Error("failed to revoke the tokens", zap.Error(err))
+		}
+		if closeSessions {
+			if _, err = repository.RevokeOtherSessions(id, uuid.Nil); err != nil {
+				zap.L().Warn("failed to revoke the sessions", zap.Error(err))
+			}
 		}
 	}
 	notifications.Notify(id, models.NotificationPasswordChange, nil)

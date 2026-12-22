@@ -9,6 +9,7 @@ import (
 	"github.com/Zapharaos/fihub-backend/gen/go/authpb"
 	"github.com/Zapharaos/fihub-backend/gen/go/userpb"
 	"github.com/Zapharaos/fihub-backend/internal/database"
+	"github.com/google/uuid"
 	"github.com/spf13/viper"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -176,5 +177,40 @@ func TestEmailChange(t *testing.T) {
 		}
 		_, err := f.service.ConfirmEmailChange(ctx, &authpb.ConfirmEmailChangeRequest{UserId: f.userID.String(), Code: "654321"})
 		assert.Equal(t, codes.FailedPrecondition, status.Code(err))
+	})
+}
+
+// TestPasswordChangeRevokesTokens tests that both ways of changing a password revoke the personal access tokens
+func TestPasswordChangeRevokesTokens(t *testing.T) {
+	ctx := context.Background()
+	const password = "New-password-1"
+
+	t.Run("logged in: the sessions stay open", func(t *testing.T) {
+		f := newTwoFactorFixture(t, false)
+		id := f.userID.String()
+		request, err := f.service.setupForFinalRequest(ctx, authpb.OtpPurpose_PASSWORD_CHANGE, id)
+		require.NoError(t, err)
+		f.userClient.EXPECT().UpdateUserPassword(gomock.Any(), gomock.Any()).Return(&userpb.UpdateUserPasswordResponse{}, nil)
+		f.repository.EXPECT().RevokeAllMCPTokens(f.userID).Return(nil)
+
+		_, err = f.service.UpdatePassword(ctx, &authpb.UpdatePasswordRequest{
+			UserId: id, RequestId: request.GetRequestId(), Password: password, Confirmation: password,
+		})
+		assert.NoError(t, err)
+	})
+
+	t.Run("forgotten: the sessions are closed, even when the tokens cannot be revoked", func(t *testing.T) {
+		f := newTwoFactorFixture(t, false)
+		id := f.userID.String()
+		request, err := f.service.setupForFinalRequest(ctx, authpb.OtpPurpose_PASSWORD_RESET, id)
+		require.NoError(t, err)
+		f.userClient.EXPECT().UpdateUserPassword(gomock.Any(), gomock.Any()).Return(&userpb.UpdateUserPasswordResponse{}, nil)
+		f.repository.EXPECT().RevokeAllMCPTokens(f.userID).Return(assert.AnError)
+		f.repository.EXPECT().RevokeOtherSessions(f.userID, uuid.Nil).Return(int64(1), nil)
+
+		_, err = f.service.ResetForgottenPassword(ctx, &authpb.ResetForgottenPasswordRequest{
+			UserId: id, RequestId: request.GetRequestId(), Password: password, Confirmation: password,
+		})
+		assert.NoError(t, err)
 	})
 }
