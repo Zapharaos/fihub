@@ -70,13 +70,13 @@ func TestOIDCSettings_SaveEncryptsAndKeepsSecret(t *testing.T) {
 	ctx := context.Background()
 
 	saved, err := s.SetOIDCSettings(ctx, &authpb.OIDCSettings{
-		Enabled: true, IssuerUrl: "https://auth.example/", ClientId: "fihub", ClientSecret: "s3cret",
+		Enabled: true, IssuerUrl: " https://auth.example/ ", ClientId: "fihub", ClientSecret: "s3cret",
 		RedirectUrl: "http://localhost:8080/api/v1/auth/oidc/callback", AdminRoles: []string{" lldap_admin ", ""},
 	})
 	require.NoError(t, err)
 	assert.Empty(t, saved.GetClientSecret(), "never returned to the admin panel")
 	assert.True(t, saved.GetClientSecretSet())
-	assert.Equal(t, "https://auth.example", saved.GetIssuerUrl())
+	assert.Equal(t, "https://auth.example/", saved.GetIssuerUrl(), "the trailing slash is part of the issuer")
 	assert.Equal(t, []string{"lldap_admin"}, saved.GetAdminRoles())
 	assert.False(t, strings.Contains(store[oidcSettingKey], "s3cret"), "secret stored encrypted")
 

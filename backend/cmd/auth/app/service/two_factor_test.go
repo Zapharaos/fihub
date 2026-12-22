@@ -157,11 +157,15 @@ func TestTwoFactorSetup(t *testing.T) {
 
 	t.Run("begin stores an encrypted pending secret", func(t *testing.T) {
 		f := newTwoFactorFixture(t, false)
+		f.repository.EXPECT().GetTwoFactor(f.userID).Return(models.TwoFactor{}, false, nil)
+		f.repository.EXPECT().HasIdentity(f.userID).Return(false, nil)
+		f.userClient.EXPECT().AuthenticateUser(gomock.Any(), &userpb.AuthenticateUserRequest{Email: "jane@example.com", Password: "right"}).
+			Return(&userpb.AuthenticateUserResponse{}, nil)
 		f.userClient.EXPECT().GetUser(gomock.Any(), gomock.Any()).Return(&userpb.GetUserResponse{User: &userpb.User{Email: "jane@example.com"}}, nil)
 		var saved models.TwoFactor
 		f.repository.EXPECT().SavePendingTwoFactor(gomock.Any()).DoAndReturn(func(tf models.TwoFactor) error { saved = tf; return nil })
 
-		response, err := f.service.BeginTwoFactorSetup(ctx, &authpb.BeginTwoFactorSetupRequest{UserId: f.userID.String()})
+		response, err := f.service.BeginTwoFactorSetup(ctx, &authpb.BeginTwoFactorSetupRequest{UserId: f.userID.String(), CurrentPassword: "right"})
 		require.NoError(t, err)
 		assert.Contains(t, response.GetOtpauthUri(), "jane@example.com")
 		assert.Contains(t, response.GetQrCode(), "data:image/png;base64,")
@@ -171,10 +175,30 @@ func TestTwoFactorSetup(t *testing.T) {
 		assert.Equal(t, response.GetSecret(), string(plain))
 	})
 
+	t.Run("begin refused with a wrong password", func(t *testing.T) {
+		f := newTwoFactorFixture(t, false)
+		f.userClient.EXPECT().GetUser(gomock.Any(), gomock.Any()).Return(&userpb.GetUserResponse{User: &userpb.User{Email: "e"}}, nil)
+		f.repository.EXPECT().GetTwoFactor(f.userID).Return(models.TwoFactor{}, false, nil)
+		f.repository.EXPECT().HasIdentity(f.userID).Return(false, nil)
+		f.userClient.EXPECT().AuthenticateUser(gomock.Any(), gomock.Any()).Return(nil, status.Error(codes.InvalidArgument, "no User Found"))
+		_, err := f.service.BeginTwoFactorSetup(ctx, &authpb.BeginTwoFactorSetupRequest{UserId: f.userID.String()})
+		assert.Equal(t, status.Error(codes.InvalidArgument, "current-password-invalid"), err)
+	})
+
+	t.Run("begin asks no password to an SSO account", func(t *testing.T) {
+		f := newTwoFactorFixture(t, false)
+		f.userClient.EXPECT().GetUser(gomock.Any(), gomock.Any()).Return(&userpb.GetUserResponse{User: &userpb.User{Email: "e"}}, nil)
+		f.repository.EXPECT().GetTwoFactor(f.userID).Return(models.TwoFactor{}, false, nil)
+		f.repository.EXPECT().HasIdentity(f.userID).Return(true, nil)
+		f.repository.EXPECT().SavePendingTwoFactor(gomock.Any()).Return(nil)
+		_, err := f.service.BeginTwoFactorSetup(ctx, &authpb.BeginTwoFactorSetupRequest{UserId: f.userID.String()})
+		assert.NoError(t, err)
+	})
+
 	t.Run("begin refused when already enabled", func(t *testing.T) {
 		f := newTwoFactorFixture(t, true)
 		f.userClient.EXPECT().GetUser(gomock.Any(), gomock.Any()).Return(&userpb.GetUserResponse{User: &userpb.User{Email: "e"}}, nil)
-		f.repository.EXPECT().SavePendingTwoFactor(gomock.Any()).Return(repositories.ErrTwoFactorAlreadyEnabled)
+		f.repository.EXPECT().GetTwoFactor(f.userID).Return(f.stored, true, nil)
 		_, err := f.service.BeginTwoFactorSetup(ctx, &authpb.BeginTwoFactorSetupRequest{UserId: f.userID.String()})
 		assert.Equal(t, codes.FailedPrecondition, status.Code(err))
 	})
@@ -256,6 +280,16 @@ func TestGetTwoFactorStatus(t *testing.T) {
 	require.NoError(t, err)
 	assert.True(t, response.GetEnabled())
 	assert.EqualValues(t, 7, response.GetRecoveryCodesRemaining())
+
+	// Not enabled: tells whether the setup asks for the password
+	for _, sso := range []bool{false, true} {
+		f = newTwoFactorFixture(t, false)
+		f.repository.EXPECT().GetTwoFactor(f.userID).Return(f.stored, true, nil)
+		f.repository.EXPECT().HasIdentity(f.userID).Return(sso, nil)
+		response, err = f.service.GetTwoFactorStatus(context.Background(), &authpb.GetTwoFactorStatusRequest{UserId: f.userID.String()})
+		require.NoError(t, err)
+		assert.Equal(t, !sso, response.GetPasswordRequired())
+	}
 }
 
 func TestPasswordChangeUsesAuthenticator(t *testing.T) {

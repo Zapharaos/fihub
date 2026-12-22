@@ -50,6 +50,12 @@ type TwoFactorStatus struct {
 	Enabled                bool       `json:"enabled"`
 	EnabledAt              *time.Time `json:"enabled_at,omitempty"`
 	RecoveryCodesRemaining int        `json:"recovery_codes_remaining"`
+	PasswordRequired       bool       `json:"password_required"` // the setup asks for the current password (not for SSO accounts)
+}
+
+// TwoFactorSetupInput starts the two-factor setup
+type TwoFactorSetupInput struct {
+	CurrentPassword string `json:"current_password"` // ignored for SSO accounts
 }
 
 // TwoFactorSetup holds what the user needs to configure an authenticator app

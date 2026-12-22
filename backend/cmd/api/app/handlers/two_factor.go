@@ -60,6 +60,13 @@ func VerifyTwoFactorLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// The code completed a single sign-on login: synchronize the roles it could not before
+	if err = syncRoles(r.Context(), response.GetUserId(), response.GetManagedRoles(), response.GetGrantedRoles()); err != nil {
+		zap.L().Error("VerifyTwoFactorLogin: role sync", zap.Error(err))
+		render.ErrorCodesCodeToHttpCode(w, r, err)
+		return
+	}
+
 	authcookie.Set(w, response.GetToken())
 	render.JSON(w, r, models.TokenResponse{Token: response.GetToken()})
 }
@@ -91,6 +98,7 @@ func GetTwoFactorStatus(w http.ResponseWriter, r *http.Request) {
 	out := models.TwoFactorStatus{
 		Enabled:                response.GetEnabled(),
 		RecoveryCodesRemaining: int(response.GetRecoveryCodesRemaining()),
+		PasswordRequired:       response.GetPasswordRequired(),
 	}
 	if response.GetEnabledAt() != nil {
 		enabledAt := response.GetEnabledAt().AsTime()
@@ -106,11 +114,15 @@ func GetTwoFactorStatus(w http.ResponseWriter, r *http.Request) {
 //	@Summary		Start the two-factor authentication setup
 //	@Description	Generates a new secret and its QR code (rendered by the server, no third-party service).
 //	@Description	Two-factor authentication is only enabled once a code is confirmed. Calling it again replaces a pending secret.
+//	@Description	Requires the current password, except for accounts linked to single sign-on (see password_required of the status).
 //	@Tags			TwoFactor
+//	@Accept			json
 //	@Produce		json
 //	@Security		Bearer
-//	@Success		200	{object}	models.TwoFactorSetup	"secret, otpauth URI and QR code"
-//	@Failure		412	{object}	render.ErrorResponse	"Already enabled"
+//	@Param			request	body		models.TwoFactorSetupInput	true	"current password"
+//	@Success		200		{object}	models.TwoFactorSetup		"secret, otpauth URI and QR code"
+//	@Failure		400		{object}	render.ErrorResponse		"current-password-invalid"
+//	@Failure		412		{object}	render.ErrorResponse		"Already enabled"
 //	@Router			/api/v1/user/me/2fa/setup [post]
 func BeginTwoFactorSetup(w http.ResponseWriter, r *http.Request) {
 	userID, ok := U().GetUserIDFromContext(r)
@@ -118,7 +130,14 @@ func BeginTwoFactorSetup(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusUnauthorized)
 		return
 	}
-	response, err := clients.C().Auth().BeginTwoFactorSetup(r.Context(), &authpb.BeginTwoFactorSetupRequest{UserId: userID})
+	var input models.TwoFactorSetupInput
+	if err := json.NewDecoder(r.Body).Decode(&input); err != nil {
+		render.BadRequest(w, r, errTwoFactorInput)
+		return
+	}
+	response, err := clients.C().Auth().BeginTwoFactorSetup(r.Context(), &authpb.BeginTwoFactorSetupRequest{
+		UserId: userID, CurrentPassword: input.CurrentPassword,
+	})
 	if err != nil {
 		zap.L().Warn("BeginTwoFactorSetup", zap.Error(err))
 		render.ErrorCodesCodeToHttpCode(w, r, err)

@@ -41,8 +41,17 @@ type Repository interface {
 	ListMCPTokens(userID uuid.UUID) ([]models.MCPToken, error)
 	// RevokeMCPToken revokes an active token of a user
 	RevokeMCPToken(userID, id uuid.UUID) error
+	// RevokeAllMCPTokens revokes every active token of a user
+	RevokeAllMCPTokens(userID uuid.UUID) error
 	// TouchMCPToken records the usage of a token (throttled to one write per minute)
 	TouchMCPToken(id uuid.UUID) error
+
+	// GetUserIDByIdentity returns the user linked to a single sign-on identity
+	GetUserIDByIdentity(issuer, subject string) (uuid.UUID, bool, error)
+	// LinkIdentity links a single sign-on identity to a user (idempotent)
+	LinkIdentity(userID uuid.UUID, issuer, subject string) error
+	// HasIdentity reports whether a user is linked to a single sign-on identity
+	HasIdentity(userID uuid.UUID) (bool, error)
 
 	// GetTwoFactor returns the TOTP configuration of a user (pending or enabled)
 	GetTwoFactor(userID uuid.UUID) (models.TwoFactor, bool, error)

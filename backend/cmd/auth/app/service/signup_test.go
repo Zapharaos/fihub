@@ -9,6 +9,7 @@ import (
 	"github.com/Zapharaos/fihub-backend/gen/go/securitypb"
 	"github.com/Zapharaos/fihub-backend/internal/security"
 	"github.com/Zapharaos/fihub-backend/test/mocks"
+	"github.com/google/uuid"
 	"github.com/spf13/viper"
 	"github.com/stretchr/testify/assert"
 	"go.uber.org/mock/gomock"
@@ -56,6 +57,7 @@ func TestGenerateExternalToken_UnknownUserWithSignupsDisabled(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	repository := mocks.NewAuthRepository(ctrl)
 	repository.EXPECT().GetSetting(signupSettingKey).Return("false", true, nil)
+	repository.EXPECT().GetUserIDByIdentity("iss", "sub").Return(uuid.Nil, false, nil)
 	t.Cleanup(repositories.ReplaceGlobals(repository))
 
 	userClient := mocks.NewMockUserServiceClient(ctrl)
@@ -63,7 +65,7 @@ func TestGenerateExternalToken_UnknownUserWithSignupsDisabled(t *testing.T) {
 	// No CreateUser call expected
 
 	_, err := NewAuthService(userClient).GenerateExternalToken(context.Background(),
-		&authpb.GenerateExternalTokenRequest{Email: "new@test.com"})
+		&authpb.GenerateExternalTokenRequest{Email: "new@test.com", Issuer: "iss", Subject: "sub"})
 	assert.Equal(t, codes.PermissionDenied, status.Code(err))
 }
 

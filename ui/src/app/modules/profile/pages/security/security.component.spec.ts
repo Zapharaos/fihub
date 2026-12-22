@@ -68,6 +68,27 @@ describe('Security tab and two-factor setup', () => {
     expect(router.navigate).toHaveBeenCalledWith(['/profile/security']);
   });
 
+  it('setup page: asks for the current password first when required', () => {
+    create(false);
+    api['getTwoFactorStatus'].mockReturnValue(of({enabled: false, password_required: true}));
+    const page = setupPage();
+    expect(api['beginTwoFactorSetup']).not.toHaveBeenCalled();
+
+    const setup = api['beginTwoFactorSetup'].getMockImplementation();
+    api['beginTwoFactorSetup'].mockReturnValue(throwError(() => ({status: 400, error: {message: 'current-password-invalid'}})));
+    page['password'] = 'wrong';
+    page['begin']();
+    expect(page['passwordError']()).toBe(true);
+    expect(router.navigate).not.toHaveBeenCalled();
+
+    api['beginTwoFactorSetup'].mockImplementation(setup);
+    page['password'] = 'right';
+    page['begin']();
+    expect(api['beginTwoFactorSetup']).toHaveBeenLastCalledWith({current_password: 'right'});
+    expect(page['setup']()?.secret).toBe('JBSWY3DPEHPK3PXP');
+    expect(page['password']).toBe('');
+  });
+
   it('setup page: flags a wrong code and stays on the first step', () => {
     create(false);
     const page = setupPage();

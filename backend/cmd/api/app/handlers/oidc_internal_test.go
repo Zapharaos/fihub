@@ -19,7 +19,9 @@ func TestClaimRoles(t *testing.T) {
 	assert.Equal(t, []string{"fihub_users", "lldap_admin"}, claimRoles(claims, ""))
 	assert.Equal(t, []string{"admin"}, claimRoles(claims, "realm_access.roles"))
 	assert.Equal(t, []string{"x", "y"}, claimRoles(claims, `a\.b`))
-	assert.Empty(t, claimRoles(claims, "missing.path"))
+	assert.Nil(t, claimRoles(claims, "missing.path"))
+	assert.Nil(t, claimRoles(claims, "missing"))
+	assert.NotNil(t, claimRoles(map[string]any{"groups": []any{}}, ""), "no roles, but the claim is there")
 }
 
 func TestMapRoles(t *testing.T) {

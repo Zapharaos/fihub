@@ -241,16 +241,14 @@ func OIDCCallback(w http.ResponseWriter, r *http.Request) {
 		fail("token-invalid", err)
 		return
 	}
-	// Some providers only put email / groups in the userinfo answer: it fills the missing claims
-	if info, err := provider.UserInfo(r.Context(), oauth2.StaticTokenSource(oauthToken)); err == nil {
-		extra := map[string]any{}
-		if info.Claims(&extra) == nil && (extra["sub"] == nil || extra["sub"] == claims["sub"]) {
-			for k, v := range extra {
-				if _, ok := claims[k]; !ok {
-					claims[k] = v
-				}
-			}
+	if err := mergeUserInfo(r.Context(), provider, oauthToken, idToken.Subject, claims); err != nil {
+		// Unknown roles are not "no roles": going on would remove the managed ones
+		if managed, _ := mapRoles(nil, settings); (len(managed) > 0 || len(settings.GetAllowedRoles()) > 0) &&
+			claimRoles(claims, settings.GetRoleClaim()) == nil {
+			fail("provider-unavailable", err)
+			return
 		}
+		zap.L().Warn("OIDC userinfo failed, using the ID token alone", zap.Error(err))
 	}
 
 	email, _ := claims["email"].(string)
@@ -276,12 +274,15 @@ func OIDCCallback(w http.ResponseWriter, r *http.Request) {
 	if firstName == "" && lastName == "" {
 		firstName, _ = claims["name"].(string)
 	}
+	managed, granted := mapRoles(roles, settings)
 	response, err := clients.C().Auth().GenerateExternalToken(r.Context(), &authpb.GenerateExternalTokenRequest{
 		Email:     email,
 		FirstName: truncateRunes(firstName, models.NameMaxLength),
 		LastName:  truncateRunes(lastName, models.NameMaxLength),
 		UserAgent: r.UserAgent(),
 		IpAddress: clientIP(r),
+		Issuer:    idToken.Issuer, Subject: idToken.Subject,
+		ManagedRoles: managed, GrantedRoles: granted,
 	})
 	if err != nil {
 		if status.Code(err) == codes.PermissionDenied {
@@ -292,26 +293,62 @@ func OIDCCallback(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Role sync: the provider is the source of truth for the mapped roles
-	if managed, granted := mapRoles(roles, settings); len(managed) > 0 {
-		_, err := clients.C().Security().SyncUserRoles(r.Context(), &securitypb.SyncUserRolesRequest{
-			UserId: response.GetUserId(), ManagedRoles: managed, GrantedRoles: granted,
-		})
-		if err != nil {
-			fail("role-sync-failed", err)
-			return
-		}
+	// First login on an account with two-factor authentication: the login page asks for its code
+	if challenge := response.GetChallengeToken(); challenge != "" {
+		http.Redirect(w, r, oidcChallengeRedirect(r, challenge), http.StatusFound)
+		return
+	}
+
+	if err := syncRoles(r.Context(), response.GetUserId(), managed, granted); err != nil {
+		fail("role-sync-failed", err)
+		return
 	}
 
 	authcookie.Set(w, response.GetToken())
 	http.Redirect(w, r, oidcUIRedirect(r, ""), http.StatusFound)
 }
 
+// mergeUserInfo fills the claims missing from the ID token with the userinfo answer: some providers only put the
+// email or the groups there. It does nothing when the provider has no userinfo endpoint.
+func mergeUserInfo(ctx context.Context, provider *oidc.Provider, token *oauth2.Token, subject string, claims map[string]any) error {
+	if provider.UserInfoEndpoint() == "" {
+		return nil
+	}
+	info, err := provider.UserInfo(ctx, oauth2.StaticTokenSource(token))
+	if err != nil {
+		return err
+	}
+	if info.Subject != subject {
+		return errors.New("userinfo is about another user")
+	}
+	extra := map[string]any{}
+	if err := info.Claims(&extra); err != nil {
+		return err
+	}
+	for k, v := range extra {
+		if _, ok := claims[k]; !ok {
+			claims[k] = v
+		}
+	}
+	return nil
+}
+
+// syncRoles applies the roles driven by the provider, which is their source of truth
+func syncRoles(ctx context.Context, userID string, managed, granted []string) error {
+	if len(managed) == 0 {
+		return nil
+	}
+	_, err := clients.C().Security().SyncUserRoles(ctx, &securitypb.SyncUserRolesRequest{
+		UserId: userID, ManagedRoles: managed, GrantedRoles: granted,
+	})
+	return err
+}
+
 // superadminRole is the fihub role granted by the admin roles of the provider
 const superadminRole = "superadmin"
 
 // claimRoles reads the roles at a claim path ("groups", "realm_access.roles", "\\." for a literal dot):
-// a list of strings or a comma separated string
+// a list of strings or a comma separated string. It returns nil when the claim is absent.
 func claimRoles(claims map[string]any, path string) []string {
 	if path == "" {
 		path = "groups"
@@ -323,6 +360,9 @@ func claimRoles(claims map[string]any, path string) []string {
 			return nil
 		}
 		value = object[key]
+	}
+	if value == nil {
+		return nil
 	}
 
 	roles := []string{}
@@ -445,6 +485,18 @@ func oidcUIRedirect(r *http.Request, reason string) string {
 	u.Path = "/auth"
 	q := url.Values{"sso_error": {reason}}
 	u.RawQuery = q.Encode()
+	return u.String()
+}
+
+// oidcChallengeRedirect builds the login page asking for the two-factor code of a single sign-on login.
+// The challenge goes in the fragment, which browsers never send to a server.
+func oidcChallengeRedirect(r *http.Request, challenge string) string {
+	target := oidcUIRedirect(r, "")
+	u, err := url.Parse(target)
+	if err != nil {
+		return target
+	}
+	u.Path, u.RawQuery, u.Fragment = "/auth", "", "sso_challenge="+challenge
 	return u.String()
 }
 

@@ -1428,6 +1428,9 @@
             "disable": "Désactiver",
             "enabled-since": "Activée depuis le",
             "setup": {
+                "current-password": "Mot de passe actuel",
+                "password-invalid": "Mot de passe incorrect. Veuillez réessayer.",
+                "continue": "Continuer",
                 "qr-alt": "QR code d'authentification à deux facteurs",
                 "step-install": "Installez une application d'authentification sur votre téléphone.",
                 "step-scan": "Scannez ce QR code avec l'application.",

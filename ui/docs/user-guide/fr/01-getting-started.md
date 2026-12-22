@@ -25,7 +25,9 @@ Lorsque votre session expire, vous êtes renvoyé vers la connexion avec le mess
 
 Si l'administrateur de votre instance l'a activée, la page de connexion affiche un bouton **Continuer avec** suivi du nom du fournisseur (par exemple votre annuaire d'entreprise). Il vous redirige vers ce fournisseur, puis vous ramène connecté dans Fihub.
 
-- Si un compte Fihub existe déjà avec la même adresse e-mail, c'est ce compte qui est ouvert.
+- Si un compte Fihub existe déjà avec la même adresse e-mail, c'est ce compte qui est ouvert. La première fois, Fihub l'associe au fournisseur :
+  - avec l'authentification à deux facteurs, vous saisissez une fois un code de votre application (ou un code de récupération) ; votre mot de passe est conservé ;
+  - sans elle, le mot de passe, les sessions ouvertes et les jetons MCP du compte sont supprimés, au cas où une autre personne les détiendrait. Pour vous reconnecter avec un mot de passe, utilisez **Mot de passe oublié**.
 - Sinon, un compte est créé avec votre nom et votre e-mail, à condition que les inscriptions soient ouvertes.
 - Vos rôles peuvent être fixés par le fournisseur et mis à jour à chaque connexion.
 

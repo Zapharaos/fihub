@@ -79,6 +79,12 @@ export class LoginComponent implements OnInit {
     if (ssoError) {
       this.notificationService.showToastError(`auth.sso.errors.${ssoError}`);
     }
+    // First single sign-on on an account with two-factor authentication: the API asks for its code here
+    const ssoChallenge = new URLSearchParams(this.route.snapshot.fragment ?? '').get('sso_challenge');
+    if (ssoChallenge) {
+      this.challengeToken.set(ssoChallenge);
+      this.router.navigate([], {replaceUrl: true}); // single use: not kept in the address
+    }
     this.authApiService.authConfig().subscribe({
       next: (config) => {
         this.authConfig.set(config);
