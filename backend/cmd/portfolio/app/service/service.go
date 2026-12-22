@@ -5,6 +5,7 @@ package service
 import (
 	"context"
 	"errors"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -1067,13 +1068,16 @@ func (s *Service) GetPerformance(ctx context.Context, req *portfoliopb.GetPerfor
 		if err != nil {
 			return response, err
 		}
-		bench = &b
-		last := b.Values[len(b.Values)-1]
-		response.Benchmark = &portfoliopb.Benchmark{AssetId: info.ID.String(), Symbol: info.Symbol, Name: info.Name,
-			EndValue: amount(last), Twr: rate(b.TWR), Gain: amount(last.Sub(startValue).Sub(netFlows))}
-		if b.XIRROK {
-			v := rate(b.XIRR)
-			response.Benchmark.Xirr = &v
+		// without any price, the simulation is flat: the benchmark is unknown, not at 0 %
+		if b != nil {
+			bench = b
+			last := b.Values[len(b.Values)-1]
+			response.Benchmark = &portfoliopb.Benchmark{AssetId: info.ID.String(), Symbol: info.Symbol, Name: info.Name,
+				EndValue: amount(last), Twr: rate(b.TWR), Gain: amount(last.Sub(startValue).Sub(netFlows))}
+			if b.XIRROK {
+				v := rate(b.XIRR)
+				response.Benchmark.Xirr = &v
+			}
 		}
 	}
 
@@ -1092,20 +1096,21 @@ func (s *Service) GetPerformance(ctx context.Context, req *portfoliopb.GetPerfor
 	return response, nil
 }
 
-// benchmark simulates the flows of the points invested in an asset (closes converted into the base currency)
-func (s *Service) benchmark(ctx context.Context, sc scope, assetID uuid.UUID, points []portfolio.Point) (portfolio.Benchmark, portfolio.Asset, error) {
+// benchmark simulates the flows of the points invested in an asset (closes converted into the base currency); nil when
+// no price is known over the period
+func (s *Service) benchmark(ctx context.Context, sc scope, assetID uuid.UUID, points []portfolio.Point) (*portfolio.Benchmark, portfolio.Asset, error) {
 	repo := repositories.R()
 	asset, found, err := repo.Asset(ctx, assetID)
 	if err != nil {
-		return portfolio.Benchmark{}, asset, internal(err, "Failed to get the benchmark")
+		return nil, asset, internal(err, "Failed to get the benchmark")
 	}
 	if !found {
-		return portfolio.Benchmark{}, asset, status.Error(codes.NotFound, models.ErrAssetNotFound.Error())
+		return nil, asset, status.Error(codes.NotFound, models.ErrAssetNotFound.Error())
 	}
 	first, last := points[0].Date, points[len(points)-1].Date
 	closes, err := repo.Closes(ctx, []uuid.UUID{assetID}, first.AddDate(0, 0, -10))
 	if err != nil {
-		return portfolio.Benchmark{}, asset, internal(err, "Failed to get the benchmark closes")
+		return nil, asset, internal(err, "Failed to get the benchmark closes")
 	}
 	market := portfolio.NewMarketData()
 	currencies := map[string]bool{}
@@ -1150,7 +1155,11 @@ func (s *Service) benchmark(ctx context.Context, sc scope, assetID uuid.UUID, po
 			prices[i] = c.Mul(r)
 		}
 	}
-	return portfolio.SimulateBenchmark(points, prices), asset, nil
+	if !slices.ContainsFunc(prices, decimal.Decimal.IsPositive) {
+		return nil, asset, nil
+	}
+	b := portfolio.SimulateBenchmark(points, prices)
+	return &b, asset, nil
 }
 
 // GetTopFlop implements the GetTopFlop RPC method: the positions which gained / lost the most over a period

@@ -257,7 +257,7 @@ func parseTransactionFilter(req *transactionpb.ListTransactionsRequest) (models.
 		}
 		filter.Sources = append(filter.Sources, source)
 	}
-	for value, target := range map[string]**decimal.Decimal{req.GetMinAmount(): &filter.MinAmount, req.GetMaxAmount(): &filter.MaxAmount} {
+	for target, value := range map[**decimal.Decimal]string{&filter.MinAmount: req.GetMinAmount(), &filter.MaxAmount: req.GetMaxAmount()} {
 		if value == "" {
 			continue
 		}
@@ -270,7 +270,7 @@ func parseTransactionFilter(req *transactionpb.ListTransactionsRequest) (models.
 	if filter.MinAmount != nil && filter.MaxAmount != nil && filter.MinAmount.GreaterThan(*filter.MaxAmount) {
 		return filter, models.ErrAmountInvalid
 	}
-	for value, target := range map[string]**decimal.Decimal{req.GetMinQuantity(): &filter.MinQuantity, req.GetMaxQuantity(): &filter.MaxQuantity} {
+	for target, value := range map[**decimal.Decimal]string{&filter.MinQuantity: req.GetMinQuantity(), &filter.MaxQuantity: req.GetMaxQuantity()} {
 		if value == "" {
 			continue
 		}

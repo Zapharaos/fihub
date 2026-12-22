@@ -32,7 +32,21 @@ export function mcpTokenStatus(t: ModelsMCPToken, now = Date.now()): McpTokenSta
             {{ 'profile.mcp.connect.description' | translate }}
           </p>
         </div>
-        <pre class="m-0 mb-4 p-3 rounded-lg bg-surface-100 dark:bg-surface-800 text-xs overflow-x-auto"><code>{{ configSnippet() }}</code></pre>
+        @for (client of clients(); track client.key) {
+          <div class="mb-4">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <h3 class="text-sm font-medium m-0">{{ 'profile.mcp.connect.' + client.key | translate }}</h3>
+              <p-button
+                size="small"
+                severity="secondary"
+                [text]="true"
+                icon="pi pi-copy"
+                [ariaLabel]="'profile.mcp.connect.copy' | translate: {client: ('profile.mcp.connect.' + client.key | translate)}"
+                (onClick)="copy(client.config, 'profile.mcp.connect.copied')" />
+            </div>
+            <pre class="m-0 p-3 rounded-lg bg-surface-100 dark:bg-surface-800 text-xs overflow-x-auto"><code>{{ client.config }}</code></pre>
+          </div>
+        }
         <p class="text-xs text-surface-500 dark:text-surface-400 m-0">{{ 'profile.mcp.connect.note' | translate }}</p>
       </section>
 
@@ -188,7 +202,7 @@ export function mcpTokenStatus(t: ModelsMCPToken, now = Date.now()): McpTokenSta
 export class McpComponent implements OnInit {
   private readonly api = inject(MCPService);
   private readonly toast = inject(NotificationService);
-  private readonly basePath = inject(BASE_PATH, {optional: true});
+  private readonly apiOrigin = inject(BASE_PATH);
 
   protected readonly dateTime: Intl.DateTimeFormatOptions = {dateStyle: 'medium', timeStyle: 'short'};
   protected readonly tokens = signal<ModelsMCPToken[]>([]);
@@ -199,11 +213,22 @@ export class McpComponent implements OnInit {
   protected name = '';
   protected expiresDays: number | null = 90;
 
-  protected readonly configSnippet = computed(() => {
-    const base = this.basePath || (typeof location !== 'undefined' ? `${location.origin}/api/v1` : '/api/v1');
-    return JSON.stringify({
-      mcpServers: {fihub: {url: `${base}/mcp`, headers: {Authorization: 'Bearer <fihub_mcp_...>'}}},
-    }, null, 2);
+  /** Configuration of each client, holding the token just created when there is one. */
+  protected readonly clients = computed(() => {
+    const url = `${this.apiOrigin}/api/v1/mcp`;
+    const authorization = `Bearer ${this.created()?.token || 'fihub_mcp_...'}`;
+    const json = (server: object) => JSON.stringify({mcpServers: {fihub: server}}, null, 2);
+    return [
+      {key: 'claude-code', config: `claude mcp add --transport http fihub ${url} --header "Authorization: ${authorization}"`},
+      // Claude Desktop only starts local programs from its file. The header goes through a variable: on Windows, the
+      // spaces of an argument are lost.
+      {key: 'claude-desktop', config: json({
+        command: 'npx',
+        args: ['-y', 'mcp-remote', url, '--header', 'Authorization:${AUTHORIZATION}'],
+        env: {AUTHORIZATION: authorization},
+      })},
+      {key: 'other', config: json({url, headers: {Authorization: authorization}})},
+    ];
   });
 
   ngOnInit(): void {
@@ -260,8 +285,8 @@ export class McpComponent implements OnInit {
     });
   }
 
-  protected copy(token: string | undefined): void {
-    if (!token || typeof navigator === 'undefined' || !navigator.clipboard) return;
-    navigator.clipboard.writeText(token).then(() => this.toast.showToastSuccess('profile.mcp.tokens.copied'));
+  protected copy(text: string | undefined, message = 'profile.mcp.tokens.copied'): void {
+    if (!text || typeof navigator === 'undefined' || !navigator.clipboard) return;
+    navigator.clipboard.writeText(text).then(() => this.toast.showToastSuccess(message));
   }
 }

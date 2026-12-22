@@ -18,8 +18,8 @@ import (
 	"go.uber.org/mock/gomock"
 )
 
-// TestPersonalAccessTokenRefusedEverywhere calls every registered route but the public ones, so that a new route is
-// covered without being listed here.
+// TestPersonalAccessTokenRefusedEverywhere calls every registered route but the public ones and the MCP server, so that
+// a new route is covered without being listed here.
 func TestPersonalAccessTokenRefusedEverywhere(t *testing.T) {
 	viper.Set("API_BASE_PATH", "/api/v1")
 	auth := mocks.NewMockAuthServiceClient(gomock.NewController(t))
@@ -28,7 +28,7 @@ func TestPersonalAccessTokenRefusedEverywhere(t *testing.T) {
 	clients.ReplaceGlobals(clients.NewClients(clients.WithAuthClient(auth)))
 	router := New(server.Config{Security: true})
 
-	public := []string{"/healthz", "/readyz", "/api/v1/health", "/api/v1/bank/callback", "/api/v1/auth/"}
+	public := []string{"/healthz", "/readyz", "/api/v1/health", "/api/v1/bank/callback", "/api/v1/auth/", "/api/v1/mcp"}
 	checked := map[string]bool{}
 	require.NoError(t, chi.Walk(router, func(method, route string, _ http.Handler, _ ...func(http.Handler) http.Handler) error {
 		for _, prefix := range public {
