@@ -3,6 +3,7 @@ package service
 import (
 	"context"
 	"errors"
+	"slices"
 	"testing"
 	"time"
 
@@ -331,7 +332,7 @@ func TestGetAllocation(t *testing.T) {
 }
 
 func TestGetPerformance(t *testing.T) {
-	_, svc, _ := setup(t)
+	repo, svc, _ := setup(t)
 	r, err := svc.GetPerformance(ctx(), &portfoliopb.GetPerformanceRequest{UserId: user.String(), BenchmarkAssetId: etf.String()})
 	require.NoError(t, err)
 	assert.Equal(t, "ALL", r.GetPeriod())
@@ -351,6 +352,13 @@ func TestGetPerformance(t *testing.T) {
 	require.NotNil(t, r.GetBenchmark())
 	assert.Equal(t, "CW8", r.GetBenchmark().GetSymbol())
 	assert.NotEmpty(t, r.GetPoints()[10].GetBenchmarkValue())
+
+	// a benchmark without any price is unknown, not flat
+	repo.CloseRows = slices.DeleteFunc(repo.CloseRows, func(c repositories.Close) bool { return c.AssetID == etf })
+	r, err = svc.GetPerformance(ctx(), &portfoliopb.GetPerformanceRequest{UserId: user.String(), BenchmarkAssetId: etf.String()})
+	require.NoError(t, err)
+	assert.Nil(t, r.GetBenchmark())
+	assert.Empty(t, r.GetPoints()[10].GetBenchmarkTwr())
 
 	// custom period: base value of 01-04 (21000)
 	r, err = svc.GetPerformance(ctx(), &portfoliopb.GetPerformanceRequest{UserId: user.String(), Period: "CUSTOM",
