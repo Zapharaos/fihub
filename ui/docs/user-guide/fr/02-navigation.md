@@ -12,6 +12,7 @@ Une fois connecté, le menu latéral (ou la barre de navigation basse sur mobile
 | | Courtiers | `/dashboard/brokers` |
 | | Transactions | `/dashboard/transactions` |
 | Analyses | Analyse | `/dashboard/analysis` |
+| | Comparer | `/dashboard/compare` |
 | | Fiscalité | `/dashboard/tax` |
 | Synchronisation | Historique des synchros | `/dashboard/sync` |
 | — | Notifications (badge du nombre de non lues) | `/notifications` |

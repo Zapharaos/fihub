@@ -36,6 +36,9 @@ model/analysisBenchmarkUpdate.ts
 model/analysisBenchmarksReport.ts
 model/analysisBreakdownItem.ts
 model/analysisBreakdowns.ts
+model/analysisComparePoint.ts
+model/analysisCompareReport.ts
+model/analysisCompareSide.ts
 model/analysisConcentration.ts
 model/analysisCorrelations.ts
 model/analysisDuplicate.ts
@@ -44,6 +47,7 @@ model/analysisPositionMetrics.ts
 model/analysisPositionsReport.ts
 model/analysisScoreComponent.ts
 model/analysisSettings.ts
+model/analysisSharedHolding.ts
 model/analysisSignal.ts
 model/analysisSignalsReport.ts
 model/analysisTargetDrift.ts

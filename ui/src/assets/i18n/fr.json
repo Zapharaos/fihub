@@ -2500,7 +2500,9 @@
             "invalid-quantity": "Quantité invalide : elle doit être positive et au plus égale à la quantité détenue.",
             "price-unavailable": "Aucun cours récent pour cet actif : la simulation est impossible.",
             "targets-invalid": "Cibles invalides : chacune doit être comprise entre 0 et 100 % et leur somme par dimension ne pas dépasser 100 %.",
-            "body-invalid": "Requête invalide."
+            "body-invalid": "Requête invalide.",
+            "compare-invalid": "Choisissez deux éléments différents à comparer.",
+            "compare-not-found": "L'un de ces éléments n'est plus dans votre portefeuille."
         },
         "score": {
             "label": "Score",
@@ -2569,6 +2571,99 @@
                 "top5": "Poids cumulé de vos 5 plus grosses lignes. Plus il est élevé, plus vous dépendez de quelques lignes.",
                 "hhi": "Indice de Herfindahl : somme des poids au carré, de presque 0 (très réparti) à 1 (une seule ligne). En dessous de 0,10, le portefeuille est bien diversifié.",
                 "effective": "{{n}} positions effectives : votre portefeuille se comporte comme {{rounded}} lignes de poids égal. Plus c'est élevé, meilleure est la diversification."
+            }
+        },
+        "compare": {
+            "title": "Comparer",
+            "hint": "Deux actifs, comptes ou courtiers côte à côte. Les actifs peuvent être les vôtres ou non.",
+            "select-a": "Premier élément",
+            "select-b": "Second élément",
+            "swap": "Inverser les deux éléments",
+            "groups": {
+                "assets": "Actifs",
+                "accounts": "Comptes",
+                "brokers": "Courtiers",
+                "others": "Non détenus"
+            },
+            "kinds": {
+                "asset": "Actif",
+                "account": "Compte",
+                "broker": "Courtier"
+            },
+            "empty": "Choisissez deux éléments pour les comparer.",
+            "no-overlap": "Ces deux éléments n'ont pas d'historique commun sur cette période. Essayez une période plus longue.",
+            "range": "Comparaison du {{from}} au {{to}}.",
+            "shortened": "Du {{from}} au {{to}} : il n'y a pas de données pour les deux en dehors de ces dates, la période entière ne peut donc pas être comparée.",
+            "chart": "Performance",
+            "chart-hint": "Performance pondérée par le temps (TWR) depuis le premier jour commun : les apports et retraits n'ont pas d'effet.",
+            "metric": "Indicateur",
+            "difference": "Écart",
+            "better": "Meilleure valeur",
+            "better-hint": "La coche signale la meilleure valeur, seulement pour les indicateurs où un sens est préférable. Le gain, les revenus et les frais sont ceux des jours comparés.",
+            "sections": {
+                "returns": "Rendement",
+                "risk": "Risque",
+                "size": "Taille",
+                "details": "Détails"
+            },
+            "metrics": {
+                "twr": "TWR",
+                "xirr": "XIRR (annualisé)",
+                "gain": "Gain",
+                "income": "Revenus",
+                "fees": "Frais",
+                "volatility": "Volatilité",
+                "max_drawdown": "Perte max.",
+                "sharpe": "Sharpe",
+                "market_value": "Valeur",
+                "cost_basis": "Prix de revient",
+                "weight": "Poids dans le portefeuille",
+                "score": "Score",
+                "beta": "Bêta",
+                "yield_on_cost": "Rendement sur coût",
+                "cash_ratio": "Part de liquidités",
+                "position_count": "Positions",
+                "effective_positions": "Positions effectives"
+            },
+            "correlation": {
+                "title": "Corrélation",
+                "high": "Ils évoluent presque ensemble : détenir les deux diversifie peu.",
+                "medium": "Ils évoluent en partie ensemble : détenir les deux diversifie un peu.",
+                "low": "Ils évoluent plutôt indépendamment : détenir les deux diversifie votre portefeuille.",
+                "unknown": "Pas assez de jours communs pour la calculer."
+            },
+            "search-other": "Chercher un actif que je ne détiens pas",
+            "search-placeholder": "Nom, symbole ou ISIN",
+            "back-to-mine": "Revenir à mon portefeuille",
+            "not-held": "Non détenu",
+            "not-available": "Non disponible",
+            "simulated": "Simulé",
+            "loading": "Comparaison en cours…",
+            "downloading": "Téléchargement des cours de {{names}}… La première fois peut prendre quelques secondes.",
+            "no-prices": "Aucun cours disponible pour {{names}} sur les jours à comparer. Essayez une autre période ou un autre actif.",
+            "simulation": "{{names}} : la valeur et le gain sont simulés, comme si vos apports et retraits sur l'autre élément y avaient été investis aux mêmes dates.",
+            "hints": {
+                "twr": "Performance sans l'effet des apports et retraits : le chiffre le plus juste pour comparer deux éléments. Pour un actif non détenu : l'évolution de son cours, hors dividendes.",
+                "xirr": "Rendement par an qui tient compte du moment et du montant de vos apports et retraits. Sur une courte période, il peut paraître extrême.",
+                "gain": "Argent gagné ou perdu sur les jours comparés, hors apports et retraits. Il dépend du montant investi.",
+                "income": "Dividendes, intérêts et staking reçus sur les jours comparés. Impossible à calculer pour un actif non détenu.",
+                "fees": "Frais payés sur les jours comparés. Impossible à calculer pour un actif non détenu : ils dépendent de votre courtier.",
+                "volatility": "Amplitude des variations de valeur, par an. Plus elle est basse, plus le parcours est régulier.",
+                "max_drawdown": "Plus forte baisse d'un sommet à un creux sur les jours comparés.",
+                "sharpe": "Rendement obtenu par unité de risque. Au-dessus de 1 c'est bien ; en dessous de 0, le risque n'a pas été rémunéré.",
+                "market_value": "Valeur au dernier jour comparé. Pour un actif non détenu, c'est ce que vaudrait votre argent dans cet actif.",
+                "cost_basis": "Ce que vous avez payé pour les positions encore détenues, frais compris.",
+                "score": "Score de 0 à 100 sur les jours comparés : performance, risque, tendance, baisse depuis le plus haut et poids. Il peut différer de l'onglet Positions.",
+                "beta": "Sensibilité à son indice de référence : 1 évolue comme lui, au-dessus de 1 amplifie ses mouvements, en dessous les atténue.",
+                "yield_on_cost": "Revenus annuels rapportés à ce que vous avez payé pour la position.",
+                "cash_ratio": "Part de la valeur détenue en liquidités.",
+                "effective_positions": "Nombre de positions de poids égal qui donneraient la même diversification. Bien en dessous du nombre de positions, quelques lignes dominent."
+            },
+            "shared": {
+                "title": "Actifs détenus dans les deux",
+                "overlap": "{{overlap}} de la valeur est investie dans les mêmes actifs des deux côtés.",
+                "none": "Aucun actif n'est détenu dans les deux.",
+                "hint": "Les pourcentages sont les parts de la valeur de chaque compte ou courtier, liquidités comprises, au dernier jour comparé. Le total additionne, pour chaque actif, le plus petit des deux pourcentages. Deux ETF différents sur le même indice comptent comme des actifs différents."
             }
         }
     },

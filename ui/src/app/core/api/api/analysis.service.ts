@@ -23,6 +23,8 @@ import { AnalysisBenchmarkUpdate } from '../model/analysisBenchmarkUpdate';
 // @ts-ignore
 import { AnalysisBenchmarksReport } from '../model/analysisBenchmarksReport';
 // @ts-ignore
+import { AnalysisCompareReport } from '../model/analysisCompareReport';
+// @ts-ignore
 import { AnalysisPortfolioReport } from '../model/analysisPortfolioReport';
 // @ts-ignore
 import { AnalysisPositionsReport } from '../model/analysisPositionsReport';
@@ -112,6 +114,98 @@ export class AnalysisService {
             throw Error("key may not be null if value is not object or array");
         }
         return httpParams;
+    }
+
+    /**
+     * Compare two assets, accounts or brokers
+     * Returns the return, risk and size metrics of two elements of any kind, their correlation and their growth indices (base 100), over the days of the period during which both had a value (shortened: fewer days than the period; no such day: no points). Gain, income and fees are those of these days. An asset which is not held (held: false) is measured on its known prices, without dividends nor fees: its value and gain simulate the money of the other element invested in it on the same days. Two accounts or brokers: shared lists the assets held on both sides on the last day, overlap sums the smaller weights.
+     * @param a first element: asset:{id}, account:{id} or broker:{id}
+     * @param b second element: asset:{id}, account:{id} or broker:{id}
+     * @param period 1M | 3M | 6M | 1Y | YTD | ALL (default 1Y)
+     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
+     * @param reportProgress flag to report request and response progress.
+     */
+    public compareAnalysis(a: string, b: string, period?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<AnalysisCompareReport>;
+    public compareAnalysis(a: string, b: string, period?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<AnalysisCompareReport>>;
+    public compareAnalysis(a: string, b: string, period?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<AnalysisCompareReport>>;
+    public compareAnalysis(a: string, b: string, period?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+        if (a === null || a === undefined) {
+            throw new Error('Required parameter a was null or undefined when calling compareAnalysis.');
+        }
+        if (b === null || b === undefined) {
+            throw new Error('Required parameter b was null or undefined when calling compareAnalysis.');
+        }
+
+        let localVarQueryParameters = new HttpParams({encoder: this.encoder});
+        if (a !== undefined && a !== null) {
+          localVarQueryParameters = this.addToHttpParams(localVarQueryParameters,
+            <any>a, 'a');
+        }
+        if (b !== undefined && b !== null) {
+          localVarQueryParameters = this.addToHttpParams(localVarQueryParameters,
+            <any>b, 'b');
+        }
+        if (period !== undefined && period !== null) {
+          localVarQueryParameters = this.addToHttpParams(localVarQueryParameters,
+            <any>period, 'period');
+        }
+
+        let localVarHeaders = this.defaultHeaders;
+
+        let localVarCredential: string | undefined;
+        // authentication (Bearer) required
+        localVarCredential = this.configuration.lookupCredential('Bearer');
+        if (localVarCredential) {
+            localVarHeaders = localVarHeaders.set('Authorization', localVarCredential);
+        }
+
+        let localVarHttpHeaderAcceptSelected: string | undefined = options && options.httpHeaderAccept;
+        if (localVarHttpHeaderAcceptSelected === undefined) {
+            // to determine the Accept header
+            const httpHeaderAccepts: string[] = [
+                'application/json'
+            ];
+            localVarHttpHeaderAcceptSelected = this.configuration.selectHeaderAccept(httpHeaderAccepts);
+        }
+        if (localVarHttpHeaderAcceptSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
+        }
+
+        let localVarHttpContext: HttpContext | undefined = options && options.context;
+        if (localVarHttpContext === undefined) {
+            localVarHttpContext = new HttpContext();
+        }
+
+        let localVarTransferCache: boolean | undefined = options && options.transferCache;
+        if (localVarTransferCache === undefined) {
+            localVarTransferCache = true;
+        }
+
+
+        let responseType_: 'text' | 'json' | 'blob' = 'json';
+        if (localVarHttpHeaderAcceptSelected) {
+            if (localVarHttpHeaderAcceptSelected.startsWith('text')) {
+                responseType_ = 'text';
+            } else if (this.configuration.isJsonMime(localVarHttpHeaderAcceptSelected)) {
+                responseType_ = 'json';
+            } else {
+                responseType_ = 'blob';
+            }
+        }
+
+        let localVarPath = `/api/v1/analysis/compare`;
+        return this.httpClient.request<AnalysisCompareReport>('get', `${this.configuration.basePath}${localVarPath}`,
+            {
+                context: localVarHttpContext,
+                params: localVarQueryParameters,
+                responseType: <any>responseType_,
+                withCredentials: this.configuration.withCredentials,
+                headers: localVarHeaders,
+                observe: observe,
+                transferCache: localVarTransferCache,
+                reportProgress: reportProgress
+            }
+        );
     }
 
     /**

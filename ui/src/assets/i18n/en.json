@@ -2557,7 +2557,9 @@
             "invalid-quantity": "Invalid quantity: it must be positive and at most the quantity held.",
             "price-unavailable": "No recent price for this asset: the simulation is not possible.",
             "targets-invalid": "Invalid targets: each must be between 0 and 100 % and their sum per dimension at most 100 %.",
-            "body-invalid": "Invalid request."
+            "body-invalid": "Invalid request.",
+            "compare-invalid": "Choose two different elements to compare.",
+            "compare-not-found": "One of these elements is no longer in your portfolio."
         },
         "score": {
             "label": "Score",
@@ -2626,6 +2628,99 @@
                 "top5": "Combined weight of your 5 largest positions. The higher, the more you depend on a few lines.",
                 "hhi": "Herfindahl index: sum of the squared weights, from close to 0 (very spread) to 1 (a single line). Below 0.10 is well diversified.",
                 "effective": "{{n}} effective positions: your portfolio behaves like {{rounded}} equally weighted lines. The higher, the better the diversification."
+            }
+        },
+        "compare": {
+            "title": "Compare",
+            "hint": "Two assets, accounts or brokers side by side. The assets can be yours or not.",
+            "select-a": "First element",
+            "select-b": "Second element",
+            "swap": "Swap the two elements",
+            "groups": {
+                "assets": "Assets",
+                "accounts": "Accounts",
+                "brokers": "Brokers",
+                "others": "Not held"
+            },
+            "kinds": {
+                "asset": "Asset",
+                "account": "Account",
+                "broker": "Broker"
+            },
+            "empty": "Choose two elements to compare them.",
+            "no-overlap": "These two elements have no shared history over this period. Try a longer period.",
+            "range": "Compared from {{from}} to {{to}}.",
+            "shortened": "From {{from}} to {{to}}: there is no data for both outside these dates, so the whole period can't be compared.",
+            "chart": "Performance",
+            "chart-hint": "Time-weighted return (TWR) since the first shared day: deposits and withdrawals have no effect.",
+            "metric": "Metric",
+            "difference": "Difference",
+            "better": "Better value",
+            "better-hint": "The check marks the better value, only for metrics where one direction is better. Gain, income and fees are those of the compared days.",
+            "sections": {
+                "returns": "Return",
+                "risk": "Risk",
+                "size": "Size",
+                "details": "Details"
+            },
+            "metrics": {
+                "twr": "TWR",
+                "xirr": "XIRR (annualized)",
+                "gain": "Gain",
+                "income": "Income",
+                "fees": "Fees",
+                "volatility": "Volatility",
+                "max_drawdown": "Max drawdown",
+                "sharpe": "Sharpe",
+                "market_value": "Value",
+                "cost_basis": "Cost basis",
+                "weight": "Portfolio weight",
+                "score": "Score",
+                "beta": "Beta",
+                "yield_on_cost": "Yield on cost",
+                "cash_ratio": "Cash share",
+                "position_count": "Positions",
+                "effective_positions": "Effective positions"
+            },
+            "correlation": {
+                "title": "Correlation",
+                "high": "They move almost together: holding both adds little diversification.",
+                "medium": "They partly move together: holding both adds some diversification.",
+                "low": "They move mostly independently: holding both diversifies your portfolio.",
+                "unknown": "Not enough shared days to compute it."
+            },
+            "search-other": "Search an asset I don't own",
+            "search-placeholder": "Name, symbol or ISIN",
+            "back-to-mine": "Back to my portfolio",
+            "not-held": "Not held",
+            "not-available": "Not available",
+            "simulated": "Simulated",
+            "loading": "Comparing…",
+            "downloading": "Downloading the prices of {{names}}… The first time can take a few seconds.",
+            "no-prices": "No price available for {{names}} on the days to compare. Try another period or another asset.",
+            "simulation": "{{names}}: value and gain are simulated, as if your deposits and withdrawals on the other element had been invested in it on the same dates.",
+            "hints": {
+                "twr": "Performance without the effect of deposits and withdrawals: the fairest figure to compare two elements. For an asset you don't hold: the change of its price, dividends excluded.",
+                "xirr": "Yearly return that accounts for when and how much you put in and took out. Over a short period, it can look extreme.",
+                "gain": "Money earned or lost over the compared days, deposits and withdrawals excluded. It depends on the amount invested.",
+                "income": "Dividends, interest and staking received over the compared days. Can't be calculated for an asset you don't hold.",
+                "fees": "Fees paid over the compared days. Can't be calculated for an asset you don't hold: they depend on your broker.",
+                "volatility": "How much the value swings, per year. The lower, the steadier.",
+                "max_drawdown": "Largest fall from a peak to a trough over the compared days.",
+                "sharpe": "Return earned per unit of risk. Above 1 is good; below 0, the risk was not rewarded.",
+                "market_value": "Value on the last compared day. For an asset you don't hold, it is what your money would be worth in it.",
+                "cost_basis": "What you paid for the positions still held, fees included.",
+                "score": "Score from 0 to 100 over the compared days: performance, risk, trend, drop from the high and weight. It can differ from the Positions tab.",
+                "beta": "Sensitivity to its benchmark: 1 moves like it, above 1 amplifies its moves, below 1 dampens them.",
+                "yield_on_cost": "Yearly income divided by what you paid for the position.",
+                "cash_ratio": "Share of the value held as cash.",
+                "effective_positions": "Number of equally weighted positions that would give the same diversification. Far below the number of positions, a few lines dominate."
+            },
+            "shared": {
+                "title": "Assets held in both",
+                "overlap": "{{overlap}} of the value is invested in the same assets on both sides.",
+                "none": "No asset is held in both.",
+                "hint": "Percentages are shares of the value of each account or broker, cash included, on the last compared day. The total adds the smaller of the two percentages for each asset. Two different ETFs on the same index count as different assets."
             }
         }
     },

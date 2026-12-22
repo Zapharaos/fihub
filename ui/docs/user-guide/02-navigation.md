@@ -12,6 +12,7 @@ Once signed in, the side menu (or the bottom navigation bar on mobile) is organi
 | | Brokers | `/dashboard/brokers` |
 | | Transactions | `/dashboard/transactions` |
 | Analytics | Analysis | `/dashboard/analysis` |
+| | Compare | `/dashboard/compare` |
 | | Tax | `/dashboard/tax` |
 | Synchronization | Sync history | `/dashboard/sync` |
 | — | Notifications (badge with the unread count) | `/notifications` |

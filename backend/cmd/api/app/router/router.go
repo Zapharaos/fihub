@@ -637,6 +637,7 @@ func buildProtectedRoutes(config server.Config) func(r chi.Router) {
 		// registered separately, a second r.Route("/analysis") would panic)
 		r.Get("/analysis/positions", handlers.GetAnalysisPositions)
 		r.Get("/analysis/portfolio", handlers.GetAnalysisPortfolio)
+		r.Get("/analysis/compare", handlers.CompareAnalysis)
 		r.Get("/analysis/signals", handlers.GetAnalysisSignals)
 		r.Get("/analysis/settings", handlers.GetAnalysisSettings)
 		r.Put("/analysis/settings", handlers.UpdateAnalysisSettings)

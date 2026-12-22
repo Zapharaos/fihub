@@ -31,6 +31,10 @@ export const routes: Routes = [
     loadChildren: () => import('./analysis/analysis.routes').then(m => m.routes),
   },
   {
+    path: 'compare',
+    loadComponent: () => import('./analysis/pages/analysis-compare.component').then(m => m.AnalysisCompareComponent),
+  },
+  {
     path: 'tax',
     loadChildren: () => import('./tax/tax.routes').then(m => m.routes),
   },

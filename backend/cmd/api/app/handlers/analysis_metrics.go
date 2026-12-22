@@ -82,6 +82,44 @@ func GetAnalysisPortfolio(w http.ResponseWriter, r *http.Request) {
 	render.JSON(w, r, mappers.AnalysisPortfolioFromProto(response))
 }
 
+// CompareAnalysis godoc
+//
+// @Id 				CompareAnalysis
+//
+// @Summary 		Compare two assets, accounts or brokers
+// @Description 	Returns the return, risk and size metrics of two elements of any kind, their correlation and their
+// @Description 	growth indices (base 100), over the days of the period during which both had a value (shortened:
+// @Description 	fewer days than the period; no such day: no points). Gain, income and fees are those of these days.
+// @Description 	An asset which is not held (held: false) is measured on its known prices, without dividends nor fees:
+// @Description 	its value and gain simulate the money of the other element invested in it on the same days.
+// @Description 	Two accounts or brokers: shared lists the assets held on both sides on the last day, overlap sums the smaller weights.
+// @Tags 			Analysis
+// @Produce 		json
+// @Param 			a 		query 	string 	true 	"first element: asset:{id}, account:{id} or broker:{id}"
+// @Param 			b 		query 	string 	true 	"second element: asset:{id}, account:{id} or broker:{id}"
+// @Param 			period 	query 	string 	false 	"1M | 3M | 6M | 1Y | YTD | ALL (default 1Y)"
+// @Security 		Bearer
+// @Success 		200 {object} 	analysis.CompareReport 		"comparison"
+// @Failure 		400 {object} 	render.ErrorResponse 		"Bad Request (compare-invalid, compare-not-found, period-invalid)"
+// @Failure 		401 {string} 	string 						"Permission denied"
+// @Failure 		500 {object} 	render.ErrorResponse 		"Internal Server Error"
+// @Router /api/v1/analysis/compare [get]
+func CompareAnalysis(w http.ResponseWriter, r *http.Request) {
+	userID, ok := portfolioUser(w, r)
+	if !ok {
+		return
+	}
+	q := r.URL.Query()
+	response, err := clients.C().Portfolio().CompareAnalysis(r.Context(), &portfoliopb.CompareAnalysisRequest{
+		UserId: userID, A: q.Get("a"), B: q.Get("b"), Period: q.Get("period"),
+	})
+	if err != nil {
+		portfolioError(w, r, err, "Compare analysis")
+		return
+	}
+	render.JSON(w, r, mappers.AnalysisCompareFromProto(response))
+}
+
 // GetAnalysisSignals godoc
 //
 // @Id 				GetAnalysisSignals

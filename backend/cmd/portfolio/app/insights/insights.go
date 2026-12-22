@@ -150,16 +150,17 @@ func (b *Builder) Input(ctx context.Context, c Context, period string) (analysis
 	if err != nil {
 		return in, err
 	}
-	repo := b.Repository()
-	filter := repositories.SnapshotFilter{UserID: c.UserID, AccountIDs: c.Accounts, From: start, To: c.End}
-	positions, err := repo.PositionSnapshots(ctx, filter)
+	positions, accounts, err := b.snapshots(ctx, c, start)
 	if err != nil {
 		return in, err
 	}
-	accounts, err := repo.AccountSnapshots(ctx, filter)
-	if err != nil {
-		return in, err
-	}
+	return b.build(ctx, c, start, positions, accounts)
+}
+
+// build builds the analysis input from the snapshots of the period
+func (b *Builder) build(ctx context.Context, c Context, start time.Time, positions []portfolio.PositionSnapshot,
+	accounts []portfolio.AccountSnapshot) (analysis.PortfolioInput, error) {
+	in := analysis.PortfolioInput{}
 	var days []time.Time
 	for d := start; !d.After(c.End); d = d.AddDate(0, 0, 1) {
 		days = append(days, d)

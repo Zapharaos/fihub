@@ -1,0 +1,170 @@
+<div class="flex flex-col gap-4">
+  <header class="flex flex-wrap items-end justify-between gap-3">
+    <div class="flex flex-col gap-1">
+      <h1 class="text-xl font-semibold tracking-tight m-0">{{ 'analysis.compare.title' | translate }}</h1>
+      <p class="text-sm text-surface-500 m-0">{{ 'analysis.compare.hint' | translate }}</p>
+    </div>
+    <p-selectbutton size="small" [options]="periods" optionValue="value" [allowEmpty]="false" [ngModel]="period()" (ngModelChange)="select({period: $event})">
+      <ng-template #item let-o>{{ o.label | translate }}</ng-template>
+    </p-selectbutton>
+  </header>
+
+  <p-message severity="warn" icon="pi pi-exclamation-triangle">{{ 'analysis.disclaimer' | translate }}</p-message>
+
+  <div class="flex flex-col sm:flex-row sm:items-start gap-2">
+    @for (side of sides; track side) {
+      <div class="flex-1 min-w-0 flex flex-col items-start gap-1">
+      @if (searching()[side]) {
+        <app-asset-select class="w-full" [inputId]="'compare-search-' + side" [providerSearch]="true" placeholder="analysis.compare.search-placeholder"
+                          [ngModel]="null" (ngModelChange)="selectAsset(side, $event)" />
+      } @else {
+      <p-select class="w-full" [options]="options()[side]" [group]="true" optionGroupLabel="label" optionGroupChildren="items"
+                optionLabel="name" optionValue="ref" [filter]="true" filterBy="name,detail" [ngModel]="refs()[side]"
+                (ngModelChange)="select(side === 'a' ? {a: $event} : {b: $event})" [fluid]="true" appendTo="body"
+                [placeholder]="'analysis.compare.select-' + side | translate" [ariaLabel]="'analysis.compare.select-' + side | translate">
+        <ng-template #group let-group><span class="font-semibold">{{ group.label | translate }}</span></ng-template>
+        <ng-template #item let-option>
+          <div class="flex items-center justify-between gap-3 w-full min-w-0">
+            <span class="shrink-0">{{ option.name }}</span>
+            <small class="text-surface-500 truncate">{{ option.detail }}</small>
+          </div>
+        </ng-template>
+      </p-select>
+      }
+      <p-button size="small" [text]="true" [icon]="searching()[side] ? 'pi pi-arrow-left' : 'pi pi-search'"
+                [label]="(searching()[side] ? 'analysis.compare.back-to-mine' : 'analysis.compare.search-other') | translate" (click)="toggleSearch(side)" />
+      </div>
+      @if (side === 'a') {
+        <p-button icon="pi pi-arrow-right-arrow-left" severity="secondary" [text]="true" [disabled]="!refs().a && !refs().b"
+                  [ariaLabel]="'analysis.compare.swap' | translate" (click)="swap()" />
+      }
+    }
+  </div>
+
+  @if (loading()) {
+    <p class="text-sm text-surface-500 m-0 flex items-center gap-2" role="status">
+      <i class="pi pi-spinner pi-spin" aria-hidden="true"></i>
+      {{ (downloading() ? 'analysis.compare.downloading' : 'analysis.compare.loading') | translate: {names: downloading()} }}
+    </p>
+    <app-list-skeleton [rows]="8" />
+  } @else if (errorKey(); as key) {
+    <div class="rounded-xl border border-dashed border-surface-300 dark:border-surface-700 p-10 flex flex-col items-center gap-3 text-center text-sm text-surface-500">
+      {{ key | translate }}
+      <p-button size="small" severity="secondary" [outlined]="true" icon="pi pi-replay" [label]="'actions.retry' | translate" (click)="retry()" />
+    </div>
+  } @else if (data(); as d) {
+    @if (d.points.length < 2) {
+      <p class="text-sm text-surface-500 m-0">{{ (notHeld() ? 'analysis.compare.no-prices' : 'analysis.compare.no-overlap') | translate: {names: notHeld()} }}</p>
+    } @else {
+      <p class="text-sm text-surface-500 m-0">
+        {{ (d.shortened ? 'analysis.compare.shortened' : 'analysis.compare.range') | translate: {from: d.from | utcDate, to: d.to | utcDate} }}
+      </p>
+
+      @if (notHeld() && (d.a.held || d.b.held)) {
+        <p-message severity="info" icon="pi pi-info-circle">{{ 'analysis.compare.simulation' | translate: {names: notHeld()} }}</p-message>
+      }
+
+      <section class="rounded-xl border border-surface-200 dark:border-surface-800 p-5 flex flex-col gap-4">
+        <div class="flex flex-col gap-1">
+          <h2 class="text-sm font-semibold m-0">{{ 'analysis.compare.chart' | translate }}</h2>
+          <p class="text-xs text-surface-500 m-0">{{ 'analysis.compare.chart-hint' | translate }}</p>
+        </div>
+        <app-line-chart [dates]="dates()" [lines]="lines()" format="percent" [includeZero]="true" [locale]="locale" granularity="day"
+                        [ariaLabel]="'analysis.compare.chart' | translate" />
+      </section>
+
+      <div class="rounded-lg border border-surface-200 dark:border-surface-800 overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="border-b border-surface-200 dark:border-surface-800">
+              <th scope="col" class="p-3 text-left font-medium text-surface-500">{{ 'analysis.compare.metric' | translate }}</th>
+              @for (side of sides; track side) {
+                <th scope="col" class="p-3 text-right align-top">
+                  <span class="block font-semibold">{{ label(d[side]) }}</span>
+                  <span class="block text-xs font-normal text-surface-500">{{ subtitle(d[side]) }}</span>
+                </th>
+              }
+              <th scope="col" class="p-3 text-right font-medium text-surface-500">{{ 'analysis.compare.difference' | translate }}</th>
+            </tr>
+          </thead>
+          @for (group of rows(); track group.key) {
+            <tbody>
+              <tr class="bg-surface-50 dark:bg-surface-900">
+                <th scope="colgroup" colspan="4" class="px-3 py-2 text-left text-xs font-semibold text-surface-500">{{ 'analysis.compare.sections.' + group.key | translate }}</th>
+              </tr>
+              @for (row of group.rows; track row.key) {
+                <tr class="border-t border-surface-200 dark:border-surface-800">
+                  <th scope="row" class="p-3 text-left font-normal">{{ 'analysis.compare.metrics.' + row.key | translate }}@if (row.hint) { <app-info-hint [text]="'analysis.compare.hints.' + row.key" /> }</th>
+                  @for (side of sides; track side) {
+                    <td class="p-3 text-right tabular-nums whitespace-nowrap" [class.font-semibold]="row.winner === side">
+                      @if (row.winner === side) {
+                        <i class="pi pi-check text-xs text-green-600 dark:text-green-400 mr-1" role="img" [attr.aria-label]="'analysis.compare.better' | translate"></i>
+                      }
+                      @if (row[side] === null && !d[side].held) {
+                        <span class="text-xs text-surface-500">{{ 'analysis.compare.not-available' | translate }}</span>
+                      } @else {
+                        {{ value(row[side], row.format) }}
+                        @if (!d[side].held && row.format === 'money') { <span class="block text-xs text-surface-500">{{ 'analysis.compare.simulated' | translate }}</span> }
+                      }
+                    </td>
+                  }
+                  <td class="p-3 text-right tabular-nums whitespace-nowrap text-surface-500">{{ value(row.diff, row.format, true) }}</td>
+                </tr>
+              }
+            </tbody>
+          }
+        </table>
+      </div>
+      <p class="text-xs text-surface-500 m-0">{{ 'analysis.compare.better-hint' | translate }}</p>
+
+      <section class="rounded-xl border border-surface-200 dark:border-surface-800 p-5 flex flex-col gap-1">
+        <h2 class="text-sm font-semibold m-0">
+          {{ 'analysis.compare.correlation.title' | translate }}@if (d.correlation !== null) { <span class="tabular-nums"> {{ number(d.correlation, 2, 2) }}</span> }
+        </h2>
+        <p class="text-sm text-surface-500 m-0">{{ 'analysis.compare.correlation.' + correlation() | translate }}</p>
+      </section>
+
+      @if (d.a.kind !== 'asset' && d.b.kind !== 'asset') {
+        <section class="rounded-xl border border-surface-200 dark:border-surface-800 p-5 flex flex-col gap-3">
+          <div class="flex flex-col gap-1">
+            <h2 class="text-sm font-semibold m-0">{{ 'analysis.compare.shared.title' | translate }}<app-info-hint text="analysis.compare.shared.hint" /></h2>
+            <p class="text-sm text-surface-500 m-0">
+              {{ (d.shared.length ? 'analysis.compare.shared.overlap' : 'analysis.compare.shared.none') | translate: {overlap: value(d.overlap, 'percent')} }}
+            </p>
+          </div>
+          @if (d.shared.length) {
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm border-collapse">
+                <thead>
+                  <tr class="text-surface-500">
+                    <th scope="col" class="py-2 pr-3 text-left font-medium">{{ 'analysis.compare.kinds.asset' | translate }}</th>
+                    <th scope="col" class="py-2 px-3 text-right font-medium">{{ label(d.a) }}</th>
+                    <th scope="col" class="py-2 pl-3 text-right font-medium">{{ label(d.b) }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (h of d.shared; track h.asset_id) {
+                    <tr class="border-t border-surface-200 dark:border-surface-800">
+                      <th scope="row" class="py-2 pr-3 text-left font-normal">
+                        <span class="block font-semibold">{{ h.symbol }}</span>
+                        <span class="block text-xs text-surface-500">{{ aliases.name(h.asset_id, h.name) }}</span>
+                      </th>
+                      <td class="py-2 px-3 text-right tabular-nums whitespace-nowrap">
+                        {{ value(h.weight_a, 'percent') }}<span class="block text-xs text-surface-500">{{ value(h.value_a, 'money') }}</span>
+                      </td>
+                      <td class="py-2 pl-3 text-right tabular-nums whitespace-nowrap">
+                        {{ value(h.weight_b, 'percent') }}<span class="block text-xs text-surface-500">{{ value(h.value_b, 'money') }}</span>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </section>
+      }
+    }
+  } @else {
+    <p class="text-sm text-surface-500 m-0">{{ 'analysis.compare.empty' | translate }}</p>
+  }
+</div>
