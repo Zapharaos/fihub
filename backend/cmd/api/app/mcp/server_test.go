@@ -44,24 +44,32 @@ type args = map[string]any
 
 // tools lists every tool with arguments it accepts
 var tools = map[string]args{
-	"account_list":     {},
-	"position_list":    {"account_ids": []string{id}, "date": "2026-01-31"},
-	"performance_get":  {"period": "1Y", "benchmark_asset_id": id},
-	"allocation_get":   {"group_by": "currency"},
-	"income_get":       {"from": "2026-01-01", "to": "2026-06-30"},
-	"tax_report_get":   {"year": 2025},
-	"transaction_list": {"types": []string{"buy"}, "asset_ids": []string{id}, "from": "2026-01-01", "to": "2026-01-31"},
-	"analysis_get":     {},
-	"signal_list":      {"severities": []string{"critical"}},
-	"sale_simulate":    {"account_id": id, "asset_id": id, "quantity": 1.5},
+	"account_list":          {},
+	"position_list":         {"account_ids": []string{id}, "date": "2026-01-31"},
+	"performance_get":       {"period": "1Y", "benchmark_asset_id": id},
+	"allocation_get":        {"group_by": "currency"},
+	"income_get":            {"from": "2026-01-01", "to": "2026-06-30"},
+	"tax_report_get":        {"year": 2025},
+	"transaction_list":      {"types": []string{"buy"}, "asset_ids": []string{id}, "from": "2026-01-01", "to": "2026-01-31"},
+	"analysis_get":          {},
+	"signal_list":           {"severities": []string{"critical"}},
+	"sale_simulate":         {"account_id": id, "asset_id": id, "quantity": 1.5},
+	"position_analysis_get": {"period": "6M"},
+	"top_flop_get":          {"period": "1M", "limit": 3},
+	"benchmark_list":        {},
+	"rebalance_simulate":    {"extra_cash": 1000, "allow_sales": true},
+	"cash_flow_get":         {"from": "2026-01-01", "to": "2026-01-31"},
 }
 
 type userRequest interface{ GetUserId() string }
 
-// backend records the last request received by the services
+// backend records the requests received by the services
 type backend struct {
 	url         string
 	last        userRequest
+	owners      map[string]bool
+	accounts    *transactionpb.ListAccountsResponse
+	rebalance   *portfoliopb.RebalanceResponse
 	err         error
 	signals     *portfoliopb.GetAnalysisSignalsResponse
 	transaction *transactionpb.ListTransactionsResponse
@@ -70,6 +78,7 @@ type backend struct {
 func answer[Req userRequest, Res any](b *backend, res func() Res) func(context.Context, Req, ...grpc.CallOption) (Res, error) {
 	return func(_ context.Context, req Req, _ ...grpc.CallOption) (Res, error) {
 		b.last = req
+		b.owners[req.GetUserId()] = true
 		return res(), b.err
 	}
 }
@@ -80,7 +89,8 @@ func start(t *testing.T) *backend {
 	t.Helper()
 	viper.Set("API_BASE_PATH", "/api/v1")
 	ctrl, one := gomock.NewController(t), gomock.Any()
-	b := &backend{signals: &portfoliopb.GetAnalysisSignalsResponse{}, transaction: &transactionpb.ListTransactionsResponse{}}
+	b := &backend{signals: &portfoliopb.GetAnalysisSignalsResponse{}, transaction: &transactionpb.ListTransactionsResponse{},
+		owners: map[string]bool{}, accounts: &transactionpb.ListAccountsResponse{}, rebalance: &portfoliopb.RebalanceResponse{}}
 
 	auth := mocks.NewMockAuthServiceClient(ctrl)
 	auth.EXPECT().ValidateToken(one, one).DoAndReturn(func(_ context.Context, in *authpb.ValidateTokenRequest, _ ...grpc.CallOption) (*authpb.ValidateTokenResponse, error) {
@@ -107,8 +117,20 @@ func start(t *testing.T) *backend {
 	p.EXPECT().GetAnalysisPortfolio(one, one).DoAndReturn(answer[*portfoliopb.GetAnalysisPortfolioRequest](b, empty[portfoliopb.GetAnalysisPortfolioResponse])).AnyTimes()
 	p.EXPECT().GetAnalysisSignals(one, one).DoAndReturn(answer[*portfoliopb.GetAnalysisSignalsRequest](b, func() *portfoliopb.GetAnalysisSignalsResponse { return b.signals })).AnyTimes()
 	p.EXPECT().SimulateSale(one, one).DoAndReturn(answer[*portfoliopb.SimulateSaleRequest](b, empty[portfoliopb.SimulateSaleResponse])).AnyTimes()
+	p.EXPECT().GetAnalysisPositions(one, one).DoAndReturn(answer[*portfoliopb.GetAnalysisPositionsRequest](b, func() *portfoliopb.GetAnalysisPositionsResponse {
+		return &portfoliopb.GetAnalysisPositionsResponse{Items: []*portfoliopb.AnalysisPosition{{AssetId: id, Sparkline: []float64{1, 2}}}}
+	})).AnyTimes()
+	p.EXPECT().GetTopFlop(one, one).DoAndReturn(answer[*portfoliopb.GetTopFlopRequest](b, empty[portfoliopb.GetTopFlopResponse])).AnyTimes()
+	p.EXPECT().GetAnalysisBenchmarks(one, one).DoAndReturn(answer[*portfoliopb.GetAnalysisBenchmarksRequest](b, empty[portfoliopb.GetAnalysisBenchmarksResponse])).AnyTimes()
+	p.EXPECT().Rebalance(one, one).DoAndReturn(answer[*portfoliopb.RebalanceRequest](b, func() *portfoliopb.RebalanceResponse { return b.rebalance })).AnyTimes()
+	p.EXPECT().GetStatus(one, one).DoAndReturn(answer[*portfoliopb.GetStatusRequest](b, func() *portfoliopb.GetStatusResponse {
+		return &portfoliopb.GetStatusResponse{BaseCurrency: "USD", AsOf: "2026-12-22", Pending: true}
+	})).AnyTimes()
 	tx := mocks.NewMockTransactionServiceClient(ctrl)
 	tx.EXPECT().ListTransactions(one, one).DoAndReturn(answer[*transactionpb.ListTransactionsRequest](b, func() *transactionpb.ListTransactionsResponse { return b.transaction })).AnyTimes()
+
+	tx.EXPECT().ListAccounts(one, one).DoAndReturn(answer[*transactionpb.ListAccountsRequest](b, func() *transactionpb.ListAccountsResponse { return b.accounts })).AnyTimes()
+	tx.EXPECT().GetCashFlow(one, one).DoAndReturn(answer[*transactionpb.GetCashFlowRequest](b, empty[transactionpb.GetCashFlowResponse])).AnyTimes()
 
 	t.Cleanup(clients.ReplaceGlobals(clients.NewClients(clients.WithAuthClient(auth), clients.WithPortfolioClient(p), clients.WithTransactionClient(tx))))
 	srv := httptest.NewServer(router.New(server.Config{Security: true}))
@@ -161,11 +183,11 @@ func TestToolsReadTheDataOfTheTokenOwner(t *testing.T) {
 
 	for name, in := range tools {
 		for owner, session := range sessions {
-			b.last = nil
+			b.last, b.owners = nil, map[string]bool{}
 			_, toolError := call(t, session, name, in)
 			require.Empty(t, toolError, name)
 			require.NotNil(t, b.last, name)
-			assert.Equal(t, owner, b.last.GetUserId(), name)
+			assert.Equal(t, map[string]bool{owner: true}, b.owners, name)
 		}
 		// the owner cannot be chosen by the assistant
 		forged := args{"user_id": bob}
@@ -210,6 +232,36 @@ func TestTransactionList(t *testing.T) {
 		assert.NotEmpty(t, toolError, in)
 		assert.Nil(t, b.last, in)
 	}
+}
+
+func TestAccountListFreshness(t *testing.T) {
+	b := start(t)
+	failed := "error"
+	b.accounts = &transactionpb.ListAccountsResponse{Accounts: []*transactionpb.Account{{Id: id, LastSyncStatus: &failed}, {Id: alice}}}
+	out, toolError := call(t, b.connect(t, aliceToken), "account_list", nil)
+	require.Empty(t, toolError)
+	assert.Contains(t, out, `"pending":true`)
+	assert.Contains(t, out, `"syncs":[{"account_id":"`+id+`","last_status":"error","last_success_at":""}]`)
+}
+
+func TestRebalanceMoves(t *testing.T) {
+	b := start(t)
+	b.rebalance = &portfoliopb.RebalanceResponse{Moves: []*portfoliopb.RebalanceMove{{AccountId: id, AssetId: id, Action: "buy", Quantity: 2}}}
+	out, toolError := call(t, b.connect(t, aliceToken), "rebalance_simulate", nil)
+	require.Empty(t, toolError)
+	assert.Contains(t, out, `"asset_id":"`+id+`"`)
+}
+
+func TestCashFlowRequest(t *testing.T) {
+	b := start(t)
+	s := b.connect(t, aliceToken)
+	_, toolError := call(t, s, "cash_flow_get", tools["cash_flow_get"])
+	require.Empty(t, toolError)
+	request := b.last.(*transactionpb.GetCashFlowRequest)
+	assert.Equal(t, "USD", request.GetCurrency(), "converted to the currency of the user")
+	assert.Equal(t, 31, request.GetTo().AsTime().Day(), "the last day is included")
+	_, toolError = call(t, s, "cash_flow_get", args{"from": "yesterday"})
+	assert.Equal(t, "date-invalid", toolError)
 }
 
 func TestPerformanceDatesWithoutPeriod(t *testing.T) {

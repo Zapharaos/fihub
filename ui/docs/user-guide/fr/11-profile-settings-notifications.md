@@ -44,7 +44,7 @@ Liste des appareils connectés (date de connexion, dernière activité). **Révo
 ### MCP
 Laissez un assistant IA (Claude, Cursor ou tout client MCP) répondre à vos questions sur votre portefeuille.
 
-L'assistant peut lire vos comptes, positions, performances, répartition, revenus, déclaration fiscale, transactions, analyses et signaux, et estimer une vente. Il ne peut rien modifier ni passer d'ordre.
+L'assistant peut lire vos comptes, positions, performances (y compris face à un indice), meilleures et pires positions, répartition, revenus, flux de trésorerie, déclaration fiscale, transactions, analyses et signaux. Il peut aussi estimer une vente et proposer un rééquilibrage vers vos objectifs d'allocation. Il ne peut rien modifier ni passer d'ordre.
 
 > Ce que l'assistant lit est envoyé à son fournisseur. L'IBAN d'une contrepartie est exclu, mais les libellés et notes de vos transactions sont inclus.
 

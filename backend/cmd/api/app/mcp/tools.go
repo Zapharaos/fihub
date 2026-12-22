@@ -9,6 +9,7 @@ import (
 	"github.com/Zapharaos/fihub-backend/gen/go/portfoliopb"
 	"github.com/Zapharaos/fihub-backend/gen/go/transactionpb"
 	"github.com/Zapharaos/fihub-backend/internal/analysis"
+	"github.com/Zapharaos/fihub-backend/internal/analysis/rebalance"
 	"github.com/Zapharaos/fihub-backend/internal/analysis/simulate"
 	"github.com/Zapharaos/fihub-backend/internal/mappers"
 	"github.com/Zapharaos/fihub-backend/internal/models"
@@ -40,10 +41,44 @@ type periodInput struct {
 	To   string `json:"to,omitempty" jsonschema:"Last day, YYYY-MM-DD"`
 }
 
-type performanceInput struct {
+type namedPeriodInput struct {
 	periodInput
-	Period           string `json:"period,omitempty" jsonschema:"1D, 7D, 1M, 3M, YTD, 1Y, 3Y or ALL (default). Omit it to use from and to."`
-	BenchmarkAssetID string `json:"benchmark_asset_id,omitempty" jsonschema:"Asset id to compare with"`
+	Period string `json:"period,omitempty" jsonschema:"1D, 7D, 1M, 3M, YTD, 1Y, 3Y or ALL (default). Omit it to use from and to."`
+}
+
+// period returns CUSTOM when only dates are given: the services ignore the dates of any other period
+func (in namedPeriodInput) period() string {
+	if in.Period == "" && (in.From != "" || in.To != "") {
+		return "CUSTOM"
+	}
+	return in.Period
+}
+
+type topFlopInput struct {
+	namedPeriodInput
+	Limit int32 `json:"limit,omitempty" jsonschema:"Positions in each list: 5 by default, 50 at most"`
+}
+
+type positionAnalysisInput struct {
+	positionsInput
+	Period string `json:"period,omitempty" jsonschema:"1M, 3M, 6M, YTD, 1Y (default) or ALL, ending on date"`
+}
+
+type rebalanceInput struct {
+	accountsInput
+	ExtraCash  float64 `json:"extra_cash,omitempty" jsonschema:"Amount to invest on top of the cash of the accounts, in the base currency"`
+	AllowSales bool    `json:"allow_sales,omitempty" jsonschema:"Also propose sales. Default: purchases only."`
+}
+
+type cashFlowInput struct {
+	AccountID string `json:"account_id,omitempty" jsonschema:"Only this bank account (id from account_list). Omit for all."`
+	From      string `json:"from,omitempty" jsonschema:"First day, YYYY-MM-DD"`
+	To        string `json:"to,omitempty" jsonschema:"Last day, YYYY-MM-DD"`
+}
+
+type performanceInput struct {
+	namedPeriodInput
+	BenchmarkAssetID string `json:"benchmark_asset_id,omitempty" jsonschema:"Index to compare with (id from benchmark_list)"`
 	Granularity      string `json:"granularity,omitempty" jsonschema:"Spacing of the points: month (default), week or day. Prefer month for long periods."`
 }
 
@@ -69,6 +104,41 @@ type transactionsInput struct {
 	Sort     string   `json:"sort,omitempty" jsonschema:"date, price, quantity or asset, prefixed by - for descending. Default: -date."`
 	Page     int32    `json:"page,omitempty" jsonschema:"Page number, from 1"`
 	PageSize int32    `json:"page_size,omitempty" jsonschema:"Transactions per page: 25 by default, 200 at most"`
+}
+
+// accounts adds to the summaries what tells how fresh they are
+type accounts struct {
+	models.PortfolioSummaries
+	AsOf       string        `json:"as_of" jsonschema:"Last computed day"`
+	ComputedAt string        `json:"computed_at"`
+	Pending    bool          `json:"pending" jsonschema:"A new computation is queued: the figures may be outdated"`
+	Syncs      []accountSync `json:"syncs" jsonschema:"Last synchronization of the accounts that have one"`
+}
+
+type accountSync struct {
+	AccountID     string  `json:"account_id"`
+	LastSuccessAt string  `json:"last_success_at" jsonschema:"Empty: never succeeded"`
+	LastStatus    *string `json:"last_status" jsonschema:"queued, running, success or error"`
+}
+
+type rebalancing struct {
+	Moves             []move            `json:"moves"`
+	Before            []rebalance.Drift `json:"before" jsonschema:"Targets and current weights. Empty: the user has set no target."`
+	After             []rebalance.Drift `json:"after"`
+	TotalTaxEstimate  float64           `json:"total_tax_estimate"`
+	TotalFeesEstimate float64           `json:"total_fees_estimate"`
+}
+
+// move is a rebalance.Move whose ids are strings, as the schema of a uuid.UUID is an array of bytes
+type move struct {
+	AccountID   string  `json:"account_id"`
+	AssetID     string  `json:"asset_id"`
+	Symbol      string  `json:"symbol"`
+	Action      string  `json:"action" jsonschema:"buy or sell"`
+	Quantity    float64 `json:"quantity"`
+	Amount      float64 `json:"amount"`
+	TaxEstimate float64 `json:"tax_estimate"`
+	ReasonKey   string  `json:"reason_key"`
 }
 
 // transaction is what an assistant needs of a models.Transaction. The IBAN of the counterparty is left out on purpose.
@@ -104,26 +174,19 @@ func toTransaction(t models.Transaction) transaction {
 }
 
 func registerTools(s *mcpsdk.Server) {
-	addTool(s, "account_list", "List the accounts with their value, cash, cost, gains, income, fees and return since the first transaction. Start here: it gives the account ids.",
-		func(ctx context.Context, userID string, _ noInput) (models.PortfolioSummaries, error) {
-			response, err := clients.C().Portfolio().GetAccountSummaries(ctx, &portfoliopb.GetAccountSummariesRequest{UserId: userID, GroupBy: "account"})
-			return mappers.PortfolioSummariesFromProto(response), err
-		})
+	addTool(s, "account_list", "List the accounts with their value, cash, cost, gains, income, fees and return since the first transaction, and how fresh the figures are. Start here: it gives the account ids. Tell the user when the figures are outdated or a synchronization failed.", listAccounts)
 	addTool(s, "position_list", "List the assets held on a day: quantity, average cost, price, value, gains, weight and split by account. Gives the asset ids.",
 		func(ctx context.Context, userID string, in positionsInput) (models.PortfolioPositions, error) {
 			response, err := clients.C().Portfolio().GetPositions(ctx, &portfoliopb.GetPositionsRequest{UserId: userID, AccountIds: in.AccountIDs, Date: in.Date})
 			return mappers.PortfolioPositionsFromProto(response), err
 		})
-	addTool(s, "performance_get", "Get the gain, returns (twr, xirr), income and fees over a period, with the value over time and an optional benchmark.",
+	addTool(s, "performance_get", "Get the gain, returns (twr, xirr), income and fees over a period, with the value over time and an optional benchmark. A benchmark whose twr is exactly 0 has no prices yet: say it is unknown, not flat.",
 		func(ctx context.Context, userID string, in performanceInput) (models.PortfolioPerformance, error) {
 			if in.Granularity == "" {
 				in.Granularity = "month"
 			}
-			if in.Period == "" && (in.From != "" || in.To != "") {
-				in.Period = "CUSTOM" // the service ignores the dates of any other period
-			}
 			response, err := clients.C().Portfolio().GetPerformance(ctx, &portfoliopb.GetPerformanceRequest{
-				UserId: userID, AccountIds: in.AccountIDs, Period: in.Period, From: in.From, To: in.To,
+				UserId: userID, AccountIds: in.AccountIDs, Period: in.period(), From: in.From, To: in.To,
 				BenchmarkAssetId: in.BenchmarkAssetID, Granularity: in.Granularity,
 			})
 			return mappers.PortfolioPerformanceFromProto(response), err
@@ -149,6 +212,29 @@ func registerTools(s *mcpsdk.Server) {
 			response, err := clients.C().Portfolio().GetAnalysisPortfolio(ctx, &portfoliopb.GetAnalysisPortfolioRequest{UserId: userID, AccountIds: in.AccountIDs, Date: in.Date})
 			return mappers.AnalysisPortfolioFromProto(response), err
 		})
+	addTool(s, "position_analysis_get", "Compare the positions: return, volatility, drawdown, beta, excess return over their benchmark, contribution to the gain and to the risk, and score out of 100 with its details.",
+		func(ctx context.Context, userID string, in positionAnalysisInput) (analysis.PositionsReport, error) {
+			response, err := clients.C().Portfolio().GetAnalysisPositions(ctx, &portfoliopb.GetAnalysisPositionsRequest{UserId: userID, AccountIds: in.AccountIDs, Date: in.Date, Period: in.Period})
+			report := mappers.AnalysisPositionsFromProto(response)
+			for i := range report.Items {
+				report.Items[i].Sparkline = nil // a drawing: only noise for an assistant
+			}
+			return report, err
+		})
+	addTool(s, "top_flop_get", "Get the best and worst positions of a period by gain, in amount and in %.",
+		func(ctx context.Context, userID string, in topFlopInput) (models.PortfolioTopFlop, error) {
+			response, err := clients.C().Portfolio().GetTopFlop(ctx, &portfoliopb.GetTopFlopRequest{
+				UserId: userID, AccountIds: in.AccountIDs, Period: in.period(), From: in.From, To: in.To, Limit: in.Limit,
+			})
+			return mappers.PortfolioTopFlopFromProto(response), err
+		})
+	addTool(s, "benchmark_list", "List the indices to compare a performance with. overrides gives the index each asset held is compared with.",
+		func(ctx context.Context, userID string, _ noInput) (analysis.BenchmarksReport, error) {
+			response, err := clients.C().Portfolio().GetAnalysisBenchmarks(ctx, &portfoliopb.GetAnalysisBenchmarksRequest{UserId: userID})
+			return mappers.AnalysisBenchmarksFromProto(response), err
+		})
+	addTool(s, "rebalance_simulate", "Propose trades that bring the portfolio closer to the allocation targets of the user, without placing them. The targets are set on the Analysis page of Fihub.", simulateRebalance)
+	addTool(s, "cash_flow_get", "Get the income and expenses per month and the main counterparties, for bank accounts only (account_count 0: none). Transfers between accounts of the user are excluded. Default: the last 12 months.", getCashFlow)
 	addTool(s, "signal_list", "List the current findings of the analysis rules. rule names the finding and params holds its figures.",
 		func(ctx context.Context, userID string, in signalsInput) (analysis.SignalsReport, error) {
 			response, err := clients.C().Portfolio().GetAnalysisSignals(ctx, &portfoliopb.GetAnalysisSignalsRequest{UserId: userID, Severities: in.Severities})
@@ -159,6 +245,89 @@ func registerTools(s *mcpsdk.Server) {
 			response, err := clients.C().Portfolio().SimulateSale(ctx, &portfoliopb.SimulateSaleRequest{UserId: userID, AccountId: in.AccountID, AssetId: in.AssetID, Quantity: in.Quantity})
 			return mappers.SimulateSaleFromProto(response), err
 		})
+}
+
+func listAccounts(ctx context.Context, userID string, _ noInput) (accounts, error) {
+	var none accounts
+	summaries, err := clients.C().Portfolio().GetAccountSummaries(ctx, &portfoliopb.GetAccountSummariesRequest{UserId: userID, GroupBy: "account"})
+	if err != nil {
+		return none, err
+	}
+	state, err := clients.C().Portfolio().GetStatus(ctx, &portfoliopb.GetStatusRequest{UserId: userID})
+	if err != nil {
+		return none, err
+	}
+	archived := false
+	list, err := clients.C().Transaction().ListAccounts(ctx, &transactionpb.ListAccountsRequest{UserId: userID, Archived: &archived})
+	if err != nil {
+		return none, err
+	}
+	out := accounts{PortfolioSummaries: mappers.PortfolioSummariesFromProto(summaries),
+		AsOf: state.GetAsOf(), ComputedAt: state.GetComputedAt(), Pending: state.GetPending(), Syncs: []accountSync{}}
+	for _, a := range mappers.AccountsFromProto(list.GetAccounts()) {
+		if a.LastSyncAt == nil && a.LastSyncStatus == nil {
+			continue
+		}
+		sync := accountSync{AccountID: a.ID.String(), LastStatus: a.LastSyncStatus}
+		if a.LastSyncAt != nil {
+			sync.LastSuccessAt = a.LastSyncAt.Format(time.RFC3339)
+		}
+		out.Syncs = append(out.Syncs, sync)
+	}
+	return out, nil
+}
+
+func simulateRebalance(ctx context.Context, userID string, in rebalanceInput) (rebalancing, error) {
+	response, err := clients.C().Portfolio().Rebalance(ctx, &portfoliopb.RebalanceRequest{
+		UserId: userID, AccountIds: in.AccountIDs, ExtraCash: in.ExtraCash, AllowSales: in.AllowSales,
+	})
+	if err != nil {
+		return rebalancing{}, err
+	}
+	result := mappers.RebalanceFromProto(response)
+	out := rebalancing{Moves: []move{}, Before: result.Before, After: result.After,
+		TotalTaxEstimate: result.TotalTaxEstimate, TotalFeesEstimate: result.TotalFeesEstimate}
+	for _, m := range result.Moves {
+		out.Moves = append(out.Moves, move{AccountID: m.AccountID.String(), AssetID: m.AssetID.String(), Symbol: m.Symbol,
+			Action: m.Action, Quantity: m.Quantity, Amount: m.Amount, TaxEstimate: m.TaxEstimate, ReasonKey: m.ReasonKey})
+	}
+	return out, nil
+}
+
+func getCashFlow(ctx context.Context, userID string, in cashFlowInput) (models.CashFlow, error) {
+	from, to, err := dayRange(in.From, in.To)
+	if err != nil {
+		return models.CashFlow{}, err
+	}
+	// without a currency, the amounts of the accounts would not be converted
+	portfolio, err := clients.C().Portfolio().GetStatus(ctx, &portfoliopb.GetStatusRequest{UserId: userID})
+	if err != nil {
+		return models.CashFlow{}, err
+	}
+	response, err := clients.C().Transaction().GetCashFlow(ctx, &transactionpb.GetCashFlowRequest{
+		UserId: userID, AccountId: &in.AccountID, From: from, To: to, Currency: portfolio.GetBaseCurrency(),
+	})
+	return mappers.CashFlowFromProto(response), err
+}
+
+// dayRange converts optional days; the last one is included
+func dayRange(from, to string) (*timestamppb.Timestamp, *timestamppb.Timestamp, error) {
+	var start, end *timestamppb.Timestamp
+	if from != "" {
+		day, err := models.ParseDay(from)
+		if err != nil {
+			return nil, nil, status.Error(codes.InvalidArgument, "date-invalid")
+		}
+		start = timestamppb.New(day)
+	}
+	if to != "" {
+		day, err := models.ParseDay(to)
+		if err != nil {
+			return nil, nil, status.Error(codes.InvalidArgument, "date-invalid")
+		}
+		end = timestamppb.New(day.AddDate(0, 0, 1).Add(-time.Nanosecond))
+	}
+	return start, end, nil
 }
 
 func listTransactions(ctx context.Context, userID string, in transactionsInput) (models.Page[transaction], error) {
@@ -176,19 +345,9 @@ func listTransactions(ctx context.Context, userID string, in transactionsInput) 
 		}
 		request.Types = append(request.Types, mappers.TransactionTypeToProto(t))
 	}
-	if in.From != "" {
-		day, err := models.ParseDay(in.From)
-		if err != nil {
-			return none, status.Error(codes.InvalidArgument, "date-invalid")
-		}
-		request.From = timestamppb.New(day)
-	}
-	if in.To != "" {
-		day, err := models.ParseDay(in.To)
-		if err != nil {
-			return none, status.Error(codes.InvalidArgument, "date-invalid")
-		}
-		request.To = timestamppb.New(day.AddDate(0, 0, 1).Add(-time.Nanosecond)) // the whole last day
+	var err error
+	if request.From, request.To, err = dayRange(in.From, in.To); err != nil {
+		return none, err
 	}
 
 	response, err := clients.C().Transaction().ListTransactions(ctx, request)
