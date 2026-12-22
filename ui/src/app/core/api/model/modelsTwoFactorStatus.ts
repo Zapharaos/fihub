@@ -12,6 +12,10 @@
 export interface ModelsTwoFactorStatus { 
     enabled?: boolean;
     enabled_at?: string;
+    /**
+     * the setup asks for the current password (not for SSO accounts)
+     */
+    password_required?: boolean;
     recovery_codes_remaining?: number;
 }
 

@@ -25,7 +25,9 @@ When your session expires, you are sent back to the sign-in page with the messag
 
 If your instance administrator has enabled it, the sign-in page shows a **Continue with** button followed by the provider's name (for example your company directory). It sends you to that provider, then brings you back signed in to Fihub.
 
-- If a Fihub account already exists with the same email address, that account is opened.
+- If a Fihub account already exists with the same email address, that account is opened. The first time, Fihub links it to the provider:
+  - with two-factor authentication, you enter a code of your authenticator app (or a recovery code) once; your password is kept;
+  - without it, the password, the open sessions and the MCP tokens of the account are removed, in case someone else had them. To log in with a password again, use **Forgot password**.
 - Otherwise an account is created with your name and email, provided sign-ups are open.
 - Your roles can be set by the provider and are updated at each sign-in.
 

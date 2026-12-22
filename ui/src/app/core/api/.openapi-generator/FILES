@@ -197,6 +197,7 @@ model/modelsTwoFactorCodeInput.ts
 model/modelsTwoFactorLoginInput.ts
 model/modelsTwoFactorRecoveryCodes.ts
 model/modelsTwoFactorSetup.ts
+model/modelsTwoFactorSetupInput.ts
 model/modelsTwoFactorStatus.ts
 model/modelsUser.ts
 model/modelsUserInputChangePassword.ts

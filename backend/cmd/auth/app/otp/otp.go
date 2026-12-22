@@ -14,11 +14,15 @@ import (
 	"time"
 )
 
+// maxOtpAttempts is the number of inputs accepted for one emailed code
+const maxOtpAttempts = 5
+
 var (
-	ErrOtpInvalid      = errors.New("otp-invalid")
-	ErrArgumentInvalid = errors.New("argument-invalid")
-	ErrSilentPrivate   = errors.New("silent-private")
-	ErrRequestActive   = "request-active"
+	ErrOtpInvalid         = errors.New("otp-invalid")
+	ErrOtpTooManyAttempts = errors.New("otp-too-many-attempts")
+	ErrArgumentInvalid    = errors.New("argument-invalid")
+	ErrSilentPrivate      = errors.New("silent-private")
+	ErrRequestActive      = "request-active"
 )
 
 func GetOtpTimeLimit() time.Duration {
@@ -60,12 +64,23 @@ func Generate() (string, []byte) {
 	return otpValue, hashed
 }
 
+// IsOtpValid checks an emailed code. Once its attempts are used up, the code stays stored but refused until it expires:
+// deleting it would let a new one be requested, and guessed, right away.
 func IsOtpValid(ctx context.Context, purpose authpb.OtpPurpose, identifier, inputOtp string) error {
 	// Retrieve otp
 	otpKey := BuildOtpKey(identifier, purpose)
 	storedHashOtp, err := GetRedisKey(ctx, otpKey)
 	if err != nil {
 		return err
+	}
+
+	// Count the attempt before checking it: concurrent guesses cannot exceed the limit
+	attempts, err := countOtpAttempt(ctx, identifier, purpose)
+	if err != nil {
+		return err
+	}
+	if attempts > maxOtpAttempts {
+		return status.Error(codes.ResourceExhausted, ErrOtpTooManyAttempts.Error())
 	}
 
 	// Compare hashes

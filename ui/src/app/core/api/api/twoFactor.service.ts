@@ -23,6 +23,8 @@ import { ModelsTwoFactorRecoveryCodes } from '../model/modelsTwoFactorRecoveryCo
 // @ts-ignore
 import { ModelsTwoFactorSetup } from '../model/modelsTwoFactorSetup';
 // @ts-ignore
+import { ModelsTwoFactorSetupInput } from '../model/modelsTwoFactorSetupInput';
+// @ts-ignore
 import { ModelsTwoFactorStatus } from '../model/modelsTwoFactorStatus';
 // @ts-ignore
 import { RenderErrorResponse } from '../model/renderErrorResponse';
@@ -100,14 +102,18 @@ export class TwoFactorService {
 
     /**
      * Start the two-factor authentication setup
-     * Generates a new secret and its QR code (rendered by the server, no third-party service). Two-factor authentication is only enabled once a code is confirmed. Calling it again replaces a pending secret.
+     * Generates a new secret and its QR code (rendered by the server, no third-party service). Two-factor authentication is only enabled once a code is confirmed. Calling it again replaces a pending secret. Requires the current password, except for accounts linked to single sign-on (see password_required of the status).
+     * @param request current password
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public beginTwoFactorSetup(observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<ModelsTwoFactorSetup>;
-    public beginTwoFactorSetup(observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<ModelsTwoFactorSetup>>;
-    public beginTwoFactorSetup(observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<ModelsTwoFactorSetup>>;
-    public beginTwoFactorSetup(observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+    public beginTwoFactorSetup(request: ModelsTwoFactorSetupInput, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<ModelsTwoFactorSetup>;
+    public beginTwoFactorSetup(request: ModelsTwoFactorSetupInput, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<ModelsTwoFactorSetup>>;
+    public beginTwoFactorSetup(request: ModelsTwoFactorSetupInput, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<ModelsTwoFactorSetup>>;
+    public beginTwoFactorSetup(request: ModelsTwoFactorSetupInput, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+        if (request === null || request === undefined) {
+            throw new Error('Required parameter request was null or undefined when calling beginTwoFactorSetup.');
+        }
 
         let localVarHeaders = this.defaultHeaders;
 
@@ -141,6 +147,15 @@ export class TwoFactorService {
         }
 
 
+        // to determine the Content-Type header
+        const consumes: string[] = [
+            'application/json'
+        ];
+        const httpContentTypeSelected: string | undefined = this.configuration.selectHeaderContentType(consumes);
+        if (httpContentTypeSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Content-Type', httpContentTypeSelected);
+        }
+
         let responseType_: 'text' | 'json' | 'blob' = 'json';
         if (localVarHttpHeaderAcceptSelected) {
             if (localVarHttpHeaderAcceptSelected.startsWith('text')) {
@@ -156,6 +171,7 @@ export class TwoFactorService {
         return this.httpClient.request<ModelsTwoFactorSetup>('post', `${this.configuration.basePath}${localVarPath}`,
             {
                 context: localVarHttpContext,
+                body: request,
                 responseType: <any>responseType_,
                 withCredentials: this.configuration.withCredentials,
                 headers: localVarHeaders,

@@ -41,3 +41,18 @@ func TestLimitByClientIP(t *testing.T) {
 	assert.Equal(t, http.StatusTooManyRequests, do("10.0.0.1:1234", "1.2.3.4"))
 	assert.Equal(t, http.StatusOK, do("10.0.0.2:1234", ""))
 }
+
+func TestLimitByClientIP_GroupsIPv6(t *testing.T) {
+	h := limitByClientIP(1, time.Minute)(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {}))
+	do := func(remote string) int {
+		req := httptest.NewRequest(http.MethodPost, "/", nil)
+		req.RemoteAddr = remote
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, req)
+		return rec.Code
+	}
+
+	assert.Equal(t, http.StatusOK, do("[2001:db8:1:1::1]:1234"))
+	assert.Equal(t, http.StatusTooManyRequests, do("[2001:db8:1:1::2]:1234"), "same /64")
+	assert.Equal(t, http.StatusOK, do("[2001:db8:1:2::1]:1234"), "another /64")
+}

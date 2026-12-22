@@ -15,7 +15,7 @@ Une ligne par réglage : adresse e-mail, mot de passe, authentification à deux 
 #### Authentification à deux facteurs
 Protégez votre compte avec un code issu d'une application d'authentification (Google Authenticator, Microsoft Authenticator, Aegis, 1Password...) en plus du mot de passe. Elle est facultative.
 
-1. **Activer** ouvre une page en deux étapes. Étape 1, **Associer votre application** : un QR code s'affiche.
+1. **Activer** ouvre une page en deux étapes. Étape 1, **Associer votre application** : saisissez votre mot de passe actuel (non demandé si vous passez par la connexion unique), puis un QR code s'affiche.
 2. Scannez-le avec votre application (ou saisissez la clé affichée en dessous).
 3. Saisissez le code à 6 chiffres affiché par l'application, puis **Activer**.
 4. Étape 2, **Enregistrez les codes de récupération** : ils ne sont affichés qu'une fois. Chacun permet de vous connecter une fois si vous perdez votre téléphone. Copiez-les ou téléchargez-les et conservez-les en lieu sûr.

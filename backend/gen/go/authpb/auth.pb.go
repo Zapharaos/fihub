@@ -150,8 +150,12 @@ type GenerateTokenResponse struct {
 	Token             string                 `protobuf:"bytes,1,opt,name=token,proto3" json:"token,omitempty"` // empty when a second factor is required
 	TwoFactorRequired bool                   `protobuf:"varint,2,opt,name=two_factor_required,json=twoFactorRequired,proto3" json:"two_factor_required,omitempty"`
 	ChallengeToken    string                 `protobuf:"bytes,3,opt,name=challenge_token,json=challengeToken,proto3" json:"challenge_token,omitempty"` // short-lived, single login attempt, to send back with the code
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	// Set when the code completed a single sign-on login: the roles left to synchronize
+	UserId        string   `protobuf:"bytes,4,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	ManagedRoles  []string `protobuf:"bytes,5,rep,name=managed_roles,json=managedRoles,proto3" json:"managed_roles,omitempty"`
+	GrantedRoles  []string `protobuf:"bytes,6,rep,name=granted_roles,json=grantedRoles,proto3" json:"granted_roles,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *GenerateTokenResponse) Reset() {
@@ -203,6 +207,27 @@ func (x *GenerateTokenResponse) GetChallengeToken() string {
 		return x.ChallengeToken
 	}
 	return ""
+}
+
+func (x *GenerateTokenResponse) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+func (x *GenerateTokenResponse) GetManagedRoles() []string {
+	if x != nil {
+		return x.ManagedRoles
+	}
+	return nil
+}
+
+func (x *GenerateTokenResponse) GetGrantedRoles() []string {
+	if x != nil {
+		return x.GrantedRoles
+	}
+	return nil
 }
 
 type ValidateTokenRequest struct {
@@ -1891,6 +1916,7 @@ type GetTwoFactorStatusResponse struct {
 	Enabled                bool                   `protobuf:"varint,1,opt,name=enabled,proto3" json:"enabled,omitempty"`
 	EnabledAt              *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=enabled_at,json=enabledAt,proto3" json:"enabled_at,omitempty"`
 	RecoveryCodesRemaining int32                  `protobuf:"varint,3,opt,name=recovery_codes_remaining,json=recoveryCodesRemaining,proto3" json:"recovery_codes_remaining,omitempty"`
+	PasswordRequired       bool                   `protobuf:"varint,4,opt,name=password_required,json=passwordRequired,proto3" json:"password_required,omitempty"` // the setup asks for the current password (not for SSO accounts)
 	unknownFields          protoimpl.UnknownFields
 	sizeCache              protoimpl.SizeCache
 }
@@ -1946,11 +1972,19 @@ func (x *GetTwoFactorStatusResponse) GetRecoveryCodesRemaining() int32 {
 	return 0
 }
 
+func (x *GetTwoFactorStatusResponse) GetPasswordRequired() bool {
+	if x != nil {
+		return x.PasswordRequired
+	}
+	return false
+}
+
 type BeginTwoFactorSetupRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	UserId          string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	CurrentPassword string                 `protobuf:"bytes,2,opt,name=current_password,json=currentPassword,proto3" json:"current_password,omitempty"` // ignored for SSO accounts
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *BeginTwoFactorSetupRequest) Reset() {
@@ -1986,6 +2020,13 @@ func (*BeginTwoFactorSetupRequest) Descriptor() ([]byte, []int) {
 func (x *BeginTwoFactorSetupRequest) GetUserId() string {
 	if x != nil {
 		return x.UserId
+	}
+	return ""
+}
+
+func (x *BeginTwoFactorSetupRequest) GetCurrentPassword() string {
+	if x != nil {
+		return x.CurrentPassword
 	}
 	return ""
 }
@@ -2569,6 +2610,10 @@ type GenerateExternalTokenRequest struct {
 	LastName      string                 `protobuf:"bytes,3,opt,name=last_name,json=lastName,proto3" json:"last_name,omitempty"`
 	UserAgent     string                 `protobuf:"bytes,4,opt,name=user_agent,json=userAgent,proto3" json:"user_agent,omitempty"`
 	IpAddress     string                 `protobuf:"bytes,5,opt,name=ip_address,json=ipAddress,proto3" json:"ip_address,omitempty"`
+	Issuer        string                 `protobuf:"bytes,6,opt,name=issuer,proto3" json:"issuer,omitempty"` // with subject, identifies the user at the provider
+	Subject       string                 `protobuf:"bytes,7,opt,name=subject,proto3" json:"subject,omitempty"`
+	ManagedRoles  []string               `protobuf:"bytes,8,rep,name=managed_roles,json=managedRoles,proto3" json:"managed_roles,omitempty"` // kept with the challenge, see GenerateTokenResponse
+	GrantedRoles  []string               `protobuf:"bytes,9,rep,name=granted_roles,json=grantedRoles,proto3" json:"granted_roles,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2638,12 +2683,41 @@ func (x *GenerateExternalTokenRequest) GetIpAddress() string {
 	return ""
 }
 
+func (x *GenerateExternalTokenRequest) GetIssuer() string {
+	if x != nil {
+		return x.Issuer
+	}
+	return ""
+}
+
+func (x *GenerateExternalTokenRequest) GetSubject() string {
+	if x != nil {
+		return x.Subject
+	}
+	return ""
+}
+
+func (x *GenerateExternalTokenRequest) GetManagedRoles() []string {
+	if x != nil {
+		return x.ManagedRoles
+	}
+	return nil
+}
+
+func (x *GenerateExternalTokenRequest) GetGrantedRoles() []string {
+	if x != nil {
+		return x.GrantedRoles
+	}
+	return nil
+}
+
 type GenerateExternalTokenResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Token         string                 `protobuf:"bytes,1,opt,name=token,proto3" json:"token,omitempty"`
-	UserId        string                 `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	Token          string                 `protobuf:"bytes,1,opt,name=token,proto3" json:"token,omitempty"` // empty when a code is required
+	UserId         string                 `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	ChallengeToken string                 `protobuf:"bytes,3,opt,name=challenge_token,json=challengeToken,proto3" json:"challenge_token,omitempty"` // first login on an account with two-factor authentication: for VerifyTwoFactorLogin
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *GenerateExternalTokenResponse) Reset() {
@@ -2686,6 +2760,13 @@ func (x *GenerateExternalTokenResponse) GetToken() string {
 func (x *GenerateExternalTokenResponse) GetUserId() string {
 	if x != nil {
 		return x.UserId
+	}
+	return ""
+}
+
+func (x *GenerateExternalTokenResponse) GetChallengeToken() string {
+	if x != nil {
+		return x.ChallengeToken
 	}
 	return ""
 }
@@ -3026,11 +3107,14 @@ const file_auth_proto_rawDesc = "" +
 	"\n" +
 	"user_agent\x18\x03 \x01(\tR\tuserAgent\x12\x1d\n" +
 	"\n" +
-	"ip_address\x18\x04 \x01(\tR\tipAddress\"\x86\x01\n" +
+	"ip_address\x18\x04 \x01(\tR\tipAddress\"\xe9\x01\n" +
 	"\x15GenerateTokenResponse\x12\x14\n" +
 	"\x05token\x18\x01 \x01(\tR\x05token\x12.\n" +
 	"\x13two_factor_required\x18\x02 \x01(\bR\x11twoFactorRequired\x12'\n" +
-	"\x0fchallenge_token\x18\x03 \x01(\tR\x0echallengeToken\",\n" +
+	"\x0fchallenge_token\x18\x03 \x01(\tR\x0echallengeToken\x12\x17\n" +
+	"\auser_id\x18\x04 \x01(\tR\x06userId\x12#\n" +
+	"\rmanaged_roles\x18\x05 \x03(\tR\fmanagedRoles\x12#\n" +
+	"\rgranted_roles\x18\x06 \x03(\tR\fgrantedRoles\",\n" +
 	"\x14ValidateTokenRequest\x12\x14\n" +
 	"\x05token\x18\x01 \x01(\tR\x05token\"\x83\x01\n" +
 	"\x15ValidateTokenResponse\x12\x17\n" +
@@ -3163,14 +3247,16 @@ const file_auth_proto_rawDesc = "" +
 	"\n" +
 	"ip_address\x18\x04 \x01(\tR\tipAddress\"4\n" +
 	"\x19GetTwoFactorStatusRequest\x12\x17\n" +
-	"\auser_id\x18\x01 \x01(\tR\x06userId\"\xab\x01\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\"\xd8\x01\n" +
 	"\x1aGetTwoFactorStatusResponse\x12\x18\n" +
 	"\aenabled\x18\x01 \x01(\bR\aenabled\x129\n" +
 	"\n" +
 	"enabled_at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\tenabledAt\x128\n" +
-	"\x18recovery_codes_remaining\x18\x03 \x01(\x05R\x16recoveryCodesRemaining\"5\n" +
+	"\x18recovery_codes_remaining\x18\x03 \x01(\x05R\x16recoveryCodesRemaining\x12+\n" +
+	"\x11password_required\x18\x04 \x01(\bR\x10passwordRequired\"`\n" +
 	"\x1aBeginTwoFactorSetupRequest\x12\x17\n" +
-	"\auser_id\x18\x01 \x01(\tR\x06userId\"o\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\x12)\n" +
+	"\x10current_password\x18\x02 \x01(\tR\x0fcurrentPassword\"o\n" +
 	"\x1bBeginTwoFactorSetupResponse\x12\x16\n" +
 	"\x06secret\x18\x01 \x01(\tR\x06secret\x12\x1f\n" +
 	"\votpauth_uri\x18\x02 \x01(\tR\n" +
@@ -3207,7 +3293,7 @@ const file_auth_proto_rawDesc = "" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x12\n" +
 	"\x04code\x18\x02 \x01(\tR\x04code\"2\n" +
 	"\x1aConfirmEmailChangeResponse\x12\x14\n" +
-	"\x05email\x18\x01 \x01(\tR\x05email\"\xae\x01\n" +
+	"\x05email\x18\x01 \x01(\tR\x05email\"\xaa\x02\n" +
 	"\x1cGenerateExternalTokenRequest\x12\x14\n" +
 	"\x05email\x18\x01 \x01(\tR\x05email\x12\x1d\n" +
 	"\n" +
@@ -3216,10 +3302,15 @@ const file_auth_proto_rawDesc = "" +
 	"\n" +
 	"user_agent\x18\x04 \x01(\tR\tuserAgent\x12\x1d\n" +
 	"\n" +
-	"ip_address\x18\x05 \x01(\tR\tipAddress\"N\n" +
+	"ip_address\x18\x05 \x01(\tR\tipAddress\x12\x16\n" +
+	"\x06issuer\x18\x06 \x01(\tR\x06issuer\x12\x18\n" +
+	"\asubject\x18\a \x01(\tR\asubject\x12#\n" +
+	"\rmanaged_roles\x18\b \x03(\tR\fmanagedRoles\x12#\n" +
+	"\rgranted_roles\x18\t \x03(\tR\fgrantedRoles\"w\n" +
 	"\x1dGenerateExternalTokenResponse\x12\x14\n" +
 	"\x05token\x18\x01 \x01(\tR\x05token\x12\x17\n" +
-	"\auser_id\x18\x02 \x01(\tR\x06userId\"\x1a\n" +
+	"\auser_id\x18\x02 \x01(\tR\x06userId\x12'\n" +
+	"\x0fchallenge_token\x18\x03 \x01(\tR\x0echallengeToken\"\x1a\n" +
 	"\x18GetSignupSettingsRequest\"3\n" +
 	"\x17SetSignupEnabledRequest\x12\x18\n" +
 	"\aenabled\x18\x01 \x01(\bR\aenabled\"B\n" +

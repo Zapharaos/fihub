@@ -222,6 +222,37 @@ func (mr *AuthRepositoryMockRecorder) GetTwoFactor(userID any) *gomock.Call {
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetTwoFactor", reflect.TypeOf((*AuthRepository)(nil).GetTwoFactor), userID)
 }
 
+// GetUserIDByIdentity mocks base method.
+func (m *AuthRepository) GetUserIDByIdentity(issuer, subject string) (uuid.UUID, bool, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetUserIDByIdentity", issuer, subject)
+	ret0, _ := ret[0].(uuid.UUID)
+	ret1, _ := ret[1].(bool)
+	ret2, _ := ret[2].(error)
+	return ret0, ret1, ret2
+}
+
+// GetUserIDByIdentity indicates an expected call of GetUserIDByIdentity.
+func (mr *AuthRepositoryMockRecorder) GetUserIDByIdentity(issuer, subject any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetUserIDByIdentity", reflect.TypeOf((*AuthRepository)(nil).GetUserIDByIdentity), issuer, subject)
+}
+
+// HasIdentity mocks base method.
+func (m *AuthRepository) HasIdentity(userID uuid.UUID) (bool, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "HasIdentity", userID)
+	ret0, _ := ret[0].(bool)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// HasIdentity indicates an expected call of HasIdentity.
+func (mr *AuthRepositoryMockRecorder) HasIdentity(userID any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "HasIdentity", reflect.TypeOf((*AuthRepository)(nil).HasIdentity), userID)
+}
+
 // LastSessionCountry mocks base method.
 func (m *AuthRepository) LastSessionCountry(userID uuid.UUID) (string, error) {
 	m.ctrl.T.Helper()
@@ -235,6 +266,20 @@ func (m *AuthRepository) LastSessionCountry(userID uuid.UUID) (string, error) {
 func (mr *AuthRepositoryMockRecorder) LastSessionCountry(userID any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "LastSessionCountry", reflect.TypeOf((*AuthRepository)(nil).LastSessionCountry), userID)
+}
+
+// LinkIdentity mocks base method.
+func (m *AuthRepository) LinkIdentity(userID uuid.UUID, issuer, subject string) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "LinkIdentity", userID, issuer, subject)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// LinkIdentity indicates an expected call of LinkIdentity.
+func (mr *AuthRepositoryMockRecorder) LinkIdentity(userID, issuer, subject any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "LinkIdentity", reflect.TypeOf((*AuthRepository)(nil).LinkIdentity), userID, issuer, subject)
 }
 
 // ListMCPTokens mocks base method.
@@ -279,6 +324,20 @@ func (m *AuthRepository) ReplaceRecoveryCodes(userID uuid.UUID, hashes []string)
 func (mr *AuthRepositoryMockRecorder) ReplaceRecoveryCodes(userID, hashes any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ReplaceRecoveryCodes", reflect.TypeOf((*AuthRepository)(nil).ReplaceRecoveryCodes), userID, hashes)
+}
+
+// RevokeAllMCPTokens mocks base method.
+func (m *AuthRepository) RevokeAllMCPTokens(userID uuid.UUID) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "RevokeAllMCPTokens", userID)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// RevokeAllMCPTokens indicates an expected call of RevokeAllMCPTokens.
+func (mr *AuthRepositoryMockRecorder) RevokeAllMCPTokens(userID any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RevokeAllMCPTokens", reflect.TypeOf((*AuthRepository)(nil).RevokeAllMCPTokens), userID)
 }
 
 // RevokeMCPToken mocks base method.

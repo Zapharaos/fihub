@@ -1485,6 +1485,9 @@
             "disable": "Disable",
             "enabled-since": "Enabled since",
             "setup": {
+                "current-password": "Current password",
+                "password-invalid": "Wrong password. Please try again.",
+                "continue": "Continue",
                 "qr-alt": "Two-factor authentication QR code",
                 "step-install": "Install an authenticator app on your phone.",
                 "step-scan": "Scan this QR code with the app.",

@@ -25,7 +25,7 @@ func InitPostgres() bool {
 	return false
 }
 
-// InitRedis init the redis database.
+// InitRedis init the redis database. It returns whether Redis is reachable; the client reconnects by itself otherwise.
 func InitRedis() bool {
 	// Redis stores OTP hashes and requests: it must be password protected in production
 	if viper.GetString("APP_ENV") == "production" && viper.GetString("REDIS_PASSWORD") == "" {
@@ -35,10 +35,8 @@ func InitRedis() bool {
 	// Connect to Redis
 	redis := database.NewRedisDB()
 
+	database.DB().SetRedis(redis)
+
 	// Verify connection
-	if redis.IsHealthy() {
-		database.DB().SetRedis(redis)
-		return true
-	}
-	return false
+	return redis.IsHealthy()
 }

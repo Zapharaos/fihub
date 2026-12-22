@@ -13,7 +13,7 @@ type RedisDB struct {
 	Client *redis.Client
 }
 
-// NewRedisDB creates a new Redis client.
+// NewRedisDB creates a new Redis client. The client is kept when Redis is unreachable: it connects by itself later.
 func NewRedisDB() RedisDB {
 	zap.L().Info("Connecting to Redis...")
 
@@ -34,12 +34,9 @@ func NewRedisDB() RedisDB {
 	_, err := client.Ping(ctx).Result()
 	if err != nil {
 		zap.L().Error("Failed to connect to Redis", zap.Error(err))
-		return RedisDB{
-			Client: nil,
-		}
+	} else {
+		zap.L().Info("Connected to Redis")
 	}
-
-	zap.L().Info("Connected to Redis")
 
 	return RedisDB{
 		Client: client,

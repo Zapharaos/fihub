@@ -102,7 +102,8 @@ func (s *AuthService) SetOIDCSettings(ctx context.Context, req *authpb.OIDCSetti
 	}
 
 	settings := proto.Clone(req).(*authpb.OIDCSettings)
-	settings.IssuerUrl = strings.TrimRight(strings.TrimSpace(settings.GetIssuerUrl()), "/")
+	// A trailing slash is part of the issuer: discovery compares it exactly (Authentik, Auth0)
+	settings.IssuerUrl = strings.TrimSpace(settings.GetIssuerUrl())
 	settings.ClientId = strings.TrimSpace(settings.GetClientId())
 	settings.RedirectUrl = strings.TrimSpace(settings.GetRedirectUrl())
 	settings.IconUrl = strings.TrimSpace(settings.GetIconUrl())

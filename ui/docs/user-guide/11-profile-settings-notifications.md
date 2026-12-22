@@ -15,7 +15,7 @@ One row per setting: email address, password, two-factor authentication and, onc
 #### Two-factor authentication
 Protect your account with a code from an authenticator app (Google Authenticator, Microsoft Authenticator, Aegis, 1Password...) in addition to your password. It is optional.
 
-1. **Enable** opens a page in two steps. Step 1, **Link your app**: a QR code is displayed.
+1. **Enable** opens a page in two steps. Step 1, **Link your app**: enter your current password (not asked if you log in with single sign-on), then a QR code is displayed.
 2. Scan it with your authenticator app (or type the key shown below it).
 3. Enter the 6-digit code displayed by the app, then **Enable**.
 4. Step 2, **Save the recovery codes**: they are shown only once. Each one lets you log in once if you lose your phone. Copy or download them and keep them somewhere safe.

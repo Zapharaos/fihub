@@ -79,10 +79,7 @@ func main() {
 	if app.InitPostgres() {
 		setupPostgresRepositories()
 	}
-	database.StartHealthMonitoring("Redis", 30*time.Second, database.DB().Redis(), func() {
-		app.InitRedis()
-	})
-	database.StartHealthMonitoring("Postgres", 30*time.Second, database.DB().Postgres(), func() {
+	database.StartHealthMonitoring("Postgres", 30*time.Second, database.CurrentPostgres{}, func() {
 		if app.InitPostgres() {
 			setupPostgresRepositories()
 		}

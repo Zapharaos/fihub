@@ -81,9 +81,9 @@ func TestTwoFactorSettingsHandlers(t *testing.T) {
 	assert.Equal(t, 9, st.RecoveryCodesRemaining)
 
 	// Setup
-	auth.EXPECT().BeginTwoFactorSetup(gomock.Any(), &authpb.BeginTwoFactorSetupRequest{UserId: userID}).
+	auth.EXPECT().BeginTwoFactorSetup(gomock.Any(), &authpb.BeginTwoFactorSetupRequest{UserId: userID, CurrentPassword: "pw"}).
 		Return(&authpb.BeginTwoFactorSetupResponse{Secret: "S", OtpauthUri: "otpauth://totp/x", QrCode: "data:image/png;base64,x"}, nil)
-	rec = serveAs(t, http.MethodPost, "/setup", "/setup", handlers.BeginTwoFactorSetup, nil, "", userID, "")
+	rec = serveAs(t, http.MethodPost, "/setup", "/setup", handlers.BeginTwoFactorSetup, []byte(`{"current_password":"pw"}`), "application/json", userID, "")
 	require.Equal(t, http.StatusOK, rec.Code)
 	assert.Equal(t, "no-store", rec.Header().Get("Cache-Control"))
 

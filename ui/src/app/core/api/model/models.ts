@@ -165,6 +165,7 @@ export * from './modelsTwoFactorCodeInput';
 export * from './modelsTwoFactorLoginInput';
 export * from './modelsTwoFactorRecoveryCodes';
 export * from './modelsTwoFactorSetup';
+export * from './modelsTwoFactorSetupInput';
 export * from './modelsTwoFactorStatus';
 export * from './modelsUser';
 export * from './modelsUserInputChangePassword';

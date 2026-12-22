@@ -65,6 +65,10 @@ message GenerateTokenResponse {
   string token = 1; // empty when a second factor is required
   bool two_factor_required = 2;
   string challenge_token = 3; // short-lived, single login attempt, to send back with the code
+  // Set when the code completed a single sign-on login: the roles left to synchronize
+  string user_id = 4;
+  repeated string managed_roles = 5;
+  repeated string granted_roles = 6;
 }
 
 message ValidateTokenRequest {
@@ -237,10 +241,12 @@ message GetTwoFactorStatusResponse {
   bool enabled = 1;
   google.protobuf.Timestamp enabled_at = 2;
   int32 recovery_codes_remaining = 3;
+  bool password_required = 4; // the setup asks for the current password (not for SSO accounts)
 }
 
 message BeginTwoFactorSetupRequest {
   string user_id = 1;
+  string current_password = 2; // ignored for SSO accounts
 }
 
 message BeginTwoFactorSetupResponse {
@@ -304,11 +310,16 @@ message GenerateExternalTokenRequest {
   string last_name = 3;
   string user_agent = 4;
   string ip_address = 5;
+  string issuer = 6;  // with subject, identifies the user at the provider
+  string subject = 7;
+  repeated string managed_roles = 8; // kept with the challenge, see GenerateTokenResponse
+  repeated string granted_roles = 9;
 }
 
 message GenerateExternalTokenResponse {
-  string token = 1;
+  string token = 1; // empty when a code is required
   string user_id = 2;
+  string challenge_token = 3; // first login on an account with two-factor authentication: for VerifyTwoFactorLogin
 }
 
 message GetSignupSettingsRequest {}

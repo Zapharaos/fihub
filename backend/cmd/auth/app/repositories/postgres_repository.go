@@ -157,6 +157,12 @@ func (r *PostgresRepository) RevokeMCPToken(userID, id uuid.UUID) error {
 	return noRowAsNotFound(result, models.ErrMCPTokenNotFound)
 }
 
+// RevokeAllMCPTokens revokes every active token of a user
+func (r *PostgresRepository) RevokeAllMCPTokens(userID uuid.UUID) error {
+	_, err := r.conn.Exec(`UPDATE mcp_tokens SET revoked_at = NOW() WHERE user_id = $1 AND revoked_at IS NULL`, userID)
+	return err
+}
+
 // TouchMCPToken records the usage of a token (at most once per TouchInterval)
 func (r *PostgresRepository) TouchMCPToken(id uuid.UUID) error {
 	_, err := r.conn.Exec(`UPDATE mcp_tokens SET last_used_at = NOW()

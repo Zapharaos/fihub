@@ -62,7 +62,7 @@ func main() {
 	}
 
 	// Start databases health monitoring
-	database.StartHealthMonitoring("Postgres", 30*time.Second, database.DB().Postgres(), func() {
+	database.StartHealthMonitoring("Postgres", 30*time.Second, database.CurrentPostgres{}, func() {
 		if app.InitPostgres() {
 			boot.SetupPostgresRepositories()
 		}

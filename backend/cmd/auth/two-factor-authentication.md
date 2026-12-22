@@ -39,7 +39,9 @@ Both tables cascade on user deletion. Disabling 2FA deletes the rows.
 
 ### Enabling
 
-1. `POST /api/v1/user/me/2fa/setup` generates a new secret, stores it encrypted as *pending* and returns
+1. `POST /api/v1/user/me/2fa/setup` with `{current_password}` checks the password (`current-password-invalid`), so that a
+   stolen session cannot lock the owner out. Accounts linked to single sign-on have none to check: it is ignored
+   (`password_required` of `GET /api/v1/user/me/2fa` tells the client). It then generates a new secret, stores it encrypted as *pending* and returns
    `{secret, otpauth_uri, qr_code}`. Calling it again replaces a pending secret; it fails (`two-factor-already-enabled`)
    once 2FA is enabled.
 2. The user scans the QR code (or types the secret) in their authenticator app.
@@ -70,6 +72,16 @@ across challenges (`2fa:failures:<user id>`): after 10 failures in 15 minutes, t
 
 The `code` field accepts either an authenticator code or a recovery code (`xxxxx-xxxxx`, case and separators ignored).
 Using a recovery code consumes it and creates a `two_factor_recovery_used` notification.
+
+### Single sign-on
+
+SSO logins leave the second factor to the provider, except the first one on an existing account (no row in
+`user_identities` for the issuer and subject):
+
+- with 2FA, the callback redirects to `/auth#sso_challenge=<challenge>`. The code goes to `POST /auth/token/2fa` as above,
+  which then links the identity, synchronizes the roles and opens the session. The password is kept;
+- without 2FA, the password (replaced by a random one), sessions and MCP tokens are dropped before linking: someone else
+  may hold them.
 
 ### Recovery codes
 

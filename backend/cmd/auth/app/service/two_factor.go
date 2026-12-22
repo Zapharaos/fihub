@@ -7,6 +7,7 @@ import (
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"time"
@@ -51,6 +52,7 @@ var (
 	ErrTwoFactorChallengeExpired = errors.New("two-factor-challenge-expired")
 	ErrTwoFactorNotEnabled       = errors.New("two-factor-not-enabled")
 	ErrTwoFactorTooManyAttempts  = errors.New("two-factor-too-many-attempts")
+	ErrCurrentPasswordInvalid    = errors.New("current-password-invalid")
 )
 
 // twoFactorAAD binds an encrypted TOTP secret to its owner: a secret copied to another user does not decrypt
@@ -274,6 +276,19 @@ func (s *AuthService) VerifyTwoFactorLogin(ctx context.Context, req *authpb.Veri
 	// The challenge is single use
 	client.Del(ctx, key, failuresKey)
 
+	// First single sign-on login on this account: the code proved it belongs to the same person
+	response := &authpb.GenerateTokenResponse{}
+	if pending := challenge[externalChallengeField]; pending != "" {
+		external := &authpb.GenerateExternalTokenRequest{}
+		if err = json.Unmarshal([]byte(pending), external); err != nil {
+			return nil, status.Error(codes.Internal, "failed to read the challenge")
+		}
+		if err = linkIdentity(userID, external); err != nil {
+			return nil, err
+		}
+		response.UserId, response.ManagedRoles, response.GrantedRoles = rawUserID, external.GetManagedRoles(), external.GetGrantedRoles()
+	}
+
 	token, err := s.startSession(ctx, models.User{ID: userID, Email: email}, req.GetUserAgent(), req.GetIpAddress())
 	if err != nil {
 		return nil, err
@@ -282,7 +297,8 @@ func (s *AuthService) VerifyTwoFactorLogin(ctx context.Context, req *authpb.Veri
 	if usedRecovery {
 		notifications.Notify(userID, models.NotificationTwoFactorRecoveryUsed, nil)
 	}
-	return &authpb.GenerateTokenResponse{Token: token}, nil
+	response.Token = token
+	return response, nil
 }
 
 /* ---------- Settings ---------- */
@@ -303,6 +319,11 @@ func (s *AuthService) GetTwoFactorStatus(_ context.Context, req *authpb.GetTwoFa
 	}
 	response := &authpb.GetTwoFactorStatusResponse{}
 	if !found || !tf.Enabled() {
+		sso, err := repository.HasIdentity(userID)
+		if err != nil {
+			return nil, status.Error(codes.Internal, err.Error())
+		}
+		response.PasswordRequired = !sso
 		return response, nil
 	}
 	remaining, err := repository.CountRecoveryCodes(userID)
@@ -315,7 +336,9 @@ func (s *AuthService) GetTwoFactorStatus(_ context.Context, req *authpb.GetTwoFa
 	return response, nil
 }
 
-// BeginTwoFactorSetup generates a new secret (pending until confirmed) and the QR code to scan it
+// BeginTwoFactorSetup generates a new secret (pending until confirmed) and the QR code to scan it.
+// It requires the current password: a stolen session must not lock the owner out. SSO accounts have none to check.
+// The confirmation does not ask again, it needs the secret returned here.
 func (s *AuthService) BeginTwoFactorSetup(ctx context.Context, req *authpb.BeginTwoFactorSetupRequest) (*authpb.BeginTwoFactorSetupResponse, error) {
 	userID, err := parseUserID(req.GetUserId())
 	if err != nil {
@@ -335,6 +358,27 @@ func (s *AuthService) BeginTwoFactorSetup(ctx context.Context, req *authpb.Begin
 	if err != nil {
 		zap.L().Error("userClient.GetUser", zap.Error(err))
 		return nil, err
+	}
+
+	enabled, err := IsTwoFactorEnabled(userID)
+	if err != nil {
+		return nil, err
+	}
+	if enabled {
+		return nil, status.Error(codes.FailedPrecondition, repositories.ErrTwoFactorAlreadyEnabled.Error())
+	}
+	sso, err := repository.HasIdentity(userID)
+	if err != nil {
+		return nil, status.Error(codes.Internal, err.Error())
+	}
+	if !sso {
+		if _, err = s.userClient.AuthenticateUser(ctx, &userpb.AuthenticateUserRequest{
+			Email: user.GetUser().GetEmail(), Password: req.GetCurrentPassword(),
+		}); status.Code(err) == codes.InvalidArgument {
+			return nil, status.Error(codes.InvalidArgument, ErrCurrentPasswordInvalid.Error())
+		} else if err != nil {
+			return nil, err
+		}
 	}
 
 	secret, err := totp.GenerateSecret()
