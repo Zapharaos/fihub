@@ -22,7 +22,7 @@ Recommencez l'import en renvoyant le fichier.
 **Imports** > ligne concernée > **Annuler l'import** : toutes les transactions de ce fichier sont supprimées.
 
 **La synchronisation échoue : « La clé API a des droits de trading ou de retrait ».**
-Créez une nouvelle clé **en lecture seule** sur la plateforme, puis **Remplacer les clés** dans le compte.
+Créez une nouvelle clé **en lecture seule** sur la plateforme, puis **Remplacer les clés** dans les paramètres de synchronisation du compte.
 
 **« Une synchronisation est déjà en cours ».**
 Attendez la fin de l'exécution (voir **Historique des synchros**).

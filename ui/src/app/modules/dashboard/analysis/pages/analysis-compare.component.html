@@ -1,12 +1,7 @@
 <div class="flex flex-col gap-4">
-  <header class="flex flex-wrap items-end justify-between gap-3">
-    <div class="flex flex-col gap-1">
-      <h1 class="text-xl font-semibold tracking-tight m-0">{{ 'analysis.compare.title' | translate }}</h1>
-      <p class="text-sm text-surface-500 m-0">{{ 'analysis.compare.hint' | translate }}</p>
-    </div>
-    <p-selectbutton size="small" [options]="periods" optionValue="value" [allowEmpty]="false" [ngModel]="period()" (ngModelChange)="select({period: $event})">
-      <ng-template #item let-o>{{ o.label | translate }}</ng-template>
-    </p-selectbutton>
+  <header class="flex flex-col gap-1">
+    <h1 class="text-xl font-semibold tracking-tight m-0">{{ 'analysis.compare.title' | translate }}</h1>
+    <p class="text-sm text-surface-500 m-0">{{ 'analysis.compare.hint' | translate }}</p>
   </header>
 
   <p-message severity="warn" icon="pi pi-exclamation-triangle">{{ 'analysis.disclaimer' | translate }}</p-message>
@@ -41,6 +36,22 @@
     }
   </div>
 
+  <!-- outside the results: the period can still be changed when it has no data or failed -->
+  @if (refs().a && refs().b) {
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <p class="text-sm text-surface-500 m-0">
+        @if (!loading() && data(); as d) {
+          @if (d.points.length >= 2) {
+            {{ (d.shortened ? 'analysis.compare.shortened' : 'analysis.compare.range') | translate: {from: d.from | utcDate, to: d.to | utcDate} }}
+          }
+        }
+      </p>
+      <p-selectbutton size="small" [options]="periods" optionValue="value" [allowEmpty]="false" [ngModel]="period()" (ngModelChange)="select({period: $event})">
+        <ng-template #item let-o>{{ o.label | translate }}</ng-template>
+      </p-selectbutton>
+    </div>
+  }
+
   @if (loading()) {
     <p class="text-sm text-surface-500 m-0 flex items-center gap-2" role="status">
       <i class="pi pi-spinner pi-spin" aria-hidden="true"></i>
@@ -56,10 +67,6 @@
     @if (d.points.length < 2) {
       <p class="text-sm text-surface-500 m-0">{{ (notHeld() ? 'analysis.compare.no-prices' : 'analysis.compare.no-overlap') | translate: {names: notHeld()} }}</p>
     } @else {
-      <p class="text-sm text-surface-500 m-0">
-        {{ (d.shortened ? 'analysis.compare.shortened' : 'analysis.compare.range') | translate: {from: d.from | utcDate, to: d.to | utcDate} }}
-      </p>
-
       @if (notHeld() && (d.a.held || d.b.held)) {
         <p-message severity="info" icon="pi pi-info-circle">{{ 'analysis.compare.simulation' | translate: {names: notHeld()} }}</p-message>
       }

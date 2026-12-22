@@ -100,11 +100,6 @@
     }
   </form>
 
-  @if (isEdit && account?.id) {
-    <p-divider />
-    <app-account-credentials [accountId]="account!.id!" />
-  }
-
   <ng-template #footer>
     <p-button severity="secondary" [outlined]="true" label="{{ 'actions.cancel' | translate }}" (click)="close()" />
     <!-- p-button does not forward the `form` attribute to its inner <button>, so submit explicitly -->

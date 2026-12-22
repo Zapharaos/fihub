@@ -6,7 +6,7 @@ Synchronization automatically retrieves the transactions of an account.
 
 | Source | What you need to provide |
 |---|---|
-| Binance | **Read-only** API keys of the account ("API keys" section) |
+| Binance | **Read-only** API keys, entered in the synchronization settings |
 | Bitcoin | Public addresses (`bc1…`, `1…` or `3…`) |
 | Ethereum | Public addresses (`0x…`) |
 | Bank | Offered depending on the server configuration |
@@ -19,7 +19,7 @@ A source may be marked "Unavailable for now" if the server does not support it y
 
 **Settings** tab:
 1. Choose the **Source**.
-2. Add the addresses (**Add** button) or check that the API keys are configured (**Manage API keys**).
+2. Add the addresses (**Add** button) or enter the API keys and save them (**API keys** section).
 3. Tick **Automatic sync on** (every few hours) if you wish.
 4. **Test connection**, then save.
 5. **Sync now** starts an immediate run.

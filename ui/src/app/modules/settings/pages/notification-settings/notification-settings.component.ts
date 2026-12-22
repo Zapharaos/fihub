@@ -390,6 +390,11 @@ export class NotificationSettingsComponent implements OnInit {
       this.toast.showToastError('error.required');
       return undefined;
     }
+    // Discord refuses the whole message when the name contains one of these words
+    if (f.type === 'discord' && /discord|clyde/i.test(f.username)) {
+      this.toast.showToastError('notification-settings.channels.discord-username');
+      return undefined;
+    }
     const body: NotificationChannelInput = {type: f.type, name: f.name.trim(), enabled: f.enabled};
     if (f.type !== 'email') {
       if (f.url.trim()) {

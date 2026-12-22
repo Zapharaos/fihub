@@ -69,7 +69,7 @@ A channel is a place outside Fihub where you receive notifications. Add one here
 - **Where to send**: **Email** (your account address), **Discord**, **Slack** or **Webhook** (any service that accepts a JSON POST). The type cannot change once the channel exists.
 - **Channel name**: to recognise it, for example "Personal Discord".
 - **Webhook address** (not for email): an `https` address. In Discord: channel settings > Integrations > Webhooks > New webhook. In Slack: create an *Incoming Webhook*. The address is encrypted and never shown in full again; leave the field empty when editing to keep it.
-- **Sender name** and **Sender image** (not for email): Fihub and the Fihub icon by default.
+- **Sender name** and **Sender image** (not for email): Fihub and the Fihub icon by default. Discord refuses a sender name containing "discord" or "clyde".
 - **Active**: pauses the channel without deleting it.
 
 **Test** sends a test message, from the form (even before saving) or from the list.

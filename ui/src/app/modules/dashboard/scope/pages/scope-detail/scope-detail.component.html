@@ -205,7 +205,7 @@
               @if (archivedCount()) {
                 <div class="flex items-center justify-end gap-2 px-4 py-3 text-sm">
                   <p-toggleswitch inputId="show-archived" [(ngModel)]="showArchived" />
-                  <label for="show-archived">{{ 'accounts.show-archived' | translate }} ({{ archivedCount() }})</label>
+                  <label for="show-archived">{{ 'accounts.show-archived' | translate: {count: archivedCount()} }}</label>
                 </div>
               }
               <p-table styleClass="data-table !border-0 !rounded-none" [value]="visibleAccounts()" [rowHover]="true" [scrollable]="true" [tableStyle]="{'min-width': '40rem'}">

@@ -1759,12 +1759,6 @@
                 "bitcoin": "bc1…, 1… ou 3…",
                 "ethereum": "0x…"
             },
-            "credentials": {
-                "read-only": "Cette source utilise les clés API du compte. La clé doit être en LECTURE SEULE : une clé autorisant le trading ou les retraits sera refusée.",
-                "configured": "Des clés API sont configurées pour ce compte.",
-                "missing": "Aucune clé API n'est configurée : ajoutez-en dans la section « Clés API » du compte.",
-                "edit": "Gérer les clés API"
-            },
             "providers": {
                 "binance": "Binance",
                 "bitcoin": "Bitcoin",
@@ -2776,6 +2770,7 @@
             "disabled": "Désactivé",
             "test": "Tester",
             "test-sent": "Notification de test envoyée.",
+            "discord-username": "Discord refuse un nom d'expéditeur contenant « discord » ou « clyde ». Choisissez-en un autre.",
             "url-keep": "Laisser vide pour conserver l'URL actuelle.",
             "email-help": "Les notifications sont envoyées à l'adresse e-mail de votre compte.",
             "webhook-help": "Un POST JSON est envoyé avec cette forme :",

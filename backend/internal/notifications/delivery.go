@@ -10,6 +10,7 @@ import (
 	"sort"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/Zapharaos/fihub-backend/internal/mail"
 	"github.com/Zapharaos/fihub-backend/internal/models"
@@ -300,6 +301,16 @@ func orDefault(value, fallback string) string {
 	return value
 }
 
+// discordUsername returns the display name of a Discord message: the default one when Discord would refuse the
+// name, and the whole message with it (over 80 characters, or containing "discord" or "clyde")
+func discordUsername(name string) string {
+	lower := strings.ToLower(name)
+	if utf8.RuneCountInString(name) > 80 || strings.Contains(lower, "discord") || strings.Contains(lower, "clyde") {
+		return DefaultUsername
+	}
+	return orDefault(name, DefaultUsername)
+}
+
 // webhookPayload is the JSON body of the generic webhooks
 type webhookPayload struct {
 	Type      string    `json:"type"`
@@ -329,7 +340,7 @@ func deliver(ctx context.Context, repository Repository, channel models.Notifica
 		if err != nil {
 			return err
 		}
-		notifier = d.WithUsername(orDefault(channel.Username, DefaultUsername)).WithAvatarURL(orDefault(channel.AvatarURL, IconURL()))
+		notifier = d.WithUsername(discordUsername(channel.Username)).WithAvatarURL(orDefault(channel.AvatarURL, IconURL()))
 	case models.ChannelSlack:
 		s, err := webhook.NewSlack(channel.URL)
 		if err != nil {

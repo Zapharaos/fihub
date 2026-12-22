@@ -22,7 +22,7 @@ Start the import again by uploading the file again.
 **Imports** > the relevant row > **Cancel the import**: all transactions from that file are deleted.
 
 **Synchronization fails: "The API key has trading or withdrawal rights".**
-Create a new **read-only** key on the platform, then **Replace the keys** in the account.
+Create a new **read-only** key on the platform, then **Replace the keys** in the synchronization settings of the account.
 
 **"A sync is already running".**
 Wait for the run to finish (see **Sync history**).

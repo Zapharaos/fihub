@@ -63,7 +63,7 @@ describe('AccountSyncDialogComponent', () => {
     component.onProviderChange('binance');
     expect(component.needsCredentials).toBe(true);
     expect(component.canSave).toBe(false);
-    component.account = {id: 'e1', type: 'exchange', has_credentials: true};
+    component.hasCredentials = true;
     expect(component.canSave).toBe(true);
   });
 
