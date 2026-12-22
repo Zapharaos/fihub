@@ -4,6 +4,7 @@ import (
 	"github.com/Zapharaos/fihub-backend/cmd/api/app/audit"
 	"github.com/Zapharaos/fihub-backend/cmd/api/app/clients"
 	"github.com/Zapharaos/fihub-backend/cmd/api/app/handlers"
+	"github.com/Zapharaos/fihub-backend/cmd/api/app/mcp"
 	"github.com/Zapharaos/fihub-backend/cmd/api/app/middleware"
 	"github.com/Zapharaos/fihub-backend/cmd/api/app/server"
 	"github.com/Zapharaos/fihub-backend/gen/go/authpb"
@@ -25,6 +26,14 @@ const maxRequestBodySize = 10 << 20 // 10 MiB
 
 // importRequestBodySize is the request body limit of POST /import/preview
 const importRequestBodySize = maxRequestBodySize + 1<<20
+
+const (
+	// maxMCPBodySize limits the requests of the MCP server: they only hold the arguments of a tool
+	maxMCPBodySize = 64 << 10
+	// Requests per minute on the MCP server. The IP limit is higher: hosted assistants share their addresses.
+	mcpIPRateLimit   = 300
+	mcpUserRateLimit = 120
+)
 
 // securityHeaders sets HTTP security headers on every response.
 func securityHeaders(next http.Handler) http.Handler {
@@ -271,6 +280,10 @@ func New(config server.Config) *chi.Mux {
 				})
 			})
 		})
+
+		// MCP server: personal access tokens only. Limited per IP before the token is checked, then per user.
+		r.With(mw.RequestSize(maxMCPBodySize), limitByClientIP(mcpIPRateLimit, time.Minute),
+			middleware.PersonalAccessToken, limitByUser(mcpUserRateLimit, time.Minute)).Handle("/mcp", mcp.NewHandler())
 
 		// Protected routes
 		r.Group(buildProtectedRoutes(config))

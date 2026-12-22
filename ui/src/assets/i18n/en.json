@@ -1410,8 +1410,13 @@
         "mcp": {
             "connect": {
                 "title": "Connect an MCP client",
-                "description": "The configuration your MCP client will need, with a token created below.",
-                "note": "The MCP server is not available yet: until then, tokens give access to nothing. They are not accepted by the rest of the API."
+                "description": "Let an AI assistant read your portfolio. Create a token below, then copy the configuration of your assistant.",
+                "claude-code": "Claude Code (in a terminal)",
+                "claude-desktop": "Claude Desktop (claude_desktop_config.json, requires Node.js)",
+                "other": "Cursor and other clients",
+                "copy": "Copy the configuration: {{client}}",
+                "copied": "Configuration copied.",
+                "note": "Read-only: an assistant can neither change your data nor place an order. What it reads (accounts, positions, transactions, taxes) is sent to its provider."
             },
             "tokens": {
                 "title": "Access tokens",

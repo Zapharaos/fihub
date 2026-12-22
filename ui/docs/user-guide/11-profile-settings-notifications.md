@@ -42,13 +42,17 @@ If you lose both your phone and your recovery codes, contact the administrator o
 List of connected devices (sign-in date, last activity). **Revoke** a session or **Sign out other sessions**.
 
 ### MCP
-Personal access tokens to connect an MCP client to your data.
+Let an AI assistant (Claude, Cursor or any MCP client) answer questions about your portfolio.
 
-> The MCP server is not available yet: until then, a token gives access to nothing. Tokens are not accepted by the rest of the API.
+The assistant can read your accounts, positions, performance, allocation, income, tax report, transactions, analysis and signals, and estimate a sale. It cannot change anything or place an order.
+
+> What the assistant reads is sent to its provider. The IBAN of a counterparty is left out, but the labels and notes of your transactions are included.
 
 1. **Create a token**: name and expiration in days (empty or 0 = no expiration).
 2. **Copy it immediately**: it will not be shown again.
-3. Add it as an `Authorization: Bearer <token>` header in your client's configuration.
+3. Copy the configuration of your assistant, shown at the top of the page, and add it to the assistant. Right after its creation, your token is already filled in.
+
+A token only works for assistants: the rest of the API refuses it.
 
 Each token shows its status (Active or Expired), its creation date and its last use. **Revoke** any token you no longer need: it stops working and leaves the list. Changing or resetting your password revokes them all.
 

@@ -1353,8 +1353,13 @@
         "mcp": {
             "connect": {
                 "title": "Connecter un client MCP",
-                "description": "La configuration dont votre client MCP aura besoin, avec un jeton créé ci-dessous.",
-                "note": "Le serveur MCP n'est pas encore disponible : d'ici là, les jetons ne donnent accès à rien. Ils ne sont pas acceptés par le reste de l'API."
+                "description": "Laissez un assistant IA lire votre portefeuille. Créez un jeton ci-dessous, puis copiez la configuration de votre assistant.",
+                "claude-code": "Claude Code (dans un terminal)",
+                "claude-desktop": "Claude Desktop (claude_desktop_config.json, nécessite Node.js)",
+                "other": "Cursor et autres clients",
+                "copy": "Copier la configuration : {{client}}",
+                "copied": "Configuration copiée.",
+                "note": "Lecture seule : un assistant ne peut ni modifier vos données ni passer un ordre. Ce qu'il lit (comptes, positions, transactions, impôts) est envoyé à son fournisseur."
             },
             "tokens": {
                 "title": "Jetons d'accès",

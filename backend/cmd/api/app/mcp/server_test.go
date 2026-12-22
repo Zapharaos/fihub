@@ -1,0 +1,296 @@
+package mcp_test
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+
+	"github.com/Zapharaos/fihub-backend/cmd/api/app/authcookie"
+	"github.com/Zapharaos/fihub-backend/cmd/api/app/clients"
+	"github.com/Zapharaos/fihub-backend/cmd/api/app/router"
+	"github.com/Zapharaos/fihub-backend/cmd/api/app/server"
+	"github.com/Zapharaos/fihub-backend/gen/go/authpb"
+	"github.com/Zapharaos/fihub-backend/gen/go/portfoliopb"
+	"github.com/Zapharaos/fihub-backend/gen/go/transactionpb"
+	"github.com/Zapharaos/fihub-backend/test/mocks"
+	"github.com/google/uuid"
+	mcpsdk "github.com/modelcontextprotocol/go-sdk/mcp"
+	"github.com/spf13/viper"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+	"go.uber.org/mock/gomock"
+	"google.golang.org/grpc"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
+	"google.golang.org/protobuf/types/known/timestamppb"
+)
+
+// The tools are called as an assistant does: over HTTP, through the router, with a token. Only this path checks the
+// arguments and the answers against the schemas.
+
+const (
+	alice, aliceToken = "11111111-1111-1111-1111-111111111111", "fihub_mcp_alice"
+	bob, bobToken     = "22222222-2222-2222-2222-222222222222", "fihub_mcp_bob"
+	sessionToken      = "session"
+	brokenToken       = "broken"
+	id                = "33333333-3333-3333-3333-333333333333"
+)
+
+type args = map[string]any
+
+// tools lists every tool with arguments it accepts
+var tools = map[string]args{
+	"account_list":     {},
+	"position_list":    {"account_ids": []string{id}, "date": "2026-01-31"},
+	"performance_get":  {"period": "1Y", "benchmark_asset_id": id},
+	"allocation_get":   {"group_by": "currency"},
+	"income_get":       {"from": "2026-01-01", "to": "2026-06-30"},
+	"tax_report_get":   {"year": 2025},
+	"transaction_list": {"types": []string{"buy"}, "asset_ids": []string{id}, "from": "2026-01-01", "to": "2026-01-31"},
+	"analysis_get":     {},
+	"signal_list":      {"severities": []string{"critical"}},
+	"sale_simulate":    {"account_id": id, "asset_id": id, "quantity": 1.5},
+}
+
+type userRequest interface{ GetUserId() string }
+
+// backend records the last request received by the services
+type backend struct {
+	url         string
+	last        userRequest
+	err         error
+	signals     *portfoliopb.GetAnalysisSignalsResponse
+	transaction *transactionpb.ListTransactionsResponse
+}
+
+func answer[Req userRequest, Res any](b *backend, res func() Res) func(context.Context, Req, ...grpc.CallOption) (Res, error) {
+	return func(_ context.Context, req Req, _ ...grpc.CallOption) (Res, error) {
+		b.last = req
+		return res(), b.err
+	}
+}
+
+func empty[T any]() *T { return new(T) }
+
+func start(t *testing.T) *backend {
+	t.Helper()
+	viper.Set("API_BASE_PATH", "/api/v1")
+	ctrl, one := gomock.NewController(t), gomock.Any()
+	b := &backend{signals: &portfoliopb.GetAnalysisSignalsResponse{}, transaction: &transactionpb.ListTransactionsResponse{}}
+
+	auth := mocks.NewMockAuthServiceClient(ctrl)
+	auth.EXPECT().ValidateToken(one, one).DoAndReturn(func(_ context.Context, in *authpb.ValidateTokenRequest, _ ...grpc.CallOption) (*authpb.ValidateTokenResponse, error) {
+		switch in.GetToken() {
+		case aliceToken:
+			return &authpb.ValidateTokenResponse{UserId: alice, PersonalAccessToken: true}, nil
+		case bobToken:
+			return &authpb.ValidateTokenResponse{UserId: bob, PersonalAccessToken: true}, nil
+		case sessionToken:
+			return &authpb.ValidateTokenResponse{UserId: alice}, nil
+		case brokenToken:
+			return nil, status.Error(codes.Unavailable, "database down")
+		}
+		return nil, status.Error(codes.Unauthenticated, "invalid token")
+	}).AnyTimes()
+
+	p := mocks.NewMockPortfolioServiceClient(ctrl)
+	p.EXPECT().GetAccountSummaries(one, one).DoAndReturn(answer[*portfoliopb.GetAccountSummariesRequest](b, empty[portfoliopb.GetAccountSummariesResponse])).AnyTimes()
+	p.EXPECT().GetPositions(one, one).DoAndReturn(answer[*portfoliopb.GetPositionsRequest](b, empty[portfoliopb.GetPositionsResponse])).AnyTimes()
+	p.EXPECT().GetPerformance(one, one).DoAndReturn(answer[*portfoliopb.GetPerformanceRequest](b, empty[portfoliopb.GetPerformanceResponse])).AnyTimes()
+	p.EXPECT().GetAllocation(one, one).DoAndReturn(answer[*portfoliopb.GetAllocationRequest](b, empty[portfoliopb.GetAllocationResponse])).AnyTimes()
+	p.EXPECT().GetIncome(one, one).DoAndReturn(answer[*portfoliopb.GetIncomeRequest](b, empty[portfoliopb.GetIncomeResponse])).AnyTimes()
+	p.EXPECT().GetTaxReport(one, one).DoAndReturn(answer[*portfoliopb.GetTaxReportRequest](b, empty[portfoliopb.GetTaxReportResponse])).AnyTimes()
+	p.EXPECT().GetAnalysisPortfolio(one, one).DoAndReturn(answer[*portfoliopb.GetAnalysisPortfolioRequest](b, empty[portfoliopb.GetAnalysisPortfolioResponse])).AnyTimes()
+	p.EXPECT().GetAnalysisSignals(one, one).DoAndReturn(answer[*portfoliopb.GetAnalysisSignalsRequest](b, func() *portfoliopb.GetAnalysisSignalsResponse { return b.signals })).AnyTimes()
+	p.EXPECT().SimulateSale(one, one).DoAndReturn(answer[*portfoliopb.SimulateSaleRequest](b, empty[portfoliopb.SimulateSaleResponse])).AnyTimes()
+	tx := mocks.NewMockTransactionServiceClient(ctrl)
+	tx.EXPECT().ListTransactions(one, one).DoAndReturn(answer[*transactionpb.ListTransactionsRequest](b, func() *transactionpb.ListTransactionsResponse { return b.transaction })).AnyTimes()
+
+	t.Cleanup(clients.ReplaceGlobals(clients.NewClients(clients.WithAuthClient(auth), clients.WithPortfolioClient(p), clients.WithTransactionClient(tx))))
+	srv := httptest.NewServer(router.New(server.Config{Security: true}))
+	t.Cleanup(srv.Close)
+	b.url = srv.URL + "/api/v1/mcp"
+	return b
+}
+
+type bearer string
+
+func (token bearer) RoundTrip(r *http.Request) (*http.Response, error) {
+	r = r.Clone(r.Context())
+	r.Header.Set("Authorization", "Bearer "+string(token))
+	return http.DefaultTransport.RoundTrip(r)
+}
+
+func (b *backend) connect(t *testing.T, token string) *mcpsdk.ClientSession {
+	t.Helper()
+	session, err := mcpsdk.NewClient(&mcpsdk.Implementation{Name: "test", Version: "1"}, nil).Connect(t.Context(), &mcpsdk.StreamableClientTransport{
+		Endpoint: b.url, HTTPClient: &http.Client{Transport: bearer(token)}, DisableStandaloneSSE: true,
+	}, nil)
+	require.NoError(t, err)
+	t.Cleanup(func() { _ = session.Close() })
+	return session
+}
+
+// call runs a tool and returns its JSON answer or, if it failed, the error shown to the assistant
+func call(t *testing.T, s *mcpsdk.ClientSession, tool string, in args) (out string, toolError string) {
+	t.Helper()
+	res, err := s.CallTool(t.Context(), &mcpsdk.CallToolParams{Name: tool, Arguments: in})
+	require.NoError(t, err, tool)
+	text := res.Content[0].(*mcpsdk.TextContent).Text
+	if res.IsError {
+		return "", text
+	}
+	return text, ""
+}
+
+func TestToolsReadTheDataOfTheTokenOwner(t *testing.T) {
+	b := start(t)
+	sessions := map[string]*mcpsdk.ClientSession{alice: b.connect(t, aliceToken), bob: b.connect(t, bobToken)}
+
+	list, err := sessions[alice].ListTools(t.Context(), nil)
+	require.NoError(t, err)
+	require.Len(t, list.Tools, len(tools), "every tool must be in the tools of this test")
+	for _, tool := range list.Tools {
+		assert.True(t, tool.Annotations.ReadOnlyHint, tool.Name)
+		assert.NotContains(t, asJSON(t, tool.InputSchema), "user", tool.Name)
+	}
+
+	for name, in := range tools {
+		for owner, session := range sessions {
+			b.last = nil
+			_, toolError := call(t, session, name, in)
+			require.Empty(t, toolError, name)
+			require.NotNil(t, b.last, name)
+			assert.Equal(t, owner, b.last.GetUserId(), name)
+		}
+		// the owner cannot be chosen by the assistant
+		forged := args{"user_id": bob}
+		for key, value := range in {
+			forged[key] = value
+		}
+		b.last = nil
+		_, toolError := call(t, sessions[alice], name, forged)
+		assert.NotEmpty(t, toolError, name)
+		assert.Nil(t, b.last, name)
+	}
+}
+
+func asJSON(t *testing.T, v any) string {
+	t.Helper()
+	raw, err := json.Marshal(v)
+	require.NoError(t, err)
+	return string(raw)
+}
+
+func TestTransactionList(t *testing.T) {
+	b := start(t)
+	s := b.connect(t, aliceToken)
+	iban := "FR7630006000011234567890189"
+	b.transaction = &transactionpb.ListTransactionsResponse{Total: 40, Page: 2, PageSize: 1, Transactions: []*transactionpb.Transaction{{
+		Id: id, UserId: alice, AssetId: id, Date: timestamppb.Now(), TransactionType: transactionpb.TransactionType_BUY,
+		Quantity: "0.10000001", Price: "19.5", Currency: "EUR", CounterpartyIban: &iban,
+	}}}
+
+	out, toolError := call(t, s, "transaction_list", tools["transaction_list"])
+	require.Empty(t, toolError)
+	assert.Contains(t, out, `"quantity":"0.10000001"`)
+	assert.Contains(t, out, `"type":"BUY"`)
+	assert.Contains(t, out, `"total":40`)
+	assert.NotContains(t, out, iban)
+	request := b.last.(*transactionpb.ListTransactionsRequest)
+	assert.Equal(t, "2026-01-31T23:59:59.999999999Z", request.GetTo().AsTime().Format("2006-01-02T15:04:05.999999999Z07:00"), "the last day is included")
+
+	for _, in := range []args{{"types": []string{"nope"}}, {"from": "yesterday"}, {"to": "31/01/2026"}, {"page_size": 201}} {
+		b.last = nil
+		_, toolError = call(t, s, "transaction_list", in)
+		assert.NotEmpty(t, toolError, in)
+		assert.Nil(t, b.last, in)
+	}
+}
+
+func TestPerformanceDatesWithoutPeriod(t *testing.T) {
+	b := start(t)
+	_, toolError := call(t, b.connect(t, aliceToken), "performance_get", args{"from": "2026-01-01"})
+	require.Empty(t, toolError)
+	assert.Equal(t, "CUSTOM", b.last.(*portfoliopb.GetPerformanceRequest).GetPeriod())
+}
+
+func TestSignalParams(t *testing.T) {
+	b := start(t)
+	b.signals = &portfoliopb.GetAnalysisSignalsResponse{Items: []*portfoliopb.AnalysisSignal{{Id: id, Rule: "overweight", ParamsJson: `{"weight":0.4}`}}}
+	out, toolError := call(t, b.connect(t, aliceToken), "signal_list", nil)
+	require.Empty(t, toolError)
+	assert.Contains(t, out, `"params":{"weight":0.4}`)
+}
+
+func TestToolErrors(t *testing.T) {
+	b := start(t)
+	s := b.connect(t, aliceToken)
+	for want, err := range map[string]error{
+		"no-position":                      status.Error(codes.NotFound, "no-position"),
+		"account-invalid":                  status.Error(codes.InvalidArgument, "account-invalid"),
+		"internal error, try again later":  status.Error(codes.Internal, "pq: secret detail"),
+		"internal error, try again later ": errors.New("secret detail"),
+	} {
+		b.err = err
+		_, toolError := call(t, s, "sale_simulate", tools["sale_simulate"])
+		assert.Equal(t, strings.TrimSpace(want), toolError)
+	}
+}
+
+func TestAuthentication(t *testing.T) {
+	b := start(t)
+	post := func(prepare func(r *http.Request)) int {
+		r, err := http.NewRequest(http.MethodPost, b.url, strings.NewReader(`{"jsonrpc":"2.0","id":1,"method":"tools/list"}`))
+		require.NoError(t, err)
+		r.Header.Set("Content-Type", "application/json")
+		r.Header.Set("Accept", "application/json, text/event-stream")
+		prepare(r)
+		res, err := http.DefaultClient.Do(r)
+		require.NoError(t, err)
+		_ = res.Body.Close()
+		return res.StatusCode
+	}
+	header := func(token string) func(*http.Request) {
+		return func(r *http.Request) { r.Header.Set("Authorization", "Bearer "+token) }
+	}
+
+	assert.Equal(t, http.StatusOK, post(header(aliceToken)))
+	assert.Equal(t, http.StatusUnauthorized, post(func(*http.Request) {}))
+	assert.Equal(t, http.StatusUnauthorized, post(header("fihub_mcp_"+uuid.NewString())))
+	assert.Equal(t, http.StatusUnauthorized, post(header(sessionToken)), "the token of a session")
+	assert.Equal(t, http.StatusServiceUnavailable, post(header(brokenToken)), "an outage must not look like a bad token")
+	for _, value := range []string{sessionToken, aliceToken} {
+		assert.Equal(t, http.StatusUnauthorized, post(func(r *http.Request) {
+			r.AddCookie(&http.Cookie{Name: authcookie.Name, Value: value})
+		}), "a cookie")
+	}
+
+	// unknown tokens are limited by address, before they reach the database
+	limited := false
+	for i := 0; i < 400 && !limited; i++ {
+		limited = post(header("wrong")) == http.StatusTooManyRequests
+	}
+	assert.True(t, limited, "wrong tokens are not rate limited")
+}
+
+func TestLimitPerUser(t *testing.T) {
+	b := start(t)
+	status := func(token string) int {
+		r, err := http.NewRequest(http.MethodGet, b.url, nil)
+		require.NoError(t, err)
+		res, err := (&http.Client{Transport: bearer(token)}).Do(r)
+		require.NoError(t, err)
+		_ = res.Body.Close()
+		return res.StatusCode
+	}
+	for range 120 {
+		require.Equal(t, http.StatusMethodNotAllowed, status(aliceToken))
+	}
+	assert.Equal(t, http.StatusTooManyRequests, status(aliceToken))
+	assert.Equal(t, http.StatusMethodNotAllowed, status(bobToken), "another user is not limited")
+}

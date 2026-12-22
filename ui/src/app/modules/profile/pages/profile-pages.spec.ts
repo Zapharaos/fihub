@@ -1,6 +1,6 @@
 import {TestBed} from '@angular/core/testing';
 import {of} from 'rxjs';
-import {MCPService} from '@core/api';
+import {BASE_PATH, MCPService} from '@core/api';
 import {NotificationService} from '@shared/services/notification.service';
 import {describeUserAgent} from './sessions.component';
 import {McpComponent, mcpTokenStatus} from './mcp.component';
@@ -30,12 +30,26 @@ describe('McpComponent', () => {
   it.each([[null, 0], [0, 0], [30, 30]])('creates a token expiring in %s days as %s', (typed, sent) => {
     const api = {createMCPToken: jest.fn().mockReturnValue(of({})), listMCPTokens: jest.fn().mockReturnValue(of([]))};
     TestBed.configureTestingModule({providers: [
-      {provide: MCPService, useValue: api}, {provide: NotificationService, useValue: {}},
+      {provide: MCPService, useValue: api}, {provide: NotificationService, useValue: {}}, {provide: BASE_PATH, useValue: ''},
     ]});
     const component = TestBed.runInInjectionContext(() => new McpComponent());
     component['name'] = 'Claude';
     component['expiresDays'] = typed;
     component['create']();
     expect(api.createMCPToken).toHaveBeenCalledWith({name: 'Claude', expires_days: sent});
+  });
+
+  it('gives every client the address of the MCP server and the new token', () => {
+    TestBed.configureTestingModule({providers: [
+      {provide: MCPService, useValue: {}}, {provide: NotificationService, useValue: {}}, {provide: BASE_PATH, useValue: 'https://fihub.test'},
+    ]});
+    const component = TestBed.runInInjectionContext(() => new McpComponent());
+    component['created'].set({token: 'fihub_mcp_new'});
+    const configs = component['clients']().map((client) => client.config);
+    expect(configs).toHaveLength(3);
+    for (const config of configs) {
+      expect(config).toContain('https://fihub.test/api/v1/mcp');
+      expect(config).toContain('Bearer fihub_mcp_new');
+    }
   });
 });

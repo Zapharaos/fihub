@@ -1,0 +1,203 @@
+package mcp
+
+import (
+	"context"
+	"strings"
+	"time"
+
+	"github.com/Zapharaos/fihub-backend/cmd/api/app/clients"
+	"github.com/Zapharaos/fihub-backend/gen/go/portfoliopb"
+	"github.com/Zapharaos/fihub-backend/gen/go/transactionpb"
+	"github.com/Zapharaos/fihub-backend/internal/analysis"
+	"github.com/Zapharaos/fihub-backend/internal/analysis/simulate"
+	"github.com/Zapharaos/fihub-backend/internal/mappers"
+	"github.com/Zapharaos/fihub-backend/internal/models"
+	mcpsdk "github.com/modelcontextprotocol/go-sdk/mcp"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
+	"google.golang.org/protobuf/types/known/timestamppb"
+)
+
+type noInput struct{}
+
+type accountsInput struct {
+	AccountIDs []string `json:"account_ids,omitempty" jsonschema:"Only these accounts (ids from account_list). Omit for all."`
+}
+
+type positionsInput struct {
+	accountsInput
+	Date string `json:"date,omitempty" jsonschema:"Day, YYYY-MM-DD. Omit for the latest."`
+}
+
+type allocationInput struct {
+	positionsInput
+	GroupBy string `json:"group_by,omitempty" jsonschema:"asset (default), account, broker, asset_class, currency or country"`
+}
+
+type periodInput struct {
+	accountsInput
+	From string `json:"from,omitempty" jsonschema:"First day, YYYY-MM-DD"`
+	To   string `json:"to,omitempty" jsonschema:"Last day, YYYY-MM-DD"`
+}
+
+type performanceInput struct {
+	periodInput
+	Period           string `json:"period,omitempty" jsonschema:"1D, 7D, 1M, 3M, YTD, 1Y, 3Y or ALL (default). Omit it to use from and to."`
+	BenchmarkAssetID string `json:"benchmark_asset_id,omitempty" jsonschema:"Asset id to compare with"`
+	Granularity      string `json:"granularity,omitempty" jsonschema:"Spacing of the points: month (default), week or day. Prefer month for long periods."`
+}
+
+type taxInput struct {
+	Year int32 `json:"year" jsonschema:"Calendar year, e.g. 2026"`
+}
+
+type signalsInput struct {
+	Severities []string `json:"severities,omitempty" jsonschema:"critical, warning, positive, info. Omit for all."`
+}
+
+type saleInput struct {
+	AccountID string   `json:"account_id" jsonschema:"Account holding the asset (id from account_list)"`
+	AssetID   string   `json:"asset_id" jsonschema:"Asset to sell (id from position_list)"`
+	Quantity  *float64 `json:"quantity,omitempty" jsonschema:"Quantity to sell. Omit for the whole position."`
+}
+
+type transactionsInput struct {
+	periodInput
+	AssetIDs []string `json:"asset_ids,omitempty" jsonschema:"Only these assets (ids from position_list)"`
+	Types    []string `json:"types,omitempty" jsonschema:"BUY, SELL, DEPOSIT, WITHDRAWAL, DIVIDEND, INTEREST, FEE, TRANSFER_IN, TRANSFER_OUT, STAKING_REWARD, SPLIT, SAVEBACK, ROUND_UP, SAVINGS_PLAN"`
+	Search   string   `json:"search,omitempty" jsonschema:"Free text"`
+	Sort     string   `json:"sort,omitempty" jsonschema:"date, price, quantity or asset, prefixed by - for descending. Default: -date."`
+	Page     int32    `json:"page,omitempty" jsonschema:"Page number, from 1"`
+	PageSize int32    `json:"page_size,omitempty" jsonschema:"Transactions per page: 25 by default, 200 at most"`
+}
+
+// transaction is what an assistant needs of a models.Transaction. The IBAN of the counterparty is left out on purpose.
+type transaction struct {
+	ID               string  `json:"id"`
+	Date             string  `json:"date"`
+	Type             string  `json:"type"`
+	AccountID        string  `json:"account_id"`
+	AccountName      string  `json:"account_name"`
+	AssetID          string  `json:"asset_id"`
+	AssetSymbol      string  `json:"asset_symbol"`
+	AssetName        string  `json:"asset_name"`
+	Quantity         string  `json:"quantity"`
+	Price            string  `json:"price" jsonschema:"Total amount, in currency"`
+	PriceUnit        string  `json:"price_unit"`
+	Currency         string  `json:"currency"`
+	Fee              string  `json:"fee"`
+	FeeCurrency      string  `json:"fee_currency"`
+	Notes            *string `json:"notes"`
+	CounterpartyName *string `json:"counterparty_name"`
+	RemittanceInfo   *string `json:"remittance_info"`
+}
+
+func toTransaction(t models.Transaction) transaction {
+	return transaction{
+		ID: t.ID.String(), Date: t.Date.UTC().Format(time.RFC3339), Type: string(t.Type),
+		AccountID: t.AccountID.String(), AccountName: t.Account.Name,
+		AssetID: t.AssetID.String(), AssetSymbol: t.Asset.Symbol, AssetName: t.Asset.Name,
+		Quantity: t.Quantity.String(), Price: t.Price.String(), PriceUnit: t.PriceUnit.String(), Currency: t.Currency,
+		Fee: t.Fee.String(), FeeCurrency: t.FeeCurrency,
+		Notes: t.Notes, CounterpartyName: t.CounterpartyName, RemittanceInfo: t.RemittanceInfo,
+	}
+}
+
+func registerTools(s *mcpsdk.Server) {
+	addTool(s, "account_list", "List the accounts with their value, cash, cost, gains, income, fees and return since the first transaction. Start here: it gives the account ids.",
+		func(ctx context.Context, userID string, _ noInput) (models.PortfolioSummaries, error) {
+			response, err := clients.C().Portfolio().GetAccountSummaries(ctx, &portfoliopb.GetAccountSummariesRequest{UserId: userID, GroupBy: "account"})
+			return mappers.PortfolioSummariesFromProto(response), err
+		})
+	addTool(s, "position_list", "List the assets held on a day: quantity, average cost, price, value, gains, weight and split by account. Gives the asset ids.",
+		func(ctx context.Context, userID string, in positionsInput) (models.PortfolioPositions, error) {
+			response, err := clients.C().Portfolio().GetPositions(ctx, &portfoliopb.GetPositionsRequest{UserId: userID, AccountIds: in.AccountIDs, Date: in.Date})
+			return mappers.PortfolioPositionsFromProto(response), err
+		})
+	addTool(s, "performance_get", "Get the gain, returns (twr, xirr), income and fees over a period, with the value over time and an optional benchmark.",
+		func(ctx context.Context, userID string, in performanceInput) (models.PortfolioPerformance, error) {
+			if in.Granularity == "" {
+				in.Granularity = "month"
+			}
+			if in.Period == "" && (in.From != "" || in.To != "") {
+				in.Period = "CUSTOM" // the service ignores the dates of any other period
+			}
+			response, err := clients.C().Portfolio().GetPerformance(ctx, &portfoliopb.GetPerformanceRequest{
+				UserId: userID, AccountIds: in.AccountIDs, Period: in.Period, From: in.From, To: in.To,
+				BenchmarkAssetId: in.BenchmarkAssetID, Granularity: in.Granularity,
+			})
+			return mappers.PortfolioPerformanceFromProto(response), err
+		})
+	addTool(s, "allocation_get", "Get the split of the portfolio value by asset, account, broker, asset class, currency or country.",
+		func(ctx context.Context, userID string, in allocationInput) (models.PortfolioAllocation, error) {
+			response, err := clients.C().Portfolio().GetAllocation(ctx, &portfoliopb.GetAllocationRequest{UserId: userID, AccountIds: in.AccountIDs, Date: in.Date, GroupBy: in.GroupBy})
+			return mappers.PortfolioAllocationFromProto(response), err
+		})
+	addTool(s, "income_get", "Get the dividends, interest and staking rewards received per month. Default: the last 12 months.",
+		func(ctx context.Context, userID string, in periodInput) (models.PortfolioIncome, error) {
+			response, err := clients.C().Portfolio().GetIncome(ctx, &portfoliopb.GetIncomeRequest{UserId: userID, AccountIds: in.AccountIDs, From: in.From, To: in.To})
+			return mappers.PortfolioIncomeFromProto(response), err
+		})
+	addTool(s, "tax_report_get", "Get the French tax aid of a year, in EUR: crypto disposals (form 2086), securities sales (form 2074), and the state of the PEA, life insurance and PER accounts.",
+		func(ctx context.Context, userID string, in taxInput) (models.PortfolioTaxReport, error) {
+			response, err := clients.C().Portfolio().GetTaxReport(ctx, &portfoliopb.GetTaxReportRequest{UserId: userID, Year: in.Year})
+			return mappers.PortfolioTaxReportFromProto(response), err
+		})
+	addTool(s, "transaction_list", "Search the transactions, newest first, page by page. total is the number of matches.", listTransactions)
+	addTool(s, "analysis_get", "Get the risk analysis of the portfolio: volatility, drawdown, Sharpe ratio, concentration, breakdowns, correlations, near-duplicate positions and drift from the targets.",
+		func(ctx context.Context, userID string, in positionsInput) (analysis.PortfolioReport, error) {
+			response, err := clients.C().Portfolio().GetAnalysisPortfolio(ctx, &portfoliopb.GetAnalysisPortfolioRequest{UserId: userID, AccountIds: in.AccountIDs, Date: in.Date})
+			return mappers.AnalysisPortfolioFromProto(response), err
+		})
+	addTool(s, "signal_list", "List the current findings of the analysis rules. rule names the finding and params holds its figures.",
+		func(ctx context.Context, userID string, in signalsInput) (analysis.SignalsReport, error) {
+			response, err := clients.C().Portfolio().GetAnalysisSignals(ctx, &portfoliopb.GetAnalysisSignalsRequest{UserId: userID, Severities: in.Severities})
+			return mappers.AnalysisSignalsFromProto(response), err
+		})
+	addTool(s, "sale_simulate", "Estimate a sale without placing it: proceeds, fees, gain, French tax for the type of account, and weight of the position afterwards.",
+		func(ctx context.Context, userID string, in saleInput) (simulate.Result, error) {
+			response, err := clients.C().Portfolio().SimulateSale(ctx, &portfoliopb.SimulateSaleRequest{UserId: userID, AccountId: in.AccountID, AssetId: in.AssetID, Quantity: in.Quantity})
+			return mappers.SimulateSaleFromProto(response), err
+		})
+}
+
+func listTransactions(ctx context.Context, userID string, in transactionsInput) (models.Page[transaction], error) {
+	var none models.Page[transaction]
+	if in.PageSize > models.MaxPageSize {
+		return none, status.Error(codes.InvalidArgument, models.ErrPageInvalid.Error())
+	}
+	request := &transactionpb.ListTransactionsRequest{
+		UserId: userID, AccountIds: in.AccountIDs, AssetIds: in.AssetIDs, Search: in.Search, Sort: in.Sort, Page: in.Page, PageSize: in.PageSize,
+	}
+	for _, value := range in.Types {
+		t := models.TransactionType(strings.ToUpper(value))
+		if ok, err := t.IsValid(); !ok {
+			return none, status.Error(codes.InvalidArgument, err.Error())
+		}
+		request.Types = append(request.Types, mappers.TransactionTypeToProto(t))
+	}
+	if in.From != "" {
+		day, err := models.ParseDay(in.From)
+		if err != nil {
+			return none, status.Error(codes.InvalidArgument, "date-invalid")
+		}
+		request.From = timestamppb.New(day)
+	}
+	if in.To != "" {
+		day, err := models.ParseDay(in.To)
+		if err != nil {
+			return none, status.Error(codes.InvalidArgument, "date-invalid")
+		}
+		request.To = timestamppb.New(day.AddDate(0, 0, 1).Add(-time.Nanosecond)) // the whole last day
+	}
+
+	response, err := clients.C().Transaction().ListTransactions(ctx, request)
+	if err != nil {
+		return none, err
+	}
+	items := make([]transaction, 0, len(response.GetTransactions()))
+	for _, t := range mappers.TransactionsFromProto(response.GetTransactions()) {
+		items = append(items, toTransaction(t))
+	}
+	return models.NewPage(items, response.GetTotal(), int(response.GetPage()), int(response.GetPageSize())), nil
+}

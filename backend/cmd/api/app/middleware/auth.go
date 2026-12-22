@@ -97,14 +97,36 @@ func AuthMiddleware(config server.Config) func(http.Handler) http.Handler {
 				sessionID = response.GetSessionId()
 			}
 
-			// Setup metadata for gRPC clients as context
-			ctx := grpcutil.AddUserIDToContextMetadata(r.Context(), userID)
-			r = r.WithContext(ctx)
-
-			// Set user ID in context
-			ctx = context.WithValue(r.Context(), app.ContextKeyUserID, userID)
-			ctx = context.WithValue(ctx, app.ContextKeySessionID, sessionID)
+			ctx := context.WithValue(withUserID(r.Context(), userID), app.ContextKeySessionID, sessionID)
 			next.ServeHTTP(w, r.WithContext(ctx))
 		})
 	}
+}
+
+// withUserID sets the authenticated user in the context, and in its metadata for the gRPC clients
+func withUserID(ctx context.Context, userID string) context.Context {
+	return context.WithValue(grpcutil.AddUserIDToContextMetadata(ctx, userID), app.ContextKeyUserID, userID)
+}
+
+// PersonalAccessToken authenticates the requests of the MCP server. Only a personal access token of the Authorization
+// header is accepted: neither the cookie of the browser nor the token of a session.
+func PersonalAccessToken(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		code := http.StatusUnauthorized
+		if token := extractToken(r); token != "" {
+			response, err := clients.C().Auth().ValidateToken(r.Context(), &authpb.ValidateTokenRequest{Token: token})
+			if err == nil && response.GetPersonalAccessToken() {
+				next.ServeHTTP(w, r.WithContext(withUserID(r.Context(), response.GetUserId())))
+				return
+			}
+			if err != nil {
+				zap.L().Warn("MCP ValidateToken", zap.Error(err))
+				code = validationErrorStatus(err)
+			}
+		}
+		if code == http.StatusUnauthorized {
+			w.Header().Set("WWW-Authenticate", "Bearer")
+		}
+		w.WriteHeader(code)
+	})
 }
