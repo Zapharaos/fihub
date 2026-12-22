@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"errors"
 	"strings"
 
 	"github.com/Zapharaos/fihub-backend/cmd/portfolio/app/insights"
@@ -109,6 +110,48 @@ func (s *Service) GetAnalysisPortfolio(ctx context.Context, req *portfoliopb.Get
 	report := analysis.ComputePortfolio(in, c.Settings)
 	report.Date, report.BaseCurrency = dayString(c.End), c.Base
 	return mappers.AnalysisPortfolioToProto(report), nil
+}
+
+// parseCompareRef parses "asset:<id>", "account:<id>" or "broker:<id>"
+func parseCompareRef(value string) (insights.CompareRef, error) {
+	kind, id, _ := strings.Cut(value, ":")
+	parsed, err := uuid.Parse(id)
+	if err != nil || (kind != analysis.CompareAsset && kind != analysis.CompareAccount && kind != analysis.CompareBroker) {
+		return insights.CompareRef{}, invalid(analysis.ErrCompareInvalid)
+	}
+	return insights.CompareRef{Kind: kind, ID: parsed}, nil
+}
+
+// CompareAnalysis implements the CompareAnalysis RPC method: two assets, accounts or brokers over their shared days
+func (s *Service) CompareAnalysis(ctx context.Context, req *portfoliopb.CompareAnalysisRequest) (*portfoliopb.CompareAnalysisResponse, error) {
+	response := &portfoliopb.CompareAnalysisResponse{}
+	period := strings.ToUpper(req.GetPeriod())
+	if period == "" {
+		period = analysis.Period1Y
+	}
+	refA, err := parseCompareRef(req.GetA())
+	if err != nil {
+		return response, err
+	}
+	refB, err := parseCompareRef(req.GetB())
+	if err != nil {
+		return response, err
+	}
+	if refA == refB {
+		return response, invalid(analysis.ErrCompareInvalid)
+	}
+	b, c, err := s.analysisContext(ctx, req.GetUserId(), nil, "")
+	if err != nil {
+		return response, err
+	}
+	report, err := b.Compare(ctx, c, period, refA, refB)
+	if errors.Is(err, analysis.ErrPeriodInvalid) || errors.Is(err, analysis.ErrCompareNotFound) {
+		return response, invalid(err)
+	}
+	if err != nil {
+		return response, internal(err, "Failed to compare")
+	}
+	return mappers.AnalysisCompareToProto(report), nil
 }
 
 // GetAnalysisSignals implements the GetAnalysisSignals RPC method: the stored signals of the last evaluation

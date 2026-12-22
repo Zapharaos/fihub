@@ -32,6 +32,7 @@ const (
 	PortfolioService_GetAccountSummaries_FullMethodName      = "/portfolio.PortfolioService/GetAccountSummaries"
 	PortfolioService_GetAnalysisPositions_FullMethodName     = "/portfolio.PortfolioService/GetAnalysisPositions"
 	PortfolioService_GetAnalysisPortfolio_FullMethodName     = "/portfolio.PortfolioService/GetAnalysisPortfolio"
+	PortfolioService_CompareAnalysis_FullMethodName          = "/portfolio.PortfolioService/CompareAnalysis"
 	PortfolioService_GetAnalysisSignals_FullMethodName       = "/portfolio.PortfolioService/GetAnalysisSignals"
 	PortfolioService_GetAnalysisSettings_FullMethodName      = "/portfolio.PortfolioService/GetAnalysisSettings"
 	PortfolioService_UpdateAnalysisSettings_FullMethodName   = "/portfolio.PortfolioService/UpdateAnalysisSettings"
@@ -67,6 +68,7 @@ type PortfolioServiceClient interface {
 	// Portfolio analysis (docs/analysis-contract.md): metrics per position and for the portfolio, signals, settings
 	GetAnalysisPositions(ctx context.Context, in *GetAnalysisPositionsRequest, opts ...grpc.CallOption) (*GetAnalysisPositionsResponse, error)
 	GetAnalysisPortfolio(ctx context.Context, in *GetAnalysisPortfolioRequest, opts ...grpc.CallOption) (*GetAnalysisPortfolioResponse, error)
+	CompareAnalysis(ctx context.Context, in *CompareAnalysisRequest, opts ...grpc.CallOption) (*CompareAnalysisResponse, error)
 	GetAnalysisSignals(ctx context.Context, in *GetAnalysisSignalsRequest, opts ...grpc.CallOption) (*GetAnalysisSignalsResponse, error)
 	GetAnalysisSettings(ctx context.Context, in *GetAnalysisSettingsRequest, opts ...grpc.CallOption) (*AnalysisSettings, error)
 	UpdateAnalysisSettings(ctx context.Context, in *UpdateAnalysisSettingsRequest, opts ...grpc.CallOption) (*AnalysisSettings, error)
@@ -217,6 +219,16 @@ func (c *portfolioServiceClient) GetAnalysisPortfolio(ctx context.Context, in *G
 	return out, nil
 }
 
+func (c *portfolioServiceClient) CompareAnalysis(ctx context.Context, in *CompareAnalysisRequest, opts ...grpc.CallOption) (*CompareAnalysisResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CompareAnalysisResponse)
+	err := c.cc.Invoke(ctx, PortfolioService_CompareAnalysis_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *portfolioServiceClient) GetAnalysisSignals(ctx context.Context, in *GetAnalysisSignalsRequest, opts ...grpc.CallOption) (*GetAnalysisSignalsResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(GetAnalysisSignalsResponse)
@@ -331,6 +343,7 @@ type PortfolioServiceServer interface {
 	// Portfolio analysis (docs/analysis-contract.md): metrics per position and for the portfolio, signals, settings
 	GetAnalysisPositions(context.Context, *GetAnalysisPositionsRequest) (*GetAnalysisPositionsResponse, error)
 	GetAnalysisPortfolio(context.Context, *GetAnalysisPortfolioRequest) (*GetAnalysisPortfolioResponse, error)
+	CompareAnalysis(context.Context, *CompareAnalysisRequest) (*CompareAnalysisResponse, error)
 	GetAnalysisSignals(context.Context, *GetAnalysisSignalsRequest) (*GetAnalysisSignalsResponse, error)
 	GetAnalysisSettings(context.Context, *GetAnalysisSettingsRequest) (*AnalysisSettings, error)
 	UpdateAnalysisSettings(context.Context, *UpdateAnalysisSettingsRequest) (*AnalysisSettings, error)
@@ -389,6 +402,9 @@ func (UnimplementedPortfolioServiceServer) GetAnalysisPositions(context.Context,
 }
 func (UnimplementedPortfolioServiceServer) GetAnalysisPortfolio(context.Context, *GetAnalysisPortfolioRequest) (*GetAnalysisPortfolioResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetAnalysisPortfolio not implemented")
+}
+func (UnimplementedPortfolioServiceServer) CompareAnalysis(context.Context, *CompareAnalysisRequest) (*CompareAnalysisResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method CompareAnalysis not implemented")
 }
 func (UnimplementedPortfolioServiceServer) GetAnalysisSignals(context.Context, *GetAnalysisSignalsRequest) (*GetAnalysisSignalsResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetAnalysisSignals not implemented")
@@ -672,6 +688,24 @@ func _PortfolioService_GetAnalysisPortfolio_Handler(srv interface{}, ctx context
 	return interceptor(ctx, in, info, handler)
 }
 
+func _PortfolioService_CompareAnalysis_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CompareAnalysisRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PortfolioServiceServer).CompareAnalysis(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PortfolioService_CompareAnalysis_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PortfolioServiceServer).CompareAnalysis(ctx, req.(*CompareAnalysisRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _PortfolioService_GetAnalysisSignals_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(GetAnalysisSignalsRequest)
 	if err := dec(in); err != nil {
@@ -892,6 +926,10 @@ var PortfolioService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetAnalysisPortfolio",
 			Handler:    _PortfolioService_GetAnalysisPortfolio_Handler,
+		},
+		{
+			MethodName: "CompareAnalysis",
+			Handler:    _PortfolioService_CompareAnalysis_Handler,
 		},
 		{
 			MethodName: "GetAnalysisSignals",

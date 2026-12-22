@@ -30,3 +30,15 @@ Indiquez un **apport supplémentaire** éventuel, cochez ou non **Autoriser les 
 - **Seuils des signaux** : sous-performance, poids maximal d'une ligne, baisse depuis le plus haut, surperformance, liquidités dormantes, corrélation des doublons ; option **Me notifier des signaux critiques**.
 - **Allocation cible** : ajoutez des cibles par dimension (classe d'actifs, pays, devise, actif). La somme par dimension ne peut pas dépasser 100 %.
 - **Indice de référence par actif** : remplacez l'indice par défaut d'un actif.
+
+## Comparer (`/dashboard/compare`)
+Entrée à part dans le menu, sous Analyses. Deux éléments côte à côte : actifs, comptes ou courtiers de l'ensemble de votre portefeuille, du même type ou non (un ETF et un compte, par exemple). **Chercher un actif que je ne détiens pas** compare avec tout actif trouvé sur Yahoo Finance ou CoinGecko. La sélection et la période sont conservées dans l'adresse de la page : vous pouvez mettre une comparaison en favori.
+
+- **Jours comparés** : seulement les jours de la période avec des données pour les deux : détenu, ou avec un cours connu pour un actif non détenu. La page indique les dates utilisées.
+- **Performance** : TWR des deux depuis le premier jour commun. Les apports et retraits n'ont pas d'effet : des éléments de tailles différentes se comparent équitablement.
+- **Tableau** : rendement (TWR, XIRR, gain, revenus, frais), risque (volatilité, perte max., Sharpe) et taille (valeur, prix de revient, poids). Deux actifs affichent aussi leur score, leur bêta et leur rendement sur coût ; deux comptes ou courtiers leur part de liquidités, leurs positions et leurs positions effectives. Une coche signale la meilleure valeur quand un sens est préférable.
+- **Actif non détenu** : sa valeur et son gain sont simulés, comme si vos apports et retraits sur l'autre élément y avaient été investis aux mêmes dates. Ils ne sont pas disponibles si vous avez retiré plus que ce que valait la simulation. Les dividendes et les frais ne peuvent pas être calculés : sa performance est celle de son cours seul, donc un actif qui verse des dividendes a fait mieux qu'affiché. Avec deux actifs non détenus, seuls le rendement, le risque et la corrélation sont affichés, sur 10 ans au plus (environ 1 an par défaut pour les crypto-actifs).
+- **Première comparaison** avec un nouvel actif : ses cours sont téléchargés, ce qui peut prendre quelques secondes. L'actif rejoint la liste partagée des actifs, pas votre portefeuille.
+- Les icônes **i** expliquent les indicateurs.
+- **Corrélation** : proche de 1, les deux évoluent ensemble et se diversifient peu. Elle demande au moins 20 jours communs.
+- **Actifs détenus dans les deux** (deux comptes ou courtiers) : le poids de chaque actif commun des deux côtés au dernier jour comparé, et la part de la valeur investie de la même façon (le plus petit poids de chaque actif, additionné). Deux ETF différents sur le même indice comptent comme des actifs différents.

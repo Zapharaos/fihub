@@ -4763,6 +4763,570 @@ func (x *GetAnalysisPortfolioResponse) GetTargetDrift() []*AnalysisTargetDrift {
 	return nil
 }
 
+type CompareAnalysisRequest struct {
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	UserId string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	// asset:<id> | account:<id> | broker:<id>
+	A string `protobuf:"bytes,2,opt,name=a,proto3" json:"a,omitempty"`
+	B string `protobuf:"bytes,3,opt,name=b,proto3" json:"b,omitempty"`
+	// 1M | 3M | 6M | 1Y | YTD | ALL (default 1Y)
+	Period        string `protobuf:"bytes,4,opt,name=period,proto3" json:"period,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CompareAnalysisRequest) Reset() {
+	*x = CompareAnalysisRequest{}
+	mi := &file_portfolio_proto_msgTypes[53]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CompareAnalysisRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CompareAnalysisRequest) ProtoMessage() {}
+
+func (x *CompareAnalysisRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_portfolio_proto_msgTypes[53]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CompareAnalysisRequest.ProtoReflect.Descriptor instead.
+func (*CompareAnalysisRequest) Descriptor() ([]byte, []int) {
+	return file_portfolio_proto_rawDescGZIP(), []int{53}
+}
+
+func (x *CompareAnalysisRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+func (x *CompareAnalysisRequest) GetA() string {
+	if x != nil {
+		return x.A
+	}
+	return ""
+}
+
+func (x *CompareAnalysisRequest) GetB() string {
+	if x != nil {
+		return x.B
+	}
+	return ""
+}
+
+func (x *CompareAnalysisRequest) GetPeriod() string {
+	if x != nil {
+		return x.Period
+	}
+	return ""
+}
+
+type AnalysisCompareSide struct {
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	Kind   string                 `protobuf:"bytes,1,opt,name=kind,proto3" json:"kind,omitempty"`
+	Id     string                 `protobuf:"bytes,2,opt,name=id,proto3" json:"id,omitempty"`
+	Name   string                 `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`
+	Symbol string                 `protobuf:"bytes,4,opt,name=symbol,proto3" json:"symbol,omitempty"`
+	// Not held: market_value and gain simulate the money of the other side invested in the asset
+	MarketValue *float64 `protobuf:"fixed64,5,opt,name=market_value,json=marketValue,proto3,oneof" json:"market_value,omitempty"`
+	CostBasis   *float64 `protobuf:"fixed64,6,opt,name=cost_basis,json=costBasis,proto3,oneof" json:"cost_basis,omitempty"`
+	Weight      *float64 `protobuf:"fixed64,7,opt,name=weight,proto3,oneof" json:"weight,omitempty"`
+	Twr         float64  `protobuf:"fixed64,8,opt,name=twr,proto3" json:"twr,omitempty"`
+	Xirr        *float64 `protobuf:"fixed64,9,opt,name=xirr,proto3,oneof" json:"xirr,omitempty"`
+	Gain        *float64 `protobuf:"fixed64,10,opt,name=gain,proto3,oneof" json:"gain,omitempty"`
+	Income      *float64 `protobuf:"fixed64,11,opt,name=income,proto3,oneof" json:"income,omitempty"`
+	Fees        *float64 `protobuf:"fixed64,12,opt,name=fees,proto3,oneof" json:"fees,omitempty"`
+	Volatility  float64  `protobuf:"fixed64,13,opt,name=volatility,proto3" json:"volatility,omitempty"`
+	MaxDrawdown float64  `protobuf:"fixed64,14,opt,name=max_drawdown,json=maxDrawdown,proto3" json:"max_drawdown,omitempty"`
+	Sharpe      *float64 `protobuf:"fixed64,15,opt,name=sharpe,proto3,oneof" json:"sharpe,omitempty"`
+	// Assets only
+	Score       *int32   `protobuf:"varint,16,opt,name=score,proto3,oneof" json:"score,omitempty"`
+	Beta        *float64 `protobuf:"fixed64,17,opt,name=beta,proto3,oneof" json:"beta,omitempty"`
+	YieldOnCost *float64 `protobuf:"fixed64,18,opt,name=yield_on_cost,json=yieldOnCost,proto3,oneof" json:"yield_on_cost,omitempty"`
+	// Accounts and brokers only
+	CashRatio          *float64 `protobuf:"fixed64,19,opt,name=cash_ratio,json=cashRatio,proto3,oneof" json:"cash_ratio,omitempty"`
+	PositionCount      *int32   `protobuf:"varint,20,opt,name=position_count,json=positionCount,proto3,oneof" json:"position_count,omitempty"`
+	EffectivePositions *float64 `protobuf:"fixed64,21,opt,name=effective_positions,json=effectivePositions,proto3,oneof" json:"effective_positions,omitempty"`
+	// Position in the period (always true for an account or a broker)
+	Held          bool `protobuf:"varint,22,opt,name=held,proto3" json:"held,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AnalysisCompareSide) Reset() {
+	*x = AnalysisCompareSide{}
+	mi := &file_portfolio_proto_msgTypes[54]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AnalysisCompareSide) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AnalysisCompareSide) ProtoMessage() {}
+
+func (x *AnalysisCompareSide) ProtoReflect() protoreflect.Message {
+	mi := &file_portfolio_proto_msgTypes[54]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AnalysisCompareSide.ProtoReflect.Descriptor instead.
+func (*AnalysisCompareSide) Descriptor() ([]byte, []int) {
+	return file_portfolio_proto_rawDescGZIP(), []int{54}
+}
+
+func (x *AnalysisCompareSide) GetKind() string {
+	if x != nil {
+		return x.Kind
+	}
+	return ""
+}
+
+func (x *AnalysisCompareSide) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *AnalysisCompareSide) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *AnalysisCompareSide) GetSymbol() string {
+	if x != nil {
+		return x.Symbol
+	}
+	return ""
+}
+
+func (x *AnalysisCompareSide) GetMarketValue() float64 {
+	if x != nil && x.MarketValue != nil {
+		return *x.MarketValue
+	}
+	return 0
+}
+
+func (x *AnalysisCompareSide) GetCostBasis() float64 {
+	if x != nil && x.CostBasis != nil {
+		return *x.CostBasis
+	}
+	return 0
+}
+
+func (x *AnalysisCompareSide) GetWeight() float64 {
+	if x != nil && x.Weight != nil {
+		return *x.Weight
+	}
+	return 0
+}
+
+func (x *AnalysisCompareSide) GetTwr() float64 {
+	if x != nil {
+		return x.Twr
+	}
+	return 0
+}
+
+func (x *AnalysisCompareSide) GetXirr() float64 {
+	if x != nil && x.Xirr != nil {
+		return *x.Xirr
+	}
+	return 0
+}
+
+func (x *AnalysisCompareSide) GetGain() float64 {
+	if x != nil && x.Gain != nil {
+		return *x.Gain
+	}
+	return 0
+}
+
+func (x *AnalysisCompareSide) GetIncome() float64 {
+	if x != nil && x.Income != nil {
+		return *x.Income
+	}
+	return 0
+}
+
+func (x *AnalysisCompareSide) GetFees() float64 {
+	if x != nil && x.Fees != nil {
+		return *x.Fees
+	}
+	return 0
+}
+
+func (x *AnalysisCompareSide) GetVolatility() float64 {
+	if x != nil {
+		return x.Volatility
+	}
+	return 0
+}
+
+func (x *AnalysisCompareSide) GetMaxDrawdown() float64 {
+	if x != nil {
+		return x.MaxDrawdown
+	}
+	return 0
+}
+
+func (x *AnalysisCompareSide) GetSharpe() float64 {
+	if x != nil && x.Sharpe != nil {
+		return *x.Sharpe
+	}
+	return 0
+}
+
+func (x *AnalysisCompareSide) GetScore() int32 {
+	if x != nil && x.Score != nil {
+		return *x.Score
+	}
+	return 0
+}
+
+func (x *AnalysisCompareSide) GetBeta() float64 {
+	if x != nil && x.Beta != nil {
+		return *x.Beta
+	}
+	return 0
+}
+
+func (x *AnalysisCompareSide) GetYieldOnCost() float64 {
+	if x != nil && x.YieldOnCost != nil {
+		return *x.YieldOnCost
+	}
+	return 0
+}
+
+func (x *AnalysisCompareSide) GetCashRatio() float64 {
+	if x != nil && x.CashRatio != nil {
+		return *x.CashRatio
+	}
+	return 0
+}
+
+func (x *AnalysisCompareSide) GetPositionCount() int32 {
+	if x != nil && x.PositionCount != nil {
+		return *x.PositionCount
+	}
+	return 0
+}
+
+func (x *AnalysisCompareSide) GetEffectivePositions() float64 {
+	if x != nil && x.EffectivePositions != nil {
+		return *x.EffectivePositions
+	}
+	return 0
+}
+
+func (x *AnalysisCompareSide) GetHeld() bool {
+	if x != nil {
+		return x.Held
+	}
+	return false
+}
+
+type AnalysisComparePoint struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Date          string                 `protobuf:"bytes,1,opt,name=date,proto3" json:"date,omitempty"`
+	A             float64                `protobuf:"fixed64,2,opt,name=a,proto3" json:"a,omitempty"`
+	B             float64                `protobuf:"fixed64,3,opt,name=b,proto3" json:"b,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AnalysisComparePoint) Reset() {
+	*x = AnalysisComparePoint{}
+	mi := &file_portfolio_proto_msgTypes[55]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AnalysisComparePoint) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AnalysisComparePoint) ProtoMessage() {}
+
+func (x *AnalysisComparePoint) ProtoReflect() protoreflect.Message {
+	mi := &file_portfolio_proto_msgTypes[55]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AnalysisComparePoint.ProtoReflect.Descriptor instead.
+func (*AnalysisComparePoint) Descriptor() ([]byte, []int) {
+	return file_portfolio_proto_rawDescGZIP(), []int{55}
+}
+
+func (x *AnalysisComparePoint) GetDate() string {
+	if x != nil {
+		return x.Date
+	}
+	return ""
+}
+
+func (x *AnalysisComparePoint) GetA() float64 {
+	if x != nil {
+		return x.A
+	}
+	return 0
+}
+
+func (x *AnalysisComparePoint) GetB() float64 {
+	if x != nil {
+		return x.B
+	}
+	return 0
+}
+
+type AnalysisSharedHolding struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	AssetId       string                 `protobuf:"bytes,1,opt,name=asset_id,json=assetId,proto3" json:"asset_id,omitempty"`
+	Symbol        string                 `protobuf:"bytes,2,opt,name=symbol,proto3" json:"symbol,omitempty"`
+	Name          string                 `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`
+	ValueA        float64                `protobuf:"fixed64,4,opt,name=value_a,json=valueA,proto3" json:"value_a,omitempty"`
+	ValueB        float64                `protobuf:"fixed64,5,opt,name=value_b,json=valueB,proto3" json:"value_b,omitempty"`
+	WeightA       float64                `protobuf:"fixed64,6,opt,name=weight_a,json=weightA,proto3" json:"weight_a,omitempty"`
+	WeightB       float64                `protobuf:"fixed64,7,opt,name=weight_b,json=weightB,proto3" json:"weight_b,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AnalysisSharedHolding) Reset() {
+	*x = AnalysisSharedHolding{}
+	mi := &file_portfolio_proto_msgTypes[56]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AnalysisSharedHolding) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AnalysisSharedHolding) ProtoMessage() {}
+
+func (x *AnalysisSharedHolding) ProtoReflect() protoreflect.Message {
+	mi := &file_portfolio_proto_msgTypes[56]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AnalysisSharedHolding.ProtoReflect.Descriptor instead.
+func (*AnalysisSharedHolding) Descriptor() ([]byte, []int) {
+	return file_portfolio_proto_rawDescGZIP(), []int{56}
+}
+
+func (x *AnalysisSharedHolding) GetAssetId() string {
+	if x != nil {
+		return x.AssetId
+	}
+	return ""
+}
+
+func (x *AnalysisSharedHolding) GetSymbol() string {
+	if x != nil {
+		return x.Symbol
+	}
+	return ""
+}
+
+func (x *AnalysisSharedHolding) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *AnalysisSharedHolding) GetValueA() float64 {
+	if x != nil {
+		return x.ValueA
+	}
+	return 0
+}
+
+func (x *AnalysisSharedHolding) GetValueB() float64 {
+	if x != nil {
+		return x.ValueB
+	}
+	return 0
+}
+
+func (x *AnalysisSharedHolding) GetWeightA() float64 {
+	if x != nil {
+		return x.WeightA
+	}
+	return 0
+}
+
+func (x *AnalysisSharedHolding) GetWeightB() float64 {
+	if x != nil {
+		return x.WeightB
+	}
+	return 0
+}
+
+type CompareAnalysisResponse struct {
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	Period string                 `protobuf:"bytes,1,opt,name=period,proto3" json:"period,omitempty"`
+	// Days during which both sides had a value (empty: none)
+	From         string                  `protobuf:"bytes,2,opt,name=from,proto3" json:"from,omitempty"`
+	To           string                  `protobuf:"bytes,3,opt,name=to,proto3" json:"to,omitempty"`
+	Shortened    bool                    `protobuf:"varint,4,opt,name=shortened,proto3" json:"shortened,omitempty"`
+	BaseCurrency string                  `protobuf:"bytes,5,opt,name=base_currency,json=baseCurrency,proto3" json:"base_currency,omitempty"`
+	A            *AnalysisCompareSide    `protobuf:"bytes,6,opt,name=a,proto3" json:"a,omitempty"`
+	B            *AnalysisCompareSide    `protobuf:"bytes,7,opt,name=b,proto3" json:"b,omitempty"`
+	Correlation  *float64                `protobuf:"fixed64,8,opt,name=correlation,proto3,oneof" json:"correlation,omitempty"`
+	Points       []*AnalysisComparePoint `protobuf:"bytes,9,rep,name=points,proto3" json:"points,omitempty"`
+	// Assets held on both sides on the last day (two accounts or brokers)
+	Shared        []*AnalysisSharedHolding `protobuf:"bytes,10,rep,name=shared,proto3" json:"shared,omitempty"`
+	Overlap       float64                  `protobuf:"fixed64,11,opt,name=overlap,proto3" json:"overlap,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CompareAnalysisResponse) Reset() {
+	*x = CompareAnalysisResponse{}
+	mi := &file_portfolio_proto_msgTypes[57]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CompareAnalysisResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CompareAnalysisResponse) ProtoMessage() {}
+
+func (x *CompareAnalysisResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_portfolio_proto_msgTypes[57]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CompareAnalysisResponse.ProtoReflect.Descriptor instead.
+func (*CompareAnalysisResponse) Descriptor() ([]byte, []int) {
+	return file_portfolio_proto_rawDescGZIP(), []int{57}
+}
+
+func (x *CompareAnalysisResponse) GetPeriod() string {
+	if x != nil {
+		return x.Period
+	}
+	return ""
+}
+
+func (x *CompareAnalysisResponse) GetFrom() string {
+	if x != nil {
+		return x.From
+	}
+	return ""
+}
+
+func (x *CompareAnalysisResponse) GetTo() string {
+	if x != nil {
+		return x.To
+	}
+	return ""
+}
+
+func (x *CompareAnalysisResponse) GetShortened() bool {
+	if x != nil {
+		return x.Shortened
+	}
+	return false
+}
+
+func (x *CompareAnalysisResponse) GetBaseCurrency() string {
+	if x != nil {
+		return x.BaseCurrency
+	}
+	return ""
+}
+
+func (x *CompareAnalysisResponse) GetA() *AnalysisCompareSide {
+	if x != nil {
+		return x.A
+	}
+	return nil
+}
+
+func (x *CompareAnalysisResponse) GetB() *AnalysisCompareSide {
+	if x != nil {
+		return x.B
+	}
+	return nil
+}
+
+func (x *CompareAnalysisResponse) GetCorrelation() float64 {
+	if x != nil && x.Correlation != nil {
+		return *x.Correlation
+	}
+	return 0
+}
+
+func (x *CompareAnalysisResponse) GetPoints() []*AnalysisComparePoint {
+	if x != nil {
+		return x.Points
+	}
+	return nil
+}
+
+func (x *CompareAnalysisResponse) GetShared() []*AnalysisSharedHolding {
+	if x != nil {
+		return x.Shared
+	}
+	return nil
+}
+
+func (x *CompareAnalysisResponse) GetOverlap() float64 {
+	if x != nil {
+		return x.Overlap
+	}
+	return 0
+}
+
 type GetAnalysisSignalsRequest struct {
 	state  protoimpl.MessageState `protogen:"open.v1"`
 	UserId string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
@@ -4774,7 +5338,7 @@ type GetAnalysisSignalsRequest struct {
 
 func (x *GetAnalysisSignalsRequest) Reset() {
 	*x = GetAnalysisSignalsRequest{}
-	mi := &file_portfolio_proto_msgTypes[53]
+	mi := &file_portfolio_proto_msgTypes[58]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4786,7 +5350,7 @@ func (x *GetAnalysisSignalsRequest) String() string {
 func (*GetAnalysisSignalsRequest) ProtoMessage() {}
 
 func (x *GetAnalysisSignalsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_portfolio_proto_msgTypes[53]
+	mi := &file_portfolio_proto_msgTypes[58]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4799,7 +5363,7 @@ func (x *GetAnalysisSignalsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetAnalysisSignalsRequest.ProtoReflect.Descriptor instead.
 func (*GetAnalysisSignalsRequest) Descriptor() ([]byte, []int) {
-	return file_portfolio_proto_rawDescGZIP(), []int{53}
+	return file_portfolio_proto_rawDescGZIP(), []int{58}
 }
 
 func (x *GetAnalysisSignalsRequest) GetUserId() string {
@@ -4834,7 +5398,7 @@ type AnalysisSignal struct {
 
 func (x *AnalysisSignal) Reset() {
 	*x = AnalysisSignal{}
-	mi := &file_portfolio_proto_msgTypes[54]
+	mi := &file_portfolio_proto_msgTypes[59]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4846,7 +5410,7 @@ func (x *AnalysisSignal) String() string {
 func (*AnalysisSignal) ProtoMessage() {}
 
 func (x *AnalysisSignal) ProtoReflect() protoreflect.Message {
-	mi := &file_portfolio_proto_msgTypes[54]
+	mi := &file_portfolio_proto_msgTypes[59]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4859,7 +5423,7 @@ func (x *AnalysisSignal) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AnalysisSignal.ProtoReflect.Descriptor instead.
 func (*AnalysisSignal) Descriptor() ([]byte, []int) {
-	return file_portfolio_proto_rawDescGZIP(), []int{54}
+	return file_portfolio_proto_rawDescGZIP(), []int{59}
 }
 
 func (x *AnalysisSignal) GetId() string {
@@ -4934,7 +5498,7 @@ type GetAnalysisSignalsResponse struct {
 
 func (x *GetAnalysisSignalsResponse) Reset() {
 	*x = GetAnalysisSignalsResponse{}
-	mi := &file_portfolio_proto_msgTypes[55]
+	mi := &file_portfolio_proto_msgTypes[60]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4946,7 +5510,7 @@ func (x *GetAnalysisSignalsResponse) String() string {
 func (*GetAnalysisSignalsResponse) ProtoMessage() {}
 
 func (x *GetAnalysisSignalsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_portfolio_proto_msgTypes[55]
+	mi := &file_portfolio_proto_msgTypes[60]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4959,7 +5523,7 @@ func (x *GetAnalysisSignalsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetAnalysisSignalsResponse.ProtoReflect.Descriptor instead.
 func (*GetAnalysisSignalsResponse) Descriptor() ([]byte, []int) {
-	return file_portfolio_proto_rawDescGZIP(), []int{55}
+	return file_portfolio_proto_rawDescGZIP(), []int{60}
 }
 
 func (x *GetAnalysisSignalsResponse) GetItems() []*AnalysisSignal {
@@ -4978,7 +5542,7 @@ type GetAnalysisSettingsRequest struct {
 
 func (x *GetAnalysisSettingsRequest) Reset() {
 	*x = GetAnalysisSettingsRequest{}
-	mi := &file_portfolio_proto_msgTypes[56]
+	mi := &file_portfolio_proto_msgTypes[61]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4990,7 +5554,7 @@ func (x *GetAnalysisSettingsRequest) String() string {
 func (*GetAnalysisSettingsRequest) ProtoMessage() {}
 
 func (x *GetAnalysisSettingsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_portfolio_proto_msgTypes[56]
+	mi := &file_portfolio_proto_msgTypes[61]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5003,7 +5567,7 @@ func (x *GetAnalysisSettingsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetAnalysisSettingsRequest.ProtoReflect.Descriptor instead.
 func (*GetAnalysisSettingsRequest) Descriptor() ([]byte, []int) {
-	return file_portfolio_proto_rawDescGZIP(), []int{56}
+	return file_portfolio_proto_rawDescGZIP(), []int{61}
 }
 
 func (x *GetAnalysisSettingsRequest) GetUserId() string {
@@ -5028,7 +5592,7 @@ type AnalysisSettings struct {
 
 func (x *AnalysisSettings) Reset() {
 	*x = AnalysisSettings{}
-	mi := &file_portfolio_proto_msgTypes[57]
+	mi := &file_portfolio_proto_msgTypes[62]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5040,7 +5604,7 @@ func (x *AnalysisSettings) String() string {
 func (*AnalysisSettings) ProtoMessage() {}
 
 func (x *AnalysisSettings) ProtoReflect() protoreflect.Message {
-	mi := &file_portfolio_proto_msgTypes[57]
+	mi := &file_portfolio_proto_msgTypes[62]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5053,7 +5617,7 @@ func (x *AnalysisSettings) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AnalysisSettings.ProtoReflect.Descriptor instead.
 func (*AnalysisSettings) Descriptor() ([]byte, []int) {
-	return file_portfolio_proto_rawDescGZIP(), []int{57}
+	return file_portfolio_proto_rawDescGZIP(), []int{62}
 }
 
 func (x *AnalysisSettings) GetUnderperfThreshold() float64 {
@@ -5115,7 +5679,7 @@ type UpdateAnalysisSettingsRequest struct {
 
 func (x *UpdateAnalysisSettingsRequest) Reset() {
 	*x = UpdateAnalysisSettingsRequest{}
-	mi := &file_portfolio_proto_msgTypes[58]
+	mi := &file_portfolio_proto_msgTypes[63]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5127,7 +5691,7 @@ func (x *UpdateAnalysisSettingsRequest) String() string {
 func (*UpdateAnalysisSettingsRequest) ProtoMessage() {}
 
 func (x *UpdateAnalysisSettingsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_portfolio_proto_msgTypes[58]
+	mi := &file_portfolio_proto_msgTypes[63]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5140,7 +5704,7 @@ func (x *UpdateAnalysisSettingsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateAnalysisSettingsRequest.ProtoReflect.Descriptor instead.
 func (*UpdateAnalysisSettingsRequest) Descriptor() ([]byte, []int) {
-	return file_portfolio_proto_rawDescGZIP(), []int{58}
+	return file_portfolio_proto_rawDescGZIP(), []int{63}
 }
 
 func (x *UpdateAnalysisSettingsRequest) GetUserId() string {
@@ -5166,7 +5730,7 @@ type GetAnalysisBenchmarksRequest struct {
 
 func (x *GetAnalysisBenchmarksRequest) Reset() {
 	*x = GetAnalysisBenchmarksRequest{}
-	mi := &file_portfolio_proto_msgTypes[59]
+	mi := &file_portfolio_proto_msgTypes[64]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5178,7 +5742,7 @@ func (x *GetAnalysisBenchmarksRequest) String() string {
 func (*GetAnalysisBenchmarksRequest) ProtoMessage() {}
 
 func (x *GetAnalysisBenchmarksRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_portfolio_proto_msgTypes[59]
+	mi := &file_portfolio_proto_msgTypes[64]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5191,7 +5755,7 @@ func (x *GetAnalysisBenchmarksRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetAnalysisBenchmarksRequest.ProtoReflect.Descriptor instead.
 func (*GetAnalysisBenchmarksRequest) Descriptor() ([]byte, []int) {
-	return file_portfolio_proto_rawDescGZIP(), []int{59}
+	return file_portfolio_proto_rawDescGZIP(), []int{64}
 }
 
 func (x *GetAnalysisBenchmarksRequest) GetUserId() string {
@@ -5212,7 +5776,7 @@ type AnalysisBenchmarkIndex struct {
 
 func (x *AnalysisBenchmarkIndex) Reset() {
 	*x = AnalysisBenchmarkIndex{}
-	mi := &file_portfolio_proto_msgTypes[60]
+	mi := &file_portfolio_proto_msgTypes[65]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5224,7 +5788,7 @@ func (x *AnalysisBenchmarkIndex) String() string {
 func (*AnalysisBenchmarkIndex) ProtoMessage() {}
 
 func (x *AnalysisBenchmarkIndex) ProtoReflect() protoreflect.Message {
-	mi := &file_portfolio_proto_msgTypes[60]
+	mi := &file_portfolio_proto_msgTypes[65]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5237,7 +5801,7 @@ func (x *AnalysisBenchmarkIndex) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AnalysisBenchmarkIndex.ProtoReflect.Descriptor instead.
 func (*AnalysisBenchmarkIndex) Descriptor() ([]byte, []int) {
-	return file_portfolio_proto_rawDescGZIP(), []int{60}
+	return file_portfolio_proto_rawDescGZIP(), []int{65}
 }
 
 func (x *AnalysisBenchmarkIndex) GetAssetId() string {
@@ -5272,7 +5836,7 @@ type AnalysisBenchmarkOverride struct {
 
 func (x *AnalysisBenchmarkOverride) Reset() {
 	*x = AnalysisBenchmarkOverride{}
-	mi := &file_portfolio_proto_msgTypes[61]
+	mi := &file_portfolio_proto_msgTypes[66]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5284,7 +5848,7 @@ func (x *AnalysisBenchmarkOverride) String() string {
 func (*AnalysisBenchmarkOverride) ProtoMessage() {}
 
 func (x *AnalysisBenchmarkOverride) ProtoReflect() protoreflect.Message {
-	mi := &file_portfolio_proto_msgTypes[61]
+	mi := &file_portfolio_proto_msgTypes[66]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5297,7 +5861,7 @@ func (x *AnalysisBenchmarkOverride) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AnalysisBenchmarkOverride.ProtoReflect.Descriptor instead.
 func (*AnalysisBenchmarkOverride) Descriptor() ([]byte, []int) {
-	return file_portfolio_proto_rawDescGZIP(), []int{61}
+	return file_portfolio_proto_rawDescGZIP(), []int{66}
 }
 
 func (x *AnalysisBenchmarkOverride) GetAssetId() string {
@@ -5331,7 +5895,7 @@ type GetAnalysisBenchmarksResponse struct {
 
 func (x *GetAnalysisBenchmarksResponse) Reset() {
 	*x = GetAnalysisBenchmarksResponse{}
-	mi := &file_portfolio_proto_msgTypes[62]
+	mi := &file_portfolio_proto_msgTypes[67]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5343,7 +5907,7 @@ func (x *GetAnalysisBenchmarksResponse) String() string {
 func (*GetAnalysisBenchmarksResponse) ProtoMessage() {}
 
 func (x *GetAnalysisBenchmarksResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_portfolio_proto_msgTypes[62]
+	mi := &file_portfolio_proto_msgTypes[67]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5356,7 +5920,7 @@ func (x *GetAnalysisBenchmarksResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetAnalysisBenchmarksResponse.ProtoReflect.Descriptor instead.
 func (*GetAnalysisBenchmarksResponse) Descriptor() ([]byte, []int) {
-	return file_portfolio_proto_rawDescGZIP(), []int{62}
+	return file_portfolio_proto_rawDescGZIP(), []int{67}
 }
 
 func (x *GetAnalysisBenchmarksResponse) GetIndices() []*AnalysisBenchmarkIndex {
@@ -5385,7 +5949,7 @@ type SetAnalysisBenchmarkRequest struct {
 
 func (x *SetAnalysisBenchmarkRequest) Reset() {
 	*x = SetAnalysisBenchmarkRequest{}
-	mi := &file_portfolio_proto_msgTypes[63]
+	mi := &file_portfolio_proto_msgTypes[68]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5397,7 +5961,7 @@ func (x *SetAnalysisBenchmarkRequest) String() string {
 func (*SetAnalysisBenchmarkRequest) ProtoMessage() {}
 
 func (x *SetAnalysisBenchmarkRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_portfolio_proto_msgTypes[63]
+	mi := &file_portfolio_proto_msgTypes[68]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5410,7 +5974,7 @@ func (x *SetAnalysisBenchmarkRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetAnalysisBenchmarkRequest.ProtoReflect.Descriptor instead.
 func (*SetAnalysisBenchmarkRequest) Descriptor() ([]byte, []int) {
-	return file_portfolio_proto_rawDescGZIP(), []int{63}
+	return file_portfolio_proto_rawDescGZIP(), []int{68}
 }
 
 func (x *SetAnalysisBenchmarkRequest) GetUserId() string {
@@ -5443,7 +6007,7 @@ type SetAnalysisBenchmarkResponse struct {
 
 func (x *SetAnalysisBenchmarkResponse) Reset() {
 	*x = SetAnalysisBenchmarkResponse{}
-	mi := &file_portfolio_proto_msgTypes[64]
+	mi := &file_portfolio_proto_msgTypes[69]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5455,7 +6019,7 @@ func (x *SetAnalysisBenchmarkResponse) String() string {
 func (*SetAnalysisBenchmarkResponse) ProtoMessage() {}
 
 func (x *SetAnalysisBenchmarkResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_portfolio_proto_msgTypes[64]
+	mi := &file_portfolio_proto_msgTypes[69]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5468,7 +6032,7 @@ func (x *SetAnalysisBenchmarkResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetAnalysisBenchmarkResponse.ProtoReflect.Descriptor instead.
 func (*SetAnalysisBenchmarkResponse) Descriptor() ([]byte, []int) {
-	return file_portfolio_proto_rawDescGZIP(), []int{64}
+	return file_portfolio_proto_rawDescGZIP(), []int{69}
 }
 
 func (x *SetAnalysisBenchmarkResponse) GetOverride() *AnalysisBenchmarkOverride {
@@ -5491,7 +6055,7 @@ type SimulateSaleRequest struct {
 
 func (x *SimulateSaleRequest) Reset() {
 	*x = SimulateSaleRequest{}
-	mi := &file_portfolio_proto_msgTypes[65]
+	mi := &file_portfolio_proto_msgTypes[70]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5503,7 +6067,7 @@ func (x *SimulateSaleRequest) String() string {
 func (*SimulateSaleRequest) ProtoMessage() {}
 
 func (x *SimulateSaleRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_portfolio_proto_msgTypes[65]
+	mi := &file_portfolio_proto_msgTypes[70]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5516,7 +6080,7 @@ func (x *SimulateSaleRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SimulateSaleRequest.ProtoReflect.Descriptor instead.
 func (*SimulateSaleRequest) Descriptor() ([]byte, []int) {
-	return file_portfolio_proto_rawDescGZIP(), []int{65}
+	return file_portfolio_proto_rawDescGZIP(), []int{70}
 }
 
 func (x *SimulateSaleRequest) GetUserId() string {
@@ -5561,7 +6125,7 @@ type SaleTax struct {
 
 func (x *SaleTax) Reset() {
 	*x = SaleTax{}
-	mi := &file_portfolio_proto_msgTypes[66]
+	mi := &file_portfolio_proto_msgTypes[71]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5573,7 +6137,7 @@ func (x *SaleTax) String() string {
 func (*SaleTax) ProtoMessage() {}
 
 func (x *SaleTax) ProtoReflect() protoreflect.Message {
-	mi := &file_portfolio_proto_msgTypes[66]
+	mi := &file_portfolio_proto_msgTypes[71]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5586,7 +6150,7 @@ func (x *SaleTax) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SaleTax.ProtoReflect.Descriptor instead.
 func (*SaleTax) Descriptor() ([]byte, []int) {
-	return file_portfolio_proto_rawDescGZIP(), []int{66}
+	return file_portfolio_proto_rawDescGZIP(), []int{71}
 }
 
 func (x *SaleTax) GetRegime() string {
@@ -5647,7 +6211,7 @@ type SimulateSaleResponse struct {
 
 func (x *SimulateSaleResponse) Reset() {
 	*x = SimulateSaleResponse{}
-	mi := &file_portfolio_proto_msgTypes[67]
+	mi := &file_portfolio_proto_msgTypes[72]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5659,7 +6223,7 @@ func (x *SimulateSaleResponse) String() string {
 func (*SimulateSaleResponse) ProtoMessage() {}
 
 func (x *SimulateSaleResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_portfolio_proto_msgTypes[67]
+	mi := &file_portfolio_proto_msgTypes[72]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5672,7 +6236,7 @@ func (x *SimulateSaleResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SimulateSaleResponse.ProtoReflect.Descriptor instead.
 func (*SimulateSaleResponse) Descriptor() ([]byte, []int) {
-	return file_portfolio_proto_rawDescGZIP(), []int{67}
+	return file_portfolio_proto_rawDescGZIP(), []int{72}
 }
 
 func (x *SimulateSaleResponse) GetProceeds() float64 {
@@ -5743,7 +6307,7 @@ type RebalanceRequest struct {
 
 func (x *RebalanceRequest) Reset() {
 	*x = RebalanceRequest{}
-	mi := &file_portfolio_proto_msgTypes[68]
+	mi := &file_portfolio_proto_msgTypes[73]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5755,7 +6319,7 @@ func (x *RebalanceRequest) String() string {
 func (*RebalanceRequest) ProtoMessage() {}
 
 func (x *RebalanceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_portfolio_proto_msgTypes[68]
+	mi := &file_portfolio_proto_msgTypes[73]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5768,7 +6332,7 @@ func (x *RebalanceRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RebalanceRequest.ProtoReflect.Descriptor instead.
 func (*RebalanceRequest) Descriptor() ([]byte, []int) {
-	return file_portfolio_proto_rawDescGZIP(), []int{68}
+	return file_portfolio_proto_rawDescGZIP(), []int{73}
 }
 
 func (x *RebalanceRequest) GetUserId() string {
@@ -5815,7 +6379,7 @@ type RebalanceMove struct {
 
 func (x *RebalanceMove) Reset() {
 	*x = RebalanceMove{}
-	mi := &file_portfolio_proto_msgTypes[69]
+	mi := &file_portfolio_proto_msgTypes[74]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5827,7 +6391,7 @@ func (x *RebalanceMove) String() string {
 func (*RebalanceMove) ProtoMessage() {}
 
 func (x *RebalanceMove) ProtoReflect() protoreflect.Message {
-	mi := &file_portfolio_proto_msgTypes[69]
+	mi := &file_portfolio_proto_msgTypes[74]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5840,7 +6404,7 @@ func (x *RebalanceMove) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RebalanceMove.ProtoReflect.Descriptor instead.
 func (*RebalanceMove) Descriptor() ([]byte, []int) {
-	return file_portfolio_proto_rawDescGZIP(), []int{69}
+	return file_portfolio_proto_rawDescGZIP(), []int{74}
 }
 
 func (x *RebalanceMove) GetAccountId() string {
@@ -5911,7 +6475,7 @@ type RebalanceDrift struct {
 
 func (x *RebalanceDrift) Reset() {
 	*x = RebalanceDrift{}
-	mi := &file_portfolio_proto_msgTypes[70]
+	mi := &file_portfolio_proto_msgTypes[75]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5923,7 +6487,7 @@ func (x *RebalanceDrift) String() string {
 func (*RebalanceDrift) ProtoMessage() {}
 
 func (x *RebalanceDrift) ProtoReflect() protoreflect.Message {
-	mi := &file_portfolio_proto_msgTypes[70]
+	mi := &file_portfolio_proto_msgTypes[75]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5936,7 +6500,7 @@ func (x *RebalanceDrift) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RebalanceDrift.ProtoReflect.Descriptor instead.
 func (*RebalanceDrift) Descriptor() ([]byte, []int) {
-	return file_portfolio_proto_rawDescGZIP(), []int{70}
+	return file_portfolio_proto_rawDescGZIP(), []int{75}
 }
 
 func (x *RebalanceDrift) GetDimension() string {
@@ -5980,7 +6544,7 @@ type RebalanceResponse struct {
 
 func (x *RebalanceResponse) Reset() {
 	*x = RebalanceResponse{}
-	mi := &file_portfolio_proto_msgTypes[71]
+	mi := &file_portfolio_proto_msgTypes[76]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5992,7 +6556,7 @@ func (x *RebalanceResponse) String() string {
 func (*RebalanceResponse) ProtoMessage() {}
 
 func (x *RebalanceResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_portfolio_proto_msgTypes[71]
+	mi := &file_portfolio_proto_msgTypes[76]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6005,7 +6569,7 @@ func (x *RebalanceResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RebalanceResponse.ProtoReflect.Descriptor instead.
 func (*RebalanceResponse) Descriptor() ([]byte, []int) {
-	return file_portfolio_proto_rawDescGZIP(), []int{71}
+	return file_portfolio_proto_rawDescGZIP(), []int{76}
 }
 
 func (x *RebalanceResponse) GetMoves() []*RebalanceMove {
@@ -6054,7 +6618,7 @@ type AllocationTarget struct {
 
 func (x *AllocationTarget) Reset() {
 	*x = AllocationTarget{}
-	mi := &file_portfolio_proto_msgTypes[72]
+	mi := &file_portfolio_proto_msgTypes[77]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6066,7 +6630,7 @@ func (x *AllocationTarget) String() string {
 func (*AllocationTarget) ProtoMessage() {}
 
 func (x *AllocationTarget) ProtoReflect() protoreflect.Message {
-	mi := &file_portfolio_proto_msgTypes[72]
+	mi := &file_portfolio_proto_msgTypes[77]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6079,7 +6643,7 @@ func (x *AllocationTarget) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AllocationTarget.ProtoReflect.Descriptor instead.
 func (*AllocationTarget) Descriptor() ([]byte, []int) {
-	return file_portfolio_proto_rawDescGZIP(), []int{72}
+	return file_portfolio_proto_rawDescGZIP(), []int{77}
 }
 
 func (x *AllocationTarget) GetDimension() string {
@@ -6112,7 +6676,7 @@ type AllocationTargets struct {
 
 func (x *AllocationTargets) Reset() {
 	*x = AllocationTargets{}
-	mi := &file_portfolio_proto_msgTypes[73]
+	mi := &file_portfolio_proto_msgTypes[78]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6124,7 +6688,7 @@ func (x *AllocationTargets) String() string {
 func (*AllocationTargets) ProtoMessage() {}
 
 func (x *AllocationTargets) ProtoReflect() protoreflect.Message {
-	mi := &file_portfolio_proto_msgTypes[73]
+	mi := &file_portfolio_proto_msgTypes[78]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6137,7 +6701,7 @@ func (x *AllocationTargets) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AllocationTargets.ProtoReflect.Descriptor instead.
 func (*AllocationTargets) Descriptor() ([]byte, []int) {
-	return file_portfolio_proto_rawDescGZIP(), []int{73}
+	return file_portfolio_proto_rawDescGZIP(), []int{78}
 }
 
 func (x *AllocationTargets) GetItems() []*AllocationTarget {
@@ -6156,7 +6720,7 @@ type GetAllocationTargetsRequest struct {
 
 func (x *GetAllocationTargetsRequest) Reset() {
 	*x = GetAllocationTargetsRequest{}
-	mi := &file_portfolio_proto_msgTypes[74]
+	mi := &file_portfolio_proto_msgTypes[79]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6168,7 +6732,7 @@ func (x *GetAllocationTargetsRequest) String() string {
 func (*GetAllocationTargetsRequest) ProtoMessage() {}
 
 func (x *GetAllocationTargetsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_portfolio_proto_msgTypes[74]
+	mi := &file_portfolio_proto_msgTypes[79]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6181,7 +6745,7 @@ func (x *GetAllocationTargetsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetAllocationTargetsRequest.ProtoReflect.Descriptor instead.
 func (*GetAllocationTargetsRequest) Descriptor() ([]byte, []int) {
-	return file_portfolio_proto_rawDescGZIP(), []int{74}
+	return file_portfolio_proto_rawDescGZIP(), []int{79}
 }
 
 func (x *GetAllocationTargetsRequest) GetUserId() string {
@@ -6201,7 +6765,7 @@ type ReplaceAllocationTargetsRequest struct {
 
 func (x *ReplaceAllocationTargetsRequest) Reset() {
 	*x = ReplaceAllocationTargetsRequest{}
-	mi := &file_portfolio_proto_msgTypes[75]
+	mi := &file_portfolio_proto_msgTypes[80]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6213,7 +6777,7 @@ func (x *ReplaceAllocationTargetsRequest) String() string {
 func (*ReplaceAllocationTargetsRequest) ProtoMessage() {}
 
 func (x *ReplaceAllocationTargetsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_portfolio_proto_msgTypes[75]
+	mi := &file_portfolio_proto_msgTypes[80]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6226,7 +6790,7 @@ func (x *ReplaceAllocationTargetsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReplaceAllocationTargetsRequest.ProtoReflect.Descriptor instead.
 func (*ReplaceAllocationTargetsRequest) Descriptor() ([]byte, []int) {
-	return file_portfolio_proto_rawDescGZIP(), []int{75}
+	return file_portfolio_proto_rawDescGZIP(), []int{80}
 }
 
 func (x *ReplaceAllocationTargetsRequest) GetUserId() string {
@@ -6735,7 +7299,81 @@ const file_portfolio_proto_rawDesc = "" +
 	"duplicates\x12A\n" +
 	"\ftarget_drift\x18\x0f \x03(\v2\x1e.portfolio.AnalysisTargetDriftR\vtargetDriftB\a\n" +
 	"\x05_xirrB\t\n" +
-	"\a_sharpe\"T\n" +
+	"\a_sharpe\"e\n" +
+	"\x16CompareAnalysisRequest\x12\x17\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\f\n" +
+	"\x01a\x18\x02 \x01(\tR\x01a\x12\f\n" +
+	"\x01b\x18\x03 \x01(\tR\x01b\x12\x16\n" +
+	"\x06period\x18\x04 \x01(\tR\x06period\"\xda\x06\n" +
+	"\x13AnalysisCompareSide\x12\x12\n" +
+	"\x04kind\x18\x01 \x01(\tR\x04kind\x12\x0e\n" +
+	"\x02id\x18\x02 \x01(\tR\x02id\x12\x12\n" +
+	"\x04name\x18\x03 \x01(\tR\x04name\x12\x16\n" +
+	"\x06symbol\x18\x04 \x01(\tR\x06symbol\x12&\n" +
+	"\fmarket_value\x18\x05 \x01(\x01H\x00R\vmarketValue\x88\x01\x01\x12\"\n" +
+	"\n" +
+	"cost_basis\x18\x06 \x01(\x01H\x01R\tcostBasis\x88\x01\x01\x12\x1b\n" +
+	"\x06weight\x18\a \x01(\x01H\x02R\x06weight\x88\x01\x01\x12\x10\n" +
+	"\x03twr\x18\b \x01(\x01R\x03twr\x12\x17\n" +
+	"\x04xirr\x18\t \x01(\x01H\x03R\x04xirr\x88\x01\x01\x12\x17\n" +
+	"\x04gain\x18\n" +
+	" \x01(\x01H\x04R\x04gain\x88\x01\x01\x12\x1b\n" +
+	"\x06income\x18\v \x01(\x01H\x05R\x06income\x88\x01\x01\x12\x17\n" +
+	"\x04fees\x18\f \x01(\x01H\x06R\x04fees\x88\x01\x01\x12\x1e\n" +
+	"\n" +
+	"volatility\x18\r \x01(\x01R\n" +
+	"volatility\x12!\n" +
+	"\fmax_drawdown\x18\x0e \x01(\x01R\vmaxDrawdown\x12\x1b\n" +
+	"\x06sharpe\x18\x0f \x01(\x01H\aR\x06sharpe\x88\x01\x01\x12\x19\n" +
+	"\x05score\x18\x10 \x01(\x05H\bR\x05score\x88\x01\x01\x12\x17\n" +
+	"\x04beta\x18\x11 \x01(\x01H\tR\x04beta\x88\x01\x01\x12'\n" +
+	"\ryield_on_cost\x18\x12 \x01(\x01H\n" +
+	"R\vyieldOnCost\x88\x01\x01\x12\"\n" +
+	"\n" +
+	"cash_ratio\x18\x13 \x01(\x01H\vR\tcashRatio\x88\x01\x01\x12*\n" +
+	"\x0eposition_count\x18\x14 \x01(\x05H\fR\rpositionCount\x88\x01\x01\x124\n" +
+	"\x13effective_positions\x18\x15 \x01(\x01H\rR\x12effectivePositions\x88\x01\x01\x12\x12\n" +
+	"\x04held\x18\x16 \x01(\bR\x04heldB\x0f\n" +
+	"\r_market_valueB\r\n" +
+	"\v_cost_basisB\t\n" +
+	"\a_weightB\a\n" +
+	"\x05_xirrB\a\n" +
+	"\x05_gainB\t\n" +
+	"\a_incomeB\a\n" +
+	"\x05_feesB\t\n" +
+	"\a_sharpeB\b\n" +
+	"\x06_scoreB\a\n" +
+	"\x05_betaB\x10\n" +
+	"\x0e_yield_on_costB\r\n" +
+	"\v_cash_ratioB\x11\n" +
+	"\x0f_position_countB\x16\n" +
+	"\x14_effective_positions\"F\n" +
+	"\x14AnalysisComparePoint\x12\x12\n" +
+	"\x04date\x18\x01 \x01(\tR\x04date\x12\f\n" +
+	"\x01a\x18\x02 \x01(\x01R\x01a\x12\f\n" +
+	"\x01b\x18\x03 \x01(\x01R\x01b\"\xc6\x01\n" +
+	"\x15AnalysisSharedHolding\x12\x19\n" +
+	"\basset_id\x18\x01 \x01(\tR\aassetId\x12\x16\n" +
+	"\x06symbol\x18\x02 \x01(\tR\x06symbol\x12\x12\n" +
+	"\x04name\x18\x03 \x01(\tR\x04name\x12\x17\n" +
+	"\avalue_a\x18\x04 \x01(\x01R\x06valueA\x12\x17\n" +
+	"\avalue_b\x18\x05 \x01(\x01R\x06valueB\x12\x19\n" +
+	"\bweight_a\x18\x06 \x01(\x01R\aweightA\x12\x19\n" +
+	"\bweight_b\x18\a \x01(\x01R\aweightB\"\xb8\x03\n" +
+	"\x17CompareAnalysisResponse\x12\x16\n" +
+	"\x06period\x18\x01 \x01(\tR\x06period\x12\x12\n" +
+	"\x04from\x18\x02 \x01(\tR\x04from\x12\x0e\n" +
+	"\x02to\x18\x03 \x01(\tR\x02to\x12\x1c\n" +
+	"\tshortened\x18\x04 \x01(\bR\tshortened\x12#\n" +
+	"\rbase_currency\x18\x05 \x01(\tR\fbaseCurrency\x12,\n" +
+	"\x01a\x18\x06 \x01(\v2\x1e.portfolio.AnalysisCompareSideR\x01a\x12,\n" +
+	"\x01b\x18\a \x01(\v2\x1e.portfolio.AnalysisCompareSideR\x01b\x12%\n" +
+	"\vcorrelation\x18\b \x01(\x01H\x00R\vcorrelation\x88\x01\x01\x127\n" +
+	"\x06points\x18\t \x03(\v2\x1f.portfolio.AnalysisComparePointR\x06points\x128\n" +
+	"\x06shared\x18\n" +
+	" \x03(\v2 .portfolio.AnalysisSharedHoldingR\x06shared\x12\x18\n" +
+	"\aoverlap\x18\v \x01(\x01R\aoverlapB\x0e\n" +
+	"\f_correlation\"T\n" +
 	"\x19GetAnalysisSignalsRequest\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x1e\n" +
 	"\n" +
@@ -6860,7 +7498,7 @@ const file_portfolio_proto_rawDesc = "" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\"m\n" +
 	"\x1fReplaceAllocationTargetsRequest\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x121\n" +
-	"\x05items\x18\x02 \x03(\v2\x1b.portfolio.AllocationTargetR\x05items2\xb9\x0f\n" +
+	"\x05items\x18\x02 \x03(\v2\x1b.portfolio.AllocationTargetR\x05items2\x93\x10\n" +
 	"\x10PortfolioService\x12F\n" +
 	"\tGetStatus\x12\x1b.portfolio.GetStatusRequest\x1a\x1c.portfolio.GetStatusResponse\x12@\n" +
 	"\aRefresh\x12\x19.portfolio.RefreshRequest\x1a\x1a.portfolio.RefreshResponse\x12O\n" +
@@ -6875,7 +7513,8 @@ const file_portfolio_proto_rawDesc = "" +
 	"\fGetTaxReport\x12\x1e.portfolio.GetTaxReportRequest\x1a\x1f.portfolio.GetTaxReportResponse\x12d\n" +
 	"\x13GetAccountSummaries\x12%.portfolio.GetAccountSummariesRequest\x1a&.portfolio.GetAccountSummariesResponse\x12g\n" +
 	"\x14GetAnalysisPositions\x12&.portfolio.GetAnalysisPositionsRequest\x1a'.portfolio.GetAnalysisPositionsResponse\x12g\n" +
-	"\x14GetAnalysisPortfolio\x12&.portfolio.GetAnalysisPortfolioRequest\x1a'.portfolio.GetAnalysisPortfolioResponse\x12a\n" +
+	"\x14GetAnalysisPortfolio\x12&.portfolio.GetAnalysisPortfolioRequest\x1a'.portfolio.GetAnalysisPortfolioResponse\x12X\n" +
+	"\x0fCompareAnalysis\x12!.portfolio.CompareAnalysisRequest\x1a\".portfolio.CompareAnalysisResponse\x12a\n" +
 	"\x12GetAnalysisSignals\x12$.portfolio.GetAnalysisSignalsRequest\x1a%.portfolio.GetAnalysisSignalsResponse\x12Y\n" +
 	"\x13GetAnalysisSettings\x12%.portfolio.GetAnalysisSettingsRequest\x1a\x1b.portfolio.AnalysisSettings\x12_\n" +
 	"\x16UpdateAnalysisSettings\x12(.portfolio.UpdateAnalysisSettingsRequest\x1a\x1b.portfolio.AnalysisSettings\x12j\n" +
@@ -6898,7 +7537,7 @@ func file_portfolio_proto_rawDescGZIP() []byte {
 	return file_portfolio_proto_rawDescData
 }
 
-var file_portfolio_proto_msgTypes = make([]protoimpl.MessageInfo, 76)
+var file_portfolio_proto_msgTypes = make([]protoimpl.MessageInfo, 81)
 var file_portfolio_proto_goTypes = []any{
 	(*GetStatusRequest)(nil),                // 0: portfolio.GetStatusRequest
 	(*GetStatusResponse)(nil),               // 1: portfolio.GetStatusResponse
@@ -6953,29 +7592,34 @@ var file_portfolio_proto_goTypes = []any{
 	(*AnalysisDuplicate)(nil),               // 50: portfolio.AnalysisDuplicate
 	(*AnalysisTargetDrift)(nil),             // 51: portfolio.AnalysisTargetDrift
 	(*GetAnalysisPortfolioResponse)(nil),    // 52: portfolio.GetAnalysisPortfolioResponse
-	(*GetAnalysisSignalsRequest)(nil),       // 53: portfolio.GetAnalysisSignalsRequest
-	(*AnalysisSignal)(nil),                  // 54: portfolio.AnalysisSignal
-	(*GetAnalysisSignalsResponse)(nil),      // 55: portfolio.GetAnalysisSignalsResponse
-	(*GetAnalysisSettingsRequest)(nil),      // 56: portfolio.GetAnalysisSettingsRequest
-	(*AnalysisSettings)(nil),                // 57: portfolio.AnalysisSettings
-	(*UpdateAnalysisSettingsRequest)(nil),   // 58: portfolio.UpdateAnalysisSettingsRequest
-	(*GetAnalysisBenchmarksRequest)(nil),    // 59: portfolio.GetAnalysisBenchmarksRequest
-	(*AnalysisBenchmarkIndex)(nil),          // 60: portfolio.AnalysisBenchmarkIndex
-	(*AnalysisBenchmarkOverride)(nil),       // 61: portfolio.AnalysisBenchmarkOverride
-	(*GetAnalysisBenchmarksResponse)(nil),   // 62: portfolio.GetAnalysisBenchmarksResponse
-	(*SetAnalysisBenchmarkRequest)(nil),     // 63: portfolio.SetAnalysisBenchmarkRequest
-	(*SetAnalysisBenchmarkResponse)(nil),    // 64: portfolio.SetAnalysisBenchmarkResponse
-	(*SimulateSaleRequest)(nil),             // 65: portfolio.SimulateSaleRequest
-	(*SaleTax)(nil),                         // 66: portfolio.SaleTax
-	(*SimulateSaleResponse)(nil),            // 67: portfolio.SimulateSaleResponse
-	(*RebalanceRequest)(nil),                // 68: portfolio.RebalanceRequest
-	(*RebalanceMove)(nil),                   // 69: portfolio.RebalanceMove
-	(*RebalanceDrift)(nil),                  // 70: portfolio.RebalanceDrift
-	(*RebalanceResponse)(nil),               // 71: portfolio.RebalanceResponse
-	(*AllocationTarget)(nil),                // 72: portfolio.AllocationTarget
-	(*AllocationTargets)(nil),               // 73: portfolio.AllocationTargets
-	(*GetAllocationTargetsRequest)(nil),     // 74: portfolio.GetAllocationTargetsRequest
-	(*ReplaceAllocationTargetsRequest)(nil), // 75: portfolio.ReplaceAllocationTargetsRequest
+	(*CompareAnalysisRequest)(nil),          // 53: portfolio.CompareAnalysisRequest
+	(*AnalysisCompareSide)(nil),             // 54: portfolio.AnalysisCompareSide
+	(*AnalysisComparePoint)(nil),            // 55: portfolio.AnalysisComparePoint
+	(*AnalysisSharedHolding)(nil),           // 56: portfolio.AnalysisSharedHolding
+	(*CompareAnalysisResponse)(nil),         // 57: portfolio.CompareAnalysisResponse
+	(*GetAnalysisSignalsRequest)(nil),       // 58: portfolio.GetAnalysisSignalsRequest
+	(*AnalysisSignal)(nil),                  // 59: portfolio.AnalysisSignal
+	(*GetAnalysisSignalsResponse)(nil),      // 60: portfolio.GetAnalysisSignalsResponse
+	(*GetAnalysisSettingsRequest)(nil),      // 61: portfolio.GetAnalysisSettingsRequest
+	(*AnalysisSettings)(nil),                // 62: portfolio.AnalysisSettings
+	(*UpdateAnalysisSettingsRequest)(nil),   // 63: portfolio.UpdateAnalysisSettingsRequest
+	(*GetAnalysisBenchmarksRequest)(nil),    // 64: portfolio.GetAnalysisBenchmarksRequest
+	(*AnalysisBenchmarkIndex)(nil),          // 65: portfolio.AnalysisBenchmarkIndex
+	(*AnalysisBenchmarkOverride)(nil),       // 66: portfolio.AnalysisBenchmarkOverride
+	(*GetAnalysisBenchmarksResponse)(nil),   // 67: portfolio.GetAnalysisBenchmarksResponse
+	(*SetAnalysisBenchmarkRequest)(nil),     // 68: portfolio.SetAnalysisBenchmarkRequest
+	(*SetAnalysisBenchmarkResponse)(nil),    // 69: portfolio.SetAnalysisBenchmarkResponse
+	(*SimulateSaleRequest)(nil),             // 70: portfolio.SimulateSaleRequest
+	(*SaleTax)(nil),                         // 71: portfolio.SaleTax
+	(*SimulateSaleResponse)(nil),            // 72: portfolio.SimulateSaleResponse
+	(*RebalanceRequest)(nil),                // 73: portfolio.RebalanceRequest
+	(*RebalanceMove)(nil),                   // 74: portfolio.RebalanceMove
+	(*RebalanceDrift)(nil),                  // 75: portfolio.RebalanceDrift
+	(*RebalanceResponse)(nil),               // 76: portfolio.RebalanceResponse
+	(*AllocationTarget)(nil),                // 77: portfolio.AllocationTarget
+	(*AllocationTargets)(nil),               // 78: portfolio.AllocationTargets
+	(*GetAllocationTargetsRequest)(nil),     // 79: portfolio.GetAllocationTargetsRequest
+	(*ReplaceAllocationTargetsRequest)(nil), // 80: portfolio.ReplaceAllocationTargetsRequest
 }
 var file_portfolio_proto_depIdxs = []int32{
 	4,  // 0: portfolio.Position.accounts:type_name -> portfolio.PositionAccount
@@ -7011,66 +7655,72 @@ var file_portfolio_proto_depIdxs = []int32{
 	49, // 30: portfolio.GetAnalysisPortfolioResponse.correlations:type_name -> portfolio.AnalysisCorrelations
 	50, // 31: portfolio.GetAnalysisPortfolioResponse.duplicates:type_name -> portfolio.AnalysisDuplicate
 	51, // 32: portfolio.GetAnalysisPortfolioResponse.target_drift:type_name -> portfolio.AnalysisTargetDrift
-	54, // 33: portfolio.GetAnalysisSignalsResponse.items:type_name -> portfolio.AnalysisSignal
-	57, // 34: portfolio.UpdateAnalysisSettingsRequest.settings:type_name -> portfolio.AnalysisSettings
-	60, // 35: portfolio.GetAnalysisBenchmarksResponse.indices:type_name -> portfolio.AnalysisBenchmarkIndex
-	61, // 36: portfolio.GetAnalysisBenchmarksResponse.overrides:type_name -> portfolio.AnalysisBenchmarkOverride
-	61, // 37: portfolio.SetAnalysisBenchmarkResponse.override:type_name -> portfolio.AnalysisBenchmarkOverride
-	66, // 38: portfolio.SimulateSaleResponse.tax:type_name -> portfolio.SaleTax
-	69, // 39: portfolio.RebalanceResponse.moves:type_name -> portfolio.RebalanceMove
-	70, // 40: portfolio.RebalanceResponse.before:type_name -> portfolio.RebalanceDrift
-	70, // 41: portfolio.RebalanceResponse.after:type_name -> portfolio.RebalanceDrift
-	72, // 42: portfolio.AllocationTargets.items:type_name -> portfolio.AllocationTarget
-	72, // 43: portfolio.ReplaceAllocationTargetsRequest.items:type_name -> portfolio.AllocationTarget
-	0,  // 44: portfolio.PortfolioService.GetStatus:input_type -> portfolio.GetStatusRequest
-	2,  // 45: portfolio.PortfolioService.Refresh:input_type -> portfolio.RefreshRequest
-	7,  // 46: portfolio.PortfolioService.GetPositions:input_type -> portfolio.GetPositionsRequest
-	10, // 47: portfolio.PortfolioService.GetAssetPosition:input_type -> portfolio.GetAssetPositionRequest
-	14, // 48: portfolio.PortfolioService.GetValueSeries:input_type -> portfolio.GetValueSeriesRequest
-	17, // 49: portfolio.PortfolioService.GetAllocation:input_type -> portfolio.GetAllocationRequest
-	21, // 50: portfolio.PortfolioService.GetPerformance:input_type -> portfolio.GetPerformanceRequest
-	24, // 51: portfolio.PortfolioService.GetTopFlop:input_type -> portfolio.GetTopFlopRequest
-	27, // 52: portfolio.PortfolioService.GetIncome:input_type -> portfolio.GetIncomeRequest
-	34, // 53: portfolio.PortfolioService.GetTaxReport:input_type -> portfolio.GetTaxReportRequest
-	36, // 54: portfolio.PortfolioService.GetAccountSummaries:input_type -> portfolio.GetAccountSummariesRequest
-	39, // 55: portfolio.PortfolioService.GetAnalysisPositions:input_type -> portfolio.GetAnalysisPositionsRequest
-	44, // 56: portfolio.PortfolioService.GetAnalysisPortfolio:input_type -> portfolio.GetAnalysisPortfolioRequest
-	53, // 57: portfolio.PortfolioService.GetAnalysisSignals:input_type -> portfolio.GetAnalysisSignalsRequest
-	56, // 58: portfolio.PortfolioService.GetAnalysisSettings:input_type -> portfolio.GetAnalysisSettingsRequest
-	58, // 59: portfolio.PortfolioService.UpdateAnalysisSettings:input_type -> portfolio.UpdateAnalysisSettingsRequest
-	59, // 60: portfolio.PortfolioService.GetAnalysisBenchmarks:input_type -> portfolio.GetAnalysisBenchmarksRequest
-	63, // 61: portfolio.PortfolioService.SetAnalysisBenchmark:input_type -> portfolio.SetAnalysisBenchmarkRequest
-	65, // 62: portfolio.PortfolioService.SimulateSale:input_type -> portfolio.SimulateSaleRequest
-	68, // 63: portfolio.PortfolioService.Rebalance:input_type -> portfolio.RebalanceRequest
-	74, // 64: portfolio.PortfolioService.GetAllocationTargets:input_type -> portfolio.GetAllocationTargetsRequest
-	75, // 65: portfolio.PortfolioService.ReplaceAllocationTargets:input_type -> portfolio.ReplaceAllocationTargetsRequest
-	1,  // 66: portfolio.PortfolioService.GetStatus:output_type -> portfolio.GetStatusResponse
-	3,  // 67: portfolio.PortfolioService.Refresh:output_type -> portfolio.RefreshResponse
-	8,  // 68: portfolio.PortfolioService.GetPositions:output_type -> portfolio.GetPositionsResponse
-	11, // 69: portfolio.PortfolioService.GetAssetPosition:output_type -> portfolio.GetAssetPositionResponse
-	15, // 70: portfolio.PortfolioService.GetValueSeries:output_type -> portfolio.GetValueSeriesResponse
-	18, // 71: portfolio.PortfolioService.GetAllocation:output_type -> portfolio.GetAllocationResponse
-	22, // 72: portfolio.PortfolioService.GetPerformance:output_type -> portfolio.GetPerformanceResponse
-	25, // 73: portfolio.PortfolioService.GetTopFlop:output_type -> portfolio.GetTopFlopResponse
-	28, // 74: portfolio.PortfolioService.GetIncome:output_type -> portfolio.GetIncomeResponse
-	35, // 75: portfolio.PortfolioService.GetTaxReport:output_type -> portfolio.GetTaxReportResponse
-	38, // 76: portfolio.PortfolioService.GetAccountSummaries:output_type -> portfolio.GetAccountSummariesResponse
-	43, // 77: portfolio.PortfolioService.GetAnalysisPositions:output_type -> portfolio.GetAnalysisPositionsResponse
-	52, // 78: portfolio.PortfolioService.GetAnalysisPortfolio:output_type -> portfolio.GetAnalysisPortfolioResponse
-	55, // 79: portfolio.PortfolioService.GetAnalysisSignals:output_type -> portfolio.GetAnalysisSignalsResponse
-	57, // 80: portfolio.PortfolioService.GetAnalysisSettings:output_type -> portfolio.AnalysisSettings
-	57, // 81: portfolio.PortfolioService.UpdateAnalysisSettings:output_type -> portfolio.AnalysisSettings
-	62, // 82: portfolio.PortfolioService.GetAnalysisBenchmarks:output_type -> portfolio.GetAnalysisBenchmarksResponse
-	64, // 83: portfolio.PortfolioService.SetAnalysisBenchmark:output_type -> portfolio.SetAnalysisBenchmarkResponse
-	67, // 84: portfolio.PortfolioService.SimulateSale:output_type -> portfolio.SimulateSaleResponse
-	71, // 85: portfolio.PortfolioService.Rebalance:output_type -> portfolio.RebalanceResponse
-	73, // 86: portfolio.PortfolioService.GetAllocationTargets:output_type -> portfolio.AllocationTargets
-	73, // 87: portfolio.PortfolioService.ReplaceAllocationTargets:output_type -> portfolio.AllocationTargets
-	66, // [66:88] is the sub-list for method output_type
-	44, // [44:66] is the sub-list for method input_type
-	44, // [44:44] is the sub-list for extension type_name
-	44, // [44:44] is the sub-list for extension extendee
-	0,  // [0:44] is the sub-list for field type_name
+	54, // 33: portfolio.CompareAnalysisResponse.a:type_name -> portfolio.AnalysisCompareSide
+	54, // 34: portfolio.CompareAnalysisResponse.b:type_name -> portfolio.AnalysisCompareSide
+	55, // 35: portfolio.CompareAnalysisResponse.points:type_name -> portfolio.AnalysisComparePoint
+	56, // 36: portfolio.CompareAnalysisResponse.shared:type_name -> portfolio.AnalysisSharedHolding
+	59, // 37: portfolio.GetAnalysisSignalsResponse.items:type_name -> portfolio.AnalysisSignal
+	62, // 38: portfolio.UpdateAnalysisSettingsRequest.settings:type_name -> portfolio.AnalysisSettings
+	65, // 39: portfolio.GetAnalysisBenchmarksResponse.indices:type_name -> portfolio.AnalysisBenchmarkIndex
+	66, // 40: portfolio.GetAnalysisBenchmarksResponse.overrides:type_name -> portfolio.AnalysisBenchmarkOverride
+	66, // 41: portfolio.SetAnalysisBenchmarkResponse.override:type_name -> portfolio.AnalysisBenchmarkOverride
+	71, // 42: portfolio.SimulateSaleResponse.tax:type_name -> portfolio.SaleTax
+	74, // 43: portfolio.RebalanceResponse.moves:type_name -> portfolio.RebalanceMove
+	75, // 44: portfolio.RebalanceResponse.before:type_name -> portfolio.RebalanceDrift
+	75, // 45: portfolio.RebalanceResponse.after:type_name -> portfolio.RebalanceDrift
+	77, // 46: portfolio.AllocationTargets.items:type_name -> portfolio.AllocationTarget
+	77, // 47: portfolio.ReplaceAllocationTargetsRequest.items:type_name -> portfolio.AllocationTarget
+	0,  // 48: portfolio.PortfolioService.GetStatus:input_type -> portfolio.GetStatusRequest
+	2,  // 49: portfolio.PortfolioService.Refresh:input_type -> portfolio.RefreshRequest
+	7,  // 50: portfolio.PortfolioService.GetPositions:input_type -> portfolio.GetPositionsRequest
+	10, // 51: portfolio.PortfolioService.GetAssetPosition:input_type -> portfolio.GetAssetPositionRequest
+	14, // 52: portfolio.PortfolioService.GetValueSeries:input_type -> portfolio.GetValueSeriesRequest
+	17, // 53: portfolio.PortfolioService.GetAllocation:input_type -> portfolio.GetAllocationRequest
+	21, // 54: portfolio.PortfolioService.GetPerformance:input_type -> portfolio.GetPerformanceRequest
+	24, // 55: portfolio.PortfolioService.GetTopFlop:input_type -> portfolio.GetTopFlopRequest
+	27, // 56: portfolio.PortfolioService.GetIncome:input_type -> portfolio.GetIncomeRequest
+	34, // 57: portfolio.PortfolioService.GetTaxReport:input_type -> portfolio.GetTaxReportRequest
+	36, // 58: portfolio.PortfolioService.GetAccountSummaries:input_type -> portfolio.GetAccountSummariesRequest
+	39, // 59: portfolio.PortfolioService.GetAnalysisPositions:input_type -> portfolio.GetAnalysisPositionsRequest
+	44, // 60: portfolio.PortfolioService.GetAnalysisPortfolio:input_type -> portfolio.GetAnalysisPortfolioRequest
+	53, // 61: portfolio.PortfolioService.CompareAnalysis:input_type -> portfolio.CompareAnalysisRequest
+	58, // 62: portfolio.PortfolioService.GetAnalysisSignals:input_type -> portfolio.GetAnalysisSignalsRequest
+	61, // 63: portfolio.PortfolioService.GetAnalysisSettings:input_type -> portfolio.GetAnalysisSettingsRequest
+	63, // 64: portfolio.PortfolioService.UpdateAnalysisSettings:input_type -> portfolio.UpdateAnalysisSettingsRequest
+	64, // 65: portfolio.PortfolioService.GetAnalysisBenchmarks:input_type -> portfolio.GetAnalysisBenchmarksRequest
+	68, // 66: portfolio.PortfolioService.SetAnalysisBenchmark:input_type -> portfolio.SetAnalysisBenchmarkRequest
+	70, // 67: portfolio.PortfolioService.SimulateSale:input_type -> portfolio.SimulateSaleRequest
+	73, // 68: portfolio.PortfolioService.Rebalance:input_type -> portfolio.RebalanceRequest
+	79, // 69: portfolio.PortfolioService.GetAllocationTargets:input_type -> portfolio.GetAllocationTargetsRequest
+	80, // 70: portfolio.PortfolioService.ReplaceAllocationTargets:input_type -> portfolio.ReplaceAllocationTargetsRequest
+	1,  // 71: portfolio.PortfolioService.GetStatus:output_type -> portfolio.GetStatusResponse
+	3,  // 72: portfolio.PortfolioService.Refresh:output_type -> portfolio.RefreshResponse
+	8,  // 73: portfolio.PortfolioService.GetPositions:output_type -> portfolio.GetPositionsResponse
+	11, // 74: portfolio.PortfolioService.GetAssetPosition:output_type -> portfolio.GetAssetPositionResponse
+	15, // 75: portfolio.PortfolioService.GetValueSeries:output_type -> portfolio.GetValueSeriesResponse
+	18, // 76: portfolio.PortfolioService.GetAllocation:output_type -> portfolio.GetAllocationResponse
+	22, // 77: portfolio.PortfolioService.GetPerformance:output_type -> portfolio.GetPerformanceResponse
+	25, // 78: portfolio.PortfolioService.GetTopFlop:output_type -> portfolio.GetTopFlopResponse
+	28, // 79: portfolio.PortfolioService.GetIncome:output_type -> portfolio.GetIncomeResponse
+	35, // 80: portfolio.PortfolioService.GetTaxReport:output_type -> portfolio.GetTaxReportResponse
+	38, // 81: portfolio.PortfolioService.GetAccountSummaries:output_type -> portfolio.GetAccountSummariesResponse
+	43, // 82: portfolio.PortfolioService.GetAnalysisPositions:output_type -> portfolio.GetAnalysisPositionsResponse
+	52, // 83: portfolio.PortfolioService.GetAnalysisPortfolio:output_type -> portfolio.GetAnalysisPortfolioResponse
+	57, // 84: portfolio.PortfolioService.CompareAnalysis:output_type -> portfolio.CompareAnalysisResponse
+	60, // 85: portfolio.PortfolioService.GetAnalysisSignals:output_type -> portfolio.GetAnalysisSignalsResponse
+	62, // 86: portfolio.PortfolioService.GetAnalysisSettings:output_type -> portfolio.AnalysisSettings
+	62, // 87: portfolio.PortfolioService.UpdateAnalysisSettings:output_type -> portfolio.AnalysisSettings
+	67, // 88: portfolio.PortfolioService.GetAnalysisBenchmarks:output_type -> portfolio.GetAnalysisBenchmarksResponse
+	69, // 89: portfolio.PortfolioService.SetAnalysisBenchmark:output_type -> portfolio.SetAnalysisBenchmarkResponse
+	72, // 90: portfolio.PortfolioService.SimulateSale:output_type -> portfolio.SimulateSaleResponse
+	76, // 91: portfolio.PortfolioService.Rebalance:output_type -> portfolio.RebalanceResponse
+	78, // 92: portfolio.PortfolioService.GetAllocationTargets:output_type -> portfolio.AllocationTargets
+	78, // 93: portfolio.PortfolioService.ReplaceAllocationTargets:output_type -> portfolio.AllocationTargets
+	71, // [71:94] is the sub-list for method output_type
+	48, // [48:71] is the sub-list for method input_type
+	48, // [48:48] is the sub-list for extension type_name
+	48, // [48:48] is the sub-list for extension extendee
+	0,  // [0:48] is the sub-list for field type_name
 }
 
 func init() { file_portfolio_proto_init() }
@@ -7086,16 +7736,18 @@ func file_portfolio_proto_init() {
 	file_portfolio_proto_msgTypes[42].OneofWrappers = []any{}
 	file_portfolio_proto_msgTypes[52].OneofWrappers = []any{}
 	file_portfolio_proto_msgTypes[54].OneofWrappers = []any{}
-	file_portfolio_proto_msgTypes[61].OneofWrappers = []any{}
-	file_portfolio_proto_msgTypes[63].OneofWrappers = []any{}
-	file_portfolio_proto_msgTypes[65].OneofWrappers = []any{}
+	file_portfolio_proto_msgTypes[57].OneofWrappers = []any{}
+	file_portfolio_proto_msgTypes[59].OneofWrappers = []any{}
+	file_portfolio_proto_msgTypes[66].OneofWrappers = []any{}
+	file_portfolio_proto_msgTypes[68].OneofWrappers = []any{}
+	file_portfolio_proto_msgTypes[70].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_portfolio_proto_rawDesc), len(file_portfolio_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   76,
+			NumMessages:   81,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

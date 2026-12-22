@@ -24,6 +24,7 @@ service PortfolioService {
   // Portfolio analysis (docs/analysis-contract.md): metrics per position and for the portfolio, signals, settings
   rpc GetAnalysisPositions(GetAnalysisPositionsRequest) returns (GetAnalysisPositionsResponse);
   rpc GetAnalysisPortfolio(GetAnalysisPortfolioRequest) returns (GetAnalysisPortfolioResponse);
+  rpc CompareAnalysis(CompareAnalysisRequest) returns (CompareAnalysisResponse);
   rpc GetAnalysisSignals(GetAnalysisSignalsRequest) returns (GetAnalysisSignalsResponse);
   rpc GetAnalysisSettings(GetAnalysisSettingsRequest) returns (AnalysisSettings);
   rpc UpdateAnalysisSettings(UpdateAnalysisSettingsRequest) returns (AnalysisSettings);
@@ -580,6 +581,76 @@ message GetAnalysisPortfolioResponse {
   AnalysisCorrelations correlations = 13;
   repeated AnalysisDuplicate duplicates = 14;
   repeated AnalysisTargetDrift target_drift = 15;
+}
+
+message CompareAnalysisRequest {
+  string user_id = 1;
+  // asset:<id> | account:<id> | broker:<id>
+  string a = 2;
+  string b = 3;
+  // 1M | 3M | 6M | 1Y | YTD | ALL (default 1Y)
+  string period = 4;
+}
+
+message AnalysisCompareSide {
+  string kind = 1;
+  string id = 2;
+  string name = 3;
+  string symbol = 4;
+  // Not held: market_value and gain simulate the money of the other side invested in the asset
+  optional double market_value = 5;
+  optional double cost_basis = 6;
+  optional double weight = 7;
+  double twr = 8;
+  optional double xirr = 9;
+  optional double gain = 10;
+  optional double income = 11;
+  optional double fees = 12;
+  double volatility = 13;
+  double max_drawdown = 14;
+  optional double sharpe = 15;
+  // Assets only
+  optional int32 score = 16;
+  optional double beta = 17;
+  optional double yield_on_cost = 18;
+  // Accounts and brokers only
+  optional double cash_ratio = 19;
+  optional int32 position_count = 20;
+  optional double effective_positions = 21;
+  // Position in the period (always true for an account or a broker)
+  bool held = 22;
+}
+
+message AnalysisComparePoint {
+  string date = 1;
+  double a = 2;
+  double b = 3;
+}
+
+message AnalysisSharedHolding {
+  string asset_id = 1;
+  string symbol = 2;
+  string name = 3;
+  double value_a = 4;
+  double value_b = 5;
+  double weight_a = 6;
+  double weight_b = 7;
+}
+
+message CompareAnalysisResponse {
+  string period = 1;
+  // Days during which both sides had a value (empty: none)
+  string from = 2;
+  string to = 3;
+  bool shortened = 4;
+  string base_currency = 5;
+  AnalysisCompareSide a = 6;
+  AnalysisCompareSide b = 7;
+  optional double correlation = 8;
+  repeated AnalysisComparePoint points = 9;
+  // Assets held on both sides on the last day (two accounts or brokers)
+  repeated AnalysisSharedHolding shared = 10;
+  double overlap = 11;
 }
 
 message GetAnalysisSignalsRequest {

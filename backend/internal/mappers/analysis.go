@@ -151,6 +151,55 @@ func AnalysisPortfolioFromProto(p *portfoliopb.GetAnalysisPortfolioResponse) ana
 	return r
 }
 
+func compareSideToProto(s analysis.CompareSide) *portfoliopb.AnalysisCompareSide {
+	return &portfoliopb.AnalysisCompareSide{Kind: s.Kind, Id: s.ID, Name: s.Name, Symbol: s.Symbol, Held: s.Held, MarketValue: s.MarketValue,
+		CostBasis: s.CostBasis, Weight: s.Weight, Twr: s.TWR, Xirr: s.XIRR, Gain: s.Gain, Income: s.Income, Fees: s.Fees,
+		Volatility: s.Volatility, MaxDrawdown: s.MaxDrawdown, Sharpe: s.Sharpe, Score: optInt(s.Score), Beta: s.Beta,
+		YieldOnCost: s.YieldOnCost, CashRatio: s.CashRatio, PositionCount: optInt(s.PositionCount),
+		EffectivePositions: s.EffectivePositions}
+}
+
+func compareSideFromProto(p *portfoliopb.AnalysisCompareSide) analysis.CompareSide {
+	if p == nil {
+		return analysis.CompareSide{}
+	}
+	return analysis.CompareSide{Kind: p.GetKind(), ID: p.GetId(), Name: p.GetName(), Symbol: p.GetSymbol(), Held: p.GetHeld(),
+		MarketValue: p.MarketValue, CostBasis: p.CostBasis, Weight: p.Weight, TWR: p.GetTwr(), XIRR: p.Xirr,
+		Gain: p.Gain, Income: p.Income, Fees: p.Fees, Volatility: p.GetVolatility(),
+		MaxDrawdown: p.GetMaxDrawdown(), Sharpe: p.Sharpe, Score: intOpt(p.Score), Beta: p.Beta, YieldOnCost: p.YieldOnCost,
+		CashRatio: p.CashRatio, PositionCount: intOpt(p.PositionCount), EffectivePositions: p.EffectivePositions}
+}
+
+// AnalysisCompareToProto converts a comparison
+func AnalysisCompareToProto(r analysis.CompareReport) *portfoliopb.CompareAnalysisResponse {
+	p := &portfoliopb.CompareAnalysisResponse{Period: r.Period, From: r.From, To: r.To, Shortened: r.Shortened,
+		BaseCurrency: r.BaseCurrency, A: compareSideToProto(r.A), B: compareSideToProto(r.B), Correlation: r.Correlation, Overlap: r.Overlap}
+	for _, pt := range r.Points {
+		p.Points = append(p.Points, &portfoliopb.AnalysisComparePoint{Date: pt.Date, A: pt.A, B: pt.B})
+	}
+	for _, h := range r.Shared {
+		p.Shared = append(p.Shared, &portfoliopb.AnalysisSharedHolding{AssetId: h.AssetID, Symbol: h.Symbol, Name: h.Name,
+			ValueA: h.ValueA, ValueB: h.ValueB, WeightA: h.WeightA, WeightB: h.WeightB})
+	}
+	return p
+}
+
+// AnalysisCompareFromProto converts a comparison
+func AnalysisCompareFromProto(p *portfoliopb.CompareAnalysisResponse) analysis.CompareReport {
+	r := analysis.CompareReport{Period: p.GetPeriod(), From: p.GetFrom(), To: p.GetTo(), Shortened: p.GetShortened(),
+		BaseCurrency: p.GetBaseCurrency(), A: compareSideFromProto(p.GetA()), B: compareSideFromProto(p.GetB()),
+		Correlation: p.Correlation, Points: make([]analysis.ComparePoint, 0, len(p.GetPoints())),
+		Shared: make([]analysis.SharedHolding, 0, len(p.GetShared())), Overlap: p.GetOverlap()}
+	for _, pt := range p.GetPoints() {
+		r.Points = append(r.Points, analysis.ComparePoint{Date: pt.GetDate(), A: pt.GetA(), B: pt.GetB()})
+	}
+	for _, h := range p.GetShared() {
+		r.Shared = append(r.Shared, analysis.SharedHolding{AssetID: h.GetAssetId(), Symbol: h.GetSymbol(), Name: h.GetName(),
+			ValueA: h.GetValueA(), ValueB: h.GetValueB(), WeightA: h.GetWeightA(), WeightB: h.GetWeightB()})
+	}
+	return r
+}
+
 // AnalysisSignalToProto converts a signal
 func AnalysisSignalToProto(s analysis.Signal) *portfoliopb.AnalysisSignal {
 	params, _ := json.Marshal(s.Params)

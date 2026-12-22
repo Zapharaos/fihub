@@ -42,6 +42,26 @@ func (m *MockPortfolioServiceClient) EXPECT() *MockPortfolioServiceClientMockRec
 	return m.recorder
 }
 
+// CompareAnalysis mocks base method.
+func (m *MockPortfolioServiceClient) CompareAnalysis(ctx context.Context, in *portfoliopb.CompareAnalysisRequest, opts ...grpc.CallOption) (*portfoliopb.CompareAnalysisResponse, error) {
+	m.ctrl.T.Helper()
+	varargs := []any{ctx, in}
+	for _, a := range opts {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "CompareAnalysis", varargs...)
+	ret0, _ := ret[0].(*portfoliopb.CompareAnalysisResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// CompareAnalysis indicates an expected call of CompareAnalysis.
+func (mr *MockPortfolioServiceClientMockRecorder) CompareAnalysis(ctx, in any, opts ...any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]any{ctx, in}, opts...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CompareAnalysis", reflect.TypeOf((*MockPortfolioServiceClient)(nil).CompareAnalysis), varargs...)
+}
+
 // GetAccountSummaries mocks base method.
 func (m *MockPortfolioServiceClient) GetAccountSummaries(ctx context.Context, in *portfoliopb.GetAccountSummariesRequest, opts ...grpc.CallOption) (*portfoliopb.GetAccountSummariesResponse, error) {
 	m.ctrl.T.Helper()
@@ -504,6 +524,21 @@ func NewMockPortfolioServiceServer(ctrl *gomock.Controller) *MockPortfolioServic
 // EXPECT returns an object that allows the caller to indicate expected use.
 func (m *MockPortfolioServiceServer) EXPECT() *MockPortfolioServiceServerMockRecorder {
 	return m.recorder
+}
+
+// CompareAnalysis mocks base method.
+func (m *MockPortfolioServiceServer) CompareAnalysis(arg0 context.Context, arg1 *portfoliopb.CompareAnalysisRequest) (*portfoliopb.CompareAnalysisResponse, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "CompareAnalysis", arg0, arg1)
+	ret0, _ := ret[0].(*portfoliopb.CompareAnalysisResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// CompareAnalysis indicates an expected call of CompareAnalysis.
+func (mr *MockPortfolioServiceServerMockRecorder) CompareAnalysis(arg0, arg1 any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CompareAnalysis", reflect.TypeOf((*MockPortfolioServiceServer)(nil).CompareAnalysis), arg0, arg1)
 }
 
 // GetAccountSummaries mocks base method.

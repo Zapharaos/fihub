@@ -124,6 +124,65 @@ export interface PortfolioAnalysis {
   target_drift: TargetDrift[];
 }
 
+export type CompareKind = 'asset' | 'account' | 'broker';
+
+export interface CompareSide {
+  kind: CompareKind;
+  id: string;
+  name: string;
+  symbol: string;
+  /** False: asset without position in the period, measured on its price (no dividends nor fees). */
+  held: boolean;
+  /** Value and gain of an asset not held: the money of the other side invested in it. */
+  market_value: number | null;
+  cost_basis: number | null;
+  weight: number | null;
+  twr: number;
+  xirr: number | null;
+  gain: number | null;
+  income: number | null;
+  fees: number | null;
+  volatility: number;
+  max_drawdown: number;
+  sharpe: number | null;
+  /** Assets only. */
+  score: number | null;
+  beta: number | null;
+  yield_on_cost: number | null;
+  /** Accounts and brokers only. */
+  cash_ratio: number | null;
+  position_count: number | null;
+  effective_positions: number | null;
+}
+
+/** Asset held on both sides on the last day; weights are shares of the value of each side, cash included. */
+export interface SharedHolding {
+  asset_id: string;
+  symbol: string;
+  name: string;
+  value_a: number;
+  value_b: number;
+  weight_a: number;
+  weight_b: number;
+}
+
+export interface CompareReport {
+  period: AnalysisPeriod;
+  /** Days during which both sides had a value ('' when none: no points). */
+  from: string;
+  to: string;
+  shortened: boolean;
+  base_currency: string;
+  a: CompareSide;
+  b: CompareSide;
+  correlation: number | null;
+  points: {date: string; a: number; b: number}[];
+  /** Two accounts or brokers only, the largest overlap first. */
+  shared: SharedHolding[];
+  /** Share invested the same way: sum of the smaller weights. */
+  overlap: number;
+}
+
 export interface AnalysisSignal {
   id: string;
   asset_id: string | null;
@@ -187,7 +246,7 @@ export interface RebalanceResult {
 
 /** Error codes of the analysis actions (render.ErrorResponse `message`) that have a translated message. */
 export const ANALYSIS_ERROR_CODES = ['position-not-found', 'account-invalid', 'asset-invalid', 'invalid-quantity', 'price-unavailable',
-  'targets-invalid', 'body-invalid'] as const;
+  'targets-invalid', 'body-invalid', 'compare-invalid', 'compare-not-found'] as const;
 
 /** i18n key of an analysis API error (`analysis.errors.<code>`), `fallback` for an unknown code. */
 export function analysisErrorKey(error: unknown, fallback: string): string {
@@ -209,6 +268,11 @@ export class AnalysisApiService {
 
   getPortfolio(scope?: AnalysisScope): Observable<PortfolioAnalysis> {
     return this.api.getAnalysisPortfolio(ids(scope), scope?.date) as Observable<PortfolioAnalysis>;
+  }
+
+  /** Compares two elements given as `asset:<id>`, `account:<id>` or `broker:<id>`. */
+  compare(a: string, b: string, period: AnalysisPeriod): Observable<CompareReport> {
+    return this.api.compareAnalysis(a, b, period) as Observable<CompareReport>;
   }
 
   /**

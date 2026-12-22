@@ -32,7 +32,7 @@ func f(v float64) *float64 { return &v }
 
 func TestAnalysisHandlersRequireAuthentication(t *testing.T) {
 	setAnalysisClient(t, "", false, uuid.New())
-	for _, h := range []http.HandlerFunc{handlers.GetAnalysisPositions, handlers.GetAnalysisPortfolio, handlers.GetAnalysisSignals,
+	for _, h := range []http.HandlerFunc{handlers.GetAnalysisPositions, handlers.GetAnalysisPortfolio, handlers.CompareAnalysis, handlers.GetAnalysisSignals,
 		handlers.GetAnalysisSettings, handlers.UpdateAnalysisSettings, handlers.GetAnalysisBenchmarks, handlers.SetAnalysisBenchmark} {
 		resp := serve(h, "GET", "/analysis", nil, "")
 		assert.Equal(t, http.StatusUnauthorized, resp.StatusCode)
@@ -111,6 +111,28 @@ func TestGetAnalysisPortfolio(t *testing.T) {
 	assert.Equal(t, []any{[]any{1.0}}, body["correlations"].(map[string]any)["matrix"])
 	assert.Equal(t, "EWLD", body["duplicates"].([]any)[0].(map[string]any)["symbol_b"])
 	assert.Equal(t, 0.1, body["target_drift"].([]any)[0].(map[string]any)["drift"])
+}
+
+func TestCompareAnalysis(t *testing.T) {
+	user := uuid.NewString()
+	pc := setAnalysisClient(t, user, true, uuid.New())
+	pc.EXPECT().CompareAnalysis(gomock.Any(), &matcher{func(x any) bool {
+		req := x.(*portfoliopb.CompareAnalysisRequest)
+		return req.GetUserId() == user && req.GetA() == "asset:x" && req.GetB() == "broker:y" && req.GetPeriod() == "6M"
+	}}).Return(&portfoliopb.CompareAnalysisResponse{Period: "6M", Shortened: true,
+		A: &portfoliopb.AnalysisCompareSide{Kind: "asset", Id: "x", Twr: 0.2, Beta: f(1.1)}, B: &portfoliopb.AnalysisCompareSide{Kind: "broker", Id: "y"}}, nil)
+	resp := serve(handlers.CompareAnalysis, "GET", "/analysis/compare?a=asset:x&b=broker:y&period=6M", nil, "")
+	require.Equal(t, http.StatusOK, resp.StatusCode)
+	body := decodeJSON(t, resp)
+	assert.Equal(t, true, body["shortened"])
+	assert.Equal(t, 1.1, body["a"].(map[string]any)["beta"])
+	assert.Nil(t, body["b"].(map[string]any)["beta"])
+	assert.Nil(t, body["correlation"])
+	assert.Equal(t, []any{}, body["points"])
+
+	pc.EXPECT().CompareAnalysis(gomock.Any(), gomock.Any()).Return(nil, status.Error(codes.InvalidArgument, "compare-invalid"))
+	resp = serve(handlers.CompareAnalysis, "GET", "/analysis/compare", nil, "")
+	assert.Equal(t, http.StatusBadRequest, resp.StatusCode)
 }
 
 func TestGetAnalysisSignals(t *testing.T) {
