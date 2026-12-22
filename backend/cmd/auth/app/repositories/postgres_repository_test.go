@@ -114,4 +114,13 @@ func TestPostgresRepository_MCPTokens(t *testing.T) {
 
 	sqlxMock.Mock.ExpectExec("UPDATE mcp_tokens").WillReturnResult(sqlxmock.NewResult(0, 1))
 	assert.NoError(t, repository.TouchMCPToken(id))
+
+	sqlxMock.Mock.ExpectExec("INSERT INTO mcp_token_usage").WithArgs(id, "account_list", true).WillReturnResult(sqlxmock.NewResult(0, 1))
+	sqlxMock.Mock.ExpectExec("DELETE FROM mcp_token_usage").WithArgs(365).WillReturnResult(sqlxmock.NewResult(0, 0))
+	assert.NoError(t, repository.RecordMCPUsage(id, "account_list", true, 365))
+	sqlxMock.Mock.ExpectQuery("FROM mcp_token_usage").WithArgs(userID).WillReturnRows(
+		sqlxmock.NewRows([]string{"token_id", "tool", "calls", "errors", "today", "last_called_at"}).AddRow(id, "account_list", 3, 1, 2, now))
+	usage, err := repository.ListMCPUsage(userID)
+	assert.NoError(t, err)
+	assert.Equal(t, []models.MCPToolUsage{{TokenID: id, Tool: "account_list", Calls: 3, Errors: 1, Today: 2, LastCalledAt: now}}, usage)
 }

@@ -10,10 +10,12 @@ import (
 
 	"github.com/Zapharaos/fihub-backend/cmd/auth/app/repositories"
 	"github.com/Zapharaos/fihub-backend/gen/go/authpb"
+	"github.com/Zapharaos/fihub-backend/internal/audit"
 	"github.com/Zapharaos/fihub-backend/internal/models"
 	"github.com/Zapharaos/fihub-backend/internal/notifications"
 	"github.com/Zapharaos/fihub-backend/internal/utils"
 	"github.com/google/uuid"
+	"github.com/spf13/viper"
 	"go.uber.org/zap"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -97,11 +99,43 @@ func (s *AuthService) ListMCPTokens(ctx context.Context, req *authpb.ListMCPToke
 		zap.L().Error("failed to list tokens", zap.Error(err))
 		return nil, status.Error(codes.Internal, err.Error())
 	}
+	usage, err := repository.ListMCPUsage(userID)
+	if err != nil {
+		// the user must still be able to see and revoke the tokens
+		zap.L().Error("failed to list the usage of the tokens", zap.Error(err))
+	}
 	response := &authpb.ListMCPTokensResponse{Tokens: make([]*authpb.MCPToken, len(tokens))}
 	for i, token := range tokens {
 		response.Tokens[i] = mcpTokenToProto(token)
+		for _, u := range usage {
+			if u.TokenID == token.ID {
+				response.Tokens[i].Usage = append(response.Tokens[i].Usage, &authpb.MCPToolUsage{
+					Tool: u.Tool, Calls: u.Calls, Errors: u.Errors, Today: u.Today, LastCalledAt: timestamppb.New(u.LastCalledAt),
+				})
+			}
+		}
 	}
 	return response, nil
+}
+
+// RecordMCPUsage counts a call of an MCP tool
+func (s *AuthService) RecordMCPUsage(ctx context.Context, req *authpb.RecordMCPUsageRequest) (*authpb.RecordMCPUsageResponse, error) {
+	tokenID, err := uuid.Parse(req.GetTokenId())
+	if err != nil || req.GetTool() == "" {
+		return nil, status.Error(codes.InvalidArgument, "Invalid token ID or tool")
+	}
+	repository := repositories.R()
+	if repository == nil {
+		return nil, status.Error(codes.Unavailable, "tokens unavailable")
+	}
+	retentionDays := viper.GetInt("AUDIT_RETENTION_DAYS")
+	if retentionDays <= 0 {
+		retentionDays = audit.DefaultRetentionDays
+	}
+	if err = repository.RecordMCPUsage(tokenID, req.GetTool(), req.GetFailed(), retentionDays); err != nil {
+		return nil, status.Error(codes.Internal, err.Error())
+	}
+	return &authpb.RecordMCPUsageResponse{}, nil
 }
 
 // CreateMCPToken creates a personal access token: the plaintext is only returned here

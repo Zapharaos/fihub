@@ -138,6 +138,23 @@ export function mcpTokenStatus(t: ModelsMCPToken, now = Date.now()): McpTokenSta
                       · {{ 'profile.mcp.tokens.expires' | translate }}: {{ t.expires_at | utcDate: dateTime }}
                     }
                   </span>
+                  @if (t.usage?.length) {
+                    <details class="mt-1 text-xs text-surface-500 dark:text-surface-400">
+                      <summary class="cursor-pointer">{{ 'profile.mcp.usage.summary' | translate: usageTotals(t) }}</summary>
+                      <ul class="flex flex-col gap-1 list-none m-0 mt-2 p-0">
+                        @for (u of t.usage; track u.tool) {
+                          <li>
+                            <span class="font-medium text-surface-700 dark:text-surface-200">{{ 'profile.mcp.usage.tools.' + u.tool | translate }}</span>:
+                            {{ u.calls }}
+                            @if (u.errors) {
+                              ({{ 'profile.mcp.usage.errors' | translate: {count: u.errors} }})
+                            }
+                            · {{ 'profile.mcp.usage.last' | translate }}: {{ u.last_called_at | utcDate: dateTime }}
+                          </li>
+                        }
+                      </ul>
+                    </details>
+                  }
                 </div>
 
                 @if (status(t) === 'active') {
@@ -237,6 +254,11 @@ export class McpComponent implements OnInit {
 
   protected status(t: ModelsMCPToken): McpTokenStatus {
     return mcpTokenStatus(t);
+  }
+
+  protected usageTotals(t: ModelsMCPToken): {today: number; month: number} {
+    const sum = (key: 'today' | 'calls') => (t.usage ?? []).reduce((total, u) => total + (u[key] ?? 0), 0);
+    return {today: sum('today'), month: sum('calls')};
   }
 
   protected load(): void {

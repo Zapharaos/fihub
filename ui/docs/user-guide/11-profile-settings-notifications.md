@@ -54,7 +54,7 @@ The assistant can read your accounts, positions, performance (also against an in
 
 A token only works for assistants: the rest of the API refuses it.
 
-Each token shows its status (Active or Expired), its creation date and its last use. **Revoke** any token you no longer need: it stops working and leaves the list. Changing or resetting your password revokes them all.
+Each token shows its status (Active or Expired), its creation date and its last use. Once it has been used, it also shows the number of calls made by the assistant today and over the last 30 days: click the line to see which data was read. Only the calls are counted, never the questions, the filters or the answers. The counters are kept one year by default, and a day starts at midnight UTC. **Revoke** any token you no longer need: it stops working and leaves the list. Changing or resetting your password revokes them all.
 
 ## Settings (`/settings`)
 

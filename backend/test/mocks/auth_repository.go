@@ -297,6 +297,21 @@ func (mr *AuthRepositoryMockRecorder) ListMCPTokens(userID any) *gomock.Call {
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListMCPTokens", reflect.TypeOf((*AuthRepository)(nil).ListMCPTokens), userID)
 }
 
+// ListMCPUsage mocks base method.
+func (m *AuthRepository) ListMCPUsage(userID uuid.UUID) ([]models.MCPToolUsage, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ListMCPUsage", userID)
+	ret0, _ := ret[0].([]models.MCPToolUsage)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ListMCPUsage indicates an expected call of ListMCPUsage.
+func (mr *AuthRepositoryMockRecorder) ListMCPUsage(userID any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListMCPUsage", reflect.TypeOf((*AuthRepository)(nil).ListMCPUsage), userID)
+}
+
 // ListSessions mocks base method.
 func (m *AuthRepository) ListSessions(userID uuid.UUID) ([]models.Session, error) {
 	m.ctrl.T.Helper()
@@ -310,6 +325,20 @@ func (m *AuthRepository) ListSessions(userID uuid.UUID) ([]models.Session, error
 func (mr *AuthRepositoryMockRecorder) ListSessions(userID any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListSessions", reflect.TypeOf((*AuthRepository)(nil).ListSessions), userID)
+}
+
+// RecordMCPUsage mocks base method.
+func (m *AuthRepository) RecordMCPUsage(tokenID uuid.UUID, tool string, failed bool, retentionDays int) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "RecordMCPUsage", tokenID, tool, failed, retentionDays)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// RecordMCPUsage indicates an expected call of RecordMCPUsage.
+func (mr *AuthRepositoryMockRecorder) RecordMCPUsage(tokenID, tool, failed, retentionDays any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RecordMCPUsage", reflect.TypeOf((*AuthRepository)(nil).RecordMCPUsage), tokenID, tool, failed, retentionDays)
 }
 
 // ReplaceRecoveryCodes mocks base method.

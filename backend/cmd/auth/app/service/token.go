@@ -62,7 +62,7 @@ func (s *AuthService) ValidateToken(ctx context.Context, req *authpb.ValidateTok
 		if err != nil {
 			return nil, err
 		}
-		return &authpb.ValidateTokenResponse{UserId: token.UserID.String(), PersonalAccessToken: true}, nil
+		return &authpb.ValidateTokenResponse{UserId: token.UserID.String(), PersonalAccessToken: true, TokenId: token.ID.String()}, nil
 	}
 
 	claims, err := s.parseToken(req.Token)

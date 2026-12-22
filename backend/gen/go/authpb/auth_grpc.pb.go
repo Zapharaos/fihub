@@ -39,6 +39,7 @@ const (
 	AuthService_ListMCPTokens_FullMethodName                = "/auth.AuthService/ListMCPTokens"
 	AuthService_CreateMCPToken_FullMethodName               = "/auth.AuthService/CreateMCPToken"
 	AuthService_RevokeMCPToken_FullMethodName               = "/auth.AuthService/RevokeMCPToken"
+	AuthService_RecordMCPUsage_FullMethodName               = "/auth.AuthService/RecordMCPUsage"
 	AuthService_VerifyTwoFactorLogin_FullMethodName         = "/auth.AuthService/VerifyTwoFactorLogin"
 	AuthService_GetTwoFactorStatus_FullMethodName           = "/auth.AuthService/GetTwoFactorStatus"
 	AuthService_BeginTwoFactorSetup_FullMethodName          = "/auth.AuthService/BeginTwoFactorSetup"
@@ -77,6 +78,8 @@ type AuthServiceClient interface {
 	ListMCPTokens(ctx context.Context, in *ListMCPTokensRequest, opts ...grpc.CallOption) (*ListMCPTokensResponse, error)
 	CreateMCPToken(ctx context.Context, in *CreateMCPTokenRequest, opts ...grpc.CallOption) (*CreateMCPTokenResponse, error)
 	RevokeMCPToken(ctx context.Context, in *RevokeMCPTokenRequest, opts ...grpc.CallOption) (*RevokeMCPTokenResponse, error)
+	// RecordMCPUsage counts a call of an MCP tool
+	RecordMCPUsage(ctx context.Context, in *RecordMCPUsageRequest, opts ...grpc.CallOption) (*RecordMCPUsageResponse, error)
 	// Two-factor authentication (TOTP, RFC 6238)
 	VerifyTwoFactorLogin(ctx context.Context, in *VerifyTwoFactorLoginRequest, opts ...grpc.CallOption) (*GenerateTokenResponse, error)
 	GetTwoFactorStatus(ctx context.Context, in *GetTwoFactorStatusRequest, opts ...grpc.CallOption) (*GetTwoFactorStatusResponse, error)
@@ -299,6 +302,16 @@ func (c *authServiceClient) RevokeMCPToken(ctx context.Context, in *RevokeMCPTok
 	return out, nil
 }
 
+func (c *authServiceClient) RecordMCPUsage(ctx context.Context, in *RecordMCPUsageRequest, opts ...grpc.CallOption) (*RecordMCPUsageResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(RecordMCPUsageResponse)
+	err := c.cc.Invoke(ctx, AuthService_RecordMCPUsage_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *authServiceClient) VerifyTwoFactorLogin(ctx context.Context, in *VerifyTwoFactorLoginRequest, opts ...grpc.CallOption) (*GenerateTokenResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(GenerateTokenResponse)
@@ -416,6 +429,8 @@ type AuthServiceServer interface {
 	ListMCPTokens(context.Context, *ListMCPTokensRequest) (*ListMCPTokensResponse, error)
 	CreateMCPToken(context.Context, *CreateMCPTokenRequest) (*CreateMCPTokenResponse, error)
 	RevokeMCPToken(context.Context, *RevokeMCPTokenRequest) (*RevokeMCPTokenResponse, error)
+	// RecordMCPUsage counts a call of an MCP tool
+	RecordMCPUsage(context.Context, *RecordMCPUsageRequest) (*RecordMCPUsageResponse, error)
 	// Two-factor authentication (TOTP, RFC 6238)
 	VerifyTwoFactorLogin(context.Context, *VerifyTwoFactorLoginRequest) (*GenerateTokenResponse, error)
 	GetTwoFactorStatus(context.Context, *GetTwoFactorStatusRequest) (*GetTwoFactorStatusResponse, error)
@@ -497,6 +512,9 @@ func (UnimplementedAuthServiceServer) CreateMCPToken(context.Context, *CreateMCP
 }
 func (UnimplementedAuthServiceServer) RevokeMCPToken(context.Context, *RevokeMCPTokenRequest) (*RevokeMCPTokenResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method RevokeMCPToken not implemented")
+}
+func (UnimplementedAuthServiceServer) RecordMCPUsage(context.Context, *RecordMCPUsageRequest) (*RecordMCPUsageResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method RecordMCPUsage not implemented")
 }
 func (UnimplementedAuthServiceServer) VerifyTwoFactorLogin(context.Context, *VerifyTwoFactorLoginRequest) (*GenerateTokenResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method VerifyTwoFactorLogin not implemented")
@@ -906,6 +924,24 @@ func _AuthService_RevokeMCPToken_Handler(srv interface{}, ctx context.Context, d
 	return interceptor(ctx, in, info, handler)
 }
 
+func _AuthService_RecordMCPUsage_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RecordMCPUsageRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthServiceServer).RecordMCPUsage(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AuthService_RecordMCPUsage_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthServiceServer).RecordMCPUsage(ctx, req.(*RecordMCPUsageRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _AuthService_VerifyTwoFactorLogin_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(VerifyTwoFactorLoginRequest)
 	if err := dec(in); err != nil {
@@ -1154,6 +1190,10 @@ var AuthService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "RevokeMCPToken",
 			Handler:    _AuthService_RevokeMCPToken_Handler,
+		},
+		{
+			MethodName: "RecordMCPUsage",
+			Handler:    _AuthService_RecordMCPUsage_Handler,
 		},
 		{
 			MethodName: "VerifyTwoFactorLogin",

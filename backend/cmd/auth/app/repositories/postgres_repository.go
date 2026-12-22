@@ -170,6 +170,36 @@ func (r *PostgresRepository) TouchMCPToken(id uuid.UUID) error {
 	return err
 }
 
+// RecordMCPUsage counts a call of a tool, and removes the counters older than the retention
+func (r *PostgresRepository) RecordMCPUsage(tokenID uuid.UUID, tool string, failed bool, retentionDays int) error {
+	_, err := r.conn.Exec(`INSERT INTO mcp_token_usage AS u (day, token_id, tool, calls, errors)
+						   VALUES ((NOW() AT TIME ZONE 'UTC')::date, $1, $2, 1, $3::boolean::int)
+						   ON CONFLICT (day, token_id, tool) DO UPDATE
+						   SET calls = u.calls + 1, errors = u.errors + EXCLUDED.errors, last_called_at = NOW()`, tokenID, tool, failed)
+	if err != nil {
+		return err
+	}
+	_, err = r.conn.Exec(`DELETE FROM mcp_token_usage WHERE day < (NOW() AT TIME ZONE 'UTC')::date - $1::int`, retentionDays)
+	return err
+}
+
+// ListMCPUsage returns the calls of the active tokens of a user over the last 30 days, per tool, most used first
+func (r *PostgresRepository) ListMCPUsage(userID uuid.UUID) ([]models.MCPToolUsage, error) {
+	rows, err := r.conn.Queryx(`SELECT u.token_id, u.tool, SUM(u.calls) AS calls, SUM(u.errors) AS errors,
+									   COALESCE(SUM(u.calls) FILTER (WHERE u.day = (NOW() AT TIME ZONE 'UTC')::date), 0) AS today,
+									   MAX(u.last_called_at) AS last_called_at
+								FROM mcp_token_usage AS u JOIN mcp_tokens AS t ON t.id = u.token_id
+								WHERE t.user_id = $1 AND t.revoked_at IS NULL AND u.day > (NOW() AT TIME ZONE 'UTC')::date - 30
+								GROUP BY u.token_id, u.tool
+								ORDER BY calls DESC, u.tool`, userID)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = rows.Close() }()
+
+	return utils.ScanAllStruct[models.MCPToolUsage](rows)
+}
+
 func noRowAsNotFound(result interface{ RowsAffected() (int64, error) }, notFound error) error {
 	affected, err := result.RowsAffected()
 	if err != nil {
