@@ -38,6 +38,7 @@ func Test_MCPTokenFromProto(t *testing.T) {
 	})
 	assert.Equal(t, id, token.ID)
 	assert.Equal(t, "n", token.Name)
+	assert.NotNil(t, token.Usage)
 	assert.NotNil(t, token.ExpiresAt)
 	assert.Nil(t, token.LastUsedAt)
 	assert.Nil(t, token.RevokedAt)

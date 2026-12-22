@@ -39,6 +39,15 @@ describe('McpComponent', () => {
     expect(api.createMCPToken).toHaveBeenCalledWith({name: 'Claude', expires_days: sent});
   });
 
+  it('adds up the calls of every tool of a token', () => {
+    TestBed.configureTestingModule({providers: [
+      {provide: MCPService, useValue: {}}, {provide: NotificationService, useValue: {}}, {provide: BASE_PATH, useValue: ''},
+    ]});
+    const component = TestBed.runInInjectionContext(() => new McpComponent());
+    expect(component['usageTotals']({usage: [{tool: 'a', calls: 5, today: 2}, {tool: 'b', calls: 1, today: 0}]})).toEqual({today: 2, month: 6});
+    expect(component['usageTotals']({})).toEqual({today: 0, month: 0});
+  });
+
   it('gives every client the address of the MCP server and the new token', () => {
     TestBed.configureTestingModule({providers: [
       {provide: MCPService, useValue: {}}, {provide: NotificationService, useValue: {}}, {provide: BASE_PATH, useValue: 'https://fihub.test'},

@@ -6,7 +6,10 @@ import (
 	"context"
 	"errors"
 	"net/http"
+	"time"
 
+	"github.com/Zapharaos/fihub-backend/cmd/api/app/clients"
+	"github.com/Zapharaos/fihub-backend/gen/go/authpb"
 	"github.com/Zapharaos/fihub-backend/internal/app"
 	mcpsdk "github.com/modelcontextprotocol/go-sdk/mcp"
 	"go.uber.org/zap"
@@ -14,7 +17,11 @@ import (
 	"google.golang.org/grpc/status"
 )
 
-const serverVersion = "1.0.0"
+const (
+	serverVersion = "1.0.0"
+	// recordTimeout bounds the call counting the usage: the answer waits for it
+	recordTimeout = 2 * time.Second
+)
 
 // instructions are given to the assistant when it connects
 const instructions = `Read-only access to the investment portfolio of the user. Nothing can be created, changed or traded.
@@ -59,11 +66,22 @@ func addTool[In, Out any](server *mcpsdk.Server, name, description string, call 
 			return nil, nil, errUnauthenticated
 		}
 		out, err := call(ctx, userID, in)
+		recordUsage(ctx, name, err != nil)
 		if err != nil {
 			return nil, nil, toolError(name, err)
 		}
 		return nil, out, nil
 	})
+}
+
+// recordUsage counts the call for the user (never its arguments nor its answer). A failure must not lose the answer.
+func recordUsage(ctx context.Context, tool string, failed bool) {
+	tokenID, _ := ctx.Value(app.ContextKeyTokenID).(string)
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), recordTimeout)
+	defer cancel()
+	if _, err := clients.C().Auth().RecordMCPUsage(ctx, &authpb.RecordMCPUsageRequest{TokenId: tokenID, Tool: tool, Failed: failed}); err != nil {
+		zap.L().Warn("Cannot record the MCP usage", zap.String("tool", tool), zap.Error(err))
+	}
 }
 
 // toolError returns the errors the assistant can act on, the others are logged and replaced by a generic one

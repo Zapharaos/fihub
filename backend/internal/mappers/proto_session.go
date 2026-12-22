@@ -33,7 +33,13 @@ func SessionsFromProto(sessions []*authpb.Session) []models.Session {
 // MCPTokenFromProto converts an authpb.MCPToken to a models.MCPToken
 func MCPTokenFromProto(t *authpb.MCPToken) models.MCPToken {
 	id, _ := uuid.Parse(t.GetId())
+	usage := make([]models.MCPToolUsage, len(t.GetUsage()))
+	for i, u := range t.GetUsage() {
+		usage[i] = models.MCPToolUsage{Tool: u.GetTool(), Calls: u.GetCalls(), Errors: u.GetErrors(), Today: u.GetToday(),
+			LastCalledAt: u.GetLastCalledAt().AsTime()}
+	}
 	return models.MCPToken{
+		Usage:      usage,
 		ID:         id,
 		Name:       t.GetName(),
 		CreatedAt:  t.GetCreatedAt().AsTime(),

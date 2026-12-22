@@ -30,6 +30,8 @@ service AuthService {
   rpc ListMCPTokens (ListMCPTokensRequest) returns (ListMCPTokensResponse);
   rpc CreateMCPToken (CreateMCPTokenRequest) returns (CreateMCPTokenResponse);
   rpc RevokeMCPToken (RevokeMCPTokenRequest) returns (RevokeMCPTokenResponse);
+  // RecordMCPUsage counts a call of an MCP tool
+  rpc RecordMCPUsage (RecordMCPUsageRequest) returns (RecordMCPUsageResponse);
 
   // Two-factor authentication (TOTP, RFC 6238)
   rpc VerifyTwoFactorLogin (VerifyTwoFactorLoginRequest) returns (GenerateTokenResponse);
@@ -73,12 +75,16 @@ message GenerateTokenResponse {
 
 message ValidateTokenRequest {
   string token = 1;
+  // Personal access tokens only: a first use from a new network is recorded in the audit trail
+  string ip_address = 2;
+  string user_agent = 3;
 }
 
 message ValidateTokenResponse {
   string user_id = 1;
   string session_id = 2; // empty for legacy tokens and personal access tokens
   bool personal_access_token = 3;
+  string token_id = 4; // personal access tokens only
 }
 
 message ExtractUserIDFromTokenRequest {
@@ -189,6 +195,24 @@ message RevokeOtherSessionsResponse {
   int64 revoked = 1;
 }
 
+// MCPToolUsage holds the calls of a tool with a token over the last 30 days
+message MCPToolUsage {
+  string tool = 1;
+  int64 calls = 2;
+  int64 errors = 3; // among calls
+  int64 today = 4; // among calls
+  google.protobuf.Timestamp last_called_at = 5;
+}
+
+message RecordMCPUsageRequest {
+  string token_id = 1;
+  string tool = 2;
+  bool failed = 3;
+}
+
+message RecordMCPUsageResponse {
+}
+
 message MCPToken {
   string id = 1;
   string name = 2;
@@ -196,6 +220,7 @@ message MCPToken {
   google.protobuf.Timestamp expires_at = 4;
   google.protobuf.Timestamp last_used_at = 5;
   google.protobuf.Timestamp revoked_at = 6;
+  repeated MCPToolUsage usage = 7; // most used first
 }
 
 message ListMCPTokensRequest {

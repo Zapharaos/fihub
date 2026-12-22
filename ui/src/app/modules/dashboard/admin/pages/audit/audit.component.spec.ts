@@ -89,6 +89,8 @@ describe('AuditComponent', () => {
   it('should pick a severity from the event', () => {
     create();
     expect(internals.severity({event_type: 'login_suspicious'})).toBe('warn');
+    expect(internals.resource({resource_type: 'mcp_token', resource_id: '0123456789', metadata: {token_name: 'Claude'}})).toBe('Claude');
+    expect(internals.resource({resource_type: 'mcp_token', resource_id: '0123456789'})).toBe('mcp_token:01234567');
     expect(internals.severity({event_type: 'login_failure', status: 'failure'})).toBe('danger');
     expect(internals.severity({event_type: 'login_success'})).toBe('success');
     expect(internals.severity({event_type: 'transaction_create'})).toBe('secondary');

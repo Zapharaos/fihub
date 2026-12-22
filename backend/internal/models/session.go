@@ -48,6 +48,18 @@ type MCPToken struct {
 	ExpiresAt  *time.Time `json:"expires_at" db:"expires_at"`
 	LastUsedAt *time.Time `json:"last_used_at" db:"last_used_at"`
 	RevokedAt  *time.Time `json:"revoked_at" db:"revoked_at"`
+	// Usage holds the tools called over the last 30 days, most used first
+	Usage []MCPToolUsage `json:"usage"`
+}
+
+// MCPToolUsage counts the calls of an MCP tool with a token over the last 30 days
+type MCPToolUsage struct {
+	TokenID      uuid.UUID `json:"-" db:"token_id"`
+	Tool         string    `json:"tool" db:"tool"`
+	Calls        int64     `json:"calls" db:"calls"`
+	Errors       int64     `json:"errors" db:"errors"` // among Calls
+	Today        int64     `json:"today" db:"today"`   // among Calls (UTC day)
+	LastCalledAt time.Time `json:"last_called_at" db:"last_called_at"`
 }
 
 // IsActive reports whether the token can still authenticate requests

@@ -362,6 +362,26 @@ func (mr *MockAuthServiceClientMockRecorder) ListSessions(ctx, in any, opts ...a
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListSessions", reflect.TypeOf((*MockAuthServiceClient)(nil).ListSessions), varargs...)
 }
 
+// RecordMCPUsage mocks base method.
+func (m *MockAuthServiceClient) RecordMCPUsage(ctx context.Context, in *authpb.RecordMCPUsageRequest, opts ...grpc.CallOption) (*authpb.RecordMCPUsageResponse, error) {
+	m.ctrl.T.Helper()
+	varargs := []any{ctx, in}
+	for _, a := range opts {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "RecordMCPUsage", varargs...)
+	ret0, _ := ret[0].(*authpb.RecordMCPUsageResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// RecordMCPUsage indicates an expected call of RecordMCPUsage.
+func (mr *MockAuthServiceClientMockRecorder) RecordMCPUsage(ctx, in any, opts ...any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]any{ctx, in}, opts...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RecordMCPUsage", reflect.TypeOf((*MockAuthServiceClient)(nil).RecordMCPUsage), varargs...)
+}
+
 // RegenerateRecoveryCodes mocks base method.
 func (m *MockAuthServiceClient) RegenerateRecoveryCodes(ctx context.Context, in *authpb.RegenerateRecoveryCodesRequest, opts ...grpc.CallOption) (*authpb.RecoveryCodesResponse, error) {
 	m.ctrl.T.Helper()
@@ -884,6 +904,21 @@ func (m *MockAuthServiceServer) ListSessions(arg0 context.Context, arg1 *authpb.
 func (mr *MockAuthServiceServerMockRecorder) ListSessions(arg0, arg1 any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListSessions", reflect.TypeOf((*MockAuthServiceServer)(nil).ListSessions), arg0, arg1)
+}
+
+// RecordMCPUsage mocks base method.
+func (m *MockAuthServiceServer) RecordMCPUsage(arg0 context.Context, arg1 *authpb.RecordMCPUsageRequest) (*authpb.RecordMCPUsageResponse, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "RecordMCPUsage", arg0, arg1)
+	ret0, _ := ret[0].(*authpb.RecordMCPUsageResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// RecordMCPUsage indicates an expected call of RecordMCPUsage.
+func (mr *MockAuthServiceServerMockRecorder) RecordMCPUsage(arg0, arg1 any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RecordMCPUsage", reflect.TypeOf((*MockAuthServiceServer)(nil).RecordMCPUsage), arg0, arg1)
 }
 
 // RegenerateRecoveryCodes mocks base method.

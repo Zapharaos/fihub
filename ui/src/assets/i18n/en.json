@@ -280,6 +280,7 @@
                 "session_revoke": "Session revoked",
                 "mcp_token_create": "MCP token created",
                 "mcp_token_revoke": "MCP token revoked",
+                "mcp_access": "MCP access from a new address",
                 "permission_change": "Permission change",
                 "role_change": "Role change",
                 "broker_change": "Broker change",
@@ -1408,6 +1409,32 @@
             "empty": "No active sessions."
         },
         "mcp": {
+            "usage": {
+              "summary": "Calls today: {{today}} · over 30 days: {{month}}",
+              "errors": "failed: {{count}}",
+              "last": "last call",
+              "tools": {
+                "account_list": "Accounts",
+                "position_list": "Positions",
+                "performance_get": "Performance",
+                "allocation_get": "Allocation",
+                "income_get": "Income",
+                "tax_report_get": "Tax report",
+                "transaction_list": "Transactions",
+                "analysis_get": "Portfolio analysis",
+                "position_analysis_get": "Analysis of the positions",
+                "top_flop_get": "Best and worst positions",
+                "benchmark_list": "Available indices",
+                "rebalance_simulate": "Rebalancing simulation",
+                "cash_flow_get": "Cash flow",
+                "compare_get": "Comparison",
+                "value_history_get": "Value over time",
+                "position_history_get": "History of a position",
+                "price_history_get": "Price of an asset over time",
+                "signal_list": "Signals",
+                "sale_simulate": "Sale simulation"
+              }
+            },
             "connect": {
                 "title": "Connect an MCP client",
                 "description": "Let an AI assistant read your portfolio. Create a token below, then copy the configuration of your assistant.",

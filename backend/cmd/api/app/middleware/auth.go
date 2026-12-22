@@ -2,6 +2,7 @@ package middleware
 
 import (
 	"context"
+	"github.com/Zapharaos/fihub-backend/cmd/api/app/audit"
 	"github.com/Zapharaos/fihub-backend/cmd/api/app/authcookie"
 	"github.com/Zapharaos/fihub-backend/cmd/api/app/clients"
 	"github.com/Zapharaos/fihub-backend/cmd/api/app/server"
@@ -114,9 +115,12 @@ func PersonalAccessToken(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		code := http.StatusUnauthorized
 		if token := extractToken(r); token != "" {
-			response, err := clients.C().Auth().ValidateToken(r.Context(), &authpb.ValidateTokenRequest{Token: token})
+			response, err := clients.C().Auth().ValidateToken(r.Context(), &authpb.ValidateTokenRequest{
+				Token: token, IpAddress: audit.ClientIP(r), UserAgent: r.UserAgent(),
+			})
 			if err == nil && response.GetPersonalAccessToken() {
-				next.ServeHTTP(w, r.WithContext(withUserID(r.Context(), response.GetUserId())))
+				ctx := context.WithValue(withUserID(r.Context(), response.GetUserId()), app.ContextKeyTokenID, response.GetTokenId())
+				next.ServeHTTP(w, r.WithContext(ctx))
 				return
 			}
 			if err != nil {

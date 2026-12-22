@@ -54,7 +54,7 @@ L'assistant peut lire vos comptes, positions, performances (y compris face à un
 
 Un jeton ne fonctionne que pour les assistants : le reste de l'API le refuse.
 
-Chaque jeton affiche son statut (Actif ou Expiré), sa date de création et sa dernière utilisation. **Révoquez** tout jeton inutile : il cesse de fonctionner et disparaît de la liste. Changer ou réinitialiser votre mot de passe les révoque tous.
+Chaque jeton affiche son statut (Actif ou Expiré), sa date de création et sa dernière utilisation. Une fois utilisé, il affiche aussi le nombre d'appels de l'assistant aujourd'hui et sur les 30 derniers jours : cliquez sur la ligne pour voir quelles données ont été lues. Seuls les appels sont comptés, jamais les questions, les filtres ni les réponses. Les compteurs sont conservés un an par défaut, et une journée commence à minuit UTC. **Révoquez** tout jeton inutile : il cesse de fonctionner et disparaît de la liste. Changer ou réinitialiser votre mot de passe les révoque tous.
 
 ## Paramètres (`/settings`)
 

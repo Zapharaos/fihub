@@ -280,6 +280,7 @@
                 "session_revoke": "Session révoquée",
                 "mcp_token_create": "Jeton MCP créé",
                 "mcp_token_revoke": "Jeton MCP révoqué",
+                "mcp_access": "Accès MCP depuis une nouvelle adresse",
                 "permission_change": "Changement de permission",
                 "role_change": "Changement de rôle",
                 "broker_change": "Changement de courtier",
@@ -1351,6 +1352,32 @@
             "empty": "Aucune session active."
         },
         "mcp": {
+            "usage": {
+              "summary": "Appels aujourd'hui : {{today}} · sur 30 jours : {{month}}",
+              "errors": "en erreur : {{count}}",
+              "last": "dernier appel",
+              "tools": {
+                "account_list": "Comptes",
+                "position_list": "Positions",
+                "performance_get": "Performance",
+                "allocation_get": "Répartition",
+                "income_get": "Revenus",
+                "tax_report_get": "Déclaration fiscale",
+                "transaction_list": "Transactions",
+                "analysis_get": "Analyse du portefeuille",
+                "position_analysis_get": "Analyse des positions",
+                "top_flop_get": "Meilleures et pires positions",
+                "benchmark_list": "Indices disponibles",
+                "rebalance_simulate": "Simulation de rééquilibrage",
+                "cash_flow_get": "Flux de trésorerie",
+                "compare_get": "Comparaison",
+                "value_history_get": "Évolution de la valeur",
+                "position_history_get": "Historique d'une position",
+                "price_history_get": "Évolution du cours d'un actif",
+                "signal_list": "Signaux",
+                "sale_simulate": "Simulation de vente"
+              }
+            },
             "connect": {
                 "title": "Connecter un client MCP",
                 "description": "Laissez un assistant IA lire votre portefeuille. Créez un jeton ci-dessous, puis copiez la configuration de votre assistant.",

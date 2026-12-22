@@ -7,6 +7,7 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
+import { ModelsMCPToolUsage } from './modelsMCPToolUsage';
 
 
 export interface ModelsMCPTokenCreated { 
@@ -17,5 +18,9 @@ export interface ModelsMCPTokenCreated {
     name?: string;
     revoked_at?: string;
     token?: string;
+    /**
+     * Usage holds the tools called over the last 30 days, most used first
+     */
+    usage?: Array<ModelsMCPToolUsage>;
 }
 

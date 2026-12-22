@@ -26,6 +26,7 @@ const (
 	AuditSessionRevoke    = "session_revoke"
 	AuditMCPTokenCreate   = "mcp_token_create"
 	AuditMCPTokenRevoke   = "mcp_token_revoke"
+	AuditMCPAccess        = "mcp_access" // first use of a token from a network
 	AuditPermissionChange = "permission_change"
 	AuditRoleChange       = "role_change"
 	AuditBrokerChange     = "broker_change"
@@ -47,7 +48,7 @@ const (
 var AuditEventTypes = []string{
 	AuditLoginSuccess, AuditLoginFailure, AuditLoginSuspicious, AuditLogout, AuditPasswordReset, AuditPasswordChange,
 	AuditUserRegister, AuditUserUpdate, AuditUserDelete, AuditUserPreferences, AuditAvatarUpdate, AuditAvatarDelete,
-	AuditSessionRevoke, AuditMCPTokenCreate, AuditMCPTokenRevoke,
+	AuditSessionRevoke, AuditMCPTokenCreate, AuditMCPTokenRevoke, AuditMCPAccess,
 	AuditPermissionChange, AuditRoleChange, AuditBrokerChange, AuditUserBrokerChange, AuditAssetChange, AuditAccountChange,
 	AuditAccountSync, AuditBankChange,
 	AuditTransactionAdd, AuditTransactionEdit, AuditTransactionDel, AuditTransactionImp, AuditTransactionExp,

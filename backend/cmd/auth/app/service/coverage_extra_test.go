@@ -38,6 +38,7 @@ func TestListMCPTokens(t *testing.T) {
 		{ID: uuid.New(), Name: "a", CreatedAt: now, ExpiresAt: &now, LastUsedAt: &now, RevokedAt: &now},
 		{ID: uuid.New(), Name: "b", CreatedAt: now},
 	}, nil)
+	repository.EXPECT().ListMCPUsage(userID).Return(nil, nil)
 	response, err := service.ListMCPTokens(ctx, &authpb.ListMCPTokensRequest{UserId: userID.String()})
 	assert.NoError(t, err)
 	assert.Len(t, response.GetTokens(), 2)

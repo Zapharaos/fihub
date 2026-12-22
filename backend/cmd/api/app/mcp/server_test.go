@@ -73,6 +73,8 @@ type backend struct {
 	url         string
 	last        any
 	owners      map[string]bool
+	usage       []*authpb.RecordMCPUsageRequest
+	usageErr    error
 	accounts    *transactionpb.ListAccountsResponse
 	rebalance   *portfoliopb.RebalanceResponse
 	err         error
@@ -103,15 +105,20 @@ func start(t *testing.T) *backend {
 	auth.EXPECT().ValidateToken(one, one).DoAndReturn(func(_ context.Context, in *authpb.ValidateTokenRequest, _ ...grpc.CallOption) (*authpb.ValidateTokenResponse, error) {
 		switch in.GetToken() {
 		case aliceToken:
-			return &authpb.ValidateTokenResponse{UserId: alice, PersonalAccessToken: true}, nil
+			return &authpb.ValidateTokenResponse{UserId: alice, PersonalAccessToken: true, TokenId: "token-" + alice}, nil
 		case bobToken:
-			return &authpb.ValidateTokenResponse{UserId: bob, PersonalAccessToken: true}, nil
+			return &authpb.ValidateTokenResponse{UserId: bob, PersonalAccessToken: true, TokenId: "token-" + bob}, nil
 		case sessionToken:
 			return &authpb.ValidateTokenResponse{UserId: alice}, nil
 		case brokenToken:
 			return nil, status.Error(codes.Unavailable, "database down")
 		}
 		return nil, status.Error(codes.Unauthenticated, "invalid token")
+	}).AnyTimes()
+
+	auth.EXPECT().RecordMCPUsage(one, one).DoAndReturn(func(_ context.Context, in *authpb.RecordMCPUsageRequest, _ ...grpc.CallOption) (*authpb.RecordMCPUsageResponse, error) {
+		b.usage = append(b.usage, in)
+		return &authpb.RecordMCPUsageResponse{}, b.usageErr
 	}).AnyTimes()
 
 	p := mocks.NewMockPortfolioServiceClient(ctrl)
@@ -315,6 +322,25 @@ func TestHistoriesAreThinned(t *testing.T) {
 	}
 	_, toolError := call(t, s, "price_history_get", args{"asset_id": id, "granularity": "year"})
 	assert.Equal(t, "granularity-invalid", toolError)
+}
+
+// TestUsageIsCounted: every call that ran is counted for its token, and a broken counter does not lose the answer
+func TestUsageIsCounted(t *testing.T) {
+	b := start(t)
+	s := b.connect(t, aliceToken)
+	b.usageErr = errors.New("database down")
+	_, toolError := call(t, s, "signal_list", nil)
+	assert.Empty(t, toolError)
+	b.err = status.Error(codes.NotFound, "asset-not-found")
+	_, toolError = call(t, s, "price_history_get", args{"asset_id": id})
+	assert.NotEmpty(t, toolError)
+
+	require.Len(t, b.usage, 2)
+	for i, want := range []*authpb.RecordMCPUsageRequest{{Tool: "signal_list"}, {Tool: "price_history_get", Failed: true}} {
+		assert.Equal(t, "token-"+alice, b.usage[i].GetTokenId())
+		assert.Equal(t, want.GetTool(), b.usage[i].GetTool())
+		assert.Equal(t, want.GetFailed(), b.usage[i].GetFailed())
+	}
 }
 
 // TestCodesAreExplained: the codes the UI translates must reach the assistant as sentences
