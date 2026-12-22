@@ -44,7 +44,7 @@ List of connected devices (sign-in date, last activity). **Revoke** a session or
 ### MCP
 Let an AI assistant (Claude, Cursor or any MCP client) answer questions about your portfolio.
 
-The assistant can read your accounts, positions, performance (also against an index), best and worst positions, allocation, income, cash flow, tax report, transactions, analysis and signals. It can also estimate a sale and propose a rebalancing towards your allocation targets. It cannot change anything or place an order.
+The assistant can read your accounts, positions, performance (also against an index), best and worst positions, allocation, income, cash flow, tax report, transactions, analysis and signals. It can follow the value of your portfolio, the history of a position or the price of an asset over time, and compare two assets, accounts or brokers. It can also estimate a sale and propose a rebalancing towards your allocation targets. It cannot change anything or place an order.
 
 > What the assistant reads is sent to its provider. The IBAN of a counterparty is left out, but the labels and notes of your transactions are included.
 

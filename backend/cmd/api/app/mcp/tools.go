@@ -7,12 +7,14 @@ import (
 
 	"github.com/Zapharaos/fihub-backend/cmd/api/app/clients"
 	"github.com/Zapharaos/fihub-backend/gen/go/portfoliopb"
+	"github.com/Zapharaos/fihub-backend/gen/go/pricingpb"
 	"github.com/Zapharaos/fihub-backend/gen/go/transactionpb"
 	"github.com/Zapharaos/fihub-backend/internal/analysis"
 	"github.com/Zapharaos/fihub-backend/internal/analysis/rebalance"
 	"github.com/Zapharaos/fihub-backend/internal/analysis/simulate"
 	"github.com/Zapharaos/fihub-backend/internal/mappers"
 	"github.com/Zapharaos/fihub-backend/internal/models"
+	"github.com/Zapharaos/fihub-backend/internal/portfolio"
 	mcpsdk "github.com/modelcontextprotocol/go-sdk/mcp"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -76,6 +78,33 @@ type cashFlowInput struct {
 	To        string `json:"to,omitempty" jsonschema:"Last day, YYYY-MM-DD"`
 }
 
+type compareInput struct {
+	A           string `json:"a" jsonschema:"asset:<id>, account:<id> or broker:<id>. An index of benchmark_list is an asset."`
+	B           string `json:"b" jsonschema:"Same as a"`
+	Period      string `json:"period,omitempty" jsonschema:"1M, 3M, 6M, YTD, 1Y (default) or ALL"`
+	Granularity string `json:"granularity,omitempty" jsonschema:"Spacing of the points: month (default), week or day"`
+}
+
+type valueHistoryInput struct {
+	periodInput
+	BrokerIDs   []string `json:"broker_ids,omitempty" jsonschema:"Only the accounts of these brokers (broker_id of account_list)"`
+	GroupBy     string   `json:"group_by,omitempty" jsonschema:"total (default), account, broker, asset, asset_class, currency or country"`
+	Granularity string   `json:"granularity,omitempty" jsonschema:"Spacing of the points: month (default), week or day"`
+}
+
+type positionHistoryInput struct {
+	accountsInput
+	AssetID     string `json:"asset_id" jsonschema:"Asset held now or in the past (id from position_list or transaction_list)"`
+	Granularity string `json:"granularity,omitempty" jsonschema:"month (default) or week: the last change of each. day: every change."`
+}
+
+type priceHistoryInput struct {
+	AssetID     string `json:"asset_id" jsonschema:"Asset (id from position_list, transaction_list or benchmark_list)"`
+	From        string `json:"from,omitempty" jsonschema:"First day, YYYY-MM-DD. Default: one year before to."`
+	To          string `json:"to,omitempty" jsonschema:"Last day, YYYY-MM-DD. Default: today."`
+	Granularity string `json:"granularity,omitempty" jsonschema:"Spacing of the prices: month (default), week or day"`
+}
+
 type performanceInput struct {
 	namedPeriodInput
 	BenchmarkAssetID string `json:"benchmark_asset_id,omitempty" jsonschema:"Index to compare with (id from benchmark_list)"`
@@ -98,12 +127,27 @@ type saleInput struct {
 
 type transactionsInput struct {
 	periodInput
-	AssetIDs []string `json:"asset_ids,omitempty" jsonschema:"Only these assets (ids from position_list)"`
-	Types    []string `json:"types,omitempty" jsonschema:"BUY, SELL, DEPOSIT, WITHDRAWAL, DIVIDEND, INTEREST, FEE, TRANSFER_IN, TRANSFER_OUT, STAKING_REWARD, SPLIT, SAVEBACK, ROUND_UP, SAVINGS_PLAN"`
-	Search   string   `json:"search,omitempty" jsonschema:"Free text"`
-	Sort     string   `json:"sort,omitempty" jsonschema:"date, price, quantity or asset, prefixed by - for descending. Default: -date."`
-	Page     int32    `json:"page,omitempty" jsonschema:"Page number, from 1"`
-	PageSize int32    `json:"page_size,omitempty" jsonschema:"Transactions per page: 25 by default, 200 at most"`
+	AssetIDs  []string `json:"asset_ids,omitempty" jsonschema:"Only these assets (ids from position_list)"`
+	BrokerIDs []string `json:"broker_ids,omitempty" jsonschema:"Only these brokers (broker_id of account_list)"`
+	Sources   []string `json:"sources,omitempty" jsonschema:"How they were added: manual, csv (file import) or api (synchronization)"`
+	MinAmount string   `json:"min_amount,omitempty" jsonschema:"Smallest total amount (price), e.g. 1000.50, in the currency of the transaction"`
+	MaxAmount string   `json:"max_amount,omitempty" jsonschema:"Largest total amount (price)"`
+	Types     []string `json:"types,omitempty" jsonschema:"BUY, SELL, DEPOSIT, WITHDRAWAL, DIVIDEND, INTEREST, FEE, TRANSFER_IN, TRANSFER_OUT, STAKING_REWARD, SPLIT, SAVEBACK, ROUND_UP, SAVINGS_PLAN"`
+	Search    string   `json:"search,omitempty" jsonschema:"Free text"`
+	Sort      string   `json:"sort,omitempty" jsonschema:"date, price, quantity or asset, prefixed by - for descending. Default: -date."`
+	Page      int32    `json:"page,omitempty" jsonschema:"Page number, from 1"`
+	PageSize  int32    `json:"page_size,omitempty" jsonschema:"Transactions per page: 25 by default, 200 at most"`
+}
+
+type priceHistory struct {
+	Prices []price `json:"prices" jsonschema:"Closes, oldest first. Empty: no price known."`
+}
+
+// price is a models.AssetPrice whose close is a string, as the schema of a decimal.Decimal is an object
+type price struct {
+	Date     string `json:"date"`
+	Close    string `json:"close"`
+	Currency string `json:"currency"`
 }
 
 // accounts adds to the summaries what tells how fresh they are
@@ -182,12 +226,9 @@ func registerTools(s *mcpsdk.Server) {
 		})
 	addTool(s, "performance_get", "Get the gain, returns (twr, xirr), income and fees over a period, with the value over time and an optional benchmark. A benchmark whose twr is exactly 0 has no prices yet: say it is unknown, not flat.",
 		func(ctx context.Context, userID string, in performanceInput) (models.PortfolioPerformance, error) {
-			if in.Granularity == "" {
-				in.Granularity = "month"
-			}
 			response, err := clients.C().Portfolio().GetPerformance(ctx, &portfoliopb.GetPerformanceRequest{
 				UserId: userID, AccountIds: in.AccountIDs, Period: in.period(), From: in.From, To: in.To,
-				BenchmarkAssetId: in.BenchmarkAssetID, Granularity: in.Granularity,
+				BenchmarkAssetId: in.BenchmarkAssetID, Granularity: orMonth(in.Granularity),
 			})
 			return mappers.PortfolioPerformanceFromProto(response), err
 		})
@@ -235,6 +276,48 @@ func registerTools(s *mcpsdk.Server) {
 		})
 	addTool(s, "rebalance_simulate", "Propose trades that bring the portfolio closer to the allocation targets of the user, without placing them. The targets are set on the Analysis page of Fihub.", simulateRebalance)
 	addTool(s, "cash_flow_get", "Get the income and expenses per month and the main counterparties, for bank accounts only (account_count 0: none). Transfers between accounts of the user are excluded. Default: the last 12 months.", getCashFlow)
+	addTool(s, "compare_get", "Compare two assets, accounts, brokers or indices over the days they have in common: return, volatility, drawdown, correlation, and what two accounts or brokers hold in common.",
+		func(ctx context.Context, userID string, in compareInput) (analysis.CompareReport, error) {
+			response, err := clients.C().Portfolio().CompareAnalysis(ctx, &portfoliopb.CompareAnalysisRequest{UserId: userID, A: in.A, B: in.B, Period: in.Period})
+			if err != nil {
+				return analysis.CompareReport{}, err
+			}
+			report := mappers.AnalysisCompareFromProto(response)
+			report.Points, err = lastOfEach(report.Points, in.Granularity, func(p analysis.ComparePoint) string { return p.Date })
+			return report, err
+		})
+	addTool(s, "value_history_get", "Get the value over time, in total or per account, broker, asset, asset class, currency or country. For returns, use performance_get.",
+		func(ctx context.Context, userID string, in valueHistoryInput) (models.PortfolioValueSeries, error) {
+			response, err := clients.C().Portfolio().GetValueSeries(ctx, &portfoliopb.GetValueSeriesRequest{
+				UserId: userID, AccountIds: in.AccountIDs, BrokerIds: in.BrokerIDs, From: in.From, To: in.To,
+				GroupBy: in.GroupBy, Granularity: orMonth(in.Granularity),
+			})
+			return mappers.PortfolioValueSeriesFromProto(response), err
+		})
+	addTool(s, "position_history_get", "Get how the quantity and the average cost of a position changed over time, and its current state.",
+		func(ctx context.Context, userID string, in positionHistoryInput) (models.PortfolioAssetPosition, error) {
+			response, err := clients.C().Portfolio().GetAssetPosition(ctx, &portfoliopb.GetAssetPositionRequest{UserId: userID, AssetId: in.AssetID, AccountIds: in.AccountIDs})
+			if err != nil {
+				return models.PortfolioAssetPosition{}, err
+			}
+			position := mappers.PortfolioAssetPositionFromProto(response)
+			position.History, err = lastOfEach(position.History, in.Granularity, func(p models.PortfolioCostPoint) string { return p.Date })
+			return position, err
+		})
+	addTool(s, "price_history_get", "Get the market prices of an asset or an index over time.",
+		// the prices are common to every user
+		func(ctx context.Context, _ string, in priceHistoryInput) (priceHistory, error) {
+			response, err := clients.C().Pricing().GetAssetPrices(ctx, &pricingpb.GetAssetPricesRequest{AssetId: in.AssetID, Start: in.From, End: in.To})
+			if err != nil {
+				return priceHistory{}, err
+			}
+			prices := make([]price, 0, len(response.GetPrices()))
+			for _, p := range response.GetPrices() {
+				prices = append(prices, price{Date: p.GetDate(), Close: p.GetClose(), Currency: p.GetCurrency()})
+			}
+			prices, err = lastOfEach(prices, in.Granularity, func(p price) string { return p.Date })
+			return priceHistory{Prices: prices}, err
+		})
 	addTool(s, "signal_list", "List the current findings of the analysis rules. rule names the finding and params holds its figures.",
 		func(ctx context.Context, userID string, in signalsInput) (analysis.SignalsReport, error) {
 			response, err := clients.C().Portfolio().GetAnalysisSignals(ctx, &portfoliopb.GetAnalysisSignalsRequest{UserId: userID, Severities: in.Severities})
@@ -245,6 +328,37 @@ func registerTools(s *mcpsdk.Server) {
 			response, err := clients.C().Portfolio().SimulateSale(ctx, &portfoliopb.SimulateSaleRequest{UserId: userID, AccountId: in.AccountID, AssetId: in.AssetID, Quantity: in.Quantity})
 			return mappers.SimulateSaleFromProto(response), err
 		})
+}
+
+func orMonth(granularity string) string {
+	if granularity == "" {
+		return portfolio.GranularityMonth
+	}
+	return granularity
+}
+
+// lastOfEach keeps the last of the items of each month (default), week or day; items are sorted by day
+func lastOfEach[T any](items []T, granularity string, day func(T) string) ([]T, error) {
+	granularity = orMonth(granularity)
+	if granularity != portfolio.GranularityMonth && granularity != portfolio.GranularityWeek && granularity != portfolio.GranularityDay {
+		return nil, status.Error(codes.InvalidArgument, "granularity-invalid")
+	}
+	out := []T{}
+	var last time.Time
+	for _, item := range items {
+		date, err := models.ParseDay(day(item))
+		if err != nil {
+			return nil, err
+		}
+		bucket := portfolio.BucketStart(date, granularity)
+		if len(out) > 0 && bucket.Equal(last) {
+			out[len(out)-1] = item
+		} else {
+			out = append(out, item)
+		}
+		last = bucket
+	}
+	return out, nil
 }
 
 func listAccounts(ctx context.Context, userID string, _ noInput) (accounts, error) {
@@ -300,12 +414,12 @@ func getCashFlow(ctx context.Context, userID string, in cashFlowInput) (models.C
 		return models.CashFlow{}, err
 	}
 	// without a currency, the amounts of the accounts would not be converted
-	portfolio, err := clients.C().Portfolio().GetStatus(ctx, &portfoliopb.GetStatusRequest{UserId: userID})
+	state, err := clients.C().Portfolio().GetStatus(ctx, &portfoliopb.GetStatusRequest{UserId: userID})
 	if err != nil {
 		return models.CashFlow{}, err
 	}
 	response, err := clients.C().Transaction().GetCashFlow(ctx, &transactionpb.GetCashFlowRequest{
-		UserId: userID, AccountId: &in.AccountID, From: from, To: to, Currency: portfolio.GetBaseCurrency(),
+		UserId: userID, AccountId: &in.AccountID, From: from, To: to, Currency: state.GetBaseCurrency(),
 	})
 	return mappers.CashFlowFromProto(response), err
 }
@@ -336,7 +450,8 @@ func listTransactions(ctx context.Context, userID string, in transactionsInput) 
 		return none, status.Error(codes.InvalidArgument, models.ErrPageInvalid.Error())
 	}
 	request := &transactionpb.ListTransactionsRequest{
-		UserId: userID, AccountIds: in.AccountIDs, AssetIds: in.AssetIDs, Search: in.Search, Sort: in.Sort, Page: in.Page, PageSize: in.PageSize,
+		UserId: userID, AccountIds: in.AccountIDs, AssetIds: in.AssetIDs, BrokerIds: in.BrokerIDs, Sources: in.Sources,
+		MinAmount: in.MinAmount, MaxAmount: in.MaxAmount, Search: in.Search, Sort: in.Sort, Page: in.Page, PageSize: in.PageSize,
 	}
 	for _, value := range in.Types {
 		t := models.TransactionType(strings.ToUpper(value))

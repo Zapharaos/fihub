@@ -15,6 +15,7 @@ import (
 	"github.com/Zapharaos/fihub-backend/cmd/api/app/server"
 	"github.com/Zapharaos/fihub-backend/gen/go/authpb"
 	"github.com/Zapharaos/fihub-backend/gen/go/portfoliopb"
+	"github.com/Zapharaos/fihub-backend/gen/go/pricingpb"
 	"github.com/Zapharaos/fihub-backend/gen/go/transactionpb"
 	"github.com/Zapharaos/fihub-backend/test/mocks"
 	"github.com/google/uuid"
@@ -50,7 +51,7 @@ var tools = map[string]args{
 	"allocation_get":        {"group_by": "currency"},
 	"income_get":            {"from": "2026-01-01", "to": "2026-06-30"},
 	"tax_report_get":        {"year": 2025},
-	"transaction_list":      {"types": []string{"buy"}, "asset_ids": []string{id}, "from": "2026-01-01", "to": "2026-01-31"},
+	"transaction_list":      {"types": []string{"buy"}, "asset_ids": []string{id}, "broker_ids": []string{id}, "sources": []string{"api"}, "min_amount": "10.5", "max_amount": "20", "from": "2026-01-01", "to": "2026-01-31"},
 	"analysis_get":          {},
 	"signal_list":           {"severities": []string{"critical"}},
 	"sale_simulate":         {"account_id": id, "asset_id": id, "quantity": 1.5},
@@ -58,6 +59,10 @@ var tools = map[string]args{
 	"top_flop_get":          {"period": "1M", "limit": 3},
 	"benchmark_list":        {},
 	"rebalance_simulate":    {"extra_cash": 1000, "allow_sales": true},
+	"compare_get":           {"a": "account:" + id, "b": "asset:" + id},
+	"value_history_get":     {"group_by": "account", "broker_ids": []string{id}},
+	"position_history_get":  {"asset_id": id},
+	"price_history_get":     {"asset_id": id, "granularity": "week"},
 	"cash_flow_get":         {"from": "2026-01-01", "to": "2026-01-31"},
 }
 
@@ -66,7 +71,7 @@ type userRequest interface{ GetUserId() string }
 // backend records the requests received by the services
 type backend struct {
 	url         string
-	last        userRequest
+	last        any
 	owners      map[string]bool
 	accounts    *transactionpb.ListAccountsResponse
 	rebalance   *portfoliopb.RebalanceResponse
@@ -75,10 +80,12 @@ type backend struct {
 	transaction *transactionpb.ListTransactionsResponse
 }
 
-func answer[Req userRequest, Res any](b *backend, res func() Res) func(context.Context, Req, ...grpc.CallOption) (Res, error) {
+func answer[Req, Res any](b *backend, res func() Res) func(context.Context, Req, ...grpc.CallOption) (Res, error) {
 	return func(_ context.Context, req Req, _ ...grpc.CallOption) (Res, error) {
 		b.last = req
-		b.owners[req.GetUserId()] = true
+		if r, ok := any(req).(userRequest); ok {
+			b.owners[r.GetUserId()] = true
+		}
 		return res(), b.err
 	}
 }
@@ -126,13 +133,22 @@ func start(t *testing.T) *backend {
 	p.EXPECT().GetStatus(one, one).DoAndReturn(answer[*portfoliopb.GetStatusRequest](b, func() *portfoliopb.GetStatusResponse {
 		return &portfoliopb.GetStatusResponse{BaseCurrency: "USD", AsOf: "2026-12-22", Pending: true}
 	})).AnyTimes()
+	p.EXPECT().CompareAnalysis(one, one).DoAndReturn(answer[*portfoliopb.CompareAnalysisRequest](b, empty[portfoliopb.CompareAnalysisResponse])).AnyTimes()
+	p.EXPECT().GetValueSeries(one, one).DoAndReturn(answer[*portfoliopb.GetValueSeriesRequest](b, empty[portfoliopb.GetValueSeriesResponse])).AnyTimes()
+	p.EXPECT().GetAssetPosition(one, one).DoAndReturn(answer[*portfoliopb.GetAssetPositionRequest](b, empty[portfoliopb.GetAssetPositionResponse])).AnyTimes()
+	prices := mocks.NewMockPricingServiceClient(ctrl)
+	prices.EXPECT().GetAssetPrices(one, one).DoAndReturn(answer[*pricingpb.GetAssetPricesRequest](b, func() *pricingpb.GetAssetPricesResponse {
+		return &pricingpb.GetAssetPricesResponse{Prices: []*pricingpb.AssetPrice{
+			{Date: "2026-01-02", Close: "1", Currency: "EUR"}, {Date: "2026-01-31", Close: "2", Currency: "EUR"}, {Date: "2026-02-01", Close: "3", Currency: "EUR"},
+		}}
+	})).AnyTimes()
 	tx := mocks.NewMockTransactionServiceClient(ctrl)
 	tx.EXPECT().ListTransactions(one, one).DoAndReturn(answer[*transactionpb.ListTransactionsRequest](b, func() *transactionpb.ListTransactionsResponse { return b.transaction })).AnyTimes()
 
 	tx.EXPECT().ListAccounts(one, one).DoAndReturn(answer[*transactionpb.ListAccountsRequest](b, func() *transactionpb.ListAccountsResponse { return b.accounts })).AnyTimes()
 	tx.EXPECT().GetCashFlow(one, one).DoAndReturn(answer[*transactionpb.GetCashFlowRequest](b, empty[transactionpb.GetCashFlowResponse])).AnyTimes()
 
-	t.Cleanup(clients.ReplaceGlobals(clients.NewClients(clients.WithAuthClient(auth), clients.WithPortfolioClient(p), clients.WithTransactionClient(tx))))
+	t.Cleanup(clients.ReplaceGlobals(clients.NewClients(clients.WithAuthClient(auth), clients.WithPortfolioClient(p), clients.WithTransactionClient(tx), clients.WithPricingClient(prices))))
 	srv := httptest.NewServer(router.New(server.Config{Security: true}))
 	t.Cleanup(srv.Close)
 	b.url = srv.URL + "/api/v1/mcp"
@@ -187,7 +203,11 @@ func TestToolsReadTheDataOfTheTokenOwner(t *testing.T) {
 			_, toolError := call(t, session, name, in)
 			require.Empty(t, toolError, name)
 			require.NotNil(t, b.last, name)
-			assert.Equal(t, map[string]bool{owner: true}, b.owners, name)
+			want := map[string]bool{owner: true}
+			if name == "price_history_get" {
+				want = map[string]bool{} // the prices are common to every user
+			}
+			assert.Equal(t, want, b.owners, name)
 		}
 		// the owner cannot be chosen by the assistant
 		forged := args{"user_id": bob}
@@ -224,6 +244,9 @@ func TestTransactionList(t *testing.T) {
 	assert.Contains(t, out, `"total":40`)
 	assert.NotContains(t, out, iban)
 	request := b.last.(*transactionpb.ListTransactionsRequest)
+	assert.Equal(t, []string{id}, request.GetBrokerIds())
+	assert.Equal(t, []string{"api"}, request.GetSources())
+	assert.Equal(t, "10.5-20", request.GetMinAmount()+"-"+request.GetMaxAmount())
 	assert.Equal(t, "2026-01-31T23:59:59.999999999Z", request.GetTo().AsTime().Format("2006-01-02T15:04:05.999999999Z07:00"), "the last day is included")
 
 	for _, in := range []args{{"types": []string{"nope"}}, {"from": "yesterday"}, {"to": "31/01/2026"}, {"page_size": 201}} {
@@ -262,6 +285,22 @@ func TestCashFlowRequest(t *testing.T) {
 	assert.Equal(t, 31, request.GetTo().AsTime().Day(), "the last day is included")
 	_, toolError = call(t, s, "cash_flow_get", args{"from": "yesterday"})
 	assert.Equal(t, "date-invalid", toolError)
+}
+
+func TestHistoriesAreThinned(t *testing.T) {
+	b := start(t)
+	s := b.connect(t, aliceToken)
+	for granularity, want := range map[string]string{
+		"":     `{"prices":[{"close":"2","currency":"EUR","date":"2026-01-31"},{"close":"3","currency":"EUR","date":"2026-02-01"}]}`,
+		"week": `{"prices":[{"close":"1","currency":"EUR","date":"2026-01-02"},{"close":"3","currency":"EUR","date":"2026-02-01"}]}`,
+		"day":  `{"prices":[{"close":"1","currency":"EUR","date":"2026-01-02"},{"close":"2","currency":"EUR","date":"2026-01-31"},{"close":"3","currency":"EUR","date":"2026-02-01"}]}`,
+	} {
+		out, toolError := call(t, s, "price_history_get", args{"asset_id": id, "granularity": granularity})
+		require.Empty(t, toolError)
+		assert.JSONEq(t, want, out, granularity)
+	}
+	_, toolError := call(t, s, "price_history_get", args{"asset_id": id, "granularity": "year"})
+	assert.Equal(t, "granularity-invalid", toolError)
 }
 
 func TestPerformanceDatesWithoutPeriod(t *testing.T) {
