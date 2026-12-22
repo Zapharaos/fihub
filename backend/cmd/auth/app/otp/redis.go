@@ -54,6 +54,32 @@ func CleanupRedisKey(ctx context.Context, key string) {
 	}
 }
 
+// StoreOtp stores the hash of a new code and resets its attempts
+func StoreOtp(ctx context.Context, identifier string, purpose authpb.OtpPurpose, hash []byte, lifetime time.Duration) error {
+	pipe := database.DB().Redis().Client.TxPipeline()
+	pipe.Set(ctx, BuildOtpKey(identifier, purpose), hash, lifetime)
+	pipe.Del(ctx, buildOtpAttemptsKey(identifier, purpose))
+	_, err := pipe.Exec(ctx)
+	return err
+}
+
+// countOtpAttempt records an input of a code and returns the number of inputs so far
+func countOtpAttempt(ctx context.Context, identifier string, purpose authpb.OtpPurpose) (int64, error) {
+	key := buildOtpAttemptsKey(identifier, purpose)
+	pipe := database.DB().Redis().Client.TxPipeline()
+	attempts := pipe.Incr(ctx, key)
+	pipe.Expire(ctx, key, GetOtpTimeLimit()) // outlives the code, stored before
+	if _, err := pipe.Exec(ctx); err != nil {
+		zap.L().Error("failed to count the OTP attempt", zap.Error(err))
+		return 0, status.Error(codes.Internal, "failed to count the OTP attempt")
+	}
+	return attempts.Val(), nil
+}
+
+func buildOtpAttemptsKey(identifier string, purpose authpb.OtpPurpose) string {
+	return fmt.Sprintf("otp-attempts:%s:%s", identifier, purpose)
+}
+
 func BuildOtpKey(identifier string, purpose authpb.OtpPurpose) string {
 	return fmt.Sprintf("otp:%s:%s", identifier, purpose)
 }

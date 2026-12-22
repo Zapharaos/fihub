@@ -42,16 +42,17 @@ func securityHeaders(next http.Handler) http.Handler {
 }
 
 // clientIPKey keys rate limiting off the client IP resolved by the ClientIPFrom* middleware.
+// IPv6 addresses are grouped by /64: a single client usually owns a whole one.
 func clientIPKey(r *http.Request) (string, error) {
 	if ip := mw.GetClientIP(r.Context()); ip != "" {
-		return ip, nil
+		return httprate.CanonicalizeIP(ip), nil
 	}
 	// Fallback: TCP peer address (not spoofable)
 	host, _, err := net.SplitHostPort(r.RemoteAddr)
 	if err != nil {
 		return r.RemoteAddr, nil
 	}
-	return host, nil
+	return httprate.CanonicalizeIP(host), nil
 }
 
 // limitByClientIP rate limits requests per resolved client IP.

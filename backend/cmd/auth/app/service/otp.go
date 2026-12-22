@@ -182,7 +182,7 @@ func (s *AuthService) GenerateOTP(ctx context.Context, req *authpb.GenerateOTPRe
 	otpValue, otpHash := otp.Generate()
 
 	// Store OTP in Redis
-	err = database.DB().Redis().Client.Set(ctx, otpKey, otpHash, otpTimeLimit).Err()
+	err = otp.StoreOtp(ctx, identifier, req.GetPurpose(), otpHash, otpTimeLimit)
 	if err != nil {
 		zap.L().Error("failed to store OTP", zap.Error(err))
 		return nil, status.Error(codes.Internal, "failed to store OTP")

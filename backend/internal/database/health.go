@@ -10,6 +10,14 @@ type HealthCheckable interface {
 	IsHealthy() bool
 }
 
+// CurrentPostgres checks the Postgres connection in use, which a recovery may have replaced since the start
+type CurrentPostgres struct{}
+
+// IsHealthy checks the current Postgres connection
+func (CurrentPostgres) IsHealthy() bool {
+	return DB().Postgres().IsHealthy()
+}
+
 // HealthTarget represents a registered health target with its settings
 type HealthTarget struct {
 	Name    string
