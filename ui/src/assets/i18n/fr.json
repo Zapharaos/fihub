@@ -1353,12 +1353,12 @@
         "mcp": {
             "connect": {
                 "title": "Connecter un client MCP",
-                "description": "Créez un jeton ci-dessous, puis ajoutez-le comme en-tête Bearer dans la configuration de votre client MCP.",
-                "note": "Les jetons sont acceptés par l'API comme identifiants Bearer. Le point d'accès du serveur MCP n'est pas encore disponible."
+                "description": "La configuration dont votre client MCP aura besoin, avec un jeton créé ci-dessous.",
+                "note": "Le serveur MCP n'est pas encore disponible : d'ici là, les jetons ne donnent accès à rien. Ils ne sont pas acceptés par le reste de l'API."
             },
             "tokens": {
                 "title": "Jetons d'accès",
-                "description": "Jetons personnels pour accéder à vos données depuis des clients MCP. Révocables à tout moment.",
+                "description": "Jetons personnels pour accéder à vos données depuis des clients MCP. Révocables à tout moment. Changer votre mot de passe les révoque tous.",
                 "create": "Créer un jeton",
                 "created-once": "Copiez votre jeton maintenant : il ne sera plus affiché.",
                 "copy": "Copier",

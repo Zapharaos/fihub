@@ -42,12 +42,15 @@ Si vous perdez à la fois votre téléphone et vos codes de récupération, cont
 Liste des appareils connectés (date de connexion, dernière activité). **Révoquer** une session ou **Déconnecter les autres sessions**.
 
 ### MCP
-Jetons d'accès personnels pour connecter un client MCP à vos données :
+Jetons d'accès personnels pour connecter un client MCP à vos données.
+
+> Le serveur MCP n'est pas encore disponible : d'ici là, un jeton ne donne accès à rien. Les jetons ne sont pas acceptés par le reste de l'API.
+
 1. **Créer un jeton** : nom et expiration en jours (vide ou 0 = sans expiration).
 2. **Copiez-le immédiatement** : il ne sera plus affiché.
 3. Ajoutez-le comme en-tête `Authorization: Bearer <jeton>` dans la configuration de votre client.
 
-Chaque jeton affiche son statut (Actif, Expiré, Révoqué), sa date de création et sa dernière utilisation. **Révoquez** tout jeton inutile.
+Chaque jeton affiche son statut (Actif ou Expiré), sa date de création et sa dernière utilisation. **Révoquez** tout jeton inutile : il cesse de fonctionner et disparaît de la liste. Changer ou réinitialiser votre mot de passe les révoque tous.
 
 ## Paramètres (`/settings`)
 

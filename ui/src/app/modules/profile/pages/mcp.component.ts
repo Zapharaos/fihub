@@ -232,7 +232,8 @@ export class McpComponent implements OnInit {
 
   protected create(): void {
     this.creating.set(true);
-    const days = Number(this.expiresDays) > 0 ? Number(this.expiresDays) : undefined;
+    // An emptied field means no expiration, which the API expects as 0 (omitted = 90 days)
+    const days = Number(this.expiresDays) || 0;
     this.api.createMCPToken({name: this.name.trim(), expires_days: days}).subscribe({
       next: (token) => {
         this.creating.set(false);

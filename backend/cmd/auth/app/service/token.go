@@ -86,15 +86,6 @@ func (s *AuthService) ValidateToken(ctx context.Context, req *authpb.ValidateTok
 
 // ExtractUserIDFromToken extracts the user ID from the JWT token without verifying the signature
 func (s *AuthService) ExtractUserIDFromToken(ctx context.Context, req *authpb.ExtractUserIDFromTokenRequest) (*authpb.ExtractUserIDFromTokenResponse, error) {
-	// Personal access tokens are opaque: they are looked up instead of decoded
-	if isPersonalAccessToken(req.GetToken()) {
-		token, err := s.validatePersonalAccessToken(req.GetToken())
-		if err != nil {
-			return nil, err
-		}
-		return &authpb.ExtractUserIDFromTokenResponse{UserId: token.UserID.String()}, nil
-	}
-
 	// Decode token without verifying signature
 	token, _, err := jwt.NewParser().ParseUnverified(req.GetToken(), jwt.MapClaims{})
 	if err != nil {

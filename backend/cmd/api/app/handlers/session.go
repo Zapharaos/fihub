@@ -12,7 +12,7 @@ import (
 	"go.uber.org/zap"
 )
 
-// sessionIDFromContext returns the ID of the session of the request (empty for legacy tokens and personal access tokens)
+// sessionIDFromContext returns the ID of the session of the request (empty for legacy tokens)
 func sessionIDFromContext(r *http.Request) string {
 	id, _ := r.Context().Value(app.ContextKeySessionID).(string)
 	return id

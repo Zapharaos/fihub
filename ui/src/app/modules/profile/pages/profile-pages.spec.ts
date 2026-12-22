@@ -1,5 +1,9 @@
+import {TestBed} from '@angular/core/testing';
+import {of} from 'rxjs';
+import {MCPService} from '@core/api';
+import {NotificationService} from '@shared/services/notification.service';
 import {describeUserAgent} from './sessions.component';
-import {mcpTokenStatus} from './mcp.component';
+import {McpComponent, mcpTokenStatus} from './mcp.component';
 
 describe('describeUserAgent', () => {
   it('summarizes browser and OS', () => {
@@ -19,5 +23,19 @@ describe('mcpTokenStatus', () => {
     expect(mcpTokenStatus({expires_at: '2026-12-07T00:00:00Z'}, now)).toBe('expired');
     expect(mcpTokenStatus({expires_at: '2027-01-01T00:00:00Z'}, now)).toBe('active');
     expect(mcpTokenStatus({}, now)).toBe('active');
+  });
+});
+
+describe('McpComponent', () => {
+  it.each([[null, 0], [0, 0], [30, 30]])('creates a token expiring in %s days as %s', (typed, sent) => {
+    const api = {createMCPToken: jest.fn().mockReturnValue(of({})), listMCPTokens: jest.fn().mockReturnValue(of([]))};
+    TestBed.configureTestingModule({providers: [
+      {provide: MCPService, useValue: api}, {provide: NotificationService, useValue: {}},
+    ]});
+    const component = TestBed.runInInjectionContext(() => new McpComponent());
+    component['name'] = 'Claude';
+    component['expiresDays'] = typed;
+    component['create']();
+    expect(api.createMCPToken).toHaveBeenCalledWith({name: 'Claude', expires_days: sent});
   });
 });

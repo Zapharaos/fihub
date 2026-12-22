@@ -42,12 +42,15 @@ If you lose both your phone and your recovery codes, contact the administrator o
 List of connected devices (sign-in date, last activity). **Revoke** a session or **Sign out other sessions**.
 
 ### MCP
-Personal access tokens to connect an MCP client to your data:
+Personal access tokens to connect an MCP client to your data.
+
+> The MCP server is not available yet: until then, a token gives access to nothing. Tokens are not accepted by the rest of the API.
+
 1. **Create a token**: name and expiration in days (empty or 0 = no expiration).
 2. **Copy it immediately**: it will not be shown again.
 3. Add it as an `Authorization: Bearer <token>` header in your client's configuration.
 
-Each token shows its status (Active, Expired, Revoked), its creation date and its last use. **Revoke** any token you no longer need.
+Each token shows its status (Active or Expired), its creation date and its last use. **Revoke** any token you no longer need: it stops working and leaves the list. Changing or resetting your password revokes them all.
 
 ## Settings (`/settings`)
 

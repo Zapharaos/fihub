@@ -9,6 +9,8 @@ import (
 	"github.com/Zapharaos/fihub-backend/internal/app"
 	"github.com/Zapharaos/fihub-backend/internal/grpcutil"
 	"go.uber.org/zap"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 	"net/http"
 	"strings"
 )
@@ -24,20 +26,19 @@ func extractToken(r *http.Request) string {
 	return token
 }
 
-// credentialRoutes are the routes managing the credentials of the account (never reachable with a personal access token)
-var credentialRoutes = []string{"/user/me/sessions", "/user/me/mcp", "/user/me/password"}
-
-// isCredentialRoute reports whether the path targets one of the credentialRoutes
-func isCredentialRoute(path string) bool {
-	for _, route := range credentialRoutes {
-		if strings.Contains(path, route) {
-			return true
-		}
+// validationErrorStatus tells a refused token (401) from a check that could not be done (503): clients drop their
+// session on a 401.
+func validationErrorStatus(err error) int {
+	switch status.Code(err) {
+	case codes.Internal, codes.Unavailable, codes.DeadlineExceeded:
+		return http.StatusServiceUnavailable
+	default:
+		return http.StatusUnauthorized
 	}
-	return false
 }
 
 // AuthMiddleware is a middleware for authenticating requests.
+// Personal access tokens are refused on every route: they are meant for the MCP server only.
 func AuthMiddleware(config server.Config) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -64,7 +65,6 @@ func AuthMiddleware(config server.Config) func(http.Handler) http.Handler {
 			}
 			userID := ""
 			sessionID := ""
-			personalAccessToken := false
 
 			// Gateway mode: skip validation
 			// WARNING: this is a security risk, don't use unless you know what you're doing.
@@ -86,18 +86,15 @@ func AuthMiddleware(config server.Config) func(http.Handler) http.Handler {
 				})
 				if err != nil {
 					zap.L().Error("ValidateToken", zap.Error(err))
-					w.WriteHeader(http.StatusUnauthorized)
+					w.WriteHeader(validationErrorStatus(err))
+					return
+				}
+				if response.GetPersonalAccessToken() {
+					w.WriteHeader(http.StatusForbidden)
 					return
 				}
 				userID = response.GetUserId()
 				sessionID = response.GetSessionId()
-				personalAccessToken = response.GetPersonalAccessToken()
-			}
-
-			// A personal access token (MCP client) must not be able to manage the credentials of the account
-			if personalAccessToken && isCredentialRoute(r.URL.Path) {
-				w.WriteHeader(http.StatusForbidden)
-				return
 			}
 
 			// Setup metadata for gRPC clients as context
@@ -107,7 +104,6 @@ func AuthMiddleware(config server.Config) func(http.Handler) http.Handler {
 			// Set user ID in context
 			ctx = context.WithValue(r.Context(), app.ContextKeyUserID, userID)
 			ctx = context.WithValue(ctx, app.ContextKeySessionID, sessionID)
-			ctx = context.WithValue(ctx, app.ContextKeyPersonalAccessToken, personalAccessToken)
 			next.ServeHTTP(w, r.WithContext(ctx))
 		})
 	}
