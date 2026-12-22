@@ -2827,6 +2827,7 @@
             "disabled": "Disabled",
             "test": "Test",
             "test-sent": "Test notification sent.",
+            "discord-username": "Discord refuses a sender name containing \"discord\" or \"clyde\". Choose another one.",
             "url-keep": "Leave empty to keep the current URL.",
             "email-help": "Notifications are sent to your account email address.",
             "webhook-help": "A JSON POST is sent with this shape:",

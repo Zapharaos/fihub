@@ -69,7 +69,7 @@ Un canal est un endroit en dehors de Fihub où recevoir vos notifications. Ajout
 - **Où envoyer** : **E-mail** (votre adresse de compte), **Discord**, **Slack** ou **Webhook** (tout service capable de recevoir un POST JSON). Le type ne change plus une fois le canal créé.
 - **Nom du canal** : pour le reconnaître, par exemple « Discord perso ».
 - **Adresse du webhook** (sauf e-mail) : une adresse `https`. Dans Discord : paramètres du salon > Intégrations > Webhooks > Nouveau webhook. Dans Slack : créez un *Incoming Webhook*. L'adresse est chiffrée et n'est plus affichée en entier ; laissez le champ vide en modification pour la conserver.
-- **Nom de l'expéditeur** et **Image de l'expéditeur** (sauf e-mail) : Fihub et l'icône Fihub par défaut.
+- **Nom de l'expéditeur** et **Image de l'expéditeur** (sauf e-mail) : Fihub et l'icône Fihub par défaut. Discord refuse un nom d'expéditeur contenant « discord » ou « clyde ».
 - **Actif** : met le canal en pause sans le supprimer.
 
 **Tester** envoie un message d'essai, depuis le formulaire (même avant d'enregistrer) ou depuis la liste.

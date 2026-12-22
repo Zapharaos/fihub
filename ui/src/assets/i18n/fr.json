@@ -2770,6 +2770,7 @@
             "disabled": "Désactivé",
             "test": "Tester",
             "test-sent": "Notification de test envoyée.",
+            "discord-username": "Discord refuse un nom d'expéditeur contenant « discord » ou « clyde ». Choisissez-en un autre.",
             "url-keep": "Laisser vide pour conserver l'URL actuelle.",
             "email-help": "Les notifications sont envoyées à l'adresse e-mail de votre compte.",
             "webhook-help": "Un POST JSON est envoyé avec cette forme :",

@@ -1,7 +1,11 @@
 package notifications_test
 
 import (
+	"context"
 	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 
@@ -105,4 +109,24 @@ func TestRenderReadableLines(t *testing.T) {
 	assert.Equal(t, "Airbus (AIR.PA) moved by -6.1 % on 2026-12-16 (threshold 5 %).", line)
 	_, line = notifications.Render(models.NotificationSyncFailed, []byte(`{}`))
 	assert.Equal(t, `The synchronization of "?" failed.`, line)
+}
+
+func TestSendTestDiscordUsername(t *testing.T) {
+	var body struct {
+		Username string `json:"username"`
+	}
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		assert.NoError(t, json.NewDecoder(r.Body).Decode(&body))
+		w.WriteHeader(http.StatusNoContent)
+	}))
+	defer server.Close()
+
+	for name, want := range map[string]string{
+		"": "Fihub", "Mon patrimoine": "Mon patrimoine",
+		"Fihub Discord": "Fihub", "clyde": "Fihub", strings.Repeat("é", 80): strings.Repeat("é", 80), strings.Repeat("a", 81): "Fihub",
+	} {
+		channel := models.NotificationChannel{Type: models.ChannelDiscord, URL: server.URL, Username: name}
+		assert.NoError(t, notifications.SendTest(context.Background(), nil, channel))
+		assert.Equal(t, want, body.Username, name)
+	}
 }
