@@ -44,22 +44,23 @@ func NewHandler() http.Handler {
 	})
 }
 
-// addTool registers a read-only tool, called with the ID of the owner of the token
+// addTool registers a read-only tool, called with the ID of the owner of the token. The schema of the answer is not
+// published (Out would be any for the SDK): clients load the list of tools in the context of the model, and these
+// schemas were three quarters of it.
 func addTool[In, Out any](server *mcpsdk.Server, name, description string, call func(ctx context.Context, userID string, in In) (Out, error)) {
 	closedWorld := false
 	mcpsdk.AddTool(server, &mcpsdk.Tool{
 		Name:        name,
 		Description: description,
 		Annotations: &mcpsdk.ToolAnnotations{ReadOnlyHint: true, OpenWorldHint: &closedWorld},
-	}, func(ctx context.Context, _ *mcpsdk.CallToolRequest, in In) (*mcpsdk.CallToolResult, Out, error) {
-		var none Out
+	}, func(ctx context.Context, _ *mcpsdk.CallToolRequest, in In) (*mcpsdk.CallToolResult, any, error) {
 		userID, _ := ctx.Value(app.ContextKeyUserID).(string)
 		if userID == "" {
-			return nil, none, errUnauthenticated
+			return nil, nil, errUnauthenticated
 		}
 		out, err := call(ctx, userID, in)
 		if err != nil {
-			return nil, none, toolError(name, err)
+			return nil, nil, toolError(name, err)
 		}
 		return nil, out, nil
 	})

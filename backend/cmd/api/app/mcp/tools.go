@@ -140,49 +140,22 @@ type transactionsInput struct {
 }
 
 type priceHistory struct {
-	Prices []price `json:"prices" jsonschema:"Closes, oldest first. Empty: no price known."`
-}
-
-// price is a models.AssetPrice whose close is a string, as the schema of a decimal.Decimal is an object
-type price struct {
-	Date     string `json:"date"`
-	Close    string `json:"close"`
-	Currency string `json:"currency"`
+	Prices []models.AssetPrice `json:"prices"`
 }
 
 // accounts adds to the summaries what tells how fresh they are
 type accounts struct {
 	models.PortfolioSummaries
-	AsOf       string        `json:"as_of" jsonschema:"Last computed day"`
+	AsOf       string        `json:"as_of"`
 	ComputedAt string        `json:"computed_at"`
-	Pending    bool          `json:"pending" jsonschema:"A new computation is queued: the figures may be outdated"`
-	Syncs      []accountSync `json:"syncs" jsonschema:"Last synchronization of the accounts that have one"`
+	Pending    bool          `json:"pending"`
+	Syncs      []accountSync `json:"syncs"`
 }
 
 type accountSync struct {
 	AccountID     string  `json:"account_id"`
-	LastSuccessAt string  `json:"last_success_at" jsonschema:"Empty: never succeeded"`
-	LastStatus    *string `json:"last_status" jsonschema:"queued, running, success or error"`
-}
-
-type rebalancing struct {
-	Moves             []move            `json:"moves"`
-	Before            []rebalance.Drift `json:"before" jsonschema:"Targets and current weights. Empty: the user has set no target."`
-	After             []rebalance.Drift `json:"after"`
-	TotalTaxEstimate  float64           `json:"total_tax_estimate"`
-	TotalFeesEstimate float64           `json:"total_fees_estimate"`
-}
-
-// move is a rebalance.Move whose ids are strings, as the schema of a uuid.UUID is an array of bytes
-type move struct {
-	AccountID   string  `json:"account_id"`
-	AssetID     string  `json:"asset_id"`
-	Symbol      string  `json:"symbol"`
-	Action      string  `json:"action" jsonschema:"buy or sell"`
-	Quantity    float64 `json:"quantity"`
-	Amount      float64 `json:"amount"`
-	TaxEstimate float64 `json:"tax_estimate"`
-	ReasonKey   string  `json:"reason_key"`
+	LastSuccessAt string  `json:"last_success_at"`
+	LastStatus    *string `json:"last_status"`
 }
 
 // transaction is what an assistant needs of a models.Transaction. The IBAN of the counterparty is left out on purpose.
@@ -196,7 +169,7 @@ type transaction struct {
 	AssetSymbol      string  `json:"asset_symbol"`
 	AssetName        string  `json:"asset_name"`
 	Quantity         string  `json:"quantity"`
-	Price            string  `json:"price" jsonschema:"Total amount, in currency"`
+	Price            string  `json:"price"`
 	PriceUnit        string  `json:"price_unit"`
 	Currency         string  `json:"currency"`
 	Fee              string  `json:"fee"`
@@ -218,13 +191,13 @@ func toTransaction(t models.Transaction) transaction {
 }
 
 func registerTools(s *mcpsdk.Server) {
-	addTool(s, "account_list", "List the accounts with their value, cash, cost, gains, income, fees and return since the first transaction, and how fresh the figures are. Start here: it gives the account ids. Tell the user when the figures are outdated or a synchronization failed.", listAccounts)
+	addTool(s, "account_list", "List the accounts with their value, cash, cost, gains, income, fees and return since the first transaction, and how fresh the figures are. Start here: it gives the account ids. pending means a new computation is queued; syncs holds the last synchronization of the accounts that have one (last_success_at empty: never succeeded). Tell the user when the figures are outdated or a synchronization failed.", listAccounts)
 	addTool(s, "position_list", "List the assets held on a day: quantity, average cost, price, value, gains, weight and split by account. Gives the asset ids.",
 		func(ctx context.Context, userID string, in positionsInput) (models.PortfolioPositions, error) {
 			response, err := clients.C().Portfolio().GetPositions(ctx, &portfoliopb.GetPositionsRequest{UserId: userID, AccountIds: in.AccountIDs, Date: in.Date})
 			return mappers.PortfolioPositionsFromProto(response), err
 		})
-	addTool(s, "performance_get", "Get the gain, returns (twr, xirr), income and fees over a period, with the value over time and an optional benchmark. A benchmark whose twr is exactly 0 has no prices yet: say it is unknown, not flat.",
+	addTool(s, "performance_get", "Get the gain, returns (twr, xirr), income and fees over a period, with the value over time and an optional benchmark (null when asked: its prices are unknown over the period).",
 		func(ctx context.Context, userID string, in performanceInput) (models.PortfolioPerformance, error) {
 			response, err := clients.C().Portfolio().GetPerformance(ctx, &portfoliopb.GetPerformanceRequest{
 				UserId: userID, AccountIds: in.AccountIDs, Period: in.period(), From: in.From, To: in.To,
@@ -245,9 +218,13 @@ func registerTools(s *mcpsdk.Server) {
 	addTool(s, "tax_report_get", "Get the French tax aid of a year, in EUR: crypto disposals (form 2086), securities sales (form 2074), and the state of the PEA, life insurance and PER accounts.",
 		func(ctx context.Context, userID string, in taxInput) (models.PortfolioTaxReport, error) {
 			response, err := clients.C().Portfolio().GetTaxReport(ctx, &portfoliopb.GetTaxReportRequest{UserId: userID, Year: in.Year})
-			return mappers.PortfolioTaxReportFromProto(response), err
+			report := mappers.PortfolioTaxReportFromProto(response)
+			for i := range report.Warnings {
+				report.Warnings[i] = explainWarning(report.Warnings[i])
+			}
+			return report, err
 		})
-	addTool(s, "transaction_list", "Search the transactions, newest first, page by page. total is the number of matches.", listTransactions)
+	addTool(s, "transaction_list", "Search the transactions, newest first, page by page. total is the number of matches; price is the total amount and price_unit the price of one unit.", listTransactions)
 	addTool(s, "analysis_get", "Get the risk analysis of the portfolio: volatility, drawdown, Sharpe ratio, concentration, breakdowns, correlations, near-duplicate positions and drift from the targets.",
 		func(ctx context.Context, userID string, in positionsInput) (analysis.PortfolioReport, error) {
 			response, err := clients.C().Portfolio().GetAnalysisPortfolio(ctx, &portfoliopb.GetAnalysisPortfolioRequest{UserId: userID, AccountIds: in.AccountIDs, Date: in.Date})
@@ -259,6 +236,9 @@ func registerTools(s *mcpsdk.Server) {
 			report := mappers.AnalysisPositionsFromProto(response)
 			for i := range report.Items {
 				report.Items[i].Sparkline = nil // a drawing: only noise for an assistant
+				for j := range report.Items[i].ScoreBreakdown {
+					report.Items[i].ScoreBreakdown[j].DetailKey = explain(report.Items[i].ScoreBreakdown[j].DetailKey)
+				}
 			}
 			return report, err
 		})
@@ -274,7 +254,7 @@ func registerTools(s *mcpsdk.Server) {
 			response, err := clients.C().Portfolio().GetAnalysisBenchmarks(ctx, &portfoliopb.GetAnalysisBenchmarksRequest{UserId: userID})
 			return mappers.AnalysisBenchmarksFromProto(response), err
 		})
-	addTool(s, "rebalance_simulate", "Propose trades that bring the portfolio closer to the allocation targets of the user, without placing them. The targets are set on the Analysis page of Fihub.", simulateRebalance)
+	addTool(s, "rebalance_simulate", "Propose trades that bring the portfolio closer to the allocation targets of the user, without placing them. before and after hold the targets and the weights; before is empty when the user has set no target (done on the Analysis page of Fihub).", simulateRebalance)
 	addTool(s, "cash_flow_get", "Get the income and expenses per month and the main counterparties, for bank accounts only (account_count 0: none). Transfers between accounts of the user are excluded. Default: the last 12 months.", getCashFlow)
 	addTool(s, "compare_get", "Compare two assets, accounts, brokers or indices over the days they have in common: return, volatility, drawdown, correlation, and what two accounts or brokers hold in common.",
 		func(ctx context.Context, userID string, in compareInput) (analysis.CompareReport, error) {
@@ -304,29 +284,34 @@ func registerTools(s *mcpsdk.Server) {
 			position.History, err = lastOfEach(position.History, in.Granularity, func(p models.PortfolioCostPoint) string { return p.Date })
 			return position, err
 		})
-	addTool(s, "price_history_get", "Get the market prices of an asset or an index over time.",
+	addTool(s, "price_history_get", "Get the market prices of an asset or an index over time, oldest first. Empty: no price known.",
 		// the prices are common to every user
 		func(ctx context.Context, _ string, in priceHistoryInput) (priceHistory, error) {
 			response, err := clients.C().Pricing().GetAssetPrices(ctx, &pricingpb.GetAssetPricesRequest{AssetId: in.AssetID, Start: in.From, End: in.To})
 			if err != nil {
 				return priceHistory{}, err
 			}
-			prices := make([]price, 0, len(response.GetPrices()))
-			for _, p := range response.GetPrices() {
-				prices = append(prices, price{Date: p.GetDate(), Close: p.GetClose(), Currency: p.GetCurrency()})
-			}
-			prices, err = lastOfEach(prices, in.Granularity, func(p price) string { return p.Date })
+			prices, err := lastOfEach(mappers.AssetPricesFromProto(response.GetPrices()), in.Granularity, func(p models.AssetPrice) string { return p.Date })
 			return priceHistory{Prices: prices}, err
 		})
-	addTool(s, "signal_list", "List the current findings of the analysis rules. rule names the finding and params holds its figures.",
+	addTool(s, "signal_list", "List the current findings of the analysis rules. title_key explains the finding and params holds its figures.",
 		func(ctx context.Context, userID string, in signalsInput) (analysis.SignalsReport, error) {
 			response, err := clients.C().Portfolio().GetAnalysisSignals(ctx, &portfoliopb.GetAnalysisSignalsRequest{UserId: userID, Severities: in.Severities})
-			return mappers.AnalysisSignalsFromProto(response), err
+			report := mappers.AnalysisSignalsFromProto(response)
+			for i := range report.Items {
+				report.Items[i].TitleKey = explain(report.Items[i].TitleKey)
+			}
+			return report, err
 		})
 	addTool(s, "sale_simulate", "Estimate a sale without placing it: proceeds, fees, gain, French tax for the type of account, and weight of the position afterwards.",
 		func(ctx context.Context, userID string, in saleInput) (simulate.Result, error) {
 			response, err := clients.C().Portfolio().SimulateSale(ctx, &portfoliopb.SimulateSaleRequest{UserId: userID, AccountId: in.AccountID, AssetId: in.AssetID, Quantity: in.Quantity})
-			return mappers.SimulateSaleFromProto(response), err
+			result := mappers.SimulateSaleFromProto(response)
+			result.Tax.Regime = explain(result.Tax.Regime)
+			for i := range result.Tax.NotesKeys {
+				result.Tax.NotesKeys[i] = explain(result.Tax.NotesKeys[i])
+			}
+			return result, err
 		})
 }
 
@@ -391,21 +376,15 @@ func listAccounts(ctx context.Context, userID string, _ noInput) (accounts, erro
 	return out, nil
 }
 
-func simulateRebalance(ctx context.Context, userID string, in rebalanceInput) (rebalancing, error) {
+func simulateRebalance(ctx context.Context, userID string, in rebalanceInput) (rebalance.Result, error) {
 	response, err := clients.C().Portfolio().Rebalance(ctx, &portfoliopb.RebalanceRequest{
 		UserId: userID, AccountIds: in.AccountIDs, ExtraCash: in.ExtraCash, AllowSales: in.AllowSales,
 	})
-	if err != nil {
-		return rebalancing{}, err
-	}
 	result := mappers.RebalanceFromProto(response)
-	out := rebalancing{Moves: []move{}, Before: result.Before, After: result.After,
-		TotalTaxEstimate: result.TotalTaxEstimate, TotalFeesEstimate: result.TotalFeesEstimate}
-	for _, m := range result.Moves {
-		out.Moves = append(out.Moves, move{AccountID: m.AccountID.String(), AssetID: m.AssetID.String(), Symbol: m.Symbol,
-			Action: m.Action, Quantity: m.Quantity, Amount: m.Amount, TaxEstimate: m.TaxEstimate, ReasonKey: m.ReasonKey})
+	for i := range result.Moves {
+		result.Moves[i].ReasonKey = explain(result.Moves[i].ReasonKey)
 	}
-	return out, nil
+	return result, err
 }
 
 func getCashFlow(ctx context.Context, userID string, in cashFlowInput) (models.CashFlow, error) {

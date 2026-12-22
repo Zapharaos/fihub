@@ -120,12 +120,17 @@ func start(t *testing.T) *backend {
 	p.EXPECT().GetPerformance(one, one).DoAndReturn(answer[*portfoliopb.GetPerformanceRequest](b, empty[portfoliopb.GetPerformanceResponse])).AnyTimes()
 	p.EXPECT().GetAllocation(one, one).DoAndReturn(answer[*portfoliopb.GetAllocationRequest](b, empty[portfoliopb.GetAllocationResponse])).AnyTimes()
 	p.EXPECT().GetIncome(one, one).DoAndReturn(answer[*portfoliopb.GetIncomeRequest](b, empty[portfoliopb.GetIncomeResponse])).AnyTimes()
-	p.EXPECT().GetTaxReport(one, one).DoAndReturn(answer[*portfoliopb.GetTaxReportRequest](b, empty[portfoliopb.GetTaxReportResponse])).AnyTimes()
+	p.EXPECT().GetTaxReport(one, one).DoAndReturn(answer[*portfoliopb.GetTaxReportRequest](b, func() *portfoliopb.GetTaxReportResponse {
+		return &portfoliopb.GetTaxReportResponse{Warnings: []string{"oversold: 2 (BTC)"}}
+	})).AnyTimes()
 	p.EXPECT().GetAnalysisPortfolio(one, one).DoAndReturn(answer[*portfoliopb.GetAnalysisPortfolioRequest](b, empty[portfoliopb.GetAnalysisPortfolioResponse])).AnyTimes()
 	p.EXPECT().GetAnalysisSignals(one, one).DoAndReturn(answer[*portfoliopb.GetAnalysisSignalsRequest](b, func() *portfoliopb.GetAnalysisSignalsResponse { return b.signals })).AnyTimes()
-	p.EXPECT().SimulateSale(one, one).DoAndReturn(answer[*portfoliopb.SimulateSaleRequest](b, empty[portfoliopb.SimulateSaleResponse])).AnyTimes()
+	p.EXPECT().SimulateSale(one, one).DoAndReturn(answer[*portfoliopb.SimulateSaleRequest](b, func() *portfoliopb.SimulateSaleResponse {
+		return &portfoliopb.SimulateSaleResponse{Tax: &portfoliopb.SaleTax{Regime: "pea_closed_5y", NotesKeys: []string{"analysis.tax.pea_over_5y", "analysis.tax.estimate"}}}
+	})).AnyTimes()
 	p.EXPECT().GetAnalysisPositions(one, one).DoAndReturn(answer[*portfoliopb.GetAnalysisPositionsRequest](b, func() *portfoliopb.GetAnalysisPositionsResponse {
-		return &portfoliopb.GetAnalysisPositionsResponse{Items: []*portfoliopb.AnalysisPosition{{AssetId: id, Sparkline: []float64{1, 2}}}}
+		return &portfoliopb.GetAnalysisPositionsResponse{Items: []*portfoliopb.AnalysisPosition{{AssetId: id, Sparkline: []float64{1, 2},
+			ScoreBreakdown: []*portfoliopb.AnalysisScoreComponent{{Key: "risk_adjusted", DetailKey: "analysis.score.risk_adjusted"}}}}}
 	})).AnyTimes()
 	p.EXPECT().GetTopFlop(one, one).DoAndReturn(answer[*portfoliopb.GetTopFlopRequest](b, empty[portfoliopb.GetTopFlopResponse])).AnyTimes()
 	p.EXPECT().GetAnalysisBenchmarks(one, one).DoAndReturn(answer[*portfoliopb.GetAnalysisBenchmarksRequest](b, empty[portfoliopb.GetAnalysisBenchmarksResponse])).AnyTimes()
@@ -192,6 +197,7 @@ func TestToolsReadTheDataOfTheTokenOwner(t *testing.T) {
 	list, err := sessions[alice].ListTools(t.Context(), nil)
 	require.NoError(t, err)
 	require.Len(t, list.Tools, len(tools), "every tool must be in the tools of this test")
+	assert.Less(t, len(asJSON(t, list)), 16<<10, "clients load this list in the context of the model")
 	for _, tool := range list.Tools {
 		assert.True(t, tool.Annotations.ReadOnlyHint, tool.Name)
 		assert.NotContains(t, asJSON(t, tool.InputSchema), "user", tool.Name)
@@ -264,7 +270,7 @@ func TestAccountListFreshness(t *testing.T) {
 	out, toolError := call(t, b.connect(t, aliceToken), "account_list", nil)
 	require.Empty(t, toolError)
 	assert.Contains(t, out, `"pending":true`)
-	assert.Contains(t, out, `"syncs":[{"account_id":"`+id+`","last_status":"error","last_success_at":""}]`)
+	assert.Contains(t, out, `"syncs":[{"account_id":"`+id+`","last_success_at":"","last_status":"error"}]`)
 }
 
 func TestRebalanceMoves(t *testing.T) {
@@ -290,17 +296,45 @@ func TestCashFlowRequest(t *testing.T) {
 func TestHistoriesAreThinned(t *testing.T) {
 	b := start(t)
 	s := b.connect(t, aliceToken)
-	for granularity, want := range map[string]string{
-		"":     `{"prices":[{"close":"2","currency":"EUR","date":"2026-01-31"},{"close":"3","currency":"EUR","date":"2026-02-01"}]}`,
-		"week": `{"prices":[{"close":"1","currency":"EUR","date":"2026-01-02"},{"close":"3","currency":"EUR","date":"2026-02-01"}]}`,
-		"day":  `{"prices":[{"close":"1","currency":"EUR","date":"2026-01-02"},{"close":"2","currency":"EUR","date":"2026-01-31"},{"close":"3","currency":"EUR","date":"2026-02-01"}]}`,
+	for granularity, want := range map[string][]string{
+		"":     {"2026-01-31", "2026-02-01"},
+		"week": {"2026-01-02", "2026-02-01"},
+		"day":  {"2026-01-02", "2026-01-31", "2026-02-01"},
 	} {
 		out, toolError := call(t, s, "price_history_get", args{"asset_id": id, "granularity": granularity})
 		require.Empty(t, toolError)
-		assert.JSONEq(t, want, out, granularity)
+		var answer struct {
+			Prices []struct{ Date, Close string }
+		}
+		require.NoError(t, json.Unmarshal([]byte(out), &answer), "the closes are strings")
+		var days []string
+		for _, p := range answer.Prices {
+			days = append(days, p.Date)
+		}
+		assert.Equal(t, want, days, granularity)
 	}
 	_, toolError := call(t, s, "price_history_get", args{"asset_id": id, "granularity": "year"})
 	assert.Equal(t, "granularity-invalid", toolError)
+}
+
+// TestCodesAreExplained: the codes the UI translates must reach the assistant as sentences
+func TestCodesAreExplained(t *testing.T) {
+	b := start(t)
+	s := b.connect(t, aliceToken)
+	b.signals = &portfoliopb.GetAnalysisSignalsResponse{Items: []*portfoliopb.AnalysisSignal{{TitleKey: "analysis.signals.idle_cash.title"}}}
+	b.rebalance = &portfoliopb.RebalanceResponse{Moves: []*portfoliopb.RebalanceMove{{ReasonKey: "analysis.rebalance.tax_harvest"}}}
+	for tool, want := range map[string]string{
+		"signal_list":           "uninvested cash",
+		"rebalance_simulate":    "Selling at a loss",
+		"sale_simulate":         "PEA (5 years or more)",
+		"position_analysis_get": "Sharpe ratio",
+		"tax_report_get":        "only those held are counted, purchases are probably missing: 2 (BTC)",
+	} {
+		out, toolError := call(t, s, tool, tools[tool])
+		require.Empty(t, toolError, tool)
+		assert.Contains(t, out, want, tool)
+		assert.NotContains(t, out, "analysis.", tool)
+	}
 }
 
 func TestPerformanceDatesWithoutPeriod(t *testing.T) {
