@@ -100,7 +100,7 @@ func (s *Service) PreviewImport(ctx context.Context, req *transactionpb.PreviewI
 	if err != nil {
 		return &transactionpb.PreviewImportResponse{}, err
 	}
-	account, err := getOwnedAccount(userID, accountID)
+	account, err := getWritableAccount(userID, accountID)
 	if err != nil {
 		return &transactionpb.PreviewImportResponse{}, err
 	}

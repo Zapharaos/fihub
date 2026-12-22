@@ -101,7 +101,6 @@
             header="{{ dialogService.getLabelTitle() | translate }}">
             <ng-template #content>
 
-              @if (!dialogService.isActive(DialogMode.IMAGE)) {
                 <form
                   (ngSubmit)="dialogService.submit()"
                   [formGroup]="formService.getForm()"
@@ -133,64 +132,36 @@
                         <p class="text-xs text-surface-500 dark:text-surface-400 m-0">{{ 'admin.brokers.dialog.disabled-description' | translate }}</p>
                       </div>
                     </div>
-                    @if (dialogService.isActive(DialogMode.UPDATE)) {
-                      <div
-                        class="flex flex-col gap-2">
-                        <label for="image" class="text-xs font-medium uppercase tracking-wide text-surface-500">{{'admin.brokers.dialog.image.label' | translate}}</label>
+                      <div class="flex flex-col gap-1.5">
+                        <span class="text-xs font-medium uppercase tracking-wide text-surface-500">{{'admin.brokers.dialog.image.label' | translate}}</span>
                         <div class="flex flex-row gap-4 items-center">
-                          @if (broker.imageUrl) {
-                            <img
-                              [src]="broker.imageUrl"
-                              [alt]="broker.name"
-                              class="rounded-full w-10 h-10"
-                              />
+                          @if (imagePreview || broker.imageUrl) {
+                            <img [src]="imagePreview || broker.imageUrl" [alt]="broker.name" class="rounded-full w-10 h-10" />
                           }
                           <p-fileupload
-                            #fu
                             mode="basic"
-                            chooseLabel="{{'actions.upload' | translate}}"
-                            chooseIcon="pi pi-upload"
+                            [chooseLabel]="((imagePreview || broker.imageUrl) ? 'admin.brokers.dialog.image.replace' : 'admin.brokers.dialog.image.choose') | translate"
+                            chooseIcon="pi pi-image"
                             accept="image/*"
                             maxFileSize="1000000"
-                            [auto]="true"
-                            customUpload
-                            (onUpload)="uploadBrokerImage($event)"
-                            (uploadHandler)="uploadBrokerImage($event)"
-                            [chooseButtonProps]="fileUploadPropsUpdate"
-                            />
-                          </div>
+                            [auto]="false"
+                            [customUpload]="true"
+                            (onSelect)="onImageSelect($event)"
+                            [chooseButtonProps]="fileUploadProps"
+                            >
+                            <!-- Replaces PrimeNG's untranslated "No file chosen": the preview already shows the image -->
+                            <ng-template #filelabel>
+                              @if (pendingImage) {
+                                <span class="text-xs text-surface-500 truncate max-w-40">{{ pendingImage.name }}</span>
+                              }
+                            </ng-template>
+                          </p-fileupload>
                         </div>
-                      }
-                    </form>
-                  }
-
-                  <!-- Image -->
-                  @if (dialogService.isActive(DialogMode.IMAGE)) {
-                    <div
-                      class="flex flex-col gap-4">
-                      <div class="flex flex-col gap-4">
                         <p class="text-xs text-surface-500 dark:text-surface-400 m-0">{{'admin.brokers.dialog.image.description' | translate}}</p>
                       </div>
-                      <div class="flex flex-col gap-5 justify-evenly items-center">
-                        <p-fileupload
-                          #fu
-                          mode="basic"
-                          chooseLabel="{{'actions.upload' | translate}}"
-                          chooseIcon="pi pi-upload"
-                          accept="image/*"
-                          maxFileSize="1000000"
-                          [auto]="true"
-                          customUpload
-                          (onUpload)="uploadBrokerImage($event)"
-                          (uploadHandler)="uploadBrokerImage($event)"
-                          [chooseButtonProps]="fileUploadPropsCreate"
-                          />
-                        </div>
-                      </div>
-                    }
+                    </form>
                   </ng-template>
 
-                  @if (!dialogService.isActive(DialogMode.IMAGE)) {
                     <ng-template #footer>
                       <p-button (click)="closeDialog()"
                         size="small"
@@ -203,5 +174,4 @@
                           [loading]="loading"
                           label="{{dialogService.getLabelSubmit() | translate}}"/>
                         </ng-template>
-                      }
                     </p-dialog>

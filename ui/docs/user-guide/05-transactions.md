@@ -39,6 +39,8 @@ Click **Show results**. Active filters appear as chips that you can **Remove** o
 4. **Asset**: search by symbol, name or ISIN. Results are grouped into **My assets** and **Market data**. If the asset can't be found, **Create an asset** (symbol, name, type, optional 12-character ISIN).
 5. **Quantity**, **Total amount**, **Currency**.
 6. **Unit price**: optional, computed from the total and the quantity if left empty.
+
+On a **savings** or **bank** account, which only holds cash, the form is simpler: only cash types (deposit, withdrawal, interest, fees, transfers) are offered, and there is no asset, quantity nor unit price, just an **Amount**.
 7. **Fees**, **Fee currency** (same as the default currency), **Notes**.
 
 Confirm with **Add transaction**, or **Add and continue** to enter several in a row.

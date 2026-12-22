@@ -9,6 +9,7 @@ import {Button} from 'primeng/button';
 import {SelectButton} from 'primeng/selectbutton';
 import {Skeleton} from 'primeng/skeleton';
 import {Tag} from 'primeng/tag';
+import {ToggleSwitch} from 'primeng/toggleswitch';
 import {TableModule} from 'primeng/table';
 import {Tabs, TabList, Tab, TabPanels, TabPanel} from 'primeng/tabs';
 import {
@@ -33,7 +34,7 @@ import {PercentValuePipe} from '@shared/pipes/percent-value.pipe';
 import {UtcDatePipe} from '@shared/pipes/utc-date.pipe';
 import {EntityAvatarComponent} from '@shared/components/entity-avatar/entity-avatar.component';
 import {signClass} from '@shared/utils/portfolio';
-import {accountTypeLabel} from '@shared/utils/accounts';
+import {accountHasPositions, accountTypeLabel} from '@shared/utils/accounts';
 import {transactionTypeLabel, transactionTypeSeverity} from '@shared/utils/transaction-types';
 import {SyncRunsTableComponent} from '@modules/dashboard/sync/components/sync-runs-table.component';
 import {SyncStatusTagComponent} from '@modules/dashboard/sync/components/sync-status-tag.component';
@@ -52,7 +53,7 @@ import {TransactionExportDialogComponent} from "@modules/dashboard/transactions/
 /** Detail of an account or a broker: KPIs, value / performance chart, positions, recent transactions, sync (accounts). */
 @Component({
   selector: 'app-scope-detail',
-  imports: [TransactionExportDialogComponent, TransactionTypeComponent, InfoHintComponent, AssetNamePipe, BackLinkDirective, 
+  imports: [ToggleSwitch, TransactionExportDialogComponent, TransactionTypeComponent, InfoHintComponent, AssetNamePipe, BackLinkDirective, 
     FormsModule, RouterLink, TranslatePipe, Button, SelectButton, Skeleton, PercentValuePipe, PortfolioChartComponent, Tag, TableModule,
     Tabs, TabList, Tab, TabPanels, TabPanel, MoneyPipe, DecimalAmountPipe, UtcDatePipe,
     EntityAvatarComponent, SyncRunsTableComponent, SyncStatusTagComponent, AccountActionsComponent,
@@ -106,6 +107,17 @@ export class ScopeDetailComponent implements OnInit {
   protected runsPage = 1;
   protected runsPageSize = SYNC_RUNS_PAGE_SIZE;
   protected tab = 'positions';
+  /** Broker page: ids of its archived (closed) accounts, hidden unless showArchived. */
+  protected readonly archivedIds = signal<Set<string>>(new Set());
+  protected readonly showArchivedSig = signal(false);
+  get showArchived(): boolean { return this.showArchivedSig(); }
+  set showArchived(v: boolean) { this.showArchivedSig.set(v); }
+  protected readonly archivedCount = computed(() => this.accounts().filter(a => this.archivedIds().has(a.id ?? '')).length);
+  protected readonly visibleAccounts = computed(() => this.showArchivedSig()
+    ? this.accounts() : this.accounts().filter(a => !this.archivedIds().has(a.id ?? '')));
+  protected isArchived(id: string | undefined): boolean { return this.archivedIds().has(id ?? ''); }
+  /** Cash-only accounts (savings, bank) have no positions tab. */
+  protected readonly hasPositions = computed(() => this.kind !== 'account' || accountHasPositions(this.account()?.type));
   private readonly tabsRef = viewChild('tabs', {read: ElementRef});
 
   protected readonly currency = computed(() => this.baseCurrency());
@@ -144,12 +156,14 @@ export class ScopeDetailComponent implements OnInit {
   protected load(): void {
     this.loading.set(true);
     this.failed.set(false);
-    const summary$: Observable<{summary?: ModelsPortfolioSummary; base?: string; accounts: ModelsPortfolioSummary[]}> = this.kind === 'account'
-      ? this.portfolioService.getPortfolioAccountSummary(this.id).pipe(map(summary => ({summary, base: undefined, accounts: []})))
+    const summary$: Observable<{summary?: ModelsPortfolioSummary; base?: string; accounts: ModelsPortfolioSummary[]; archived: string[]}> = this.kind === 'account'
+      ? this.portfolioService.getPortfolioAccountSummary(this.id).pipe(map(summary => ({summary, base: undefined, accounts: [], archived: []})))
       : forkJoin({
         brokers: this.portfolioService.getPortfolioBrokerSummaries(undefined, [this.id]),
         accounts: this.portfolioService.getPortfolioAccountSummaries(undefined, [this.id]).pipe(catchError(() => of({items: []}))),
-      }).pipe(map(r => ({summary: r.brokers.items?.find(i => i.id === this.id) ?? r.brokers.items?.[0], base: r.brokers.base_currency, accounts: r.accounts.items ?? []})));
+        archived: this.accountsService.listAccounts(true, this.id).pipe(
+          map(list => list.filter(a => a.archived).map(a => a.id!)), catchError(() => of([] as string[]))),
+      }).pipe(map(r => ({summary: r.brokers.items?.find(i => i.id === this.id) ?? r.brokers.items?.[0], base: r.brokers.base_currency, accounts: r.accounts.items ?? [], archived: r.archived})));
     const entity$ = this.kind === 'account'
       ? this.accountsService.getAccount(this.id).pipe(
         switchMap(account => this.brokerImageService.getBrokerWithImage(account.broker).pipe(map(broker => ({account, broker})))))
@@ -161,7 +175,11 @@ export class ScopeDetailComponent implements OnInit {
       next: ({s, e}) => {
         this.summary.set(s.summary);
         this.accounts.set(s.accounts);
+        this.archivedIds.set(new Set(s.archived));
         this.account.set(e.account);
+        if (this.tab === 'positions' && !this.hasPositions()) {
+          this.tab = 'transactions';
+        }
         this.broker.set(e.broker);
         this.baseCurrency.set(s.base);
         this.loading.set(false);

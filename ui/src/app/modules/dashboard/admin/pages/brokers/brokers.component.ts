@@ -10,10 +10,10 @@ import {Table, TableModule} from "primeng/table";
 import {NotificationService} from "@shared/services/notification.service";
 import {PrimeTemplate} from "primeng/api";
 import {ModelsBroker, BrokerService} from "@core/api";
-import {finalize} from "rxjs";
+import {finalize, Observable, of, switchMap} from "rxjs";
 import {FormBuilder, FormsModule, ReactiveFormsModule, Validators} from "@angular/forms";
 import {Tag} from "primeng/tag";
-import {FileUploadHandlerEvent, FileUploadModule} from "primeng/fileupload";
+import {FileSelectEvent, FileUploadModule} from "primeng/fileupload";
 import {DialogMode, DialogService} from "@shared/services/dialog.service";
 import {Dialog} from "primeng/dialog";
 import { NgTemplateOutlet } from "@angular/common";
@@ -71,15 +71,14 @@ export class BrokersComponent implements OnInit {
   dialogVisible = false;
   broker!: BrokerWithImage;
 
-  // File upload
-  fileUploadPropsUpdate: ButtonProps = {
-    severity: 'contrast',
+  // Image: picked in the dialog, uploaded on submit with the name and status
+  fileUploadProps: ButtonProps = {
+    severity: 'secondary',
     outlined: true,
     size: 'small',
   }
-  fileUploadPropsCreate: ButtonProps = {
-    severity: 'primary',
-  }
+  pendingImage: File | null = null;
+  imagePreview: string | null = null;
 
   constructor(
     private translateService: TranslateService,
@@ -100,19 +99,15 @@ export class BrokersComponent implements OnInit {
     this.dialogService.init([
       {
         status: DialogMode.CREATE,
-        titleLabel: 'admin.brokers.dialog.title',
-        submitLabel: 'actions.update',
+        titleLabel: 'admin.brokers.dialog.create-title',
+        submitLabel: 'actions.create',
         action: this.createBroker.bind(this),
       },
       {
         status: DialogMode.UPDATE,
         titleLabel: 'admin.brokers.dialog.title',
-        submitLabel: 'actions.update',
+        submitLabel: 'actions.save',
         action: this.updateBroker.bind(this),
-      },
-      {
-        status: DialogMode.IMAGE,
-        titleLabel: 'admin.brokers.dialog.image.label',
       },
     ]);
 
@@ -169,6 +164,7 @@ export class BrokersComponent implements OnInit {
   // Dialog
 
   openDialog(dialogMode: DialogMode, broker?: ModelsBroker) {
+    this.clearImage();
     this.dialogService.open(dialogMode);
 
     switch (dialogMode) {
@@ -184,6 +180,7 @@ export class BrokersComponent implements OnInit {
   }
 
   closeDialog() {
+    this.clearImage();
     this.broker = {};
     this.formService.reset();
     this.dialogService.close();
@@ -211,15 +208,11 @@ export class BrokersComponent implements OnInit {
       return;
     }
     this.loading = true;
-    this.brokerService.createBroker(this.formService.getFormValue()).pipe(finalize(() => {
-      this.loading = false;
-    })).subscribe({
-      next: (broker: ModelsBroker) => {
-        this.loadBrokers();
-        this.notificationService.showToastSuccess('admin.brokers.messages.create-success', {name: broker.name});
-        this.dialogService.open(DialogMode.IMAGE);
-        this.broker = broker;
-      },
+    this.brokerService.createBroker(this.formService.getFormValue()).pipe(
+      switchMap((broker: ModelsBroker) => this.savePendingImage(broker)),
+      finalize(() => this.loading = false),
+    ).subscribe({
+      next: (broker: ModelsBroker) => this.onSaved('admin.brokers.messages.create-success', broker),
       error: (error: Error) => {
         handleErrors(error, this.notificationService, this.handleBrokerErrors400.bind(this));
       }
@@ -231,18 +224,21 @@ export class BrokersComponent implements OnInit {
       return;
     }
     this.loading = true;
-    this.brokerService.updateBroker(this.broker.id!, this.formService.getFormValue()).pipe(finalize(() => {
-      this.loading = false;
-    })).subscribe({
-      next: (broker: ModelsBroker) => {
-        this.loadBrokers();
-        this.notificationService.showToastSuccess('admin.brokers.messages.update-success', {name: broker.name});
-        this.dialogService.close();
-      },
+    this.brokerService.updateBroker(this.broker.id!, this.formService.getFormValue()).pipe(
+      switchMap((broker: ModelsBroker) => this.savePendingImage({...broker, image_id: broker.image_id ?? this.broker.image_id})),
+      finalize(() => this.loading = false),
+    ).subscribe({
+      next: (broker: ModelsBroker) => this.onSaved('admin.brokers.messages.update-success', broker),
       error: (error: Error) => {
         handleErrors(error, this.notificationService, this.handleBrokerErrors400.bind(this));
       }
     })
+  }
+
+  private onSaved(message: string, broker: ModelsBroker) {
+    this.loadBrokers();
+    this.notificationService.showToastSuccess(message, {name: broker.name});
+    this.closeDialog();
   }
 
   // Broker - Errors
@@ -263,45 +259,30 @@ export class BrokersComponent implements OnInit {
 
   // Broker Images
 
-  uploadBrokerImage(event: FileUploadHandlerEvent) {
-    if (!this.broker.image_id) {
-      this.createBrokerImage(event);
-    } else {
-      this.updateBrokerImage(event);
-    }
+  onImageSelect(event: FileSelectEvent) {
+    const file = event.files?.[0];
+    if (!file) return;
+    this.clearImage();
+    this.pendingImage = file;
+    this.imagePreview = URL.createObjectURL(file);
+    // A new image alone is a change worth saving
+    this.formService.getForm().markAsDirty();
   }
 
-  createBrokerImage(event: FileUploadHandlerEvent) {
-    this.brokerService.createBrokerImage(this.broker.id!, event.files[0]).pipe(finalize(() => {
-      this.loading = false;
-    })).subscribe({
-      next: () => {
-        this.loadBrokers();
-        this.notificationService.showToastSuccess('admin.brokers.messages.update-success', {name: this.broker.name})
-        if (this.dialogService.isActive(DialogMode.IMAGE)) {
-          this.dialogService.close();
-        }
-      },
-      error: (error: Error) => {
-        handleErrors(error, this.notificationService);
-      }
-    })
+  clearImage() {
+    if (this.imagePreview) URL.revokeObjectURL(this.imagePreview);
+    this.pendingImage = null;
+    this.imagePreview = null;
   }
 
-  updateBrokerImage(event: FileUploadHandlerEvent) {
-    this.brokerService.updateBrokerImage(this.broker.id!, this.broker.image_id!, event.files[0]).pipe(finalize(() => {
-      this.loading = false;
-    })).subscribe({
-      next: () => {
-        this.loadBrokers();
-        this.notificationService.showToastSuccess('admin.brokers.messages.update-success', {name: this.broker.name})
-        // update image
-        this.broker.imageUrl = URL.createObjectURL(event.files[0]);
-      },
-      error: (error: Error) => {
-        handleErrors(error, this.notificationService);
-      }
-    })
+  /** Uploads the picked image of a saved broker: a first image is created, an existing one replaced. */
+  private savePendingImage(broker: ModelsBroker): Observable<ModelsBroker> {
+    const file = this.pendingImage;
+    if (!file || !broker.id) return of(broker);
+    const upload$: Observable<unknown> = broker.image_id
+      ? this.brokerService.updateBrokerImage(broker.id, broker.image_id, file)
+      : this.brokerService.createBrokerImage(broker.id, file);
+    return upload$.pipe(switchMap(() => of(broker)));
   }
 
   protected readonly applyFilterGlobal = applyFilterGlobal;

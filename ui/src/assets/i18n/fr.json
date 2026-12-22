@@ -139,8 +139,11 @@
                 "disabled-description": "Empêcher les utilisateurs d'interagir avec ce courtier.",
                 "image": {
                     "label": "Image du courtier",
-                    "description": "Téléversez une nouvelle image représentant le courtier."
-                }
+                    "choose": "Choisir une image",
+                    "replace": "Remplacer l'image",
+                    "description": "Facultatif. Image carrée de 1 Mo maximum, enregistrée avec le courtier."
+                },
+                "create-title": "Nouveau courtier"
             },
             "error": {
                 "name-required": "Veuillez saisir un nom.",
@@ -648,23 +651,16 @@
             "back": "Courtiers",
             "title": "Ajouter un courtier",
             "sub-title": "Associez l'un des courtiers que vous utilisez pour y retrouver vos transactions.",
-            "radio-type": {
-                "manual-name": "Manuel",
-                "manual-detail": "Vous devrez importer chacune de vos transactions manuellement.",
-                "sync-name": "Synchronisé",
-                "sync-detail": "Nous récupérerons automatiquement chacune de vos transactions."
-            },
             "label": {
                 "broker": "Sélectionnez un courtier",
-                "type": "Sélectionnez un type de configuration",
-                "api-key": "Clé d'API",
-                "api-secret": "Secret d'API",
                 "submit": "Ajouter le courtier"
             },
             "error": {
                 "broker-required": "Veuillez sélectionner un courtier.",
-                "broker-used": "Ce courtier est déjà configuré.",
-                "type": "Veuillez sélectionner un type de configuration."
+                "broker-used": "Ce courtier est déjà configuré."
+            },
+            "hint": {
+                "sync": "La synchronisation automatique se configure ensuite compte par compte, depuis les paramètres de synchronisation du compte."
             }
         },
         "messages": {
@@ -1124,6 +1120,7 @@
                 "quantity": "Quantité",
                 "price": "Montant total",
                 "price-unit": "Prix unitaire",
+                "amount": "Montant",
                 "currency": "Devise",
                 "fee": "Frais",
                 "fee-currency": "Devise des frais",

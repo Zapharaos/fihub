@@ -138,9 +138,12 @@
                 "disabled": "Disabled",
                 "image": {
                     "label": "Broker's image",
-                    "description": "Upload a new image representing the broker."
+                    "choose": "Choose an image",
+                    "replace": "Replace image",
+                    "description": "Optional. Square image, 1 MB max, saved with the broker."
                 },
-                "disabled-description": "Forbid users from interacting with the broker."
+                "disabled-description": "Forbid users from interacting with the broker.",
+                "create-title": "New broker"
             },
             "error": {
                 "name-required": "Please provide a name.",
@@ -553,23 +556,16 @@
             "back": "Brokers",
             "title": "Add a broker",
             "sub-title": "Linking to one of the brokers you are personally using will allow us to list your transactions from the selected broker.",
-            "radio-type": {
-                "manual-name": "Manual",
-                "manual-detail": "You will need to manually import each of your transactions.",
-                "sync-name": "Synchronized",
-                "sync-detail": "We will automatically retrieve each of your transactions."
-            },
             "label": {
                 "broker": "Select a broker",
-                "type": "Select a configuration type",
-                "api-key": "API Key",
-                "api-secret": "API Secret",
                 "submit": "Add broker"
             },
             "error": {
                 "broker-required": "Please select a broker.",
-                "broker-used": "Broker has already been configured.",
-                "type": "Please select a configuration type."
+                "broker-used": "Broker has already been configured."
+            },
+            "hint": {
+                "sync": "Automatic synchronization is then set up account by account, from the account sync settings."
             }
         },
         "messages": {
@@ -891,6 +887,7 @@
                 "submit-add-continue": "Add and continue",
                 "submit-update": "Edit the transaction",
                 "price-unit": "Unit price",
+                "amount": "Amount",
                 "currency": "Currency",
                 "fee-currency": "Fee currency",
                 "notes": "Notes",

@@ -162,7 +162,7 @@ func GetAccount(w http.ResponseWriter, r *http.Request) {
 // @Failure 		400 {object} 	render.ErrorResponse 	"Bad Request (account-name-invalid, account-type-invalid, currency-invalid, external-ref-invalid)"
 // @Failure 		401 {string} 	string 					"Permission denied"
 // @Failure 		404 {object} 	render.ErrorResponse 	"Not Found (account-not-found)"
-// @Failure 		409 {object} 	render.ErrorResponse 	"Conflict (account-name-used)"
+// @Failure 		409 {object} 	render.ErrorResponse 	"Conflict (account-name-used, account-archived)"
 // @Failure 		500 {object} 	render.ErrorResponse 	"Internal Server Error"
 // @Router /api/v1/account/{id} [put]
 func UpdateAccount(w http.ResponseWriter, r *http.Request) {
@@ -263,6 +263,7 @@ func DeleteAccount(w http.ResponseWriter, r *http.Request) {
 // @Failure 		401 {string} 	string 						"Permission denied"
 // @Failure 		404 {object} 	render.ErrorResponse 		"Not Found (account-not-found)"
 // @Failure 		500 {object} 	render.ErrorResponse 		"Internal Server Error"
+// @Failure 		409 {object} 	render.ErrorResponse 	"Conflict (account-archived: the account is archived, unarchive it first)"
 // @Router /api/v1/account/{id}/credentials [put]
 func SetAccountCredentials(w http.ResponseWriter, r *http.Request) {
 	accountID, ok := U().ParseParamUUID(w, r, "id")
@@ -347,6 +348,7 @@ func GetAccountCredentials(w http.ResponseWriter, r *http.Request) {
 // @Failure 		401 {string} 	string 					"Permission denied"
 // @Failure 		404 {object} 	render.ErrorResponse 	"Not Found (account-not-found)"
 // @Failure 		500 {object} 	render.ErrorResponse 	"Internal Server Error"
+// @Failure 		409 {object} 	render.ErrorResponse 	"Conflict (account-archived: the account is archived, unarchive it first)"
 // @Router /api/v1/account/{id}/credentials [delete]
 func DeleteAccountCredentials(w http.ResponseWriter, r *http.Request) {
 	accountID, ok := U().ParseParamUUID(w, r, "id")

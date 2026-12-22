@@ -10,8 +10,6 @@ import {Select} from "primeng/select";
 import {
   DashboardContentLayoutComponent
 } from "@modules/dashboard/layouts/dashboard-content-layout/dashboard-content-layout.component";
-import {InputText} from "primeng/inputtext";
-import {RadioCardItem, RadioCardsComponent} from "@shared/components/radio-cards/radio-cards.component";
 import {Message} from "primeng/message";
 import {FormService} from "@shared/services/form.service";
 import {BrokerImageService, BrokerWithImage} from "@shared/services/broker-image.service";
@@ -26,31 +24,12 @@ import {handleErrors, ResponseError} from "@shared/utils/errors";
     ReactiveFormsModule,
     Select,
     DashboardContentLayoutComponent,
-    InputText,
-    RadioCardsComponent,
     Message
 ],
     templateUrl: './add.component.html',
     styleUrl: './add.component.scss'
 })
 export class AddComponent implements OnInit {
-
-  private readonly configManual: RadioCardItem = {
-    key: 'M',
-    name: 'brokers.add.radio-type.manual-name',
-    detail: 'brokers.add.radio-type.manual-detail',
-    icon: 'pi-pencil'
-  }
-  protected readonly configSynchronized: RadioCardItem = {
-    key: 'S',
-    name: 'brokers.add.radio-type.sync-name',
-    detail: 'brokers.add.radio-type.sync-detail',
-    icon: 'pi-sync'
-  }
-  protected readonly configs: RadioCardItem[] = [
-    this.configManual,
-    this.configSynchronized
-  ];
 
   loading = true;
   brokers!: BrokerWithImage[];
@@ -63,27 +42,10 @@ export class AddComponent implements OnInit {
     private brokerImageService: BrokerImageService,
   ) {
 
-    const form = this.fb.group({
+    // Only the broker is needed: synchronization is set per account (account sync settings)
+    this.formService.init(this.fb.group({
       broker: ['', Validators.required],
-      config: ['', Validators.required],
-      apiKey: [],
-      apiSecret: [],
-    });
-
-    // Dynamic validators depending on the broker config
-    form.get('config')?.valueChanges.subscribe((value) => {
-      if (value && typeof value === 'object' && value === this.configSynchronized) {
-        form.get('apiKey')?.addValidators(Validators.required);
-        form.get('apiSecret')?.addValidators(Validators.required);
-      } else {
-        form.get('apiKey')?.clearValidators();
-        form.get('apiSecret')?.clearValidators();
-      }
-      form.get('apiKey')?.updateValueAndValidity();
-      form.get('apiSecret')?.updateValueAndValidity();
-    })
-
-    this.formService.init(form);
+    }));
   }
 
   ngOnInit() {

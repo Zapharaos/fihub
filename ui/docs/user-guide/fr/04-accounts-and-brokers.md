@@ -24,12 +24,12 @@ Cliquez sur **Ajouter un compte** puis renseignez :
 | Référence (facultatif) | IBAN masqué, n° de compte, adresse publique… (200 caractères max). |
 | Date d'ouverture (facultatif) | Utilisée pour les jalons fiscaux (5 ans PEA, 8 ans assurance vie). **Renseignez-la.** |
 | Suivre les liquidités | Activé : dépôts et retraits sont les flux d'argent et le solde espèces est suivi. Désactivé : chaque achat/vente est traité comme un apport/retrait. |
-| Compte archivé | Masque le compte par défaut. |
+| Compte archivé | Clôture le compte : masqué par défaut et en lecture seule. |
 
 ### Actions sur un compte (menu de ligne)
 
 - **Modifier**, **Importer un fichier**, **Transactions** (liste filtrée sur ce compte), paramètres de **Synchronisation**.
-- **Archiver / Désarchiver** : le compte est masqué sans perte de données. **Afficher les archivés (n)** permet de les revoir.
+- **Archiver / Désarchiver** : archiver clôture le compte. Il est masqué par défaut mais garde son historique : ses transactions comptent toujours dans vos totaux et graphiques. Un compte archivé est en **lecture seule** : ni modification, ni import, ni synchronisation, ni changement de transaction tant qu'il n'est pas désarchivé. **Afficher les archivés (n)** permet de les revoir ; sur la page d'un courtier, les comptes archivés sont signalés et masqués sauf si vous activez le même interrupteur.
 - **Supprimer** : si le compte contient des transactions, une seconde confirmation (« Tout supprimer ») avertit qu'elles seront **définitivement supprimées**. Préférez l'archivage en cas de doute.
 
 ### Clés API
@@ -38,7 +38,7 @@ Section **Clés API** d'un compte : clé, secret et passphrase (seulement si la 
 
 ### Détail d'un compte (`/dashboard/accounts/:id`)
 
-Indicateurs (net investi, revenus, frais, performance TWR), le [graphique du portefeuille](#graphiques-du-portefeuille) (réparti par actif ; sur un courtier, aussi par compte) et onglets **Positions**, **Transactions récentes**, **Synchronisation** (fournisseur, mode automatique ou manuel, dernière exécution, dernier succès). Les transactions récentes d'un même jour sont triées par date de création. L'onglet ouvert est conservé au retour d'une transaction.
+Indicateurs (net investi, revenus, frais, performance TWR), le [graphique du portefeuille](#graphiques-du-portefeuille) (réparti par actif ; sur un courtier, aussi par compte) et onglets **Positions** (absent pour les livrets et comptes bancaires, qui ne contiennent que des liquidités), **Transactions récentes**, **Synchronisation** (fournisseur, mode automatique ou manuel, dernière exécution, dernier succès). Les transactions récentes d'un même jour sont triées par date de création. L'onglet ouvert est conservé au retour d'une transaction.
 
 ### Graphiques du portefeuille
 
@@ -59,7 +59,8 @@ Liste des courtiers que vous utilisez avec leur nombre de comptes, un graphique 
 ### Ajouter un courtier (`/dashboard/brokers/add`)
 
 1. **Sélectionnez un courtier** dans la liste gérée par l'administrateur.
-2. Choisissez le **type de configuration** : **Manuel** (vous saisissez ou importez vos transactions) ou **Synchronisé** (récupération automatique, avec clé et secret d'API).
-3. **Ajouter le courtier**.
+2. **Ajouter le courtier**.
+
+La synchronisation automatique se configure ensuite compte par compte, depuis les paramètres de **Synchronisation** de chaque compte.
 
 Le détail d'un courtier (`/dashboard/brokers/:id`) affiche la même vue consolidée que le détail d'un compte, avec un onglet **Comptes**. Retirer un courtier **supprime toutes les transactions associées** (irréversible).

@@ -43,7 +43,7 @@
         </span>
       </div>
       <div class="flex flex-wrap items-center gap-2">
-        @if (kind === 'account') {
+        @if (kind === 'account' && !account()?.archived) {
           <p-button size="small" severity="secondary" [outlined]="true" icon="pi pi-upload" [label]="'accounts.actions.import' | translate"
                     routerLink="/dashboard/imports/new" [queryParams]="{account_id: id}" styleClass="max-sm:!hidden" />
         }
@@ -95,7 +95,9 @@
     <!-- Tabs -->
     <p-tabs #tabs [value]="tab" (valueChange)="onTab($event)" class="section-card overflow-hidden scroll-mt-4">
       <p-tablist>
-        <p-tab value="positions"><i class="pi pi-chart-pie !text-xs mr-2"></i>{{ 'scope.tabs.positions' | translate }}</p-tab>
+        @if (hasPositions()) {
+          <p-tab value="positions"><i class="pi pi-chart-pie !text-xs mr-2"></i>{{ 'scope.tabs.positions' | translate }}</p-tab>
+        }
         <p-tab value="transactions"><i class="pi pi-book !text-xs mr-2"></i>{{ 'scope.tabs.transactions' | translate }}</p-tab>
         @if (kind === 'broker') {
           <p-tab value="accounts"><i class="pi pi-wallet !text-xs mr-2"></i>{{ 'scope.tabs.accounts' | translate }}</p-tab>
@@ -200,7 +202,13 @@
             @if (!accounts().length) {
               <p class="text-sm text-surface-500 m-0 p-6 text-center">{{ 'accounts.empty' | translate }}</p>
             } @else {
-              <p-table styleClass="data-table !border-0 !rounded-none" [value]="accounts()" [rowHover]="true" [scrollable]="true" [tableStyle]="{'min-width': '40rem'}">
+              @if (archivedCount()) {
+                <div class="flex items-center justify-end gap-2 px-4 py-3 text-sm">
+                  <p-toggleswitch inputId="show-archived" [(ngModel)]="showArchived" />
+                  <label for="show-archived">{{ 'accounts.show-archived' | translate }} ({{ archivedCount() }})</label>
+                </div>
+              }
+              <p-table styleClass="data-table !border-0 !rounded-none" [value]="visibleAccounts()" [rowHover]="true" [scrollable]="true" [tableStyle]="{'min-width': '40rem'}">
                 <ng-template #header>
                   <tr>
                     <th>{{ 'accounts.table-column.name' | translate }}</th>
@@ -210,10 +218,12 @@
                   </tr>
                 </ng-template>
                 <ng-template #body let-a>
-                  <tr class="cursor-pointer" [routerLink]="['/dashboard/accounts', a.id]">
+                  <tr class="cursor-pointer" [routerLink]="['/dashboard/accounts', a.id]" [class.opacity-60]="isArchived(a.id)">
                     <td>
                       <div class="flex flex-col">
-                        <span class="font-medium text-sm">{{ a.name }}</span>
+                        <span class="font-medium text-sm inline-flex items-center gap-2">{{ a.name }}
+                          @if (isArchived(a.id)) { <p-tag severity="warn" [value]="'accounts.archived' | translate" /> }
+                        </span>
                         @if (a.account_type) { <span class="cell-sub">{{ accountTypeLabel(a.account_type) | translate }}</span> }
                       </div>
                     </td>

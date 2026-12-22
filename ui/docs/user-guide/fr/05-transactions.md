@@ -39,6 +39,8 @@ Bouton **Exporter** :
 4. **Actif** : recherchez par symbole, nom ou ISIN. Les résultats sont groupés en **Mes actifs** et **Données de marché**. Si l'actif est introuvable, **Créer un actif** (symbole, nom, type, ISIN facultatif de 12 caractères).
 5. **Quantité**, **Montant total**, **Devise**.
 6. **Prix unitaire** : facultatif, calculé à partir du total et de la quantité s'il est vide.
+
+Sur un **livret** ou un **compte bancaire**, qui ne contient que des liquidités, le formulaire est simplifié : seuls les types cash (dépôt, retrait, intérêts, frais, virements) sont proposés, sans actif, quantité ni prix unitaire, juste un **Montant**.
 7. **Frais**, **Devise des frais** (identique à la devise par défaut), **Notes**.
 
 Validez avec **Ajouter la transaction**, ou **Ajouter et continuer** pour enchaîner plusieurs saisies.

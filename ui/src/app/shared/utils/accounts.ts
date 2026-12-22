@@ -47,6 +47,12 @@ export function accountTypeGroup(type: string | null | undefined): AccountTypeGr
   return ACCOUNT_TYPE_GROUPS.find(g => g.types.includes(type as ModelsAccountType))?.key ?? 'other';
 }
 
+/** Whether the account type holds positions (assets): savings and bank accounts only hold cash. */
+export function accountHasPositions(type: string | null | undefined): boolean {
+  const group = accountTypeGroup(type);
+  return group !== 'savings' && group !== 'bank';
+}
+
 /** Whether the account type is a French tax wrapper with a holding period (PEA, PEA-PME, life insurance, PER). */
 export function isTaxWrapper(type: string | null | undefined): boolean {
   return type === 'pea' || type === 'pea_pme' || type === 'assurance_vie' || type === 'per';

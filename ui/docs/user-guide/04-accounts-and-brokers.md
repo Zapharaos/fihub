@@ -24,12 +24,12 @@ Click **Add an account**, then fill in:
 | Reference (optional) | Masked IBAN, account number, public address… (200 characters max). |
 | Opening date (optional) | Used for tax milestones (5 years for a PEA, 8 years for life insurance). **Fill it in.** |
 | Track cash | On: deposits and withdrawals are the money flows and the cash balance is tracked. Off: every buy/sell is treated as a contribution/withdrawal. |
-| Archived account | Hides the account by default. |
+| Archived account | Closes the account: hidden by default and read-only. |
 
 ### Account actions (row menu)
 
 - **Edit**, **Import a file**, **Transactions** (list filtered on this account), **Synchronization** settings.
-- **Archive / Unarchive**: the account is hidden without losing any data. **Show archived (n)** lets you see them again.
+- **Archive / Unarchive**: archiving closes the account. It is hidden by default but keeps its history: its transactions still count in your totals and charts. An archived account is **read-only**: no edit, import, synchronization nor transaction change until you unarchive it. **Show archived (n)** lets you see them again; on a broker page, archived accounts are marked and hidden unless you turn on the same switch.
 - **Delete**: if the account contains transactions, a second confirmation ("Delete everything") warns that they will be **permanently deleted**. Prefer archiving if in doubt.
 
 ### API keys
@@ -38,7 +38,7 @@ Click **Add an account**, then fill in:
 
 ### Account detail (`/dashboard/accounts/:id`)
 
-Indicators (net invested, income, fees, TWR performance), the [portfolio chart](#portfolio-charts) (split by asset; on a broker, also by account) and the **Positions**, **Recent transactions** and **Synchronization** tabs (provider, automatic or manual mode, last run, last success). Recent transactions of a same day are ordered by their creation date. The open tab is kept when you come back from a transaction.
+Indicators (net invested, income, fees, TWR performance), the [portfolio chart](#portfolio-charts) (split by asset; on a broker, also by account) and the **Positions** (not shown for savings and bank accounts, which only hold cash), **Recent transactions** and **Synchronization** tabs (provider, automatic or manual mode, last run, last success). Recent transactions of a same day are ordered by their creation date. The open tab is kept when you come back from a transaction.
 
 ### Portfolio charts
 
@@ -59,7 +59,8 @@ List of the brokers you use with their number of accounts, a chart comparing the
 ### Add a broker (`/dashboard/brokers/add`)
 
 1. **Select a broker** from the list managed by the administrator.
-2. Choose the **configuration type**: **Manual** (you enter or import your transactions) or **Synchronized** (automatic retrieval, with an API key and secret).
-3. **Add broker**.
+2. **Add broker**.
+
+Automatic synchronization is then set up account by account, from each account's **Synchronization** settings.
 
 The broker detail (`/dashboard/brokers/:id`) shows the same consolidated view as the account detail, with an **Accounts** tab. Removing a broker **deletes all associated transactions** (irreversible).
