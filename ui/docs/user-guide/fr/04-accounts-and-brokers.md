@@ -34,7 +34,7 @@ Cliquez sur **Ajouter un compte** puis renseignez :
 
 ### Clés API
 
-Section **Clés API** d'un compte : clé, secret et passphrase (seulement si la plateforme en demande une). Elles sont chiffrées et ne sont jamais réaffichées ; vous pouvez les **remplacer** ou les **supprimer**. **Utilisez uniquement des clés en lecture seule**, jamais de droits de retrait ou de trading.
+Dans le menu du compte > **Synchronisation**, affichées quand la source choisie en a besoin (Binance) : clé, secret et passphrase (seulement si la plateforme en demande une). Elles sont chiffrées et ne sont jamais réaffichées ; vous pouvez les **remplacer** ou les **supprimer**. **Utilisez uniquement des clés en lecture seule**, jamais de droits de retrait ou de trading.
 
 ### Détail d'un compte (`/dashboard/accounts/:id`)
 

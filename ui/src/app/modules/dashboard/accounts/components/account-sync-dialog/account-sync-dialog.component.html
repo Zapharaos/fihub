@@ -46,14 +46,7 @@
             </div>
 
             @if (needsCredentials) {
-              <p-message severity="warn">
-                <div class="flex flex-col gap-2">
-                  <span>{{ 'accounts.sync.credentials.read-only' | translate }}</span>
-                  <span>{{ (account?.has_credentials ? 'accounts.sync.credentials.configured' : 'accounts.sync.credentials.missing') | translate }}</span>
-                  <p-button size="small" severity="secondary" icon="pi pi-key" (click)="goToCredentials()"
-                    label="{{ 'accounts.sync.credentials.edit' | translate }}" />
-                </div>
-              </p-message>
+              <app-account-credentials [accountId]="accountId" (configuredChange)="hasCredentials = $event" />
             }
 
             @if (needsAddresses) {

@@ -1,4 +1,4 @@
-import {Component, Input, OnChanges, SimpleChanges} from '@angular/core';
+import {Component, EventEmitter, Input, OnChanges, Output, SimpleChanges} from '@angular/core';
 import {FormBuilder, FormGroup, ReactiveFormsModule, Validators} from "@angular/forms";
 import {TranslatePipe} from "@ngx-translate/core";
 import {finalize} from "rxjs";
@@ -25,6 +25,8 @@ import {UtcDatePipe} from "@shared/pipes/utc-date.pipe";
 export class AccountCredentialsComponent implements OnChanges {
 
   @Input({required: true}) accountId!: string;
+  /** Whether the account has keys, once known (loaded, saved or deleted). */
+  @Output() configuredChange = new EventEmitter<boolean>();
 
   status: ModelsCredentialsStatus | null = null;
   loading = false;
@@ -59,12 +61,17 @@ export class AccountCredentialsComponent implements OnChanges {
     this.accountsService.getAccountCredentials(this.accountId).pipe(finalize(() => {
       this.loading = false;
     })).subscribe({
-      next: status => this.status = status,
+      next: status => {
+        this.status = status;
+        this.configuredChange.emit(!!status?.has_credentials);
+      },
       error: (error) => {
         this.status = null;
         // 404 = no credentials yet
         if (error?.status !== 404) {
           handleErrors(error, this.notificationService);
+        } else {
+          this.configuredChange.emit(false);
         }
       },
     });
@@ -90,6 +97,7 @@ export class AccountCredentialsComponent implements OnChanges {
     })).subscribe({
       next: status => {
         this.status = {kind: 'api_key', ...status, has_credentials: true};
+        this.configuredChange.emit(true);
         this.notificationService.showToastSuccess('accounts.credentials.messages.save-success');
       },
       error: (error) => handleErrors(error, this.notificationService,
@@ -112,6 +120,7 @@ export class AccountCredentialsComponent implements OnChanges {
     })).subscribe({
       next: () => {
         this.status = {has_credentials: false};
+        this.configuredChange.emit(false);
         this.notificationService.showToastSuccess('accounts.credentials.messages.delete-success');
       },
       error: (error) => handleErrors(error, this.notificationService),

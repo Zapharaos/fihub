@@ -34,7 +34,7 @@ Click **Add an account**, then fill in:
 
 ### API keys
 
-**API keys** section of an account: key, secret and passphrase (only if the platform requires one). They are encrypted and never shown again; you can **Replace** or **Delete** them. **Only use read-only keys**, never keys with withdrawal or trading rights.
+In the account menu > **Synchronization**, shown when the chosen source needs them (Binance): key, secret and passphrase (only if the platform requires one). They are encrypted and never shown again; you can **Replace** or **Delete** them. **Only use read-only keys**, never keys with withdrawal or trading rights.
 
 ### Account detail (`/dashboard/accounts/:id`)
 

@@ -6,7 +6,7 @@ La synchronisation récupère automatiquement les transactions d'un compte.
 
 | Source | Ce qu'il faut fournir |
 |---|---|
-| Binance | Clés API **en lecture seule** du compte (section « Clés API ») |
+| Binance | Clés API **en lecture seule**, à saisir dans les paramètres de synchronisation |
 | Bitcoin | Adresses publiques (`bc1…`, `1…` ou `3…`) |
 | Ethereum | Adresses publiques (`0x…`) |
 | Banque | Proposée selon la configuration du serveur |
@@ -19,7 +19,7 @@ Une source peut être marquée « Indisponible pour le moment » si le serveur n
 
 Onglet **Paramètres** :
 1. Choisissez la **Source**.
-2. Ajoutez les adresses (bouton **Ajouter**) ou vérifiez que les clés API sont configurées (**Gérer les clés API**).
+2. Ajoutez les adresses (bouton **Ajouter**) ou saisissez les clés API et enregistrez-les (section **Clés API**).
 3. Cochez **Synchronisation automatique** (toutes les quelques heures) si souhaité.
 4. **Tester la connexion**, puis enregistrez.
 5. **Synchroniser** lance une exécution immédiate.

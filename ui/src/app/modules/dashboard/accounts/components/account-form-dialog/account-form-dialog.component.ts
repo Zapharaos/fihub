@@ -8,7 +8,6 @@ import {InputText} from "primeng/inputtext";
 import {Message} from "primeng/message";
 import {Button} from "primeng/button";
 import {ToggleSwitch} from "primeng/toggleswitch";
-import {Divider} from "primeng/divider";
 import {DatePicker} from "primeng/datepicker";
 import {AccountsService, ModelsAccount, ModelsAccountInput, ModelsAccountType} from "@core/api";
 import {AccountWithImage, BrokerWithImage} from "@shared/services/broker-image.service";
@@ -23,16 +22,12 @@ import {
   accountTypeOptionGroups,
 } from "@shared/utils/accounts";
 import {toIsoDay, utcIsoToLocalDate} from "@shared/utils/date";
-import {
-  AccountCredentialsComponent
-} from "@modules/dashboard/accounts/components/account-credentials/account-credentials.component";
 
-/** Create / edit an account (dialog). The API keys section is only available on an existing account. */
+/** Create / edit an account (dialog). */
 @Component({
   selector: 'app-account-form-dialog',
   imports: [
-    ReactiveFormsModule, TranslatePipe, Dialog, Select, InputText, Message, Button, ToggleSwitch, Divider, DatePicker,
-    AccountCredentialsComponent,
+    ReactiveFormsModule, TranslatePipe, Dialog, Select, InputText, Message, Button, ToggleSwitch, DatePicker,
   ],
   templateUrl: './account-form-dialog.component.html',
 })

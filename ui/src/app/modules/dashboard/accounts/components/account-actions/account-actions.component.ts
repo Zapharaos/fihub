@@ -61,8 +61,7 @@ export function isBankLinked(account: ModelsAccount | null | undefined): boolean
       <app-account-form-dialog [(visible)]="dialogVisible" [account]="account" [brokers]="brokerList" (saved)="changed.emit()" />
     }
     @if (syncOpened) {
-      <app-account-sync-dialog [(visible)]="syncDialogVisible" [account]="account" (saved)="changed.emit()"
-                               (editCredentials)="openEdit()" />
+      <app-account-sync-dialog class="text-left" [(visible)]="syncDialogVisible" [account]="account" (saved)="changed.emit()" />
     }
     @if (bankOpened) {
       <app-account-bank-sync-dialog [(visible)]="bankDialogVisible" [account]="account" (synced)="changed.emit()" />

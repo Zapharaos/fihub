@@ -62,6 +62,16 @@ describe('AccountCredentialsComponent', () => {
     expect(accountsService.getAccountCredentials).toHaveBeenLastCalledWith('acc2');
   });
 
+  it('should tell whether the account has keys once loaded, saved and deleted', () => {
+    const configured: boolean[] = [];
+    component.configuredChange.subscribe(v => configured.push(v));
+    component.loadStatus();
+    component.form.setValue({api_key: 'k', api_secret: 's', passphrase: ''});
+    component.submit();
+    component.delete();
+    expect(configured).toEqual([false, true, false]);
+  });
+
   it('should delete the keys', () => {
     component.delete();
     expect(accountsService.deleteAccountCredentials).toHaveBeenCalledWith('acc1');

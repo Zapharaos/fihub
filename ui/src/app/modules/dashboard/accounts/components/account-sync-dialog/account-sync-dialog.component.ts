@@ -13,6 +13,7 @@ import {ToggleSwitch} from "primeng/toggleswitch";
 import {TableLazyLoadEvent, TableModule} from "primeng/table";
 import {Tab, TabList, TabPanel, TabPanels, Tabs} from "primeng/tabs";
 import {ModelsAccount, ModelsAccountBalance, ModelsSyncProvider, ModelsSyncRun, ModelsSyncSettings, SyncService} from "@core/api";
+import {AccountCredentialsComponent} from "../account-credentials/account-credentials.component";
 import {isValidAddress, syncErrorKey, syncStatusSeverity} from "../../sync.utils";
 import {NotificationService} from "@shared/services/notification.service";
 import {ConfirmService} from "@shared/services/confirm.service";
@@ -22,12 +23,13 @@ import {DecimalAmountPipe} from "@shared/pipes/decimal-amount.pipe";
 
 export const RUNS_PAGE_SIZE = 10;
 
-/** Sync settings of an account (provider, addresses, auto sync), connection test, runs history and balances. */
+/** Sync settings of an account (provider, API keys, addresses, auto sync), connection test, runs history and balances. */
 @Component({
   selector: 'app-account-sync-dialog',
   imports: [
     FormsModule, TranslatePipe, Dialog, Button, Select, InputText, Message, Skeleton, Tag, ToggleSwitch, TableModule,
     Tabs, TabList, Tab, TabPanels, TabPanel, UtcDatePipe, DecimalAmountPipe,
+    AccountCredentialsComponent,
   ],
   templateUrl: './account-sync-dialog.component.html',
 })
@@ -42,8 +44,6 @@ export class AccountSyncDialogComponent implements OnChanges {
   @Output() visibleChange = new EventEmitter<boolean>();
   /** Settings saved / disabled: the account list must be refreshed. */
   @Output() saved = new EventEmitter<void>();
-  /** The user wants to edit the API keys (account edit dialog). */
-  @Output() editCredentials = new EventEmitter<void>();
 
   providers: ModelsSyncProvider[] = [];
   settings: ModelsSyncSettings | null = null;
@@ -57,6 +57,7 @@ export class AccountSyncDialogComponent implements OnChanges {
   addresses: string[] = [];
   newAddress = '';
   autoSync = false;
+  hasCredentials = false;
 
   runs: ModelsSyncRun[] = [];
   runsTotal = 0;
@@ -111,7 +112,7 @@ export class AccountSyncDialogComponent implements OnChanges {
   get canSave(): boolean {
     return !!this.selectedProvider?.available && !this.saving
       && (!this.needsAddresses || (this.addresses.length > 0 && this.invalidAddresses.length === 0))
-      && (!this.needsCredentials || !!this.account?.has_credentials);
+      && (!this.needsCredentials || this.hasCredentials);
   }
 
   load() {
@@ -119,6 +120,7 @@ export class AccountSyncDialogComponent implements OnChanges {
     this.testResult = null;
     this.formError = null;
     this.newAddress = '';
+    this.hasCredentials = !!this.account?.has_credentials;
     this.syncService.listSyncProviders().subscribe({
       next: providers => this.setProviders(providers ?? []),
       error: (error: ResponseError) => handleErrors(error, this.notificationService),
@@ -260,11 +262,6 @@ export class AccountSyncDialogComponent implements OnChanges {
     } else if (tab === 'history') {
       this.loadRuns();
     }
-  }
-
-  goToCredentials() {
-    this.close();
-    this.editCredentials.emit();
   }
 
   close() {
