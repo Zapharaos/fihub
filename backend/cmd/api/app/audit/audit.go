@@ -172,8 +172,8 @@ func contains(values []string, value string) bool {
 	return false
 }
 
-// clientIP returns the client IP resolved by the router (trusted proxies only), else the TCP peer address
-func clientIP(r *http.Request) string {
+// ClientIP returns the client IP resolved by the router (trusted proxies only), else the TCP peer address
+func ClientIP(r *http.Request) string {
 	if ip := chimw.GetClientIP(r.Context()); ip != "" {
 		return ip
 	}
@@ -228,7 +228,7 @@ func Middleware(next http.Handler) http.Handler {
 			ResourceType: resourceType,
 			ResourceId:   chi.URLParam(r, "id"),
 			Status:       eventStatus,
-			IpAddress:    clientIP(r),
+			IpAddress:    ClientIP(r),
 			UserAgent:    r.UserAgent(),
 			MetadataJson: encode(metadata),
 		})

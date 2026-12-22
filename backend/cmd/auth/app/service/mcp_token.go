@@ -5,12 +5,15 @@ import (
 	"crypto/hmac"
 	"crypto/sha256"
 	"encoding/hex"
+	"encoding/json"
+	"net/netip"
 	"strings"
 	"time"
 
 	"github.com/Zapharaos/fihub-backend/cmd/auth/app/repositories"
 	"github.com/Zapharaos/fihub-backend/gen/go/authpb"
 	"github.com/Zapharaos/fihub-backend/internal/audit"
+	"github.com/Zapharaos/fihub-backend/internal/geoip"
 	"github.com/Zapharaos/fihub-backend/internal/models"
 	"github.com/Zapharaos/fihub-backend/internal/notifications"
 	"github.com/Zapharaos/fihub-backend/internal/utils"
@@ -63,6 +66,54 @@ func (s *AuthService) validatePersonalAccessToken(raw string) (models.MCPToken, 
 		zap.L().Warn("failed to update the token usage", zap.Error(err))
 	}
 	return token, nil
+}
+
+// retentionDays is the number of days the traces of the usage of a token are kept, as the audit events
+func retentionDays() int {
+	if days := viper.GetInt("AUDIT_RETENTION_DAYS"); days > 0 {
+		return days
+	}
+	return audit.DefaultRetentionDays
+}
+
+// network returns the network of an address: the /64 for IPv6, whose devices often change their address, else the address
+func network(ip string) string {
+	addr, err := netip.ParseAddr(ip)
+	if err != nil {
+		return ip
+	}
+	if addr = addr.Unmap().WithZone(""); addr.Is6() {
+		prefix, _ := addr.Prefix(64)
+		return prefix.String()
+	}
+	return addr.String()
+}
+
+// logMCPAccess records in the audit trail the first use of a token from a network (best effort)
+func logMCPAccess(token models.MCPToken, userAgent, ip string) {
+	if ip == "" {
+		return
+	}
+	userAgent, ip = truncate(userAgent, maxUserAgentLength), truncate(ip, maxIPLength)
+	added, err := repositories.R().AddMCPTokenNetwork(token.ID, network(ip), retentionDays())
+	if err != nil {
+		zap.L().Warn("failed to record the network of the token", zap.Error(err))
+	}
+	if !added {
+		return
+	}
+	metadata, _ := json.Marshal(map[string]string{"token_name": token.Name})
+	audit.Log(models.AuditEvent{
+		UserID:       &token.UserID,
+		EventType:    models.AuditMCPAccess,
+		ResourceType: "mcp_token",
+		ResourceID:   token.ID.String(),
+		Status:       models.AuditStatusSuccess,
+		IPAddress:    ip,
+		UserAgent:    userAgent,
+		CountryCode:  geoip.R().CountryForIP(ip),
+		Metadata:     metadata,
+	})
 }
 
 func mcpTokenToProto(token models.MCPToken) *authpb.MCPToken {
@@ -128,11 +179,7 @@ func (s *AuthService) RecordMCPUsage(ctx context.Context, req *authpb.RecordMCPU
 	if repository == nil {
 		return nil, status.Error(codes.Unavailable, "tokens unavailable")
 	}
-	retentionDays := viper.GetInt("AUDIT_RETENTION_DAYS")
-	if retentionDays <= 0 {
-		retentionDays = audit.DefaultRetentionDays
-	}
-	if err = repository.RecordMCPUsage(tokenID, req.GetTool(), req.GetFailed(), retentionDays); err != nil {
+	if err = repository.RecordMCPUsage(tokenID, req.GetTool(), req.GetFailed(), retentionDays()); err != nil {
 		return nil, status.Error(codes.Internal, err.Error())
 	}
 	return &authpb.RecordMCPUsageResponse{}, nil

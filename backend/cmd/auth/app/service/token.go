@@ -62,6 +62,7 @@ func (s *AuthService) ValidateToken(ctx context.Context, req *authpb.ValidateTok
 		if err != nil {
 			return nil, err
 		}
+		logMCPAccess(token, req.GetUserAgent(), req.GetIpAddress())
 		return &authpb.ValidateTokenResponse{UserId: token.UserID.String(), PersonalAccessToken: true, TokenId: token.ID.String()}, nil
 	}
 

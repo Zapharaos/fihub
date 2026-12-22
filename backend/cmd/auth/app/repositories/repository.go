@@ -45,6 +45,9 @@ type Repository interface {
 	RevokeAllMCPTokens(userID uuid.UUID) error
 	// TouchMCPToken records the usage of a token (throttled to one write per minute)
 	TouchMCPToken(id uuid.UUID) error
+	// AddMCPTokenNetwork stores a network the token is used from; false when it was already known. The networks
+	// older than the retention are forgotten.
+	AddMCPTokenNetwork(tokenID uuid.UUID, network string, retentionDays int) (bool, error)
 	// RecordMCPUsage counts a call of a tool, and removes the counters older than the retention
 	RecordMCPUsage(tokenID uuid.UUID, tool string, failed bool, retentionDays int) error
 	// ListMCPUsage returns the calls of the active tokens of a user over the last 30 days, per tool, most used first

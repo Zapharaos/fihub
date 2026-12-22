@@ -170,6 +170,20 @@ func (r *PostgresRepository) TouchMCPToken(id uuid.UUID) error {
 	return err
 }
 
+// AddMCPTokenNetwork stores a network the token is used from; false when it was already known
+func (r *PostgresRepository) AddMCPTokenNetwork(tokenID uuid.UUID, network string, retentionDays int) (bool, error) {
+	result, err := r.conn.Exec(`INSERT INTO mcp_token_ips (token_id, network) VALUES ($1, $2) ON CONFLICT DO NOTHING`, tokenID, network)
+	if err != nil {
+		return false, err
+	}
+	added, err := result.RowsAffected()
+	if err != nil || added == 0 {
+		return false, err
+	}
+	_, err = r.conn.Exec(`DELETE FROM mcp_token_ips WHERE first_seen_at < $1`, time.Now().AddDate(0, 0, -retentionDays))
+	return true, err
+}
+
 // RecordMCPUsage counts a call of a tool, and removes the counters older than the retention
 func (r *PostgresRepository) RecordMCPUsage(tokenID uuid.UUID, tool string, failed bool, retentionDays int) error {
 	_, err := r.conn.Exec(`INSERT INTO mcp_token_usage AS u (day, token_id, tool, calls, errors)

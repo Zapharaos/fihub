@@ -29,7 +29,7 @@ export type AuditView = 'history' | 'suspicious' | 'countries';
 export const AUDIT_EVENT_TYPES = [
   'login_success', 'login_failure', 'login_suspicious', 'logout', 'password_reset', 'password_change',
   'user_register', 'user_update', 'user_delete', 'user_preferences_update', 'avatar_update', 'avatar_delete',
-  'session_revoke', 'mcp_token_create', 'mcp_token_revoke', 'permission_change', 'role_change', 'broker_change',
+  'session_revoke', 'mcp_token_create', 'mcp_token_revoke', 'mcp_access', 'permission_change', 'role_change', 'broker_change',
   'user_broker_change', 'account_change', 'account_sync', 'asset_change', 'transaction_create', 'transaction_update', 'transaction_delete',
   'transaction_import', 'transaction_export', 'notification_change', 'other',
 ] as const;
@@ -368,6 +368,8 @@ export class AuditComponent implements OnInit {
   }
 
   protected resource(e: ModelsAuditEvent): string {
+    const tokenName = (e.metadata as {token_name?: string} | undefined)?.token_name;
+    if (tokenName) return tokenName;
     return e.resource_type ? `${e.resource_type}${e.resource_id ? ':' + e.resource_id.slice(0, 8) : ''}` : '';
   }
 

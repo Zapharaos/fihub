@@ -115,6 +115,16 @@ func TestPostgresRepository_MCPTokens(t *testing.T) {
 	sqlxMock.Mock.ExpectExec("UPDATE mcp_tokens").WillReturnResult(sqlxmock.NewResult(0, 1))
 	assert.NoError(t, repository.TouchMCPToken(id))
 
+	sqlxMock.Mock.ExpectExec("INSERT INTO mcp_token_ips").WithArgs(id, "203.0.113.7").WillReturnResult(sqlxmock.NewResult(0, 1))
+	sqlxMock.Mock.ExpectExec("DELETE FROM mcp_token_ips").WillReturnResult(sqlxmock.NewResult(0, 0))
+	added, err := repository.AddMCPTokenNetwork(id, "203.0.113.7", 365)
+	assert.NoError(t, err)
+	assert.True(t, added)
+	sqlxMock.Mock.ExpectExec("INSERT INTO mcp_token_ips").WillReturnResult(sqlxmock.NewResult(0, 0))
+	added, err = repository.AddMCPTokenNetwork(id, "203.0.113.7", 365)
+	assert.NoError(t, err)
+	assert.False(t, added)
+
 	sqlxMock.Mock.ExpectExec("INSERT INTO mcp_token_usage").WithArgs(id, "account_list", true).WillReturnResult(sqlxmock.NewResult(0, 1))
 	sqlxMock.Mock.ExpectExec("DELETE FROM mcp_token_usage").WithArgs(365).WillReturnResult(sqlxmock.NewResult(0, 0))
 	assert.NoError(t, repository.RecordMCPUsage(id, "account_list", true, 365))

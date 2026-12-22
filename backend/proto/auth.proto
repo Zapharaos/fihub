@@ -75,6 +75,9 @@ message GenerateTokenResponse {
 
 message ValidateTokenRequest {
   string token = 1;
+  // Personal access tokens only: a first use from a new network is recorded in the audit trail
+  string ip_address = 2;
+  string user_agent = 3;
 }
 
 message ValidateTokenResponse {

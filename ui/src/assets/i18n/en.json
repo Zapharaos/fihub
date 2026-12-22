@@ -280,6 +280,7 @@
                 "session_revoke": "Session revoked",
                 "mcp_token_create": "MCP token created",
                 "mcp_token_revoke": "MCP token revoked",
+                "mcp_access": "MCP access from a new address",
                 "permission_change": "Permission change",
                 "role_change": "Role change",
                 "broker_change": "Broker change",

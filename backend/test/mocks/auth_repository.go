@@ -41,6 +41,21 @@ func (m *AuthRepository) EXPECT() *AuthRepositoryMockRecorder {
 	return m.recorder
 }
 
+// AddMCPTokenNetwork mocks base method.
+func (m *AuthRepository) AddMCPTokenNetwork(tokenID uuid.UUID, network string, retentionDays int) (bool, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "AddMCPTokenNetwork", tokenID, network, retentionDays)
+	ret0, _ := ret[0].(bool)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// AddMCPTokenNetwork indicates an expected call of AddMCPTokenNetwork.
+func (mr *AuthRepositoryMockRecorder) AddMCPTokenNetwork(tokenID, network, retentionDays any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "AddMCPTokenNetwork", reflect.TypeOf((*AuthRepository)(nil).AddMCPTokenNetwork), tokenID, network, retentionDays)
+}
+
 // ConsumeRecoveryCode mocks base method.
 func (m *AuthRepository) ConsumeRecoveryCode(userID uuid.UUID, hash string) (bool, error) {
 	m.ctrl.T.Helper()
