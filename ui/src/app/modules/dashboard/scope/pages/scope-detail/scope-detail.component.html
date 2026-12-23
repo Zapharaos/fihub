@@ -45,7 +45,7 @@
       <div class="flex flex-wrap items-center gap-2">
         @if (kind === 'account' && !account()?.archived) {
           <p-button size="small" severity="secondary" [outlined]="true" icon="pi pi-upload" [label]="'accounts.actions.import' | translate"
-                    routerLink="/dashboard/imports/new" [queryParams]="{account_id: id}" styleClass="max-sm:!hidden" />
+                    routerLink="/dashboard/imports/new" [queryParams]="{account_id: id}" class="max-sm:hidden" />
         }
         <p-button size="small" severity="secondary" [outlined]="true" icon="pi pi-download" [label]="'transactions.export.button' | translate" (click)="exportVisible = true" />
         <p-button size="small" icon="pi pi-list" [label]="'scope.see-transactions' | translate" routerLink="/dashboard/transactions" [queryParams]="transactionsQuery()" />
@@ -75,7 +75,7 @@
         </div>
         <div class="kpi-tile">
           <span class="kpi-label">{{ 'scope.kpi.income' | translate }}</span>
-          <span class="kpi-value text-green-600 dark:text-green-400">{{ s.income | money: currency() }}</span>
+          <span class="kpi-value text-green-700 dark:text-green-400">{{ s.income | money: currency() }}</span>
           <span class="kpi-hint">{{ 'scope.kpi.fees' | translate: {amount: (s.fees | money: currency())} }}</span>
         </div>
         <div class="kpi-tile">
@@ -114,16 +114,16 @@
           } @else if (!positions()?.positions?.length) {
             <p class="text-sm text-surface-500 m-0 p-6 text-center">{{ 'dashboard.positions.empty' | translate }}</p>
           } @else {
-            <p-table styleClass="data-table !border-0 !rounded-none" [value]="positions()?.positions ?? []" [rowHover]="true" [scrollable]="true" [tableStyle]="{'min-width': '56rem'}">
+            <p-table styleClass="data-table data-table-fold !border-0 !rounded-none" [value]="positions()?.positions ?? []" [rowHover]="true" [scrollable]="true" [tableStyle]="{'min-width': '56rem'}">
               <ng-template #header>
                 <tr>
                   <th>{{ 'dashboard.positions.asset' | translate }}</th>
-                  <th class="num">{{ 'dashboard.positions.quantity' | translate }}</th>
-                  <th class="num">{{ 'dashboard.positions.average-cost' | translate }}</th>
-                  <th class="num">{{ 'dashboard.positions.price' | translate }}</th>
+                  <th class="num max-lg:hidden">{{ 'dashboard.positions.quantity' | translate }}</th>
+                  <th class="num max-lg:hidden">{{ 'dashboard.positions.average-cost' | translate }}</th>
+                  <th class="num max-lg:hidden">{{ 'dashboard.positions.price' | translate }}</th>
                   <th class="num">{{ 'dashboard.positions.market-value' | translate }}</th>
-                  <th class="num">{{ 'dashboard.positions.unrealized-pnl' | translate }}</th>
-                  <th class="num">{{ 'dashboard.positions.weight' | translate }}</th>
+                  <th class="num max-lg:hidden">{{ 'dashboard.positions.unrealized-pnl' | translate }}</th>
+                  <th class="num max-lg:hidden">{{ 'dashboard.positions.weight' | translate }}</th>
                 </tr>
               </ng-template>
               <ng-template #body let-p>
@@ -137,15 +137,18 @@
                       </div>
                     </div>
                   </td>
-                  <td class="num">{{ p.quantity | decimalAmount }}</td>
-                  <td class="num">{{ p.average_cost | decimalAmount: p.currency }}</td>
-                  <td class="num">{{ p.price | decimalAmount: p.price_currency }}</td>
-                  <td class="num font-medium">{{ p.market_value | money: currency() }}</td>
-                  <td class="num" [class]="signClass(p.unrealized_pnl)">
+                  <td class="num max-lg:hidden">{{ p.quantity | decimalAmount }}</td>
+                  <td class="num max-lg:hidden">{{ p.average_cost | decimalAmount: p.currency }}</td>
+                  <td class="num max-lg:hidden">{{ p.price | decimalAmount: p.price_currency }}</td>
+                  <td class="num font-medium">
+                    {{ p.market_value | money: currency() }}
+                    <span class="cell-sub lg:!hidden" [class]="signClass(p.unrealized_pnl)">{{ p.unrealized_pnl | money: currency() }}@if (p.unrealized_pnl_percent) { ({{ p.unrealized_pnl_percent | pct }}) }</span>
+                  </td>
+                  <td class="num max-lg:hidden" [class]="signClass(p.unrealized_pnl)">
                     {{ p.unrealized_pnl | money: currency() }}
                     @if (p.unrealized_pnl_percent) { <span class="cell-sub">{{ p.unrealized_pnl_percent | pct }}</span> }
                   </td>
-                  <td class="num text-surface-500">{{ p.weight | pct: 'percent' : 1 }}</td>
+                  <td class="num max-lg:hidden text-surface-500">{{ p.weight | pct: 'percent' : 1 }}</td>
                 </tr>
               </ng-template>
             </p-table>

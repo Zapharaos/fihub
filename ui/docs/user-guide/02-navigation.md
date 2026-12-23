@@ -35,5 +35,6 @@ In **Settings**, the **Hide all amounts** option replaces amounts with asterisks
 
 - **Period selector**: 1D, 7D, 1M, 3M, YTD (since January), 1Y, 3Y, All, and sometimes **Custom**.
 - **Help icons**: hover over them for an explanation of the indicators (TWR, XIRR, volatility…).
+- **Tables on a phone or a tablet** show the main columns only: open a row for the rest.
 - **Row menus** in tables: actions available for the item (open, edit, archive, delete…).
 - Every irreversible deletion asks for a **Confirmation**.

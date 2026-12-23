@@ -15,8 +15,8 @@ import {TranslatePipe} from '@ngx-translate/core';
       <nav class="flex gap-1 border-b border-surface-200 dark:border-surface-800 -mb-px overflow-x-auto">
         @for (tab of tabs; track tab.path) {
           <a [routerLink]="tab.path"
-             routerLinkActive="!border-primary-500 !text-primary-500 font-medium"
-             class="px-4 py-2.5 text-sm border-b-2 border-transparent text-surface-500 dark:text-surface-400 hover:text-surface-800 dark:hover:text-surface-200 transition-colors whitespace-nowrap no-underline">
+             routerLinkActive="!border-primary-500 !text-primary-600 font-medium"
+             class="px-4 py-2.5 max-md:py-3 text-sm border-b-2 border-transparent text-surface-500 dark:text-surface-400 hover:text-surface-800 dark:hover:text-surface-200 transition-colors whitespace-nowrap no-underline">
             {{ tab.label | translate }}
           </a>
         }

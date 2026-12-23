@@ -16,7 +16,7 @@ import {BankConsentBannerComponent} from "@shared/components/bank-consent-banner
 
 /** Shared Tailwind classes so every nav link has the same look and active state. */
 const NAV_LINK_CLASS =
-  'relative flex items-center gap-3 h-9 px-3 rounded-lg text-sm text-surface-600 dark:text-surface-400 hover:bg-surface-100 dark:hover:bg-surface-800/50 hover:text-surface-900 dark:hover:text-surface-100 transition-colors';
+  'relative shrink-0 flex items-center gap-3 h-9 max-md:h-11 px-3 rounded-lg text-sm text-surface-600 dark:text-surface-400 hover:bg-surface-100 dark:hover:bg-surface-800/50 hover:text-surface-900 dark:hover:text-surface-100 transition-colors';
 const NAV_LINK_ACTIVE_CLASS =
   'nav-active !bg-primary-500/10 !text-primary-600 dark:!text-primary-400 font-medium';
 

@@ -46,7 +46,7 @@ const PAGE_SIZE = 20;
       @if (loading()) {
         <app-list-skeleton [rows]="6" />
       } @else {
-        <ul class="flex flex-col divide-y divide-surface-200 dark:divide-surface-800 rounded-xl border border-surface-200 dark:border-surface-800 m-0 p-0 list-none">
+        <ul class="flex flex-col divide-y divide-surface-200 dark:divide-surface-800 section-card m-0 p-0 list-none">
           @for (n of items(); track n.id) {
             @let v = view(n);
             <li class="flex items-start gap-3 p-4" [class.bg-primary-500/5]="!n.read_at">

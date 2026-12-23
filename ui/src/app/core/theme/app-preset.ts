@@ -34,6 +34,27 @@ export const AppPreset = definePreset(Aura, {
   },
   // Popup menus (⋯ row menus, split button dropdowns, context menus): roomier rows, rounder corners, softer icons
   components: {
+    // Aura's own light colors are too pale to be read (contrast under 4.5:1)
+    message: {
+      warn: {
+        color: 'light-dark({yellow.800}, {yellow.500})',
+        outlined: {color: 'light-dark({yellow.800}, {yellow.500})'},
+        simple: {color: 'light-dark({yellow.700}, {yellow.500})'},
+      },
+    },
+    togglebutton: {root: {color: 'light-dark({surface.600}, {surface.400})'}},
+    button: {
+      root: {
+        danger: {
+          background: 'light-dark({red.600}, {red.400})',
+          borderColor: 'light-dark({red.600}, {red.400})',
+          hoverBackground: 'light-dark({red.700}, {red.300})',
+          hoverBorderColor: 'light-dark({red.700}, {red.300})',
+          activeBackground: 'light-dark({red.800}, {red.200})',
+          activeBorderColor: 'light-dark({red.800}, {red.200})',
+        },
+      },
+    },
     menu: popupMenuTokens(),
     tieredmenu: popupMenuTokens(),
     contextmenu: popupMenuTokens(),

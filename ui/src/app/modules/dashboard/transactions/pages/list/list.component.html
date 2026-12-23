@@ -7,7 +7,7 @@
 
 <ng-template #actionsTemplate>
   <p-button [routerLink]="'/dashboard/imports'" severity="secondary" [outlined]="true" icon="pi pi-upload"
-            [label]="'transactions.import.button' | translate" styleClass="max-sm:!hidden" />
+            [label]="'transactions.import.button' | translate" />
   <p-button [routerLink]="'/dashboard/transactions/add'" icon="pi pi-plus" [label]="'transactions.add-button' | translate" />
 </ng-template>
 
@@ -32,7 +32,7 @@
       </div>
       <div class="kpi-tile">
         <span class="kpi-label">{{ 'transactions.summary.income' | translate }}</span>
-        <span class="kpi-value text-green-600 dark:text-green-400">{{ totals.total_income | money: stats?.currency }}</span>
+        <span class="kpi-value text-green-700 dark:text-green-400">{{ totals.total_income | money: stats?.currency }}</span>
         <span class="kpi-hint">{{ 'transactions.summary.income-hint' | translate }}</span>
       </div>
       <div class="kpi-tile max-lg:col-span-2">
@@ -62,9 +62,9 @@
               [badge]="filterCount > 0 ? '' + filterCount : undefined" badgeSeverity="contrast"
               (click)="filtersVisible = true" />
     <p-button size="small" severity="secondary" [outlined]="true" icon="pi pi-download"
-              [label]="'transactions.export.button' | translate" styleClass="shrink-0 whitespace-nowrap max-sm:!hidden"
+              [label]="'transactions.export.button' | translate" styleClass="shrink-0 whitespace-nowrap" class="max-sm:hidden"
               (click)="exportVisible = true" />
-    <p-button size="small" severity="secondary" [outlined]="true" icon="pi pi-download" styleClass="sm:!hidden"
+    <p-button size="small" severity="secondary" [outlined]="true" icon="pi pi-download" class="sm:hidden"
               [ariaLabel]="'transactions.export.button' | translate" (click)="exportVisible = true" />
   </div>
 
@@ -80,7 +80,7 @@
           <i class="pi pi-times !text-[9px] text-surface-400"></i>
         </button>
       }
-      <button type="button" (click)="clearFilters()" class="h-7 px-2 text-xs text-primary-600 dark:text-primary-400 hover:underline">
+      <button type="button" (click)="clearFilters()" class="h-7 max-md:h-11 px-2 text-xs text-primary-600 dark:text-primary-400 hover:underline">
         {{ 'transactions.filters.clear-all' | translate }}
       </button>
     </div>
@@ -88,7 +88,7 @@
 
   <div class="rounded-xl border border-surface-200 dark:border-surface-800 overflow-x-auto bg-surface-0 dark:bg-surface-900/30">
   <p-table
-    styleClass="data-table !border-0 !rounded-none"
+    styleClass="data-table data-table-fold !border-0 !rounded-none"
     [tableStyle]="{ 'min-width': '64rem' }"
     dataKey="id"
     [value]="transactions"
@@ -108,13 +108,13 @@
     [rowHover]="true">
     <ng-template pTemplate="header">
       <tr>
-        <th pSortableColumn="date" class="w-36">{{ 'transactions.table-column.date' | translate }} <p-sortIcon field="date" /></th>
+        <th pSortableColumn="date" class="w-36 max-lg:hidden">{{ 'transactions.table-column.date' | translate }} <p-sortIcon field="date" /></th>
         <th pSortableColumn="asset">{{ 'transactions.table-column.asset' | translate }} <p-sortIcon field="asset" /></th>
-        <th>{{ 'transactions.table-column.type' | translate }}</th>
-        <th pSortableColumn="quantity" class="num w-32">{{ 'transactions.table-column.quantity' | translate }} <p-sortIcon field="quantity" /></th>
-        <th class="num w-36">{{ 'transactions.table-column.priceUnit' | translate }}</th>
+        <th class="max-lg:hidden">{{ 'transactions.table-column.type' | translate }}</th>
+        <th pSortableColumn="quantity" class="num w-32 max-lg:hidden">{{ 'transactions.table-column.quantity' | translate }} <p-sortIcon field="quantity" /></th>
+        <th class="num w-36 max-lg:hidden">{{ 'transactions.table-column.priceUnit' | translate }}</th>
         <th pSortableColumn="price" class="num w-40">{{ 'transactions.table-column.price' | translate }} <p-sortIcon field="price" /></th>
-        <th>{{ 'transactions.table-column.account' | translate }}</th>
+        <th class="max-lg:hidden">{{ 'transactions.table-column.account' | translate }}</th>
         <th class="col-actions"></th>
       </tr>
     </ng-template>
@@ -122,13 +122,13 @@
     <ng-template pTemplate="loadingbody">
       @for (i of [1, 2, 3, 4, 5, 6]; track i) {
         <tr>
-          <td><p-skeleton width="5rem" /></td>
+          <td class="max-lg:hidden"><p-skeleton width="5rem" /></td>
           <td><div class="flex items-center gap-3"><p-skeleton shape="circle" size="2rem" /><p-skeleton width="8rem" /></div></td>
-          <td><p-skeleton width="4rem" /></td>
+          <td class="max-lg:hidden"><p-skeleton width="4rem" /></td>
+          <td class="max-lg:hidden"><p-skeleton width="100%" /></td>
+          <td class="max-lg:hidden"><p-skeleton width="100%" /></td>
           <td><p-skeleton width="100%" /></td>
-          <td><p-skeleton width="100%" /></td>
-          <td><p-skeleton width="100%" /></td>
-          <td><p-skeleton width="7rem" /></td>
+          <td class="max-lg:hidden"><p-skeleton width="7rem" /></td>
           <td></td>
         </tr>
       }
@@ -153,7 +153,7 @@
 
     <ng-template pTemplate="body" let-transaction>
       <tr class="cursor-pointer" (click)="open(transaction, $event)" (auxclick)="open(transaction, $event)" (keydown.enter)="open(transaction, $event)" tabindex="0">
-        <td class="whitespace-nowrap text-surface-600 dark:text-surface-300">
+        <td class="whitespace-nowrap text-surface-600 dark:text-surface-300 max-lg:hidden">
           {{ transaction.date | utcDate }}
           @if (timeOf(transaction.date); as time) { <span class="cell-sub">{{ time }}</span> }
         </td>
@@ -169,10 +169,11 @@
               } @else {
                 <span class="cell-sub truncate max-w-[16rem]">{{ transaction.asset?.name | assetName: transaction.asset?.id }}</span>
               }
+              <span class="cell-sub lg:!hidden">{{ transaction.date | utcDate }}</span>
             </div>
           </div>
         </td>
-        <td>
+        <td class="max-lg:hidden">
           <div class="flex items-center gap-1.5">
             <app-transaction-type [type]="transaction.transaction_type" />
             @if (transaction.source && transaction.source !== 'manual') {
@@ -185,17 +186,18 @@
             }
           </div>
         </td>
-        <td class="num">{{ transaction.quantity | decimalAmount }}</td>
-        <td class="num text-surface-600 dark:text-surface-300">
+        <td class="num max-lg:hidden">{{ transaction.quantity | decimalAmount }}</td>
+        <td class="num text-surface-600 dark:text-surface-300 max-lg:hidden">
           <span [pTooltip]="transaction.price_unit | decimalAmount: transaction.currency" tooltipPosition="top">{{ transaction.price_unit | decimalAmount: transaction.currency : displayDigits }}</span>
         </td>
         <td class="num">
           <span class="font-medium">{{ transaction.price | decimalAmount: transaction.currency }}</span>
+          <div class="lg:hidden mt-1 font-sans"><app-transaction-type [type]="transaction.transaction_type" /></div>
           @if (transaction.fee && transaction.fee !== '0') {
-            <span class="cell-sub">{{ 'transactions.table.fee-short' | translate }} {{ transaction.fee | decimalAmount: (transaction.fee_currency || transaction.currency) }}</span>
+            <span class="cell-sub max-lg:!hidden">{{ 'transactions.table.fee-short' | translate }} {{ transaction.fee | decimalAmount: (transaction.fee_currency || transaction.currency) }}</span>
           }
         </td>
-        <td>
+        <td class="max-lg:hidden">
           <div class="flex items-center gap-2 min-w-0">
             <app-entity-avatar [src]="transaction.broker?.imageUrl" [name]="transaction.broker?.name" size="sm" />
             <div class="flex flex-col min-w-0">

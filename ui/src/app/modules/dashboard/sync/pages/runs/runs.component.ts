@@ -45,7 +45,7 @@ interface RunCounts {
         </div>
         <div class="kpi-tile">
           <span class="kpi-label">{{ 'sync.kpi.success-rate' | translate }}</span>
-          <span class="kpi-value text-green-600 dark:text-green-400">@if (counts(); as c) { {{ rate(c) ?? '—' }}@if (rate(c) !== undefined) {<span class="text-sm"> %</span>} } @else { <p-skeleton width="3rem" height="1.5rem" /> }</span>
+          <span class="kpi-value text-green-700 dark:text-green-400">@if (counts(); as c) { {{ rate(c) ?? '—' }}@if (rate(c) !== undefined) {<span class="text-sm"> %</span>} } @else { <p-skeleton width="3rem" height="1.5rem" /> }</span>
           <span class="kpi-hint">{{ 'sync.kpi.success-count' | translate: {count: counts()?.success ?? 0} }}</span>
         </div>
         <div class="kpi-tile">

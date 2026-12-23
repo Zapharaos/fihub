@@ -35,5 +35,6 @@ Dans **Paramètres**, l'option **Masquer tous les montants** remplace les montan
 
 - **Sélecteur de période** : 1J, 7J, 1M, 3M, YTD (depuis janvier), 1A, 3A, Tout, et parfois **Personnalisé**.
 - **Icônes d'aide** : survolez-les pour une explication des indicateurs (TWR, XIRR, volatilité…).
+- **Les tableaux sur téléphone ou tablette** n'affichent que les colonnes principales : ouvrez une ligne pour voir le reste.
 - **Menus de ligne** dans les tableaux : actions disponibles pour l'élément (ouvrir, modifier, archiver, supprimer…).
 - Toute suppression irréversible demande une **confirmation**.

@@ -15,7 +15,7 @@ import {ANALYSIS_PERIODS, positionsLoader} from './analysis-positions.component'
   selector: 'app-analysis-risk',
   imports: [FormsModule, TranslatePipe, SelectButton, ListSkeletonComponent, RiskScatterComponent],
   template: `
-    <section class="rounded-xl border border-surface-200 dark:border-surface-800 p-5 flex flex-col gap-4">
+    <section class="section-card p-5 flex flex-col gap-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-col gap-1">
           <h2 class="text-base font-semibold m-0">{{ 'analysis.risk.title' | translate }}</h2>

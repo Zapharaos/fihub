@@ -19,9 +19,12 @@ import {DialogService} from "@shared/services/dialog.service";
 import {ConfirmService} from "@shared/services/confirm.service";
 import {FormService} from "@shared/services/form.service";
 import {patchDatePickerInput} from "@core/primeng/datepicker-input.patch";
+import {patchAutoFocus} from "@core/primeng/autofocus.patch";
 
 // Reliable manual date input in every date picker (see the patch)
 patchDatePickerInput();
+// No button or password field focused when a page opens (see the patch)
+patchAutoFocus();
 
 export const appConfig: ApplicationConfig = {
   providers: [

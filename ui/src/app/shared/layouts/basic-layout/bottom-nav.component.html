@@ -1,16 +1,16 @@
 <nav
-  class="md:hidden fixed bottom-0 inset-x-0 z-40 flex items-stretch h-[4.25rem] border-t border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900 pb-[env(safe-area-inset-bottom)]">
+  class="md:hidden fixed bottom-0 inset-x-0 z-40 flex items-stretch h-[calc(4.25rem+env(safe-area-inset-bottom))] border-t border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900 pb-[env(safe-area-inset-bottom)]">
   @for (item of items(); track item.label) {
     <a
       [routerLink]="item.route"
-      routerLinkActive="!text-primary-500"
+      routerLinkActive="!text-primary-600 dark:!text-primary-400"
       [routerLinkActiveOptions]="{exact: item.routeActiveExact ?? false}"
       class="relative flex-1 flex flex-col items-center justify-center gap-1 text-surface-500 dark:text-surface-400 transition-colors">
       <i class="pi {{item.icon}} text-2xl"></i>
       @if (item.badge === 'notifications' && inbox.unreadCount() > 0) {
         <span class="absolute top-2 left-1/2 ml-2 w-2 h-2 rounded-full bg-primary-500"></span>
       }
-      <span class="text-[10px] font-medium leading-none">{{ item.label | translate }}</span>
+      <span class="text-[11px] font-medium leading-none">{{ item.shortLabel ?? item.label | translate }}</span>
     </a>
   }
 
@@ -19,6 +19,6 @@
     (click)="palette.open()"
     class="flex-1 flex flex-col items-center justify-center gap-1 text-surface-500 dark:text-surface-400 transition-colors">
     <i class="pi pi-search text-2xl"></i>
-    <span class="text-[10px] font-medium leading-none">{{ 'nav.short.search' | translate }}</span>
+    <span class="text-[11px] font-medium leading-none">{{ 'nav.short.search' | translate }}</span>
   </button>
 </nav>
