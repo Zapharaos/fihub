@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/Zapharaos/fihub-backend/internal/models"
+	"github.com/Zapharaos/fihub-backend/internal/pricing"
 	"github.com/google/uuid"
 	"github.com/jmoiron/sqlx"
 )
@@ -184,4 +185,52 @@ func (r *Postgres) SetLastRun(ctx context.Context, name string, at time.Time) er
 	_, err := r.conn.ExecContext(ctx, `INSERT INTO pricing_runs (name, last_run_at) VALUES ($1, $2)
 		ON CONFLICT (name) DO UPDATE SET last_run_at = GREATEST(pricing_runs.last_run_at, EXCLUDED.last_run_at)`, name, at)
 	return err
+}
+
+// UsersWithPermission implements Repository
+func (r *Postgres) UsersWithPermission(ctx context.Context, permission string) ([]uuid.UUID, error) {
+	var rows []struct {
+		UserID uuid.UUID `db:"user_id"`
+		Value  string    `db:"value"`
+	}
+	if err := r.conn.SelectContext(ctx, &rows, `SELECT ur.user_id, p.value FROM user_roles ur
+		JOIN role_permissions rp ON rp.role_id = ur.role_id
+		JOIN permissions p ON p.id = rp.permission_id
+		ORDER BY ur.user_id`); err != nil {
+		return nil, err
+	}
+	var users []uuid.UUID
+	for _, row := range rows {
+		// sorted by user: several permissions may match (wildcards)
+		if (models.Permission{Value: row.Value}).Match(permission) && (len(users) == 0 || users[len(users)-1] != row.UserID) {
+			users = append(users, row.UserID)
+		}
+	}
+	return users, nil
+}
+
+// PriceAges implements Repository: the held assets are the positions of the last snapshot day of each user
+func (r *Postgres) PriceAges(ctx context.Context, today time.Time) (map[string]int, error) {
+	var rows []struct {
+		Source string `db:"price_source"`
+		Days   int    `db:"days"`
+	}
+	err := r.conn.SelectContext(ctx, &rows, `WITH last AS (
+			SELECT user_id, MAX(snapshot_date) AS d FROM account_snapshots GROUP BY user_id
+		), held AS (
+			SELECT DISTINCT p.asset_id FROM position_snapshots p
+			JOIN last l ON l.user_id = p.user_id AND p.snapshot_date = l.d
+			WHERE p.quantity > 0
+		)
+		SELECT a.price_source, MAX($1::date - c.last_close) AS days
+		FROM held h
+		JOIN assets a ON a.id = h.asset_id
+		CROSS JOIN LATERAL (SELECT MAX(ap.price_date) AS last_close FROM asset_prices ap WHERE ap.asset_id = h.asset_id) c
+		WHERE a.price_source IN ('yahoo', 'coingecko') AND c.last_close IS NOT NULL
+		GROUP BY a.price_source`, today.UTC().Format(pricing.DateLayout))
+	ages := map[string]int{}
+	for _, row := range rows {
+		ages[row.Source] = row.Days
+	}
+	return ages, err
 }

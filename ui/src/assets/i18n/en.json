@@ -1622,6 +1622,10 @@
                 "title": "Synchronization completed",
                 "body": "{{imported}} new transaction(s) were imported into \"{{account_name}}\"."
             },
+            "price-provider-down": {
+                "title": "Price provider down",
+                "body": "{{provider}} has not answered since {{since}}. Prices are no longer updated: the last known ones are used until it is back."
+            },
             "sync-failed": {
                 "title": "Synchronization failed",
                 "body": "The synchronization of \"{{account_name}}\" failed. Open the account sync settings for details."
@@ -2956,6 +2960,10 @@
             "sync_completed": {
                 "title": "Synchronization completed",
                 "description": "When an account synchronization finishes and imports transactions."
+            },
+            "price_provider_down": {
+                "title": "Price provider down",
+                "description": "Administrators only: when a price provider stops answering for two daily refreshes in a row."
             },
             "sync_failed": {
                 "title": "Synchronization failed",

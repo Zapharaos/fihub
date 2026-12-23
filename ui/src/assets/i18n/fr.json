@@ -1565,6 +1565,10 @@
                 "title": "Synchronisation terminée",
                 "body": "{{imported}} nouvelle(s) transaction(s) importée(s) dans « {{account_name}} »."
             },
+            "price-provider-down": {
+                "title": "Fournisseur de cours indisponible",
+                "body": "{{provider}} ne répond plus depuis le {{since}}. Les cours ne sont plus mis à jour : les derniers connus sont utilisés jusqu'à son retour."
+            },
             "sync-failed": {
                 "title": "Échec de la synchronisation",
                 "body": "La synchronisation de « {{account_name}} » a échoué. Ouvrez les paramètres de synchronisation du compte pour plus de détails."
@@ -2899,6 +2903,10 @@
             "sync_completed": {
                 "title": "Synchronisation terminée",
                 "description": "Quand la synchronisation d'un compte se termine et importe des transactions."
+            },
+            "price_provider_down": {
+                "title": "Fournisseur de cours indisponible",
+                "description": "Administrateurs uniquement : quand un fournisseur de cours ne répond plus à deux actualisations quotidiennes de suite."
             },
             "sync_failed": {
                 "title": "Synchronisation échouée",

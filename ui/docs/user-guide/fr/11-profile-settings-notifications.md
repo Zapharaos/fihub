@@ -115,6 +115,6 @@ Dans l'application, un récapitulatif indique la valeur du portefeuille en fin d
 
 Le badge du menu indique le nombre de notifications non lues. Vous pouvez filtrer **Non lues uniquement**, **Marquer comme lu**, **Tout marquer comme lu** ou **Supprimer**.
 
-Types : nouvelle connexion, mot de passe modifié, adresse e-mail modifiée, double authentification activée ou désactivée, code de récupération utilisé, broker lié, jeton MCP créé, synchronisation terminée ou en échec, forte variation (portefeuille ou actif), cours manquant, division d'actions à enregistrer, consentement bancaire expirant, signal critique de l'analyse, récapitulatifs quotidien, hebdomadaire et mensuel.
+Types : nouvelle connexion, mot de passe modifié, adresse e-mail modifiée, double authentification activée ou désactivée, code de récupération utilisé, broker lié, jeton MCP créé, synchronisation terminée ou en échec, fournisseur de cours indisponible (administrateurs uniquement), forte variation (portefeuille ou actif), cours manquant, division d'actions à enregistrer, consentement bancaire expirant, signal critique de l'analyse, récapitulatifs quotidien, hebdomadaire et mensuel.
 
 > Si vous recevez « Nouvelle connexion », « Mot de passe modifié », « Adresse e-mail modifiée », « Code de récupération utilisé » ou « Jeton MCP créé » sans en être à l'origine, changez votre mot de passe et révoquez vos sessions et jetons.

@@ -112,6 +112,24 @@ func (p *fakeProvider) Search(context.Context, string) ([]pricing.Candidate, err
 	return p.candidates, p.err
 }
 
+// TestOnFetch tests that a failure hidden by the cached closes is reported
+func TestOnFetch(t *testing.T) {
+	provider := &fakeProvider{published: map[string]decimal.Decimal{"2024-05-02": decimal.NewFromInt(10)}}
+	service := pricing.NewServiceWithClock(newMemoryRepository(), map[models.PriceSource]pricing.PriceProvider{models.PriceSourceYahoo: provider},
+		func() time.Time { return day("2024-05-03") })
+	var reported []error
+	ctx := pricing.OnFetch(context.Background(), func(source models.PriceSource, err error) {
+		assert.Equal(t, models.PriceSourceYahoo, source)
+		reported = append(reported, err)
+	})
+	for _, down := range []error{nil, errors.New("down")} {
+		provider.err = down
+		_, err := service.Closes(ctx, yahooAsset(), day("2024-05-02"), day("2024-05-03"))
+		require.NoError(t, err)
+	}
+	assert.Equal(t, []error{nil, provider.err}, reported)
+}
+
 // splitProvider is a SplitProvider applying the bounds of the requests
 type splitProvider struct {
 	fakeProvider

@@ -8,6 +8,7 @@ import (
 	"github.com/Zapharaos/fihub-backend/cmd/api/app/middleware"
 	"github.com/Zapharaos/fihub-backend/cmd/api/app/server"
 	"github.com/Zapharaos/fihub-backend/gen/go/authpb"
+	"github.com/Zapharaos/fihub-backend/internal/metrics"
 	"github.com/go-chi/chi/v5"
 	mw "github.com/go-chi/chi/v5/middleware"
 	"github.com/go-chi/cors"
@@ -198,6 +199,7 @@ func New(config server.Config) *chi.Mux {
 	// Probes for orchestrators, outside of the API base path
 	r.Get("/healthz", handlers.LivenessHandler)
 	r.Get("/readyz", handlers.ReadinessHandler)
+	r.Get("/metrics", metrics.Handler)
 
 	apiBasePath := viper.GetString("API_BASE_PATH")
 	r.Route(apiBasePath, func(r chi.Router) {

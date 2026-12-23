@@ -13,6 +13,7 @@ import (
 	"github.com/Zapharaos/fihub-backend/gen/go/portfoliopb"
 	"github.com/Zapharaos/fihub-backend/internal/database"
 	"github.com/Zapharaos/fihub-backend/internal/fx"
+	"github.com/Zapharaos/fihub-backend/internal/metrics"
 	"github.com/Zapharaos/fihub-backend/internal/notifications"
 	"github.com/spf13/viper"
 	"go.uber.org/zap"
@@ -46,6 +47,8 @@ func Register(s *grpc.Server) func(ctx context.Context) func() {
 	engine.Signals = analysis
 
 	portfoliopb.RegisterPortfolioServiceServer(s, &service.Service{Engine: engine, Insights: analysis})
+
+	metrics.Register(engine.Metrics)
 
 	return func(ctx context.Context) func() {
 		wait := engine.Start(ctx)

@@ -64,6 +64,6 @@ jobs:
         env:
           FIHUB_TEST_POSTGRES_DSN: postgres://postgres:test@localhost:5432/postgres?sslmode=disable
         run: |
-          go test ./cmd/transaction/app/repositories/ ./cmd/sync/app/repositories/ -run TestPostgresIntegration -v
+          go test ./cmd/transaction/app/repositories/ ./cmd/sync/app/repositories/ ./cmd/pricing/app/repositories/ -run TestPostgresIntegration -v
           # On its own: it rolls forward every account of the shared database
           go test ./cmd/portfolio/app/repositories/ -run TestPostgresIntegration -v

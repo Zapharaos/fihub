@@ -21,6 +21,7 @@ const (
 	NotificationEmailChanged          = "email_changed"            // data: old_email, new_email
 	NotificationSyncCompleted         = "sync_completed"           // data: account_name, imported
 	NotificationSyncFailed            = "sync_failed"              // data: account_name, error_code
+	NotificationPriceProviderDown     = "price_provider_down"      // administrators only; data: provider, since
 	// Alerts (evaluated by the portfolio service, at most one per kind, target and day; data always carries "date")
 	NotificationAlertStrongMove      = "alert_strong_move"      // data: target (portfolio|asset), change_percent, threshold, value|price, currency, asset_id, symbol, name
 	NotificationAlertSyncBroken      = "alert_sync_broken"      // data: account_id, account_name, failures, last_success_at, error_code
@@ -72,7 +73,7 @@ const (
 var NotificationCategories = map[string][]string{
 	NotificationCategorySecurity: {NotificationLoginNewDevice, NotificationPasswordChange, NotificationMCPTokenNew,
 		NotificationTwoFactorEnabled, NotificationTwoFactorDisabled, NotificationTwoFactorRecoveryUsed, NotificationEmailChanged},
-	NotificationCategorySync: {NotificationSyncCompleted, NotificationSyncFailed, NotificationBrokerLinked, NotificationAlertSyncBroken},
+	NotificationCategorySync: {NotificationSyncCompleted, NotificationSyncFailed, NotificationBrokerLinked, NotificationAlertSyncBroken, NotificationPriceProviderDown},
 	NotificationCategoryAlerts: {NotificationAlertStrongMove, NotificationAlertMissingPrice, NotificationAlertSplit,
 		NotificationAlertConsentExpiring},
 	NotificationCategoryBank:     {NotificationBankConsentExpiring, NotificationBankConsentExpired},

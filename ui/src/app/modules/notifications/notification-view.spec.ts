@@ -43,6 +43,9 @@ describe('toNotificationView', () => {
   });
 
   it('maps the alerts', () => {
+    const down = toNotificationView({type: 'price_provider_down', data: {provider: 'Yahoo Finance', since: '2026-12-08'}});
+    expect(down.titleKey).toBe('notifications.types.price-provider-down.title');
+    expect(down.params).toEqual({provider: 'Yahoo Finance', since: '2026-12-08'});
     const move = toNotificationView({type: 'alert_strong_move', data: {target: 'asset', change_percent: '-7.5', threshold: 5, symbol: 'CW8', name: 'MSCI World', date: '2026-12-08'}});
     expect(move.titleKey).toBe('notifications.types.alert-strong-move-asset.title');
     expect(move.params).toMatchObject({change_percent: '-7.5', threshold: '5', symbol: 'CW8'});

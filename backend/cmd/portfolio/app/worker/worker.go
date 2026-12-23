@@ -14,6 +14,7 @@ import (
 	"github.com/Zapharaos/fihub-backend/cmd/portfolio/app/compute"
 	"github.com/Zapharaos/fihub-backend/cmd/portfolio/app/repositories"
 	"github.com/Zapharaos/fihub-backend/internal/fx"
+	"github.com/Zapharaos/fihub-backend/internal/metrics"
 	"github.com/Zapharaos/fihub-backend/internal/portfolio"
 	"github.com/google/uuid"
 	"go.uber.org/zap"
@@ -68,6 +69,9 @@ type Engine struct {
 	wake     chan struct{}
 	mu       sync.Mutex
 	lastRoll string
+	// recomputations done since the start
+	recomputed    int
+	recomputeTime time.Duration
 }
 
 // New returns an engine
@@ -181,6 +185,11 @@ func (e *Engine) RunOnce(ctx context.Context) int {
 			zap.L().Error("portfolio: recompute", zap.String("user_id", claim.UserID.String()), zap.Error(err))
 			return done
 		}
+		duration := time.Since(start)
+		e.mu.Lock()
+		e.recomputed++
+		e.recomputeTime += duration
+		e.mu.Unlock()
 		if err := repo.ReleaseDirty(ctx, *claim); err != nil {
 			zap.L().Error("portfolio: release dirty accounts", zap.String("user_id", claim.UserID.String()), zap.Error(err))
 			return done
@@ -192,10 +201,19 @@ func (e *Engine) RunOnce(ctx context.Context) int {
 			e.Signals.AfterRecompute(ctx, claim.UserID)
 		}
 		zap.L().Debug("portfolio: recomputed", zap.String("user_id", claim.UserID.String()),
-			zap.String("from", claim.From().Format(portfolio.DateLayout)), zap.Duration("duration", time.Since(start)))
+			zap.String("from", claim.From().Format(portfolio.DateLayout)), zap.Duration("duration", duration))
 		done++
 	}
 	return done
+}
+
+// Metrics is the metrics collector of the recomputations
+func (e *Engine) Metrics(context.Context) ([]metrics.Metric, error) {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	return []metrics.Metric{{Name: "fihub_portfolio_recompute_duration_seconds", Type: "summary",
+		Help:    "Duration of the successful portfolio recomputations of a user.",
+		Samples: map[string]float64{"_sum": e.recomputeTime.Seconds(), "_count": float64(e.recomputed)}}}, nil
 }
 
 // Start polls the dirty marks until ctx is done. It returns a function waiting for the end of the worker.

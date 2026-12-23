@@ -12,7 +12,9 @@ import (
 	"github.com/Zapharaos/fihub-backend/gen/go/pricingpb"
 	"github.com/Zapharaos/fihub-backend/internal/database"
 	"github.com/Zapharaos/fihub-backend/internal/fx"
+	"github.com/Zapharaos/fihub-backend/internal/metrics"
 	"github.com/Zapharaos/fihub-backend/internal/models"
+	"github.com/Zapharaos/fihub-backend/internal/notifications"
 	"github.com/Zapharaos/fihub-backend/internal/pricing"
 	"github.com/spf13/viper"
 	"go.uber.org/zap"
@@ -32,6 +34,8 @@ func Register(s *grpc.Server) func(ctx context.Context) func() {
 	}
 
 	pricingpb.RegisterPricingServiceServer(s, &service.Service{Engine: engine})
+
+	metrics.Register(engine.Metrics)
 
 	return func(ctx context.Context) func() {
 		wait := engine.Start(ctx)
@@ -93,6 +97,7 @@ func workerConfig() worker.Config {
 func SetupPostgresRepositories() {
 	db := database.DB().Postgres().DB
 	repositories.ReplaceGlobals(repositories.NewPostgres(db))
+	notifications.ReplaceGlobals(notifications.NewPostgresRepository(db))
 	priceRepository := pricing.NewPostgresRepository(db)
 	pricing.ReplaceRepositoryGlobals(priceRepository)
 	pricing.ReplaceGlobals(pricing.NewService(priceRepository, priceProviders()))

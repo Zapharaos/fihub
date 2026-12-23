@@ -50,6 +50,8 @@ export function toNotificationView(n: ModelsNotification, locale = 'en'): Notifi
       return view('pi-sync', 'success', 'sync-completed', {account_name: str('account_name'), imported: str('imported')});
     case 'sync_failed':
       return view('pi-exclamation-triangle', 'warn', 'sync-failed', {account_name: str('account_name')});
+    case 'price_provider_down':
+      return view('pi-exclamation-triangle', 'warn', 'price-provider-down', {provider: str('provider'), since: str('since')});
     case 'alert_strong_move': {
       const target = str('target') === 'asset' ? 'asset' : 'portfolio';
       const down = str('change_percent').startsWith('-');

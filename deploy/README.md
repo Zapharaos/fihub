@@ -70,6 +70,30 @@ database: everything recorded since the dump is lost. If it fails, the database 
 - `postgres` and `redis` are pinned to a major version. Upgrading Postgres to a new major needs a dump and a restore.
   If you run an image auto-updater, exclude this stack: the tag in `.env` is the source of truth.
 
+## Monitoring
+
+Set `FIHUB_METRICS_TOKEN` (`openssl rand -hex 32`) to enable `GET /metrics`, in the Prometheus format. The UI does not
+forward it: Prometheus must join the Docker network of the `fihub` container and call it directly.
+
+```yaml
+scrape_configs:
+  - job_name: fihub
+    authorization:
+      credentials: <FIHUB_METRICS_TOKEN>
+    static_configs:
+      - targets: ["fihub:8080"]
+```
+
+`fihub_sync_runs_last_24h{status="error"}` counts the failed synchronizations, `fihub_price_age_days` is the age of the
+oldest last price held, and `rate(fihub_portfolio_recompute_duration_seconds_sum[1h]) /
+rate(fihub_portfolio_recompute_duration_seconds_count[1h])` is the average recomputation time.
+
+Grafana: import [`grafana/fihub.json`](grafana/fihub.json) (**Dashboards > New > Import**) and pick the Prometheus data source.
+The scrape job must be named `fihub`.
+
+Without Prometheus, administrators are still notified, in the app and on their channels, when a price provider stops
+answering for two daily refreshes in a row.
+
 ## Host-specific settings
 
 `docker compose` automatically merges a `compose.override.yml` placed next to `compose.yml`. It is ignored by git:

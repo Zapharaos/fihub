@@ -27,6 +27,8 @@ type Memory struct {
 	Claimed map[uuid.UUID]time.Time
 	// Runs are the last successful runs of the jobs
 	Runs map[string]time.Time
+	// Admins are the users returned by UsersWithPermission
+	Admins []uuid.UUID
 	// Err is returned by every method when set
 	Err error
 }
@@ -228,4 +230,14 @@ func (m *Memory) SetLastRun(_ context.Context, name string, at time.Time) error 
 		m.Runs[name] = at
 	}
 	return nil
+}
+
+// UsersWithPermission implements Repository
+func (m *Memory) UsersWithPermission(context.Context, string) ([]uuid.UUID, error) {
+	return m.Admins, m.Err
+}
+
+// PriceAges implements Repository (the memory repository holds no closes)
+func (m *Memory) PriceAges(context.Context, time.Time) (map[string]int, error) {
+	return nil, m.Err
 }

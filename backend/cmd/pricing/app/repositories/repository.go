@@ -57,6 +57,10 @@ type Repository interface {
 	LastRun(ctx context.Context, name string) (*time.Time, error)
 	// SetLastRun records the time of the last successful run of a job
 	SetLastRun(ctx context.Context, name string, at time.Time) error
+	// UsersWithPermission returns the users holding a permission through their roles
+	UsersWithPermission(ctx context.Context, permission string) ([]uuid.UUID, error)
+	// PriceAges returns, per price source, the age in days of the oldest last close among the held assets
+	PriceAges(ctx context.Context, today time.Time) (map[string]int, error)
 }
 
 var (
