@@ -1589,6 +1589,10 @@
                 "title": "Cours manquant",
                 "body": "Aucun cours récent pour {{name}} ({{symbol}}) depuis le {{last_close}}."
             },
+            "alert-split": {
+                "title": "Division d'actions à enregistrer",
+                "body": "{{name}} ({{symbol}}) a été divisé {{ratio}} le {{date}} et {{account_name}} en détenait {{held}}. Si votre courtier l'a appliqué, ajoutez une transaction Division (split) de {{quantity}} titres."
+            },
             "alert-consent-expiring": {
                 "title": "Consentement bancaire expirant",
                 "body": "Le consentement bancaire de {{account_name}} expire le {{expires_at}}."
@@ -2915,6 +2919,10 @@
             "alert_missing_price": {
                 "title": "Prix manquant",
                 "description": "Quand un actif que vous détenez n'a pas de prix récent."
+            },
+            "alert_split": {
+                "title": "Division d'actions à enregistrer",
+                "description": "Quand un actif que vous détenez a été divisé et que le compte n'a pas de transaction Division (split)."
             },
             "alert_consent_expiring": {
                 "title": "Accès bientôt expiré",

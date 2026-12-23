@@ -306,3 +306,22 @@ func TestYahooProvider_Search_ISINPlaceholder(t *testing.T) {
 		assert.Equal(t, "LU1971906802", *c.ISIN)
 	}
 }
+
+// TestYahooProvider_RangeWithSplits tests the decoding of the splits, dated in the timezone of the exchange
+func TestYahooProvider_RangeWithSplits(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		assert.Equal(t, "split", r.URL.Query().Get("events"))
+		_, _ = w.Write([]byte(`{"chart":{"result":[{"meta":{"currency":"USD","gmtoffset":-14400},"timestamp":[1718026200],
+			"events":{"splits":{"1718026200":{"date":1718026200,"numerator":10.0,"denominator":1.0,"splitRatio":"10:1"}}},
+			"indicators":{"quote":[{"close":[121.79]}]}}],"error":null}}`))
+	}))
+	defer server.Close()
+
+	provider := pricing.NewYahooProvider(server.URL, time.Second, 0).WithClient(testClient())
+	closes, splits, err := provider.RangeWithSplits(context.Background(), "NVDA", day("2024-06-01"), day("2024-06-12"))
+	require.NoError(t, err)
+	assert.Equal(t, "121.79", closes["2024-06-10"].String())
+	require.Len(t, splits, 1)
+	assert.Equal(t, day("2024-06-10"), splits[0].Date)
+	assert.Equal(t, "10", splits[0].Ratio.String())
+}

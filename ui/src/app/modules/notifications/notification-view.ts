@@ -64,6 +64,17 @@ export function toNotificationView(n: ModelsNotification, locale = 'en'): Notifi
       return view('pi-question-circle', 'warn', 'alert-missing-price', {
         symbol: str('symbol'), name: str('name') || str('symbol'), last_close: str('last_close'),
       });
+    case 'alert_split':
+      return {
+        ...view('pi-arrows-h', 'warn', 'alert-split', {
+          symbol: str('symbol'), name: str('name') || str('symbol'), account_name: str('account_name'), ratio: str('ratio'),
+          date: str('date'), held: str('held'), quantity: str('quantity'),
+        }),
+        link: {
+          path: '/dashboard/transactions/add',
+          query: {account_id: str('account_id'), type: 'SPLIT', asset_id: str('asset_id'), date: str('date'), quantity: str('quantity')},
+        },
+      };
     case 'alert_consent_expiring':
       return view('pi-clock', 'warn', 'alert-consent-expiring', {account_name: str('account_name'), expires_at: str('expires_at')});
     case 'bank_consent_expiring':

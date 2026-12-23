@@ -37,6 +37,7 @@ var eventTitles = map[string]string{
 	models.NotificationAlertStrongMove:       "Strong price move",
 	models.NotificationAlertSyncBroken:       "Synchronization broken",
 	models.NotificationAlertMissingPrice:     "Missing price",
+	models.NotificationAlertSplit:            "Share split to record",
 	models.NotificationAlertConsentExpiring:  "Consent expiring",
 	models.NotificationBankConsentExpiring:   "Bank consent expiring",
 	models.NotificationBankConsentExpired:    "Bank consent expired",
@@ -166,6 +167,7 @@ func Render(notificationType string, data json.RawMessage) (string, string) {
 
 // eventLines are the English lines of the events, {key} being replaced by the data field
 var eventLines = map[string]string{
+	models.NotificationAlertSplit:            "{name} ({symbol}) split {ratio} on {date} and {account_name} held {held}. If your broker applied it, add a Split transaction of {quantity} shares.",
 	models.NotificationLoginNewDevice:        "Sign-in from a new device ({user_agent}, IP {ip_address}). If this was not you, change your password.",
 	models.NotificationPasswordChange:        "Your password was changed. If this was not you, reset it now.",
 	models.NotificationBrokerLinked:          "The broker {broker_name} was linked to your account.",

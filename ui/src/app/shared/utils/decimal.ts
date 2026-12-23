@@ -28,6 +28,16 @@ export function normalizeDecimal(value: unknown): string | null {
   return str.replace(/^0+(?=\d)/, '');
 }
 
+/** Same as normalizeDecimal, a leading "-" being accepted (quantity of a reverse split). */
+export function normalizeSignedDecimal(value: unknown): string | null {
+  const str = String(value ?? '').trim();
+  if (!str.startsWith('-')) {
+    return normalizeDecimal(value);
+  }
+  const normalized = normalizeDecimal(str.slice(1));
+  return normalized === null ? null : '-' + normalized;
+}
+
 /** Whether the value is a valid (normalizable) decimal. */
 export function isDecimal(value: unknown): boolean {
   return normalizeDecimal(value) !== null;

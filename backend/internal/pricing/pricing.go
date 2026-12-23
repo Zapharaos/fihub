@@ -3,7 +3,8 @@
 // The closes come from price providers (Yahoo Finance for the stocks and ETFs, CoinGecko for the crypto-assets)
 // or are entered by the users (manual prices). They are cached in the asset_prices table: like the exchange rates
 // (internal/fx), the days without quotation (week-ends, holidays) hold the last known close, and a day is only
-// requested once from a provider. Storing, changing or deleting closes marks the accounts holding the asset in
+// requested once from a provider. The closes of a provider are adjusted for the share splits: when a new split is
+// published, the closes cached before it are fetched again (asset_splits keeps the ratios). Storing, changing or deleting closes marks the accounts holding the asset in
 // portfolio_dirty from the earliest day changed (database triggers, migration 20261211100000_portfolio).
 package pricing
 
@@ -74,6 +75,27 @@ type PriceProvider interface {
 	Search(ctx context.Context, query string) ([]Candidate, error)
 }
 
+// Split is a share split: Ratio new shares for each share held before Date (the first day quoted after the split)
+type Split struct {
+	Date  time.Time       `db:"split_date"`
+	Ratio decimal.Decimal `db:"ratio"`
+}
+
+// SplitProvider is a PriceProvider whose closes are adjusted for the share splits, and which publishes them
+type SplitProvider interface {
+	// RangeWithSplits is Range, with the splits which occurred between start and end
+	RangeWithSplits(ctx context.Context, sourceID string, start, end time.Time) (map[string]decimal.Decimal, []Split, error)
+}
+
+// SplitState is what is known of the splits of an asset
+type SplitState struct {
+	// Synced is false until the splits over the whole cached history were fetched
+	Synced bool
+	// FirstClose is the day of the first cached close (nil when none)
+	FirstClose *time.Time
+	Splits     []Split
+}
+
 // LogoProvider returns the logos of assets at a provider (CoinGecko), keyed by their provider id
 type LogoProvider interface {
 	Logos(ctx context.Context, sourceIDs []string) (map[string]string, error)
@@ -91,6 +113,11 @@ type Repository interface {
 	Upsert(ctx context.Context, price Price) error
 	// Delete removes the close of a day (false when none); the last price date of the asset is updated
 	Delete(ctx context.Context, assetID uuid.UUID, day time.Time) (bool, error)
+	// Splits returns what is known of the splits of an asset
+	Splits(ctx context.Context, assetID uuid.UUID) (SplitState, error)
+	// SaveSplits stores the splits of an asset, replaces its cached closes of the source by closes (the days which
+	// are not cached are ignored) and marks its splits as synced
+	SaveSplits(ctx context.Context, assetID uuid.UUID, source models.PriceSource, splits []Split, closes map[string]decimal.Decimal) error
 }
 
 // Service resolves the daily closes of the assets (cache first, then provider)

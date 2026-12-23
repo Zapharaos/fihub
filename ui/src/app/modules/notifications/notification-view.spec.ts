@@ -54,6 +54,14 @@ describe('toNotificationView', () => {
       .toBe('notifications.types.alert-consent-expiring.body');
   });
 
+  it('should link a split to the prefilled transaction form', () => {
+    const split = toNotificationView({type: 'alert_split', data: {account_id: 'acc1', account_name: 'PEA', asset_id: 'a1',
+      symbol: 'NVDA', name: '', ratio: '10:1', held: '10', quantity: '90', date: '2024-06-10'}});
+    expect(split.params).toMatchObject({name: 'NVDA', ratio: '10:1', quantity: '90'});
+    expect(split.link).toEqual({path: '/dashboard/transactions/add',
+      query: {account_id: 'acc1', type: 'SPLIT', asset_id: 'a1', date: '2024-06-10', quantity: '90'}});
+  });
+
   it('should map the critical analysis signals, with the asset when the signal has one', () => {
     const asset = toNotificationView({type: 'analysis_signal_critical', data: {rule: 'deep_drawdown',
       title_key: 'analysis.signals.deep_drawdown.title', params: {symbol: 'AIR.PA', drawdown: -0.423}, date: '2026-12-10'}});

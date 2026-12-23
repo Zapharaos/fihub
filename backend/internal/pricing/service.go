@@ -2,6 +2,7 @@ package pricing
 
 import (
 	"context"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -93,12 +94,46 @@ func (s *service) fetch(ctx context.Context, asset Asset, first, last time.Time,
 	if !ok || provider == nil {
 		return ErrProviderUnavailable
 	}
-	published, err := provider.Range(ctx, asset.SourceID(), asset.Currency(), first.AddDate(0, 0, -maxCarryDays), last)
+	var published map[string]decimal.Decimal
+	var err error
+	start := first.AddDate(0, 0, -maxCarryDays)
+	if splitProvider, ok := provider.(SplitProvider); ok {
+		var splits []Split
+		published, splits, err = splitProvider.RangeWithSplits(ctx, asset.SourceID(), start, last)
+		if err == nil && len(published) > 0 {
+			// On failure nothing is cached: closes adjusted differently must not be mixed. The next fetch retries.
+			err = s.syncSplits(ctx, splitProvider, asset, splits, cached)
+		}
+	} else {
+		published, err = provider.Range(ctx, asset.SourceID(), asset.Currency(), start, last)
+	}
 	if err != nil {
 		return err
 	}
+	today := Day(s.now())
+
+	var toStore []Price
+	eachDay(published, func(d time.Time, value decimal.Decimal) {
+		key := d.Format(DateLayout)
+		// Earlier days only served the carry over
+		if _, ok := cached[key]; ok || d.Before(first) {
+			return
+		}
+		cached[key] = value
+		if d.Before(today) {
+			toStore = append(toStore, Price{AssetID: asset.ID, Date: d, Close: value, Currency: asset.Currency(), Source: asset.PriceSource})
+		}
+	})
+	if err := s.repository.Insert(ctx, toStore); err != nil {
+		zap.L().Warn("pricing: cannot cache the closes", zap.String("asset_id", asset.ID.String()), zap.Error(err))
+	}
+	return nil
+}
+
+// eachDay calls f for every calendar day of the published closes, the days without close carrying the last one
+func eachDay(published map[string]decimal.Decimal, f func(d time.Time, value decimal.Decimal)) {
 	if len(published) == 0 {
-		return nil
+		return
 	}
 	keys := make([]string, 0, len(published))
 	for k := range published {
@@ -107,29 +142,46 @@ func (s *service) fetch(ctx context.Context, asset Asset, first, last time.Time,
 	sort.Strings(keys)
 	startDay, _ := time.Parse(DateLayout, keys[0])
 	endDay, _ := time.Parse(DateLayout, keys[len(keys)-1])
-	today := Day(s.now())
-
-	var toStore []Price
 	var current decimal.Decimal
 	for d := startDay; !d.After(endDay); d = d.AddDate(0, 0, 1) {
-		key := d.Format(DateLayout)
-		if value, ok := published[key]; ok {
+		if value, ok := published[d.Format(DateLayout)]; ok {
 			current = value
 		}
-		// Earlier days only served the carry over
-		if d.Before(first) {
-			continue
-		}
-		if _, ok := cached[key]; ok {
-			continue
-		}
-		cached[key] = current
-		if d.Before(today) {
-			toStore = append(toStore, Price{AssetID: asset.ID, Date: d, Close: current, Currency: asset.Currency(), Source: asset.PriceSource})
-		}
+		f(d, current)
 	}
-	if err := s.repository.Insert(ctx, toStore); err != nil {
-		zap.L().Warn("pricing: cannot cache the closes", zap.String("asset_id", asset.ID.String()), zap.Error(err))
+}
+
+// syncSplits stores the splits which are not known yet. The closes cached before a new split are not adjusted for it:
+// the whole cached history is then fetched again and replaced (in the database and in cached).
+func (s *service) syncSplits(ctx context.Context, provider SplitProvider, asset Asset, splits []Split, cached map[string]decimal.Decimal) error {
+	state, err := s.repository.Splits(ctx, asset.ID)
+	if err != nil {
+		return err
+	}
+	known := map[string]bool{}
+	for _, split := range state.Splits {
+		known[split.Date.Format(DateLayout)] = true
+	}
+	isNew := func(split Split) bool { return !known[split.Date.Format(DateLayout)] }
+	if state.Synced && !slices.ContainsFunc(splits, isNew) {
+		return nil
+	}
+	closes := map[string]decimal.Decimal{}
+	if state.FirstClose != nil {
+		published, history, err := provider.RangeWithSplits(ctx, asset.SourceID(), state.FirstClose.AddDate(0, 0, -maxCarryDays), Day(s.now()))
+		if err != nil {
+			return err
+		}
+		eachDay(published, func(d time.Time, value decimal.Decimal) { closes[d.Format(DateLayout)] = value })
+		splits = append(history, splits...)
+	}
+	if err := s.repository.SaveSplits(ctx, asset.ID, asset.PriceSource, splits, closes); err != nil {
+		return err
+	}
+	for key := range cached {
+		if value, ok := closes[key]; ok {
+			cached[key] = value
+		}
 	}
 	return nil
 }

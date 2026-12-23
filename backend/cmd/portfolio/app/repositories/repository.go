@@ -7,6 +7,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/Zapharaos/fihub-backend/internal/models"
 	"github.com/Zapharaos/fihub-backend/internal/portfolio"
 	"github.com/google/uuid"
 	"github.com/shopspring/decimal"
@@ -25,6 +26,15 @@ type Close struct {
 	Date     time.Time       `db:"price_date"`
 	Close    decimal.Decimal `db:"close"`
 	Currency string          `db:"currency"`
+	// Source is the source of the close: a provider close is adjusted for the splits, a manual price is not
+	Source models.PriceSource `db:"source"`
+}
+
+// Split is a share split of an asset: Ratio new shares for each share held before Date
+type Split struct {
+	AssetID uuid.UUID       `db:"asset_id"`
+	Date    time.Time       `db:"split_date"`
+	Ratio   decimal.Decimal `db:"ratio"`
 }
 
 // DirtyMark is an account whose snapshots must be recomputed from FromDate
@@ -69,8 +79,10 @@ type Repository interface {
 	Inputs(ctx context.Context, userID uuid.UUID) (Inputs, error)
 	// Catalog returns the accounts of a user and the assets of its transactions (Inputs without transactions)
 	Catalog(ctx context.Context, userID uuid.UUID) (Inputs, error)
-	// Closes returns the cached closes of assets from a day
+	// Closes returns the cached closes of assets from a day (provider closes are adjusted for the splits)
 	Closes(ctx context.Context, assetIDs []uuid.UUID, from time.Time) ([]Close, error)
+	// Splits returns the share splits of assets
+	Splits(ctx context.Context, assetIDs []uuid.UUID) ([]Split, error)
 	// Asset returns an asset (found false when unknown)
 	Asset(ctx context.Context, assetID uuid.UUID) (portfolio.Asset, bool, error)
 

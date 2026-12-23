@@ -144,6 +144,7 @@ notification.alert_strong_move.portfolio: "Your portfolio moved by {{.change_per
 notification.alert_strong_move.asset: "{{.name}} ({{.symbol}}) moved by {{.change_percent}} % on {{.date}} (threshold {{.threshold}} %)."
 notification.alert_sync_broken: "The synchronisation of {{.account_name}} is failing ({{.failures}} consecutive failures)."
 notification.alert_missing_price: "No recent price for {{.name}} ({{.symbol}}) since {{.last_close}}."
+notification.alert_split: "{{.name}} ({{.symbol}}) split {{.ratio}} on {{.date}} and {{.account_name}} held {{.held}}. If your broker applied it, add a Split transaction of {{.quantity}} shares."
 notification.alert_consent_expiring: "The bank consent of {{.account_name}} expires on {{.expires_at}}."
 error.source-invalid: "The source is invalid."
 error.amount-invalid: "The amount is invalid."
