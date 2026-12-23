@@ -44,6 +44,20 @@ npm start        # dev server on http://localhost:4200, reloads on every change
 | `npm run serve:ssr:fihub-ui` | Serves the production build with SSR |
 | `npm test` | Unit tests (Jest) |
 | `npm run lint` | ESLint |
+| `npm run e2e` | End-to-end tests (Playwright), see below |
+
+### End-to-end tests
+
+`npm run e2e` opens the production build in Chromium against the real backend, with a throwaway database and Redis.
+It needs Docker, Go and, the first time, `npx playwright install chromium`:
+
+```bash
+npm run build      # again after each change of the UI: the tests run on dist/
+npm run e2e
+npm run e2e:stop   # removes the database and Redis
+```
+
+No price, exchange rate or bank provider is called. To look into a failure: `npx playwright show-trace <trace.zip>`.
 
 The API client in `src/app/core/api` is generated from the backend Swagger spec: never edit it by hand. See the
 backend README to regenerate it.
