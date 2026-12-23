@@ -56,6 +56,8 @@ Each run first dumps the database to `backups/` (the last 20 are kept), records 
 ```
 
 Migrations are not reverted automatically: restore the dump taken right before the bad deployment.
+Run `rollback` first, otherwise the bad version migrates the restored database again. A restore replaces the whole
+database: everything recorded since the dump is lost. If it fails, the database is left unchanged.
 
 ## Configuration
 

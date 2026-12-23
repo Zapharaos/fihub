@@ -19,7 +19,9 @@ set_tag() {
 dump() {
   file="backups/fihub-$(date +%Y%m%d-%H%M%S)-$(get FIHUB_TAG).sql.gz"
   echo "==> Dump of the database to $file"
-  docker compose exec -T postgres sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" --clean --if-exists' | gzip > "$file.tmp"
+  # Compressed by pg_dump itself: in a pipe to gzip, a failed dump would go unnoticed
+  docker compose exec -T postgres sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" --clean --if-exists -Z 6' > "$file.tmp" ||
+    { rm -f "$file.tmp"; echo "Dump failed, nothing was deployed"; exit 1; }
   mv "$file.tmp" "$file"
   ls -1t backups/*.sql.gz | tail -n +"$((KEEP_BACKUPS + 1))" | xargs -r rm --
 }
@@ -44,9 +46,15 @@ case "${1:-}" in
     ;;
   restore)
     file=${2:?dump file}
+    { gzip -t "$file" && gunzip -c "$file" | grep 'PostgreSQL database dump complete' > /dev/null; } ||
+      { echo "$file is not a complete dump, nothing was changed"; exit 1; }
     echo "==> Stop the app and restore $file"
     docker compose stop fihub-ui fihub
-    gunzip -c "$file" | docker compose exec -T postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
+    # The schema is emptied first: the dump cannot drop the tables added by later migrations. One transaction: all or nothing.
+    { echo 'DROP SCHEMA public CASCADE; CREATE SCHEMA public AUTHORIZATION pg_database_owner; GRANT USAGE ON SCHEMA public TO PUBLIC;'
+      gunzip -c "$file"; } |
+      docker compose exec -T postgres sh -c 'psql -q -v ON_ERROR_STOP=1 --single-transaction -U "$POSTGRES_USER" -d "$POSTGRES_DB"' > /dev/null ||
+      { echo "Restore failed, the database is unchanged. The app is stopped, start it with: docker compose up -d"; exit 1; }
     docker compose up -d --wait --wait-timeout 180
     ;;
   ""|-h|--help)
