@@ -1,6 +1,6 @@
 # Angular SSR image: build stage (npm ci + ng build), then a slim Node runtime with only dist/ and prod deps.
 
-FROM node:25-alpine AS build
+FROM node:26-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
@@ -8,7 +8,7 @@ COPY . .
 # No URL baked in: the API URL is read at startup (API_URL env var, default = same origin as the UI)
 RUN npm run build
 
-FROM node:25-alpine AS production
+FROM node:26-alpine AS production
 # API_URL: optional, only when the API is on another origin than the UI (e.g. https://api.example.com)
 # API_PROXY_TARGET: optional, forwards /api to the backend (e.g. http://fihub:8080) so one port serves everything
 ENV NODE_ENV=production PORT=4000 API_URL= API_PROXY_TARGET=
