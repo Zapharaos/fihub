@@ -123,6 +123,10 @@ FIHUB_SRC_MOUNT=./:/app`, which `make dev*` sets, e.g.
 - Every gRPC server exposes the standard `grpc.health.v1.Health` service. The API gateway exposes `GET /healthz`
   (liveness) and `GET /readyz` (readiness: every downstream service, hence its database, must be serving), next to
   `/api/v1/health`.
+- The monolith exposes `GET /metrics` (Prometheus text format) when `FIHUB_METRICS_TOKEN` is set, to the requests bearing
+  this token: `fihub_sync_runs_last_24h{provider,status}`, `fihub_price_age_days{source}`,
+  `fihub_price_provider_last_success_timestamp_seconds{source}` and `fihub_portfolio_recompute_duration_seconds`
+  (`_sum` and `_count`). The last one restarts from zero with the process.
 - OpenTelemetry tracing across gRPC calls is enabled by setting `OTEL_EXPORTER_OTLP_ENDPOINT` (nothing is exported otherwise).
 - gRPC between microservices is plaintext by default. Set `FIHUB_GRPC_TLS_ENABLED=true` with `FIHUB_GRPC_TLS_CERT_FILE`,
   `FIHUB_GRPC_TLS_KEY_FILE` and `FIHUB_GRPC_TLS_CA_FILE` to enable TLS, `FIHUB_GRPC_TLS_CLIENT_AUTH=true` for mutual TLS

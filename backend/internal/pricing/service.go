@@ -14,6 +14,14 @@ import (
 // maxCarryDays is the margin requested before the first missing day, so that it can carry a previous close
 const maxCarryDays = 10
 
+type onFetchKey struct{}
+
+// OnFetch returns a context reporting the outcome of every request made by Closes to a provider: Closes itself
+// falls back on the cached closes and hides the failures.
+func OnFetch(ctx context.Context, report func(source models.PriceSource, err error)) context.Context {
+	return context.WithValue(ctx, onFetchKey{}, report)
+}
+
 type service struct {
 	repository Repository
 	providers  map[models.PriceSource]PriceProvider
@@ -59,7 +67,11 @@ func (s *service) Closes(ctx context.Context, asset Asset, start, end time.Time)
 			}
 		}
 		if len(missing) > 0 {
-			if err := s.fetch(ctx, asset, missing[0], missing[len(missing)-1], cached); err != nil {
+			err := s.fetch(ctx, asset, missing[0], missing[len(missing)-1], cached)
+			if report, ok := ctx.Value(onFetchKey{}).(func(models.PriceSource, error)); ok {
+				report(asset.PriceSource, err)
+			}
+			if err != nil {
 				zap.L().Warn("pricing: cannot fetch the closes", zap.String("asset_id", asset.ID.String()),
 					zap.String("source", string(asset.PriceSource)), zap.Error(err))
 				if len(cached) == 0 {

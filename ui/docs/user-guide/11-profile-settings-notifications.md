@@ -115,6 +115,6 @@ In the app, a recap shows the portfolio value at the end of the period, its chan
 
 The menu badge shows the number of unread notifications. You can filter **Unread only**, **Mark as read**, **Mark all as read** or **Delete**.
 
-Types: new sign-in, password changed, email address changed, two-factor authentication enabled or disabled, recovery code used, broker linked, MCP token created, synchronization finished or failed, strong move (portfolio or asset), missing price, expiring bank consent, critical analysis signal, daily, weekly, monthly and yearly recaps.
+Types: new sign-in, password changed, email address changed, two-factor authentication enabled or disabled, recovery code used, broker linked, MCP token created, synchronization finished or failed, price provider down (administrators only), strong move (portfolio or asset), missing price, expiring bank consent, critical analysis signal, daily, weekly, monthly and yearly recaps.
 
 > If you receive "New sign-in", "Password changed", "Email address changed", "Recovery code used" or "MCP token created" without being behind it, change your password and revoke your sessions and tokens.

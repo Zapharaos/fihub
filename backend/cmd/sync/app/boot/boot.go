@@ -3,6 +3,7 @@ package boot
 
 import (
 	"context"
+	"errors"
 	"time"
 
 	"github.com/Zapharaos/fihub-backend/cmd/sync/app/repositories"
@@ -10,6 +11,7 @@ import (
 	"github.com/Zapharaos/fihub-backend/cmd/sync/app/worker"
 	"github.com/Zapharaos/fihub-backend/gen/go/syncpb"
 	"github.com/Zapharaos/fihub-backend/internal/database"
+	"github.com/Zapharaos/fihub-backend/internal/metrics"
 	"github.com/Zapharaos/fihub-backend/internal/notifications"
 	"github.com/Zapharaos/fihub-backend/internal/settings"
 	"github.com/spf13/viper"
@@ -29,6 +31,8 @@ func Register(s *grpc.Server) func(ctx context.Context) func() {
 
 	syncpb.RegisterSyncServiceServer(s, &service.Service{Engine: engine})
 
+	metrics.Register(syncMetrics)
+
 	return func(ctx context.Context) func() {
 		wait := engine.Start(ctx)
 		zap.L().Info("Started sync workers", zap.Int("workers", engine.Config.Workers),
@@ -37,6 +41,26 @@ func Register(s *grpc.Server) func(ctx context.Context) func() {
 		go flushNotifications(ctx, done)
 		return func() { wait(); <-done }
 	}
+}
+
+// syncMetrics is the metrics collector of the synchronizations
+func syncMetrics(context.Context) ([]metrics.Metric, error) {
+	repo := repositories.R()
+	if repo == nil {
+		return nil, errors.New("repository not available")
+	}
+	now := time.Now()
+	stats, err := repo.Stats(now.Add(-24*time.Hour), now)
+	if err != nil {
+		return nil, err
+	}
+	runs := metrics.Metric{Name: "fihub_sync_runs_last_24h", Type: "gauge",
+		Help: "Synchronizations created over the last 24 hours and finished, by outcome.", Samples: map[string]float64{}}
+	for _, p := range stats.ByProvider {
+		runs.Samples[metrics.Labels("provider", p.Key, "status", "success")] = float64(p.Success)
+		runs.Samples[metrics.Labels("provider", p.Key, "status", "error")] = float64(p.Error)
+	}
+	return []metrics.Metric{runs}, nil
 }
 
 // flushNotifications sends the due external notifications (instant ones and digests) every minute

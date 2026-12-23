@@ -21,6 +21,7 @@ import (
 	"github.com/Zapharaos/fihub-backend/cmd/pricing/app/repositories"
 	"github.com/Zapharaos/fihub-backend/internal/fx"
 	"github.com/Zapharaos/fihub-backend/internal/models"
+	"github.com/Zapharaos/fihub-backend/internal/notifications"
 	"github.com/Zapharaos/fihub-backend/internal/pricing"
 	"github.com/google/uuid"
 	"go.uber.org/zap"
@@ -64,6 +65,8 @@ type Engine struct {
 	FX func() fx.Service
 	// Logos fetches the logos of the CoinGecko assets (nil: no logos backfill)
 	Logos pricing.LogoProvider
+	// Notify creates a notification (replaced in tests)
+	Notify func(userID uuid.UUID, notificationType string, data any)
 	// Now returns the current time (replaced in tests)
 	Now func() time.Time
 
@@ -103,6 +106,7 @@ func New(cfg Config) *Engine {
 		Config:  cfg,
 		Prices:  pricing.S,
 		FX:      fx.S,
+		Notify:  notifications.Notify,
 		Now:     time.Now,
 		trigger: make(chan uuid.UUID, 16),
 	}
@@ -219,7 +223,9 @@ func (e *Engine) ProcessPending(ctx context.Context) int {
 // RefreshAll backfills and refreshes the closes of every held asset, then the exchange rates.
 // It returns the number of assets refreshed without error.
 func (e *Engine) RefreshAll(ctx context.Context) int {
-	ctx, cancel := context.WithTimeout(ctx, e.Config.RunTimeout)
+	parent := ctx
+	health := providersHealth{}
+	ctx, cancel := context.WithTimeout(pricing.OnFetch(ctx, health.report), e.Config.RunTimeout)
 	defer cancel()
 	assets, err := repositories.R().HeldAssets(ctx)
 	if err != nil {
@@ -237,6 +243,10 @@ func (e *Engine) RefreshAll(ctx context.Context) int {
 			continue
 		}
 		refreshed++
+	}
+	// not when stopping: the requests failed because they were cancelled
+	if parent.Err() == nil {
+		e.checkProviders(parent, health)
 	}
 	e.RefreshRates(ctx)
 	e.BackfillLogos(ctx)
