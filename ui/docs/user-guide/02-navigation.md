@@ -2,7 +2,7 @@
 
 ## The main menu
 
-Once signed in, the side menu (or the bottom navigation bar on mobile) is organized as follows:
+Once signed in, the side menu (or the **Menu** button on mobile) is organized as follows:
 
 | Group | Entry | Address |
 |---|---|---|
@@ -18,6 +18,8 @@ Once signed in, the side menu (or the bottom navigation bar on mobile) is organi
 | — | Notifications (badge with the unread count) | `/notifications` |
 | — | Administration (if you have the permission) | `/dashboard/admin` |
 | — | Settings | `/settings` |
+
+On a phone, the bottom bar holds the dashboard, the transactions, the assets, the search and the **Menu** button, which opens everything else (a dot tells that there are unread notifications).
 
 Your avatar gives access to your **Profile** (`/profile`).
 

@@ -20,11 +20,14 @@ import {ConfirmService} from "@shared/services/confirm.service";
 import {FormService} from "@shared/services/form.service";
 import {patchDatePickerInput} from "@core/primeng/datepicker-input.patch";
 import {patchAutoFocus} from "@core/primeng/autofocus.patch";
+import {patchDrawerMask} from "@core/primeng/drawer-mask.patch";
 
 // Reliable manual date input in every date picker (see the patch)
 patchDatePickerInput();
 // No button or password field focused when a page opens (see the patch)
 patchAutoFocus();
+// The page usable after following a link of the phone menu (see the patch)
+patchDrawerMask();
 
 export const appConfig: ApplicationConfig = {
   providers: [

@@ -2,7 +2,7 @@
 
 ## Le menu principal
 
-Une fois connecté, le menu latéral (ou la barre de navigation basse sur mobile) est organisé ainsi :
+Une fois connecté, le menu latéral (ou le bouton **Menu** sur mobile) est organisé ainsi :
 
 | Groupe | Entrée | Adresse |
 |---|---|---|
@@ -18,6 +18,8 @@ Une fois connecté, le menu latéral (ou la barre de navigation basse sur mobile
 | — | Notifications (badge du nombre de non lues) | `/notifications` |
 | — | Administration (si vous avez la permission) | `/dashboard/admin` |
 | — | Paramètres | `/settings` |
+
+Sur téléphone, la barre du bas contient le tableau de bord, les transactions, les actifs, la recherche et le bouton **Menu**, qui ouvre tout le reste (un point signale des notifications non lues).
 
 Votre avatar donne accès au **Profil** (`/profile`).
 

@@ -92,18 +92,7 @@
   <main class="flex-1 min-w-0 flex flex-col">
 
     @if (nav) {
-      <!-- Mobile topbar: logo left, burger right (sidebar hidden < md) -->
-      <header
-        class="md:hidden sticky top-0 z-30 h-[calc(3.5rem+env(safe-area-inset-top))] pt-[env(safe-area-inset-top)] flex items-center gap-2 px-4 border-b border-surface-200 dark:border-surface-800 bg-surface-0/90 dark:bg-surface-900/90 backdrop-blur">
-        <a (click)="home()" (keydown.enter)="home()" tabindex="0" class="flex items-center cursor-pointer">
-          <img [src]="logoPath" alt="Fihub" class="h-8 w-auto"/>
-        </a>
-        <button type="button" (click)="menuOpen.set(true)" [attr.aria-label]="'nav.menu' | translate"
-          class="ml-auto -mr-2 w-11 h-11 flex items-center justify-center rounded-lg text-surface-500 dark:text-surface-400 hover:bg-surface-100 dark:hover:bg-surface-800/50 transition-colors">
-          <i class="pi pi-bars text-lg"></i>
-        </button>
-      </header>
-
+      <!-- Phone: the whole menu, opened from the bottom bar -->
       <p-drawer
         [visible]="menuOpen()"
         (visibleChange)="menuOpen.set($event)"
@@ -117,8 +106,8 @@
       </p-drawer>
     }
 
-    <div class="content-wrapper w-full max-w-6xl mx-auto px-4 sm:px-10 py-6 md:py-10 flex-grow"
-         [class]="nav ? 'pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-10' : 'max-md:pt-[calc(1.5rem+env(safe-area-inset-top))]'">
+    <div class="content-wrapper w-full max-w-6xl mx-auto px-4 sm:px-10 py-6 md:py-10 max-md:pt-[calc(1.5rem+env(safe-area-inset-top))] flex-grow"
+         [class]="nav ? 'max-md:pb-[calc(6rem+env(safe-area-inset-bottom))]' : ''">
       @if (nav && authService.currentUser) {
         <app-bank-consent-banner />
       }
@@ -139,7 +128,7 @@
     }
 
     @if (nav) {
-      <app-bottom-nav [items]="mobileItems()" />
+      <app-bottom-nav [items]="mobileItems()" (menu)="menuOpen.set(true)" />
       <app-command-palette />
     }
   </main>

@@ -192,6 +192,13 @@ html.dark body {
   flex: 0 0 auto;
 }
 
+/* Smallest phones: whole amounts in the two columns of tiles */
+@media (max-width: 359.98px) {
+  .kpi-value {
+    font-size: 1rem;
+  }
+}
+
 /* Tables whose secondary columns are folded under the main ones (max-lg:hidden cells) on phones and tablets: they
    always fit in the width, the long names being cut. */
 @media (max-width: 1023.98px) {
