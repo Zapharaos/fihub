@@ -11,7 +11,7 @@ import {
   ModelsTransactionType,
   ModelsTransactionSource,
 } from "@core/api";
-import {catchError, forkJoin, map, Observable, of, switchMap, tap} from "rxjs";
+import {catchError, defaultIfEmpty, forkJoin, map, Observable, of, switchMap} from "rxjs";
 import {BrokerImageStore} from "@shared/stores/broker-image.service";
 
 // Export a type that extends BrokersBroker and adds an imageUrl property
@@ -144,12 +144,8 @@ export class BrokerImageService {
         });
 
         // Combine all image requests into a single observable
-        return forkJoin(brokerImageRequests).pipe(
-          // Cache the brokers with images and return them
-          tap({
-            next: brokersWithImages => brokersWithImages
-          })
-        );
+        // forkJoin of nothing never emits: without a broker, whoever waits for the result would wait forever
+        return forkJoin(brokerImageRequests).pipe(defaultIfEmpty([]));
       })
     );
   }
@@ -204,12 +200,8 @@ export class BrokerImageService {
         });
 
         // Combine all image requests into a single observable
-        return forkJoin(userBrokerImageRequests).pipe(
-          // Cache the brokers with images and return them
-          tap({
-            next: brokersWithImages => brokersWithImages
-          })
-        );
+        // forkJoin of nothing never emits: without a broker, whoever waits for the result would wait forever
+        return forkJoin(userBrokerImageRequests).pipe(defaultIfEmpty([]));
       })
     );
   }

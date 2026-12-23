@@ -1,0 +1,31 @@
+# Throwaway database and Redis of the end-to-end tests: nothing is kept once the containers are stopped.
+name: fihub-e2e
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_PASSWORD: e2e
+    ports: ["127.0.0.1:55433:5432"]
+    tmpfs: [/var/lib/postgresql]
+    healthcheck:
+      # over TCP: the server of the image initialization only listens on the socket
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 1s
+      retries: 60
+  redis:
+    image: redis:8-alpine
+    ports: ["127.0.0.1:56380:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 1s
+      retries: 60
+  migrate:
+    build:
+      context: ../../backend
+      dockerfile: cmd/fihub/Dockerfile
+      target: migrate
+    environment:
+      GOOSE_DBSTRING: postgres://postgres:e2e@postgres:5432/postgres?sslmode=disable
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
