@@ -16,7 +16,7 @@
   } @else if (run(); as r) {
     <header class="section-card p-5 sm:p-6 flex flex-wrap items-center gap-4">
       <span class="w-12 h-12 rounded-xl flex items-center justify-center"
-            [class]="r.status === 'error' ? 'bg-red-500/10 text-red-600' : r.status === 'success' ? 'bg-green-500/10 text-green-600' : 'bg-blue-500/10 text-blue-600'">
+            [class]="r.status === 'error' ? 'bg-red-500/10 text-red-600' : r.status === 'success' ? 'bg-green-500/10 text-green-700' : 'bg-blue-500/10 text-blue-600'">
         <i class="pi pi-sync text-lg" [class.pi-spin]="r.status === 'running'"></i>
       </span>
       <div class="flex flex-col gap-1 min-w-0 flex-1">

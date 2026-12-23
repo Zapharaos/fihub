@@ -95,7 +95,7 @@
 
       <!-- Position -->
       @if (position()?.position; as p) {
-        <dl class="grid grid-cols-2 md:grid-cols-5 gap-3 m-0 rounded-xl border border-surface-200 dark:border-surface-800 p-4">
+        <dl class="grid grid-cols-2 md:grid-cols-5 gap-3 m-0 section-card p-4">
           <div class="flex flex-col gap-0.5"><dt class="text-xs text-surface-500">{{ 'dashboard.positions.quantity' | translate }}</dt><dd class="m-0 font-semibold">{{ p.quantity | decimalAmount }}</dd></div>
           <div class="flex flex-col gap-0.5"><dt class="text-xs text-surface-500">{{ 'dashboard.positions.average-cost' | translate }}</dt><dd class="m-0 font-semibold">{{ p.average_cost | decimalAmount: p.currency }}</dd></div>
           <div class="flex flex-col gap-0.5"><dt class="text-xs text-surface-500">{{ 'dashboard.positions.market-value' | translate }}</dt><dd class="m-0 font-semibold">{{ p.market_value | money: position()?.base_currency }}</dd></div>
@@ -105,7 +105,7 @@
       }
 
       <!-- Price history -->
-      <section class="rounded-xl border border-surface-200 dark:border-surface-800 p-5 flex flex-col gap-3 transition-opacity" [class.opacity-50]="pricesLoading()">
+      <section class="section-card p-5 flex flex-col gap-3 transition-opacity" [class.opacity-50]="pricesLoading()">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 class="text-sm font-semibold m-0">{{ 'assets.detail.prices' | translate }}</h2>
           <p-selectbutton size="small" [options]="periodOptions" optionLabel="label" optionValue="value" [allowEmpty]="false"
@@ -120,7 +120,7 @@
 
       <!-- Manual closes -->
       @if (isManual()) {
-        <section class="rounded-xl border border-surface-200 dark:border-surface-800 p-5 flex flex-col gap-4">
+        <section class="section-card p-5 flex flex-col gap-4">
           <div class="flex flex-col gap-1">
             <h2 class="text-sm font-semibold m-0">{{ 'assets.detail.manual.title' | translate }}</h2>
             <p class="text-xs text-surface-500 m-0">{{ 'assets.detail.manual.hint' | translate }}</p>

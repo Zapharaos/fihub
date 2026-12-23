@@ -16,7 +16,7 @@ import {BankConsentBannerComponent} from "@shared/components/bank-consent-banner
 
 /** Shared Tailwind classes so every nav link has the same look and active state. */
 const NAV_LINK_CLASS =
-  'relative flex items-center gap-3 h-9 px-3 rounded-lg text-sm text-surface-600 dark:text-surface-400 hover:bg-surface-100 dark:hover:bg-surface-800/50 hover:text-surface-900 dark:hover:text-surface-100 transition-colors';
+  'relative shrink-0 flex items-center gap-3 h-9 max-md:h-11 px-3 rounded-lg text-sm text-surface-600 dark:text-surface-400 hover:bg-surface-100 dark:hover:bg-surface-800/50 hover:text-surface-900 dark:hover:text-surface-100 transition-colors';
 const NAV_LINK_ACTIVE_CLASS =
   'nav-active !bg-primary-500/10 !text-primary-600 dark:!text-primary-400 font-medium';
 
@@ -48,7 +48,7 @@ export class BasicLayoutComponent {
   protected readonly linkClass = NAV_LINK_CLASS;
   protected readonly activeClass = NAV_LINK_ACTIVE_CLASS;
 
-  /** Sidebar content. Omit for public pages (no sidebar, no topbar). */
+  /** Sidebar content. Omit for public pages (no sidebar, no bottom bar). */
   @Input() nav: LayoutNav | undefined;
 
   protected readonly menuOpen = signal(false);
@@ -77,11 +77,9 @@ export class BasicLayoutComponent {
   }
   protected readonly palette = inject(CommandPaletteService);
 
-  /** Mobile bottom bar: first entries of the main groups plus the notifications entry (max 4). */
+  /** Mobile bottom bar: first entries of the main groups (next to the search and the menu). */
   protected mobileItems(): LayoutItem[] {
-    const main = this.visibleGroups().flatMap(g => g.items);
-    const extra = this.visibleBottom().filter(i => i.badge === 'notifications');
-    return [...main.slice(0, 4 - extra.length), ...extra];
+    return this.visibleGroups().flatMap(g => g.items).slice(0, 3);
   }
 
   private allowed = (item: LayoutItem): boolean =>

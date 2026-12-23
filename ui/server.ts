@@ -7,6 +7,7 @@ import { dirname, join, resolve } from 'node:path';
 import { request as httpRequest } from 'node:http';
 import bootstrap from './src/main.server';
 import { environment } from './src/environments/environment';
+import { HAS_SESSION_COOKIE, hasSessionCookie } from './src/app/core/config/session-cookie';
 
 // The Express app is exported so that it can be used by serverless Functions.
 export function app(): express.Express {
@@ -135,6 +136,7 @@ export function app(): express.Express {
       ? (port ? `${requestHost}:${port}` : requestHost)
       : defaultHost;
 
+    const hasSession = hasSessionCookie(req.headers.cookie);
     commonEngine
       .render({
         // No critical CSS inlining: it loads the stylesheet through an onload handler, blocked by the CSP
@@ -142,10 +144,14 @@ export function app(): express.Express {
         bootstrap,
         documentFilePath: indexHtml,
         url: `${protocol}://${host}${originalUrl}`,
-        publicPath: browserDistFolder,
-        providers: [{ provide: APP_BASE_HREF, useValue: baseUrl }],
+        // The prerendered pages (landing, login) are found there: none for a visitor who may be signed in
+        publicPath: hasSession ? undefined : browserDistFolder,
+        providers: [
+          { provide: APP_BASE_HREF, useValue: baseUrl },
+          { provide: HAS_SESSION_COOKIE, useValue: hasSession },
+        ],
       })
-      .then((html) => res.send(html))
+      .then((html) => res.vary('Cookie').send(html))
       .catch((err) => next(err));
   });
 

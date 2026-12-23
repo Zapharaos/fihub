@@ -1,7 +1,7 @@
 /** Palette of the fallback avatars (readable white text in light and dark themes). */
 export const AVATAR_COLORS = [
-  '#2563eb', '#7c3aed', '#db2777', '#dc2626', '#ea580c', '#ca8a04',
-  '#16a34a', '#0d9488', '#0891b2', '#4f46e5', '#9333ea', '#475569',
+  '#2563eb', '#7c3aed', '#db2777', '#dc2626', '#c2410c', '#a16207',
+  '#15803d', '#0f766e', '#0e7490', '#4f46e5', '#9333ea', '#475569',
 ] as const;
 
 /** Up to two initials of a name or symbol ("Apple Inc." -> "AI", "BTC" -> "BT", "" -> "?"). */

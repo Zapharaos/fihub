@@ -5,10 +5,10 @@
       @for (group of visibleGroups(); track group.id) {
         @if (group.label) {
           <button type="button" (click)="toggleGroup(group.id)"
-                  class="group/nav w-full flex items-center justify-between px-3 pt-4 pb-1 text-[11px] font-semibold uppercase tracking-wider text-surface-400 dark:text-surface-500 hover:text-surface-600 dark:hover:text-surface-300 transition-colors"
+                  class="group/nav w-full shrink-0 flex items-center justify-between px-3 pt-4 pb-1 text-[11px] font-semibold uppercase tracking-wider text-surface-500 dark:text-surface-400 hover:text-surface-700 dark:hover:text-surface-200 max-md:min-h-11 transition-colors"
                   [attr.aria-expanded]="!isCollapsed(group)">
             <span>{{ group.label | translate }}</span>
-            <i class="pi !text-[9px] opacity-0 group-hover/nav:opacity-100 transition-opacity" [class]="isCollapsed(group) ? 'pi-chevron-right !opacity-100' : 'pi-chevron-down'"></i>
+            <i class="pi !text-[9px] md:opacity-0 group-hover/nav:opacity-100 group-focus-visible/nav:opacity-100 transition-opacity" [class]="isCollapsed(group) ? 'pi-chevron-right !opacity-100' : 'pi-chevron-down'"></i>
           </button>
         } @else {
           <div class="pt-2"></div>
@@ -54,7 +54,7 @@
         <div class="flex flex-col min-w-0 flex-1">
           <span class="text-sm font-medium truncate">{{ displayName(u) }}</span>
           @if (displayName(u) !== u.email) {
-            <span class="text-xs text-surface-500 dark:text-surface-400 truncate">{{ u.email }}</span>
+            <span class="text-xs text-surface-600 dark:text-surface-400 truncate">{{ u.email }}</span>
           }
         </div>
         <i class="pi pi-chevron-right !text-[10px] text-surface-400"></i>
@@ -80,7 +80,7 @@
           class="w-full flex items-center gap-2 h-9 px-3 rounded-lg border border-surface-200 dark:border-surface-800 text-sm text-surface-500 dark:text-surface-400 hover:bg-surface-100 dark:hover:bg-surface-800/50 transition-colors">
           <i class="pi pi-search text-xs"></i>
           <span>{{ 'cmd.open' | translate }}</span>
-          <kbd class="ml-auto text-[10px] px-1.5 py-0.5 rounded bg-surface-100 dark:bg-surface-800 text-surface-400">Ctrl K</kbd>
+          <kbd class="ml-auto text-[10px] px-1.5 py-0.5 rounded bg-surface-100 dark:bg-surface-800 text-surface-600 dark:text-surface-300">Ctrl K</kbd>
         </button>
       </div>
       <div class="flex-1 flex flex-col min-h-0">
@@ -92,18 +92,7 @@
   <main class="flex-1 min-w-0 flex flex-col">
 
     @if (nav) {
-      <!-- Mobile topbar: logo left, burger right (sidebar hidden < md) -->
-      <header
-        class="md:hidden sticky top-0 z-30 h-14 flex items-center gap-2 px-4 border-b border-surface-200 dark:border-surface-800 bg-surface-0/90 dark:bg-surface-900/90 backdrop-blur">
-        <a (click)="home()" (keydown.enter)="home()" tabindex="0" class="flex items-center cursor-pointer">
-          <img [src]="logoPath" alt="Fihub" class="h-8 w-auto"/>
-        </a>
-        <button type="button" (click)="menuOpen.set(true)" aria-label="Menu"
-          class="ml-auto w-10 h-10 flex items-center justify-center rounded-lg text-surface-500 dark:text-surface-400 hover:bg-surface-100 dark:hover:bg-surface-800/50 transition-colors">
-          <i class="pi pi-bars text-lg"></i>
-        </button>
-      </header>
-
+      <!-- Phone: the whole menu, opened from the bottom bar -->
       <p-drawer
         [visible]="menuOpen()"
         (visibleChange)="menuOpen.set($event)"
@@ -117,8 +106,8 @@
       </p-drawer>
     }
 
-    <div class="content-wrapper w-full max-w-6xl mx-auto px-4 sm:px-10 py-6 md:py-10 flex-grow"
-         [class.pb-24]="nav" [class.md:pb-10]="nav">
+    <div class="content-wrapper w-full max-w-6xl mx-auto px-4 sm:px-10 py-6 md:py-10 max-md:pt-[calc(1.5rem+env(safe-area-inset-top))] flex-grow"
+         [class]="nav ? 'max-md:pb-[calc(6rem+env(safe-area-inset-bottom))]' : ''">
       @if (nav && authService.currentUser) {
         <app-bank-consent-banner />
       }
@@ -126,11 +115,11 @@
     </div>
 
     @if (!nav) {
-      <footer class="w-full max-w-6xl mx-auto px-4 sm:px-10 py-6 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-surface-500 dark:text-surface-400">
+      <footer class="w-full max-w-6xl mx-auto px-4 sm:px-10 py-6 max-md:pb-[calc(1.5rem+env(safe-area-inset-bottom))] flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-surface-500 dark:text-surface-400">
         <span>© Fihub · MIT</span>
-        <a [href]="repoUrl" target="_blank" rel="noopener" class="hover:text-surface-800 dark:hover:text-surface-200">GitHub</a>
-        <a routerLink="/privacy" class="hover:text-surface-800 dark:hover:text-surface-200">{{ 'home.footer.privacy' | translate }}</a>
-        <a routerLink="/terms" class="hover:text-surface-800 dark:hover:text-surface-200">{{ 'home.footer.terms' | translate }}</a>
+        <a [href]="repoUrl" target="_blank" rel="noopener" class="max-md:py-3 hover:text-surface-800 dark:hover:text-surface-200">GitHub</a>
+        <a routerLink="/privacy" class="max-md:py-3 hover:text-surface-800 dark:hover:text-surface-200">{{ 'home.footer.privacy' | translate }}</a>
+        <a routerLink="/terms" class="max-md:py-3 hover:text-surface-800 dark:hover:text-surface-200">{{ 'home.footer.terms' | translate }}</a>
         <div class="ml-auto flex items-center gap-2">
           <app-theme-selector />
           <app-language-selector />
@@ -139,7 +128,7 @@
     }
 
     @if (nav) {
-      <app-bottom-nav [items]="mobileItems()" />
+      <app-bottom-nav [items]="mobileItems()" (menu)="menuOpen.set(true)" />
       <app-command-palette />
     }
   </main>

@@ -38,11 +38,11 @@ export const ANALYSIS_TABS = [
 
       <p-message severity="warn" icon="pi pi-exclamation-triangle">{{ 'analysis.disclaimer' | translate }}</p-message>
 
-      <nav class="flex flex-wrap gap-1 border-b border-surface-200 dark:border-surface-800" [attr.aria-label]="'analysis.title' | translate">
+      <nav class="flex gap-1 overflow-x-auto border-b border-surface-200 dark:border-surface-800" [attr.aria-label]="'analysis.title' | translate">
         @for (t of tabs; track t.route) {
           <a [routerLink]="t.route" queryParamsHandling="preserve" routerLinkActive="!border-primary-500 text-primary-600 dark:text-primary-400"
              [routerLinkActiveOptions]="{exact: t.exact}"
-             class="px-3 py-2 text-sm border-b-2 border-transparent -mb-px inline-flex items-center gap-2 text-surface-600 dark:text-surface-300 hover:text-primary-500">
+             class="px-3 py-2 text-sm border-b-2 border-transparent whitespace-nowrap max-md:py-3 inline-flex items-center gap-2 text-surface-600 dark:text-surface-300 hover:text-primary-500">
             <i class="pi text-xs" [class]="t.icon"></i>{{ t.label | translate }}
           </a>
         }

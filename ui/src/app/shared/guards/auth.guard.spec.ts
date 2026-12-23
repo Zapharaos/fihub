@@ -2,6 +2,7 @@ import {TestBed} from '@angular/core/testing';
 import {PLATFORM_ID} from '@angular/core';
 import {ActivatedRouteSnapshot, provideRouter, RouterStateSnapshot, UrlTree} from '@angular/router';
 import {firstValueFrom, isObservable, Observable, of} from 'rxjs';
+import {HAS_SESSION_COOKIE} from '@core/config/session-cookie';
 import {AuthService} from '@core/services/auth.service';
 import {NotificationService} from '@shared/services/notification.service';
 import {authGuard, noAuthGuard} from './auth.guard';
@@ -14,11 +15,12 @@ describe('auth guards', () => {
   const state = {url: '/dashboard/brokers'} as RouterStateSnapshot;
   const route = {} as ActivatedRouteSnapshot;
 
-  function setup(platform: 'browser' | 'server' = 'browser') {
+  function setup(platform: 'browser' | 'server' = 'browser', cookie = false) {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
         {provide: PLATFORM_ID, useValue: platform},
+        {provide: HAS_SESSION_COOKIE, useValue: cookie},
         {provide: AuthService, useValue: authService},
         {provide: NotificationService, useValue: notificationService},
       ],
@@ -54,6 +56,12 @@ describe('auth guards', () => {
   });
 
   describe('noAuthGuard', () => {
+    it('does not render the public pages on the server for a visitor with a session cookie', async () => {
+      setup('server', true);
+      expect(await run(noAuthGuard)).toBe(false);
+      expect(authService.ensureSession).not.toHaveBeenCalled();
+    });
+
     it('redirects authenticated users to /dashboard', async () => {
       setup();
       authService.ensureSession.mockReturnValue(of(true));

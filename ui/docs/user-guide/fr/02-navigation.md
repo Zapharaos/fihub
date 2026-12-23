@@ -2,7 +2,7 @@
 
 ## Le menu principal
 
-Une fois connecté, le menu latéral (ou la barre de navigation basse sur mobile) est organisé ainsi :
+Une fois connecté, le menu latéral (ou le bouton **Menu** sur mobile) est organisé ainsi :
 
 | Groupe | Entrée | Adresse |
 |---|---|---|
@@ -18,6 +18,8 @@ Une fois connecté, le menu latéral (ou la barre de navigation basse sur mobile
 | — | Notifications (badge du nombre de non lues) | `/notifications` |
 | — | Administration (si vous avez la permission) | `/dashboard/admin` |
 | — | Paramètres | `/settings` |
+
+Sur téléphone, la barre du bas contient le tableau de bord, les transactions, les actifs, la recherche et le bouton **Menu**, qui ouvre tout le reste (un point signale des notifications non lues).
 
 Votre avatar donne accès au **Profil** (`/profile`).
 
@@ -35,5 +37,6 @@ Dans **Paramètres**, l'option **Masquer tous les montants** remplace les montan
 
 - **Sélecteur de période** : 1J, 7J, 1M, 3M, YTD (depuis janvier), 1A, 3A, Tout, et parfois **Personnalisé**.
 - **Icônes d'aide** : survolez-les pour une explication des indicateurs (TWR, XIRR, volatilité…).
+- **Les tableaux sur téléphone ou tablette** n'affichent que les colonnes principales : ouvrez une ligne pour voir le reste.
 - **Menus de ligne** dans les tableaux : actions disponibles pour l'élément (ouvrir, modifier, archiver, supprimer…).
 - Toute suppression irréversible demande une **confirmation**.

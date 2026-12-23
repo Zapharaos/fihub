@@ -56,10 +56,10 @@ function dayBoundary(date: Date | null, end: boolean): string | undefined {
       <nav class="inline-flex self-start p-1 rounded-lg bg-surface-100 dark:bg-surface-800 gap-1 overflow-x-auto max-w-full">
         @for (v of views; track v.id) {
           <button type="button" (click)="selectView(v.id)" [attr.aria-pressed]="view() === v.id"
-                  class="inline-flex items-center gap-2 h-8 px-3 rounded-md text-sm font-medium whitespace-nowrap transition-colors"
+                  class="inline-flex items-center gap-2 h-8 max-md:h-11 px-3 rounded-md text-sm font-medium whitespace-nowrap transition-colors"
                   [class]="view() === v.id
                     ? 'bg-surface-0 dark:bg-surface-700 text-surface-900 dark:text-surface-0 shadow-sm'
-                    : 'text-surface-500 dark:text-surface-400 hover:text-surface-700 dark:hover:text-surface-200'">
+                    : 'text-surface-600 dark:text-surface-400 hover:text-surface-800 dark:hover:text-surface-200'">
             <i class="text-xs" [class]="v.icon"></i>
             {{ 'admin.audit.views.' + v.id | translate }}
           </button>
@@ -113,7 +113,7 @@ function dayBoundary(date: Date | null, end: boolean): string | undefined {
             {{ 'admin.audit.eventsCount' | translate: {count: total()} }}
           </div>
 
-          <div class="rounded-xl border border-surface-200 dark:border-surface-800 overflow-hidden">
+          <div class="section-card overflow-hidden">
             <p-table styleClass="data-table !border-0 !rounded-none" [value]="items()" [loading]="loading()" [tableStyle]="{'min-width': '56rem'}">
               <ng-template pTemplate="header">
                 <tr>
@@ -187,7 +187,7 @@ function dayBoundary(date: Date | null, end: boolean): string | undefined {
             </div>
           </div>
 
-          <div class="rounded-xl border border-surface-200 dark:border-surface-800 overflow-hidden">
+          <div class="section-card overflow-hidden">
             <p-table styleClass="data-table !border-0 !rounded-none" [value]="items()" [loading]="loading()" [tableStyle]="{'min-width': '48rem'}">
               <ng-template pTemplate="header">
                 <tr>
@@ -259,7 +259,7 @@ function dayBoundary(date: Date | null, end: boolean): string | undefined {
 
             <app-world-map [countries]="countryCodes()" [lang]="lang()"/>
 
-            <div class="rounded-xl border border-surface-200 dark:border-surface-800 overflow-hidden">
+            <div class="section-card overflow-hidden">
               <p-table styleClass="data-table !border-0 !rounded-none" [value]="countries()" [tableStyle]="{'min-width': '36rem'}">
                 <ng-template pTemplate="header">
                   <tr>

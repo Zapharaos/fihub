@@ -12,7 +12,7 @@
           @if (st.pending || refreshing()) {
             <i class="pi pi-spin pi-spinner text-[10px]" aria-hidden="true"></i>{{ 'dashboard.status.pending' | translate }}
           } @else if (st.as_of) {
-            <i class="pi pi-check-circle text-[10px] text-green-600 dark:text-green-400" aria-hidden="true"></i>
+            <i class="pi pi-check-circle text-[10px] text-green-700 dark:text-green-400" aria-hidden="true"></i>
             {{ 'dashboard.status.as-of' | translate: {date: st.computed_at ? (st.computed_at | localDate) : (st.as_of | utcDate)} }}
           } @else {
             {{ 'dashboard.status.none' | translate }}
@@ -50,24 +50,24 @@
     <!-- KPI tiles -->
     @if (positions(); as pos) {
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div class="rounded-xl border border-surface-200 dark:border-surface-800 p-4 flex flex-col gap-1">
+        <div class="section-card p-4 flex flex-col gap-1">
           <span class="text-xs text-surface-500">{{ 'dashboard.kpi.market-value' | translate }}</span>
-          <span class="text-2xl font-semibold">{{ pos.totals?.market_value | money: currency() }}</span>
+          <span class="text-xl md:text-2xl font-semibold tabular-nums">{{ pos.totals?.market_value | money: currency() }}</span>
           <span class="text-xs text-surface-500">{{ 'dashboard.kpi.cash' | translate: {cash: (pos.totals?.cash | money: currency())} }}</span>
         </div>
-        <div class="rounded-xl border border-surface-200 dark:border-surface-800 p-4 flex flex-col gap-1">
+        <div class="section-card p-4 flex flex-col gap-1">
           <span class="text-xs text-surface-500">{{ 'dashboard.kpi.unrealized-pnl' | translate }}</span>
-          <span class="text-2xl font-semibold" [class]="signClass(pos.totals?.unrealized_pnl)">{{ pos.totals?.unrealized_pnl | money: currency() }}</span>
+          <span class="text-xl md:text-2xl font-semibold tabular-nums" [class]="signClass(pos.totals?.unrealized_pnl)">{{ pos.totals?.unrealized_pnl | money: currency() }}</span>
           <span class="text-xs text-surface-500">{{ 'dashboard.kpi.cost-basis' | translate: {cost: (pos.totals?.cost_basis | money: currency())} }}</span>
         </div>
-        <div class="rounded-xl border border-surface-200 dark:border-surface-800 p-4 flex flex-col gap-1">
+        <div class="section-card p-4 flex flex-col gap-1">
           <span class="text-xs text-surface-500">{{ 'dashboard.kpi.realized-pnl' | translate }}</span>
-          <span class="text-2xl font-semibold" [class]="signClass(pos.totals?.realized_pnl)">{{ pos.totals?.realized_pnl | money: currency() }}</span>
+          <span class="text-xl md:text-2xl font-semibold tabular-nums" [class]="signClass(pos.totals?.realized_pnl)">{{ pos.totals?.realized_pnl | money: currency() }}</span>
           <span class="text-xs text-surface-500">{{ 'dashboard.kpi.income-fees' | translate: {income: (pos.totals?.income | money: currency()), fees: (pos.totals?.fees | money: currency())} }}</span>
         </div>
-        <div class="rounded-xl border border-surface-200 dark:border-surface-800 p-4 flex flex-col gap-1">
+        <div class="section-card p-4 flex flex-col gap-1">
           <span class="text-xs text-surface-500">{{ 'dashboard.kpi.twr' | translate }}<app-info-hint text="help.twr" /></span>
-          <span class="text-2xl font-semibold" [class]="signClass(performance()?.twr)">
+          <span class="text-xl md:text-2xl font-semibold tabular-nums" [class]="signClass(performance()?.twr)">
             {{ performance()?.twr | pct: 'ratio' }}
           </span>
           <span class="text-xs text-surface-500">{{ 'periods.long.' + period | translate }}</span>
@@ -89,7 +89,7 @@
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
       <!-- Value over time -->
-      <section class="lg:col-span-2 rounded-xl border border-surface-200 dark:border-surface-800 p-5 flex flex-col gap-3 transition-opacity"
+      <section class="lg:col-span-2 section-card p-5 flex flex-col gap-3 transition-opacity"
                [class.opacity-50]="seriesLoading()" [attr.aria-busy]="seriesLoading()">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 class="text-sm font-semibold m-0">{{ 'dashboard.value.title' | translate }}</h2>
@@ -107,7 +107,7 @@
       </section>
 
       <!-- Allocation -->
-      <section class="rounded-xl border border-surface-200 dark:border-surface-800 p-5 flex flex-col gap-3 transition-opacity"
+      <section class="section-card p-5 flex flex-col gap-3 transition-opacity"
                [class.opacity-50]="allocationLoading()">
         <div class="flex items-center justify-between gap-2 min-w-0">
           <h2 class="text-sm font-semibold m-0 min-w-0 leading-snug">{{ 'dashboard.allocation.title-value' | translate }}</h2>
@@ -122,7 +122,7 @@
     </div>
 
     <!-- Performance -->
-    <section class="rounded-xl border border-surface-200 dark:border-surface-800 p-5 flex flex-col gap-4 transition-opacity"
+    <section class="section-card p-5 flex flex-col gap-4 transition-opacity"
              [class.opacity-50]="performanceLoading()" [attr.aria-busy]="performanceLoading()">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <h2 class="text-sm font-semibold m-0">{{ 'dashboard.performance.title' | translate }}</h2>
@@ -172,25 +172,25 @@
 
     <!-- Positions -->
     @if (positions(); as pos) {
-      <section class="rounded-xl border border-surface-200 dark:border-surface-800 overflow-hidden">
+      <section class="section-card overflow-hidden">
         <div class="px-4 py-3 border-b border-surface-200 dark:border-surface-800">
           <h2 class="text-sm font-semibold m-0">{{ 'dashboard.positions.title' | translate }}</h2>
         </div>
         @if ((pos.positions?.length ?? 0) === 0) {
           <p class="text-sm text-surface-500 m-0 p-4">{{ 'dashboard.positions.empty' | translate }}</p>
         } @else {
-          <p-table [value]="pos.positions ?? []" [rowHover]="true" [scrollable]="true" styleClass="data-table !border-0 !rounded-none" [tableStyle]="{'min-width': '64rem'}">
+          <p-table [value]="pos.positions ?? []" [rowHover]="true" [scrollable]="true" styleClass="data-table data-table-fold !border-0 !rounded-none" [tableStyle]="{'min-width': '64rem'}">
             <ng-template pTemplate="header">
               <tr>
                 <th>{{ 'dashboard.positions.asset' | translate }}</th>
-                <th class="num">{{ 'dashboard.positions.quantity' | translate }}</th>
-                <th class="num">{{ 'dashboard.positions.average-cost' | translate }}</th>
-                <th class="num">{{ 'dashboard.positions.price' | translate }}</th>
+                <th class="num max-lg:hidden">{{ 'dashboard.positions.quantity' | translate }}</th>
+                <th class="num max-lg:hidden">{{ 'dashboard.positions.average-cost' | translate }}</th>
+                <th class="num max-lg:hidden">{{ 'dashboard.positions.price' | translate }}</th>
                 <th class="num">{{ 'dashboard.positions.market-value' | translate }}</th>
-                <th class="num">{{ 'dashboard.positions.unrealized-pnl' | translate }}</th>
-                <th class="num">{{ 'dashboard.positions.realized-pnl' | translate }}</th>
-                <th class="num">{{ 'dashboard.positions.fees' | translate }}</th>
-                <th class="num">{{ 'dashboard.positions.weight' | translate }}</th>
+                <th class="num max-lg:hidden">{{ 'dashboard.positions.unrealized-pnl' | translate }}</th>
+                <th class="num max-lg:hidden">{{ 'dashboard.positions.realized-pnl' | translate }}</th>
+                <th class="num max-lg:hidden">{{ 'dashboard.positions.fees' | translate }}</th>
+                <th class="num max-lg:hidden">{{ 'dashboard.positions.weight' | translate }}</th>
               </tr>
             </ng-template>
             <ng-template pTemplate="body" let-p>
@@ -206,17 +206,20 @@
                     <i class="pi pi-exclamation-triangle text-amber-500 text-xs ml-1" [pTooltip]="'dashboard.positions.unpriced' | translate"></i>
                   }
                 </td>
-                <td class="num">{{ p.quantity | decimalAmount }}</td>
-                <td class="num">{{ p.average_cost | decimalAmount: p.currency }}</td>
-                <td class="num">{{ p.price | decimalAmount: p.price_currency }}</td>
-                <td class="num font-medium">{{ p.market_value | money: currency() }}</td>
-                <td class="num" [class]="signClass(p.unrealized_pnl)">
+                <td class="num max-lg:hidden">{{ p.quantity | decimalAmount }}</td>
+                <td class="num max-lg:hidden">{{ p.average_cost | decimalAmount: p.currency }}</td>
+                <td class="num max-lg:hidden">{{ p.price | decimalAmount: p.price_currency }}</td>
+                <td class="num font-medium">
+                  {{ p.market_value | money: currency() }}
+                  <span class="cell-sub lg:!hidden" [class]="signClass(p.unrealized_pnl)">{{ p.unrealized_pnl | money: currency() }}@if (p.unrealized_pnl_percent) { ({{ p.unrealized_pnl_percent | pct }}) }</span>
+                </td>
+                <td class="num max-lg:hidden" [class]="signClass(p.unrealized_pnl)">
                   {{ p.unrealized_pnl | money: currency() }}
                   @if (p.unrealized_pnl_percent) { <span class="cell-sub">{{ p.unrealized_pnl_percent | pct }}</span> }
                 </td>
-                <td class="num" [class]="signClass(p.realized_pnl)">{{ p.realized_pnl | money: currency() }}</td>
-                <td class="num text-surface-500">{{ p.fees | money: currency() }}</td>
-                <td class="num text-surface-500">{{ p.weight | pct: 'percent' : 1 }}</td>
+                <td class="num max-lg:hidden" [class]="signClass(p.realized_pnl)">{{ p.realized_pnl | money: currency() }}</td>
+                <td class="num max-lg:hidden text-surface-500">{{ p.fees | money: currency() }}</td>
+                <td class="num max-lg:hidden text-surface-500">{{ p.weight | pct: 'percent' : 1 }}</td>
               </tr>
             </ng-template>
           </p-table>
@@ -226,7 +229,7 @@
 
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
       <!-- Top / flop -->
-      <section class="rounded-xl border border-surface-200 dark:border-surface-800 p-5 flex flex-col gap-3">
+      <section class="section-card p-5 flex flex-col gap-3">
         <h2 class="text-sm font-semibold m-0">{{ 'dashboard.top-flop.title' | translate }}</h2>
         @if (topFlop(); as tf) {
           @if ((tf.top?.length ?? 0) + (tf.flop?.length ?? 0) === 0) {
@@ -263,7 +266,7 @@
       </section>
 
       <!-- Income -->
-      <section class="rounded-xl border border-surface-200 dark:border-surface-800 p-5 flex flex-col gap-3">
+      <section class="section-card p-5 flex flex-col gap-3">
         <div class="flex items-center justify-between gap-2">
           <h2 class="text-sm font-semibold m-0">{{ 'dashboard.income.title' | translate }}</h2>
           @if (income()?.totals; as totals) {
@@ -282,7 +285,7 @@
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
       <!-- Recent transactions -->
-      <section class="lg:col-span-2 rounded-xl border border-surface-200 dark:border-surface-800 p-5 flex flex-col gap-3">
+      <section class="lg:col-span-2 section-card p-5 flex flex-col gap-3">
         <div class="flex items-center justify-between gap-2">
           <h2 class="text-sm font-semibold m-0">{{ 'dashboard.recent.title' | translate }}</h2>
           <a routerLink="/dashboard/transactions" class="text-xs text-primary-500 no-underline hover:underline">{{ 'dashboard.recent.all' | translate }}</a>
@@ -304,7 +307,7 @@
       </section>
 
       <!-- Bank cash flow -->
-      <section class="rounded-xl border border-surface-200 dark:border-surface-800 p-5 flex flex-col gap-3" data-testid="bank-cash-flow">
+      <section class="section-card p-5 flex flex-col gap-3" data-testid="bank-cash-flow">
         <div class="flex items-center gap-2">
           <i class="pi pi-building-columns text-surface-400" aria-hidden="true"></i>
           <h2 class="text-sm font-semibold m-0">{{ 'dashboard.bank.title' | translate }}</h2>
@@ -316,7 +319,7 @@
           @if (cashFlow()!.totals; as totals) {
             <dl class="grid grid-cols-3 gap-2 m-0 text-sm">
               <div class="flex flex-col"><dt class="text-xs text-surface-500">{{ 'dashboard.bank.income' | translate }}</dt>
-                <dd class="m-0 font-medium text-green-600 dark:text-green-400">{{ totals.income | money: cashFlow()!.currency }}</dd></div>
+                <dd class="m-0 font-medium text-green-700 dark:text-green-400">{{ totals.income | money: cashFlow()!.currency }}</dd></div>
               <div class="flex flex-col"><dt class="text-xs text-surface-500">{{ 'dashboard.bank.expenses' | translate }}</dt>
                 <dd class="m-0 font-medium text-red-600 dark:text-red-400">{{ totals.expenses | money: cashFlow()!.currency }}</dd></div>
               <div class="flex flex-col"><dt class="text-xs text-surface-500">{{ 'dashboard.bank.net' | translate }}</dt>
@@ -338,7 +341,7 @@
     <nav class="grid grid-cols-1 md:grid-cols-3 gap-3" [attr.aria-label]="'dashboard.shortcuts.title' | translate">
       @for (shortcut of shortcuts; track shortcut.route) {
         <a [routerLink]="shortcut.route"
-          class="flex flex-row items-start gap-3 p-4 rounded-xl border border-surface-200 dark:border-surface-800 hover:border-primary-500/50 transition-colors no-underline text-inherit">
+          class="flex flex-row items-start gap-3 p-4 section-card hover:border-primary-500/50 transition-colors no-underline text-inherit">
           <i class="pi {{ shortcut.icon }} text-xl text-primary-500" aria-hidden="true"></i>
           <div class="flex flex-col gap-0.5">
             <span class="text-sm font-medium">{{ shortcut.title | translate }}</span>

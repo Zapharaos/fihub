@@ -29,6 +29,27 @@ body {
   min-height: 100%;
 }
 
+/* Installed app: the page goes under the notch and the home indicator (viewport-fit=cover) */
+body {
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+}
+.p-drawer-content,
+.p-drawer-footer:last-child {
+  padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
+}
+.p-drawer-header {
+  padding-top: max(1.25rem, env(safe-area-inset-top));
+}
+
+/* Hosts that draw nothing in place: they must not count as an item (and add a gap) in a flex or grid parent */
+router-outlet {
+  display: none;
+}
+p-drawer,
+p-menu {
+  display: contents;
+}
+
 body {
   margin: 0;
   font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
@@ -171,13 +192,130 @@ html.dark body {
   flex: 0 0 auto;
 }
 
-/* ── Mobile: denser & smaller ────────────────────────────────────────────────
-   Phones should feel more compact than desktop, not larger. Everything here is
-   rem-based, so shrinking the root font size scales the whole UI down together —
-   fonts, control heights, paddings and Tailwind gaps — in one lever. */
+/* Smallest phones: whole amounts in the two columns of tiles */
+@media (max-width: 359.98px) {
+  .kpi-value {
+    font-size: 1rem;
+  }
+}
+
+/* Tables whose secondary columns are folded under the main ones (max-lg:hidden cells) on phones and tablets: they
+   always fit in the width, the long names being cut. */
+@media (max-width: 1023.98px) {
+  .p-datatable.data-table.data-table-fold {
+    .p-datatable-table {
+      min-width: 0 !important;
+      table-layout: fixed;
+    }
+    .p-datatable-tbody > tr > td,
+    .p-datatable-thead > tr > th {
+      padding-inline: 0.75rem !important;
+    }
+    th.num {
+      width: 9rem;
+    }
+    td.num .cell-sub {
+      white-space: normal;
+    }
+    .p-datatable-tbody > tr > td.col-actions,
+    .p-datatable-thead > tr > th.col-actions {
+      width: 3rem !important;
+      padding-inline: 0 0.25rem !important;
+    }
+    th.w-10 {
+      width: 2.75rem;
+    }
+    .p-datatable-tbody > tr > td:has(> p-button:only-child) {
+      padding-inline: 0 !important;
+    }
+  }
+}
+
+/* ── Phones: readable and easy to tap ────────────────────────────────────────
+   Bigger than on desktop: read at arm's length and used with a thumb. The fields are at 16px, under which iOS zooms
+   the whole page when one is focused. */
 @media (max-width: 767.98px) {
   :root {
-    font-size: 13px;
+    font-size: 16px;
+  }
+
+  .p-inputtext,
+  .p-select-label,
+  .p-multiselect-label,
+  .p-datepicker-input,
+  .p-textarea {
+    font-size: 1rem !important;
+  }
+  .p-inputtext,
+  .p-select,
+  .p-multiselect,
+  .p-button,
+  .p-datepicker-dropdown {
+    min-height: 2.75rem;
+  }
+  .p-button {
+    font-size: 0.875rem !important;
+  }
+  .p-button.p-button-icon-only,
+  .p-drawer-close-button .p-button,
+  .p-dialog-close-button {
+    width: 2.75rem !important;
+    height: 2.75rem !important;
+  }
+  .p-select-option,
+  .p-multiselect-option,
+  .p-autocomplete-option,
+  .p-menu-item-link,
+  .p-tieredmenu-item-link {
+    font-size: 0.9375rem !important;
+    min-height: 2.75rem;
+  }
+  .p-paginator-page,
+  .p-paginator-first,
+  .p-paginator-prev,
+  .p-paginator-next,
+  .p-paginator-last {
+    min-width: 2.5rem;
+    height: 2.75rem;
+  }
+
+  /* Segmented buttons: the full width, scrolled sideways when there are too many choices */
+  p-selectbutton {
+    display: flex !important;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  app-period-selector,
+  .chart-control {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .p-multiselect-label-container {
+    align-self: center;
+  }
+  p-selectbutton > p-togglebutton {
+    flex: 1 0 auto;
+  }
+  p-selectbutton .p-togglebutton-content {
+    min-height: 2.25rem;
+    padding-inline: 0.5rem;
+  }
+
+  /* Wizard steps: only the current one is named, the others keep their name for screen readers */
+  .p-step:not(.p-step-active) .p-step-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .p-datatable-tbody > tr > td {
+    font-size: 0.875rem !important;
+  }
+  .p-datatable.data-table .cell-sub {
+    font-size: 0.75rem;
   }
 
   /* Dialogs pin a fixed rem width without per-dialog `[breakpoints]`. Cap every
@@ -451,6 +589,33 @@ html.dark .p-datatable.data-table {
     color: var(--p-surface-400);
     border-bottom-color: var(--p-surface-800);
   }
+}
+
+/* Muted and link text: readable contrast (4.5:1) in both themes, unless the element sets its own dark color. The
+   specificity stays that of a single utility class, for the hover: variants to keep winning. */
+@layer tailwind-utilities {
+  :where(html:not(.dark)) .text-surface-400 {
+    color: var(--p-surface-500);
+  }
+  :where(html:not(.dark)) .text-primary-500 {
+    color: var(--p-primary-600);
+  }
+  :where(html.dark) .text-surface-500:where(:not([class*='dark:text-'])) {
+    color: var(--p-surface-400);
+  }
+  :where(html.dark) .text-primary-500:where(:not([class*='dark:text-'])) {
+    color: var(--p-primary-400);
+  }
+  /* Tailwind's dark: variants are outside of this layer, where !important loses against the one of a layer */
+  :where(html.dark) :is(.\!text-primary-500, .\!text-primary-600) {
+    color: var(--p-primary-400) !important;
+  }
+}
+html.dark .p-datatable.data-table .cell-sub {
+  color: var(--p-surface-400);
+}
+html.dark .p-datatable.data-table td.num .cell-sub {
+  color: inherit;
 }
 
 /* Labeled control groups of the portfolio charts (measure, chart type, granularity). */

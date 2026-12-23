@@ -27,7 +27,7 @@
     </div>
     <div class="kpi-tile">
       <span class="kpi-label">{{ 'scope.kpi.income' | translate }}</span>
-      <span class="kpi-value text-green-600 dark:text-green-400">@if (summariesLoading) { <p-skeleton width="5rem" height="1.5rem" /> } @else { {{ tot.income | money: baseCurrency }} }</span>
+      <span class="kpi-value text-green-700 dark:text-green-400">@if (summariesLoading) { <p-skeleton width="5rem" height="1.5rem" /> } @else { {{ tot.income | money: baseCurrency }} }</span>
       <span class="kpi-hint">{{ 'scope.kpi.fees' | translate: {amount: (tot.fees | money: baseCurrency)} }}</span>
     </div>
     <div class="kpi-tile">
@@ -41,7 +41,7 @@
 
   <!-- Breakdown -->
   @if (!summariesLoading) {
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
       <section class="section-card p-5 flex flex-col gap-4">
         <h2 class="text-sm font-semibold m-0">{{ 'brokers.charts.by-broker' | translate }}</h2>
         @let brokerAllocationItems = brokerAllocation();
@@ -65,27 +65,27 @@
   </div>
 
   <div class="section-card overflow-hidden">
-    <p-table styleClass="data-table !border-0 !rounded-none" #dt dataKey="broker.id" editMode="row" [value]="userBrokers" [(selection)]="selected" [globalFilterFields]="tablePropertiesFilter"
+    <p-table styleClass="data-table data-table-fold !border-0 !rounded-none" #dt dataKey="broker.id" editMode="row" [value]="userBrokers" [(selection)]="selected" [globalFilterFields]="tablePropertiesFilter"
              [loading]="loading" [showLoader]="false" [rowHover]="true" sortField="broker.name" [sortOrder]="1" [tableStyle]="{'min-width': '52rem'}">
       <ng-template pTemplate="header">
         <tr>
-          <th class="w-10"><p-tableHeaderCheckbox /></th>
+          <th class="w-10 max-lg:hidden"><p-tableHeaderCheckbox /></th>
           <th pSortableColumn="broker.name">{{ 'brokers.table-column.name' | translate }} <p-sortIcon field="broker.name" /></th>
-          <th class="num">{{ 'brokers.table-column.accounts' | translate }}</th>
+          <th class="num max-lg:hidden">{{ 'brokers.table-column.accounts' | translate }}</th>
           <th class="num">{{ 'accounts.table-column.value' | translate }}</th>
-          <th class="num">{{ 'accounts.table-column.pnl' | translate }}</th>
-          <th class="num">{{ 'scope.kpi.income' | translate }}</th>
-          <th class="num">TWR</th>
-          <th class="col-actions !w-24"></th>
+          <th class="num max-lg:hidden">{{ 'accounts.table-column.pnl' | translate }}</th>
+          <th class="num max-lg:hidden">{{ 'scope.kpi.income' | translate }}</th>
+          <th class="num max-lg:hidden">TWR</th>
+          <th class="col-actions lg:!w-24"></th>
         </tr>
       </ng-template>
 
       <ng-template pTemplate="loadingbody">
         @for (i of [1, 2, 3, 4]; track i) {
           <tr>
-            <td></td>
+            <td class="max-lg:hidden"></td>
             <td><div class="flex items-center gap-3"><p-skeleton shape="circle" size="2.25rem" /><p-skeleton width="8rem" /></div></td>
-            @for (j of [1, 2, 3, 4, 5]; track j) { <td><p-skeleton width="100%" /></td> }
+            @for (j of [1, 2, 3, 4, 5]; track j) { <td [class.max-lg:hidden]="j !== 1"><p-skeleton width="100%" /></td> }
             <td></td>
           </tr>
         }
@@ -105,9 +105,9 @@
       <ng-template pTemplate="body" let-userBroker let-editing="editing">
         @let sum = summary(userBroker);
         <tr [pEditableRow]="userBroker" class="cursor-pointer" tabindex="0" (click)="open(userBroker)" (keydown.enter)="open(userBroker)">
-          <td (click)="$event.stopPropagation()"><p-tableCheckbox [value]="userBroker" /></td>
+          <td class="max-lg:hidden" (click)="$event.stopPropagation()"><p-tableCheckbox [value]="userBroker" /></td>
           <td>
-            <div class="flex items-center gap-3">
+            <div class="flex items-center gap-3 min-w-0">
               <app-entity-avatar [src]="userBroker.broker.imageUrl" [name]="userBroker.broker.name" size="md" />
               <p-cellEditor>
                 <ng-template pTemplate="input">
@@ -120,13 +120,14 @@
               </p-cellEditor>
             </div>
           </td>
-          <td class="num">{{ sum?.account_ids?.length ?? 0 }}</td>
+          <td class="num max-lg:hidden">{{ sum?.account_ids?.length ?? 0 }}</td>
           <td class="num font-medium">
             @if (summariesLoading) { <p-skeleton width="5rem" styleClass="ml-auto" /> } @else { {{ sum ? (sum.market_value | money: baseCurrency) : '—' }} }
+            @if (!summariesLoading && sum) { <span class="cell-sub lg:!hidden" [class]="signClass(sum.unrealized_pnl)">{{ sum.unrealized_pnl | money: baseCurrency }}</span> }
           </td>
-          <td class="num" [class]="signClass(sum?.unrealized_pnl)">@if (sum) { {{ sum.unrealized_pnl | money: baseCurrency }} }</td>
-          <td class="num">@if (sum) { {{ sum.income | money: baseCurrency }} }</td>
-          <td class="num" [class]="signClass(sum?.twr)">{{ sum?.twr | pct: 'ratio' }}</td>
+          <td class="num max-lg:hidden" [class]="signClass(sum?.unrealized_pnl)">@if (sum) { {{ sum.unrealized_pnl | money: baseCurrency }} }</td>
+          <td class="num max-lg:hidden">@if (sum) { {{ sum.income | money: baseCurrency }} }</td>
+          <td class="num max-lg:hidden" [class]="signClass(sum?.twr)">{{ sum?.twr | pct: 'ratio' }}</td>
           <td class="col-actions" (click)="$event.stopPropagation()">
             <div class="flex items-center justify-end gap-1">
               @if (editing) {

@@ -1,5 +1,7 @@
 export interface LayoutItem {
   label: string;
+  /** i18n key used where the space is limited (bottom bar), when the label is too long in a language. */
+  shortLabel?: string;
   icon?: string;
   route?: string;
   routeActiveExact?: boolean;

@@ -27,7 +27,7 @@
     }
 
     <!-- Crypto: form 2086 -->
-    <section class="rounded-xl border border-surface-200 dark:border-surface-800 p-5 flex flex-col gap-4">
+    <section class="section-card p-5 flex flex-col gap-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <h2 class="text-sm font-semibold m-0">{{ 'tax.crypto.title' | translate }}</h2>
         @if (r.crypto?.exempt) {
@@ -73,7 +73,7 @@
     </section>
 
     <!-- Securities (CTO): form 2074 -->
-    <section class="rounded-xl border border-surface-200 dark:border-surface-800 p-5 flex flex-col gap-4">
+    <section class="section-card p-5 flex flex-col gap-4">
       <h2 class="text-sm font-semibold m-0">{{ 'tax.securities.title' | translate }}</h2>
       <dl class="grid grid-cols-2 md:grid-cols-6 gap-3 m-0">
         <div class="flex flex-col gap-0.5"><dt class="text-xs text-surface-500">{{ 'tax.securities.proceeds' | translate }}</dt><dd class="m-0 font-semibold">{{ r.securities?.proceeds | money: r.currency }}</dd></div>
@@ -116,7 +116,7 @@
     </section>
 
     <!-- Wrappers -->
-    <section class="rounded-xl border border-surface-200 dark:border-surface-800 p-5 flex flex-col gap-4">
+    <section class="section-card p-5 flex flex-col gap-4">
       <h2 class="text-sm font-semibold m-0">{{ 'tax.wrappers.title' | translate }}</h2>
       @if ((r.wrappers?.length ?? 0) === 0) {
         <p class="text-sm text-surface-500 m-0">{{ 'tax.wrappers.empty' | translate }}
@@ -137,7 +137,7 @@
               @if (w.milestone_years) {
                 <span class="text-sm flex items-center gap-1.5">
                   @if (w.milestone_reached) {
-                    <i class="pi pi-check-circle text-green-600 dark:text-green-400"></i>{{ 'tax.wrappers.milestone-reached' | translate: {years: w.milestone_years} }}
+                    <i class="pi pi-check-circle text-green-700 dark:text-green-400"></i>{{ 'tax.wrappers.milestone-reached' | translate: {years: w.milestone_years} }}
                   } @else if (w.milestone_date) {
                     <i class="pi pi-clock text-surface-500"></i>{{ 'tax.wrappers.milestone' | translate: {years: w.milestone_years, date: (w.milestone_date | utcDate)} }}
                   }

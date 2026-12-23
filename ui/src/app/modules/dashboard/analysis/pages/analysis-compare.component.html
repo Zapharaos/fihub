@@ -71,7 +71,7 @@
         <p-message severity="info" icon="pi pi-info-circle">{{ 'analysis.compare.simulation' | translate: {names: notHeld()} }}</p-message>
       }
 
-      <section class="rounded-xl border border-surface-200 dark:border-surface-800 p-5 flex flex-col gap-4">
+      <section class="section-card p-5 flex flex-col gap-4">
         <div class="flex flex-col gap-1">
           <h2 class="text-sm font-semibold m-0">{{ 'analysis.compare.chart' | translate }}</h2>
           <p class="text-xs text-surface-500 m-0">{{ 'analysis.compare.chart-hint' | translate }}</p>
@@ -105,7 +105,7 @@
                   @for (side of sides; track side) {
                     <td class="p-3 text-right tabular-nums whitespace-nowrap" [class.font-semibold]="row.winner === side">
                       @if (row.winner === side) {
-                        <i class="pi pi-check text-xs text-green-600 dark:text-green-400 mr-1" role="img" [attr.aria-label]="'analysis.compare.better' | translate"></i>
+                        <i class="pi pi-check text-xs text-green-700 dark:text-green-400 mr-1" role="img" [attr.aria-label]="'analysis.compare.better' | translate"></i>
                       }
                       @if (row[side] === null && !d[side].held) {
                         <span class="text-xs text-surface-500">{{ 'analysis.compare.not-available' | translate }}</span>
@@ -124,7 +124,7 @@
       </div>
       <p class="text-xs text-surface-500 m-0">{{ 'analysis.compare.better-hint' | translate }}</p>
 
-      <section class="rounded-xl border border-surface-200 dark:border-surface-800 p-5 flex flex-col gap-1">
+      <section class="section-card p-5 flex flex-col gap-1">
         <h2 class="text-sm font-semibold m-0">
           {{ 'analysis.compare.correlation.title' | translate }}@if (d.correlation !== null) { <span class="tabular-nums"> {{ number(d.correlation, 2, 2) }}</span> }
         </h2>
@@ -132,7 +132,7 @@
       </section>
 
       @if (d.a.kind !== 'asset' && d.b.kind !== 'asset') {
-        <section class="rounded-xl border border-surface-200 dark:border-surface-800 p-5 flex flex-col gap-3">
+        <section class="section-card p-5 flex flex-col gap-3">
           <div class="flex flex-col gap-1">
             <h2 class="text-sm font-semibold m-0">{{ 'analysis.compare.shared.title' | translate }}<app-info-hint text="analysis.compare.shared.hint" /></h2>
             <p class="text-sm text-surface-500 m-0">

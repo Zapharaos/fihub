@@ -1292,6 +1292,7 @@
             "sync": "Synchronisation"
         },
         "short": {
+            "dashboard": "Accueil",
             "search": "Recherche"
         }
     },
