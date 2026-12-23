@@ -88,6 +88,9 @@ scrape_configs:
 oldest last price held, and `rate(fihub_portfolio_recompute_duration_seconds_sum[1h]) /
 rate(fihub_portfolio_recompute_duration_seconds_count[1h])` is the average recomputation time.
 
+Grafana: import [`grafana/fihub.json`](grafana/fihub.json) (**Dashboards > New > Import**) and pick the Prometheus data source.
+The scrape job must be named `fihub`.
+
 Without Prometheus, administrators are still notified, in the app and on their channels, when a price provider stops
 answering for two daily refreshes in a row.
 
