@@ -13,7 +13,7 @@ describe('Transactions FormLayoutComponent', () => {
   let transactionStore: { transaction?: unknown, clearTransaction: jest.Mock };
   let router: { navigate: jest.Mock };
 
-  const createComponent = (id?: string) => {
+  const createComponent = (id?: string, query: Record<string, string> = {}) => {
     const fb = new FormBuilder();
     formService = new FormService(fb);
     transactionsService = {
@@ -22,7 +22,7 @@ describe('Transactions FormLayoutComponent', () => {
     };
     transactionStore = {clearTransaction: jest.fn()};
     router = {navigate: jest.fn().mockResolvedValue(true)};
-    const route = {snapshot: {paramMap: {get: () => id ?? null}, queryParamMap: {get: () => null}}};
+    const route = {snapshot: {paramMap: {get: () => id ?? null}, queryParamMap: {get: (key: string) => query[key] ?? null}}};
     const brokerImageService = {
       getAccountsWithImages: jest.fn().mockReturnValue(of([account, archived])),
       getTransactionWithImage: jest.fn(),
@@ -31,6 +31,7 @@ describe('Transactions FormLayoutComponent', () => {
       route as never, router as never, {showToastSuccess: jest.fn(), showToastError: jest.fn()} as never,
       fb, formService, transactionsService as never, transactionStore as never, brokerImageService as never,
       {back: jest.fn().mockResolvedValue(true)} as never,
+      {getAsset: jest.fn().mockReturnValue(of({...asset, quote_currency: 'USD'}))} as never,
     );
   };
 
@@ -63,6 +64,17 @@ describe('Transactions FormLayoutComponent', () => {
       notes: 'first buy',
       exclude_from_balance: false,
     });
+  });
+
+  it('should prefill the split of a notification, ready to submit', () => {
+    const component = createComponent(undefined, {account_id: 'acc1', type: 'SPLIT', asset_id: 'a1', date: '2026-06-10', quantity: '-70'});
+    component.ngOnInit();
+    expect(formService.isSubmitDisabled()).toBe(false);
+
+    component.submit();
+    expect(transactionsService.createTransaction).toHaveBeenCalledWith(expect.objectContaining({
+      account_id: 'acc1', asset_id: 'a1', date: '2026-06-10T00:00:00Z', transaction_type: 'SPLIT', quantity: '-70', currency: 'USD',
+    }));
   });
 
   it('should submit without asset, quantity, price nor fee', () => {

@@ -18,6 +18,7 @@ import (
 type memoryRepository struct {
 	closes map[string]decimal.Decimal
 	stored []pricing.Price
+	splits pricing.SplitState
 	err    error
 }
 
@@ -73,6 +74,26 @@ func (m *memoryRepository) Delete(_ context.Context, _ uuid.UUID, d time.Time) (
 	return ok, nil
 }
 
+func (m *memoryRepository) Splits(context.Context, uuid.UUID) (pricing.SplitState, error) {
+	state := m.splits
+	for k := range m.closes {
+		if d := day(k); state.FirstClose == nil || d.Before(*state.FirstClose) {
+			state.FirstClose = &d
+		}
+	}
+	return state, nil
+}
+
+func (m *memoryRepository) SaveSplits(_ context.Context, _ uuid.UUID, _ models.PriceSource, splits []pricing.Split, closes map[string]decimal.Decimal) error {
+	m.splits = pricing.SplitState{Synced: true, Splits: splits}
+	for k := range m.closes {
+		if v, ok := closes[k]; ok {
+			m.closes[k] = v
+		}
+	}
+	return nil
+}
+
 // fakeProvider is a PriceProvider returning fixed closes
 type fakeProvider struct {
 	calls      int
@@ -89,6 +110,72 @@ func (p *fakeProvider) Range(context.Context, string, string, time.Time, time.Ti
 func (p *fakeProvider) Search(context.Context, string) ([]pricing.Candidate, error) {
 	p.calls++
 	return p.candidates, p.err
+}
+
+// splitProvider is a SplitProvider applying the bounds of the requests
+type splitProvider struct {
+	fakeProvider
+	splits []pricing.Split
+}
+
+func (p *splitProvider) RangeWithSplits(_ context.Context, _ string, start, end time.Time) (map[string]decimal.Decimal, []pricing.Split, error) {
+	p.calls++
+	if p.err != nil {
+		return nil, nil, p.err
+	}
+	closes := map[string]decimal.Decimal{}
+	for k, v := range p.published {
+		if d := day(k); !d.Before(start) && !d.After(end) {
+			closes[k] = v
+		}
+	}
+	var splits []pricing.Split
+	for _, s := range p.splits {
+		if !s.Date.Before(start) && !s.Date.After(end) {
+			splits = append(splits, s)
+		}
+	}
+	return closes, splits, nil
+}
+
+// TestService_Closes_Split tests that the closes cached before a split are adjusted for it once it is published
+func TestService_Closes_Split(t *testing.T) {
+	price := decimal.RequireFromString
+	provider := &splitProvider{fakeProvider: fakeProvider{published: map[string]decimal.Decimal{"2024-05-01": price("1100"), "2024-06-07": price("1200")}}}
+	repository := newMemoryRepository()
+	now := day("2024-06-08")
+	service := pricing.NewServiceWithClock(repository, map[models.PriceSource]pricing.PriceProvider{models.PriceSourceYahoo: provider},
+		func() time.Time { return now })
+	asset := yahooAsset()
+	closes, err := service.Closes(context.Background(), asset, day("2024-05-01"), now)
+	require.NoError(t, err)
+	assert.Equal(t, "1100", closes["2024-05-01"].String())
+	assert.Equal(t, 1, provider.calls)
+
+	// the split is published, then the provider fails to return the history: nothing changes
+	provider.published = map[string]decimal.Decimal{"2024-05-01": price("110"), "2024-06-07": price("120"), "2024-06-10": price("121"), "2024-06-11": price("122")}
+	provider.splits = []pricing.Split{{Date: day("2024-06-10"), Ratio: price("10")}}
+	now = day("2024-06-11")
+	provider.err = errors.New("down")
+	_, err = service.Closes(context.Background(), asset, day("2024-05-01"), now)
+	require.NoError(t, err)
+	assert.Equal(t, "1100", repository.closes["2024-05-01"].String())
+	assert.NotContains(t, repository.closes, "2024-06-10")
+	provider.err = nil
+
+	closes, err = service.Closes(context.Background(), asset, day("2024-05-01"), now)
+	require.NoError(t, err)
+	assert.Equal(t, "110", closes["2024-05-01"].String())
+	assert.Equal(t, "120", closes["2024-06-08"].String())
+	assert.Equal(t, "121", closes["2024-06-10"].String())
+	assert.Equal(t, "110", repository.closes["2024-05-20"].String(), "the days without quote too")
+	assert.Equal(t, provider.splits, repository.splits.Splits[:1])
+
+	// known: the history is not requested again
+	calls := provider.calls
+	_, err = service.Closes(context.Background(), asset, day("2024-05-01"), now)
+	require.NoError(t, err)
+	assert.Equal(t, calls+1, provider.calls)
 }
 
 func clock(s string) func() time.Time {

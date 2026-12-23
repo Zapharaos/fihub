@@ -4,14 +4,16 @@
 //     moves by more than the threshold of the user over one day (alert_move_threshold, 5 % by default);
 //   - broken sync: an auto_sync account has N consecutive failed runs, or no success for more than MaxSyncAge;
 //   - missing price: a held asset priced by a provider (yahoo, coingecko) has no close for more than MaxPriceAge;
+//   - unrecorded split: a share split of a held asset without SPLIT transaction in the account, notified once;
 //   - expiring bank consent: ConsentExpiring is the hook for the bank aggregation (phase 4), nothing calls it yet.
 //
-// Each kind can be disabled in the preferences of the user. An alert is emitted at most once per
+// Each kind can be disabled in the preferences of the user, except the unrecorded splits. An alert is emitted at most once per
 // (user, kind, target, day): the alerts_sent table records the alerts already emitted.
 package alerts
 
 import (
 	"context"
+	"fmt"
 	"math"
 	"sync"
 	"time"
@@ -20,6 +22,7 @@ import (
 	"github.com/Zapharaos/fihub-backend/internal/notifications"
 	"github.com/Zapharaos/fihub-backend/internal/portfolio"
 	"github.com/google/uuid"
+	"github.com/shopspring/decimal"
 	"go.uber.org/zap"
 )
 
@@ -31,6 +34,7 @@ const (
 	KindSyncBroken      Kind = "sync_broken"
 	KindMissingPrice    Kind = "missing_price"
 	KindConsentExpiring Kind = "consent_expiring"
+	KindSplit           Kind = "split"
 )
 
 // TargetPortfolio is the target of a strong move of the whole portfolio
@@ -109,6 +113,19 @@ type MissingPrice struct {
 	LastClose   *time.Time `db:"last_close"`
 }
 
+// UnrecordedSplit is a share split of an asset held in an account the day before, without SPLIT transaction
+type UnrecordedSplit struct {
+	UserID      uuid.UUID       `db:"user_id"`
+	AccountID   uuid.UUID       `db:"account_id"`
+	AccountName string          `db:"account_name"`
+	AssetID     uuid.UUID       `db:"asset_id"`
+	Symbol      string          `db:"symbol"`
+	Name        string          `db:"name"`
+	Date        time.Time       `db:"split_date"`
+	Ratio       decimal.Decimal `db:"ratio"`
+	Held        decimal.Decimal `db:"quantity"` // quantity held the day before the split
+}
+
 // Consent is a bank consent about to expire (phase 4: bank aggregation)
 type Consent struct {
 	UserID      uuid.UUID
@@ -131,6 +148,8 @@ type Repository interface {
 	BrokenSyncs(ctx context.Context, failures int, before time.Time) ([]BrokenSync, error)
 	// MissingPrices returns the held assets priced by a provider without a close since before
 	MissingPrices(ctx context.Context, before time.Time) ([]MissingPrice, error)
+	// UnrecordedSplits returns the splits missing from the transactions of the accounts holding the asset
+	UnrecordedSplits(ctx context.Context) ([]UnrecordedSplit, error)
 	// MarkSent records an alert; it returns false when it was already recorded (no alert must be emitted)
 	MarkSent(ctx context.Context, userID uuid.UUID, kind Kind, target string, day time.Time) (bool, error)
 }
@@ -276,7 +295,7 @@ func (e *Evaluator) AfterRecompute(ctx context.Context, userID uuid.UUID) int {
 	return emitted
 }
 
-// Daily evaluates the broken syncs and the missing prices of every user (called once a day, after the
+// Daily evaluates the unrecorded splits, the broken syncs and the missing prices of every user (called once a day, after the
 // roll-forward of the snapshots). It returns the number of alerts emitted.
 func (e *Evaluator) Daily(ctx context.Context) int {
 	repo := e.repo()
@@ -285,7 +304,7 @@ func (e *Evaluator) Daily(ctx context.Context) int {
 	}
 	now := e.Now()
 	today := portfolio.Day(now)
-	emitted := 0
+	emitted := e.splits(ctx, repo)
 
 	syncs, err := repo.BrokenSyncs(ctx, e.Config.SyncFailures, now.Add(-e.Config.MaxSyncAge))
 	if err != nil {
@@ -305,12 +324,12 @@ func (e *Evaluator) Daily(ctx context.Context) int {
 		}
 	}
 	if len(userIDs) == 0 {
-		return 0
+		return emitted
 	}
 	prefs, err := e.preferences(ctx, repo, userIDs)
 	if err != nil {
 		zap.L().Error("alerts: preferences", zap.Error(err))
-		return 0
+		return emitted
 	}
 
 	for _, s := range syncs {
@@ -341,6 +360,58 @@ func (e *Evaluator) Daily(ctx context.Context) int {
 		}
 	}
 	return emitted
+}
+
+// splits notifies the splits missing from the transactions, once per account and split (whatever the day of the
+// evaluation). The user confirms it by adding the transaction: the import of the broker may bring it later.
+func (e *Evaluator) splits(ctx context.Context, repo Repository) int {
+	list, err := repo.UnrecordedSplits(ctx)
+	if err != nil {
+		zap.L().Error("alerts: unrecorded splits", zap.Error(err))
+		return 0
+	}
+	emitted := 0
+	for _, s := range list {
+		ratio, ok := splitLabel(s.Ratio)
+		if !ok {
+			continue
+		}
+		if e.emit(ctx, repo, s.UserID, KindSplit, s.AccountID.String()+":"+s.AssetID.String(), s.Date, models.NotificationAlertSplit, map[string]any{
+			"account_id": s.AccountID.String(), "account_name": s.AccountName, "asset_id": s.AssetID.String(), "symbol": s.Symbol,
+			"name": s.Name, "ratio": ratio, "held": s.Held.String(),
+			"quantity": s.Held.Mul(s.Ratio.Sub(decimal.NewFromInt(1))).Round(8).String(),
+		}) {
+			emitted++
+		}
+	}
+	return emitted
+}
+
+// maxSplitTerm is the greatest number of old shares (new shares for a reverse split) of a real split
+const maxSplitTerm = 20
+
+// splitLabel returns a split ratio as "new:old" (10:1, 11:10, 1:8). It returns false for the odd ratios (1281:1000):
+// the providers also publish the spin-offs as splits, but no share of the asset is received then.
+func splitLabel(ratio decimal.Decimal) (string, bool) {
+	r := ratio.InexactFloat64()
+	if r <= 0 || r == 1 {
+		return "", false
+	}
+	reverse := r < 1
+	if reverse {
+		r = 1 / r
+	}
+	for d := 1; d <= maxSplitTerm; d++ {
+		n := r * float64(d)
+		if math.Abs(n-math.Round(n)) > 1e-6*n {
+			continue
+		}
+		if reverse {
+			return fmt.Sprintf("%d:%.0f", d, n), true
+		}
+		return fmt.Sprintf("%.0f:%d", n, d), true
+	}
+	return "", false
 }
 
 // ConsentExpiring is the hook of the expiring bank consents (phase 4). The bank aggregation will call it with

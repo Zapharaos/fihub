@@ -76,7 +76,14 @@ type yahooChart struct {
 				Currency  string `json:"currency"`
 				GMTOffset int64  `json:"gmtoffset"`
 			} `json:"meta"`
-			Timestamp  []int64 `json:"timestamp"`
+			Timestamp []int64 `json:"timestamp"`
+			Events    struct {
+				Splits map[string]struct {
+					Date        int64   `json:"date"`
+					Numerator   float64 `json:"numerator"`
+					Denominator float64 `json:"denominator"`
+				} `json:"splits"`
+			} `json:"events"`
 			Indicators struct {
 				Quote []struct {
 					Close []*float64 `json:"close"`
@@ -105,7 +112,7 @@ func (p *YahooProvider) get(ctx context.Context, endpoint string) (httpx.Respons
 // chart requests the daily chart of a symbol between start and end (inclusive)
 func (p *YahooProvider) chart(ctx context.Context, symbol string, start, end time.Time) (yahooChart, error) {
 	var body yahooChart
-	endpoint := fmt.Sprintf("%s/v8/finance/chart/%s?interval=1d&events=history&period1=%d&period2=%d", p.baseURL,
+	endpoint := fmt.Sprintf("%s/v8/finance/chart/%s?interval=1d&events=split&period1=%d&period2=%d", p.baseURL,
 		url.PathEscape(symbol), Day(start).Unix(), Day(end).AddDate(0, 0, 1).Unix())
 	resp, err := p.get(ctx, endpoint)
 	if err != nil {
@@ -126,32 +133,46 @@ func (p *YahooProvider) chart(ctx context.Context, symbol string, start, end tim
 	return body, nil
 }
 
-// Range implements PriceProvider. The closes are converted from the minor units (GBp...) to their currency.
+// Range implements PriceProvider.
 // currency is informative: Yahoo quotes a symbol in a single currency.
 func (p *YahooProvider) Range(ctx context.Context, sourceID, _ string, start, end time.Time) (map[string]decimal.Decimal, error) {
+	closes, _, err := p.RangeWithSplits(ctx, sourceID, start, end)
+	return closes, err
+}
+
+// RangeWithSplits implements SplitProvider. The closes are converted from the minor units (GBp...) to their currency.
+// They are adjusted by Yahoo for every split up to now, even after end.
+func (p *YahooProvider) RangeWithSplits(ctx context.Context, sourceID string, start, end time.Time) (map[string]decimal.Decimal, []Split, error) {
 	body, err := p.chart(ctx, sourceID, start, end)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	result := body.Chart.Result[0]
 	divisor := decimal.NewFromInt(1)
 	if minor, ok := yahooMinorUnits[result.Meta.Currency]; ok {
 		divisor = decimal.NewFromInt(minor.divisor)
 	}
+	// The timestamps are the session opening times: the day is taken in the timezone of the exchange
+	day := func(ts int64) time.Time { return Day(time.Unix(ts+result.Meta.GMTOffset, 0)) }
+	var splits []Split
+	for _, s := range result.Events.Splits {
+		if s.Numerator > 0 && s.Denominator > 0 {
+			splits = append(splits, Split{Date: day(s.Date),
+				Ratio: decimal.NewFromFloat(s.Numerator).DivRound(decimal.NewFromFloat(s.Denominator), 10)})
+		}
+	}
 	closes := map[string]decimal.Decimal{}
 	if len(result.Indicators.Quote) == 0 {
-		return closes, nil
+		return closes, splits, nil
 	}
 	quotes := result.Indicators.Quote[0].Close
 	for i, ts := range result.Timestamp {
 		if i >= len(quotes) || quotes[i] == nil || *quotes[i] <= 0 {
 			continue
 		}
-		// The timestamps are the session opening times: the day is taken in the timezone of the exchange
-		day := time.Unix(ts+result.Meta.GMTOffset, 0).UTC().Format(DateLayout)
-		closes[day] = decimal.NewFromFloat(*quotes[i]).Div(divisor)
+		closes[day(ts).Format(DateLayout)] = decimal.NewFromFloat(*quotes[i]).Div(divisor)
 	}
-	return closes, nil
+	return closes, splits, nil
 }
 
 type yahooQuote struct {

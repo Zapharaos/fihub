@@ -1,5 +1,6 @@
 import {Component, OnInit} from '@angular/core';
 import {
+  AssetsService,
   TransactionsService,
   ModelsTransactionInput,
   ModelsTransactionType,
@@ -28,9 +29,9 @@ import {NavigationService} from "@shared/services/navigation.service";
 import {TransactionStore} from "@modules/dashboard/transactions/stores/transaction.service";
 import {handleErrors, ResponseError} from "@shared/utils/errors";
 import {formatTime, timeToDate, toUtcIso, utcIsoToLocalDate, utcIsoToTime} from "@shared/utils/date";
-import {divideDecimals, normalizeDecimal} from "@shared/utils/decimal";
+import {divideDecimals, normalizeDecimal, normalizeSignedDecimal} from "@shared/utils/decimal";
 import {COMMON_CURRENCIES, DEFAULT_CURRENCY, normalizeCurrency} from "@shared/utils/currency";
-import {decimalValidator, currencyValidator} from "@shared/validators/decimal";
+import {decimalValidator, currencyValidator, signedDecimalValidator} from "@shared/validators/decimal";
 import {TRANSACTION_TYPES, transactionTypeLabel} from "@shared/utils/transaction-types";
 import {AssetSelectComponent} from "@shared/components/asset-select/asset-select.component";
 
@@ -81,6 +82,7 @@ export class FormLayoutComponent implements OnInit {
     private transactionStore: TransactionStore,
     private brokerImageService: BrokerImageService,
     private navigation: NavigationService,
+    private assetsService: AssetsService,
   ) {
 
     // Retrieve transaction ID
@@ -102,7 +104,8 @@ export class FormLayoutComponent implements OnInit {
       time: [null as Date | null],
       transaction_type: [null, Validators.required],
       asset: [null],
-      quantity: ['', [decimalValidator()]],
+      // Negative for a reverse split only (checked by the API)
+      quantity: ['', [signedDecimalValidator()]],
       price: ['', [decimalValidator()]],
       price_unit: ['', [decimalValidator()]],
       currency: [DEFAULT_CURRENCY, [Validators.required, currencyValidator()]],
@@ -132,6 +135,7 @@ export class FormLayoutComponent implements OnInit {
         const accountId = this.route.snapshot.queryParamMap?.get('account_id');
         if (this.isCreateForm && accountId && accounts.some(a => a.id === accountId && !a.archived)) {
           this.formService.patchValue({account: accountId});
+          this.prefillSplit();
         }
 
         // Load transaction data if it's an update form
@@ -145,6 +149,25 @@ export class FormLayoutComponent implements OnInit {
         this.router.navigate(['dashboard/transactions']);
       }
     })
+  }
+
+  /** Fills the split given in the URL by its notification: the user only has to check and submit it. */
+  private prefillSplit() {
+    const params = this.route.snapshot.queryParamMap;
+    const assetId = params.get('asset_id');
+    if (params.get('type') !== 'SPLIT' || !assetId) {
+      return;
+    }
+    this.formService.patchValue({
+      transaction_type: 'SPLIT', date: utcIsoToLocalDate(params.get('date')), quantity: params.get('quantity') ?? '',
+    });
+    this.assetsService.getAsset(assetId).subscribe({
+      next: asset => {
+        this.formService.patchValue({asset, currency: asset.quote_currency || DEFAULT_CURRENCY});
+        this.formService.getForm().markAsDirty();
+      },
+      error: (error) => handleErrors(error, this.notificationService),
+    });
   }
 
   // Form
@@ -251,7 +274,7 @@ export class FormLayoutComponent implements OnInit {
       asset_id: value.asset?.id,
       date: toUtcIso(value.date, formatTime(value.time)),
       transaction_type: value.transaction_type as ModelsTransactionType,
-      quantity: normalizeDecimal(value.quantity) ?? undefined,
+      quantity: normalizeSignedDecimal(value.quantity) ?? undefined,
       price: normalizeDecimal(value.price) ?? undefined,
       price_unit: priceUnit ?? undefined,
       currency: currency,

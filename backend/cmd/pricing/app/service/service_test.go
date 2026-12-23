@@ -62,6 +62,14 @@ func (f *fakeStore) Delete(context.Context, uuid.UUID, time.Time) (bool, error) 
 	return f.deleted, f.err
 }
 
+func (f *fakeStore) Splits(context.Context, uuid.UUID) (pricing.SplitState, error) {
+	return pricing.SplitState{Synced: true}, f.err
+}
+
+func (f *fakeStore) SaveSplits(context.Context, uuid.UUID, models.PriceSource, []pricing.Split, map[string]decimal.Decimal) error {
+	return f.err
+}
+
 func day(s string) time.Time {
 	d, _ := time.Parse(pricing.DateLayout, s)
 	return d

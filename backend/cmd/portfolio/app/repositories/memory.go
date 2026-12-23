@@ -2,6 +2,7 @@ package repositories
 
 import (
 	"context"
+	"slices"
 	"sort"
 	"sync"
 	"time"
@@ -16,6 +17,7 @@ type Memory struct {
 	Bases     map[uuid.UUID]string
 	Data      map[uuid.UUID]Inputs
 	CloseRows []Close
+	SplitRows []Split
 	Dirty     map[uuid.UUID]*memoryMark
 	Positions map[uuid.UUID][]portfolio.PositionSnapshot
 	Accounts  map[uuid.UUID][]portfolio.AccountSnapshot
@@ -96,6 +98,19 @@ func (m *Memory) Closes(_ context.Context, assetIDs []uuid.UUID, from time.Time)
 	for _, c := range m.CloseRows {
 		if wanted[c.AssetID] && !c.Date.Before(portfolio.Day(from)) {
 			out = append(out, c)
+		}
+	}
+	return out, m.Err
+}
+
+// Splits implements Repository
+func (m *Memory) Splits(_ context.Context, assetIDs []uuid.UUID) ([]Split, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	out := []Split{}
+	for _, s := range m.SplitRows {
+		if slices.Contains(assetIDs, s.AssetID) {
+			out = append(out, s)
 		}
 	}
 	return out, m.Err
