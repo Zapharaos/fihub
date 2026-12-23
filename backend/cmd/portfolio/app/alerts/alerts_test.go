@@ -7,6 +7,7 @@ import (
 
 	"github.com/Zapharaos/fihub-backend/internal/models"
 	"github.com/google/uuid"
+	"github.com/shopspring/decimal"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -18,6 +19,7 @@ type fakeRepository struct {
 	moves  []PriceMove
 	syncs  []BrokenSync
 	prices []MissingPrice
+	splits []UnrecordedSplit
 	sent   map[string]bool
 	// arguments of the last calls
 	failures int
@@ -39,6 +41,9 @@ func (f *fakeRepository) BrokenSyncs(_ context.Context, failures int, before tim
 }
 func (f *fakeRepository) MissingPrices(_ context.Context, _ time.Time) ([]MissingPrice, error) {
 	return f.prices, nil
+}
+func (f *fakeRepository) UnrecordedSplits(context.Context) ([]UnrecordedSplit, error) {
+	return f.splits, nil
 }
 func (f *fakeRepository) MarkSent(_ context.Context, userID uuid.UUID, kind Kind, target string, day time.Time) (bool, error) {
 	if f.sent == nil {
@@ -174,4 +179,28 @@ func TestEvaluator_NoRepository(t *testing.T) {
 	e := New(Config{}, func() Repository { return nil })
 	assert.Equal(t, 0, e.Daily(context.Background()))
 	assert.Equal(t, 0, e.AfterRecompute(context.Background(), uuid.New()))
+}
+
+// TestDaily_Splits tests that a split to record is notified once, and that a spin-off is not a split
+func TestDaily_Splits(t *testing.T) {
+	split := func(ratio, held string) UnrecordedSplit {
+		return UnrecordedSplit{UserID: uuid.New(), AccountID: uuid.New(), AccountName: "PEA", AssetID: uuid.New(), Symbol: "AAA",
+			Date: day(-200), Ratio: decimal.RequireFromString(ratio), Held: decimal.RequireFromString(held)}
+	}
+	repo := &fakeRepository{splits: []UnrecordedSplit{split("10", "10"), split("1.1", "25"), split("0.125", "80"),
+		split("0.3333333333", "3"), split("1.281", "10"), split("1.04", "10")}}
+	var sent []notification
+	e := newEvaluator(repo, &sent)
+
+	assert.Equal(t, 4, e.Daily(context.Background()))
+	require.Len(t, sent, 4)
+	assert.Equal(t, models.NotificationAlertSplit, sent[0].typ)
+	assert.Equal(t, "2026-05-22", sent[0].data["date"], "the day of the split")
+	for i, want := range [][2]string{{"10:1", "90"}, {"11:10", "2.5"}, {"1:8", "-70"}, {"1:3", "-2"}} {
+		assert.Equal(t, want[0], sent[i].data["ratio"])
+		assert.Equal(t, want[1], sent[i].data["quantity"])
+	}
+
+	e.Now = func() time.Time { return now.AddDate(0, 0, 1) }
+	assert.Equal(t, 0, e.Daily(context.Background()), "notified once, not every day")
 }

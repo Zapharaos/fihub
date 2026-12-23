@@ -144,6 +144,7 @@ notification.alert_strong_move.portfolio: "Votre portefeuille a varié de {{.cha
 notification.alert_strong_move.asset: "{{.name}} ({{.symbol}}) a varié de {{.change_percent}} % le {{.date}} (seuil {{.threshold}} %)."
 notification.alert_sync_broken: "La synchronisation de {{.account_name}} échoue ({{.failures}} échecs consécutifs)."
 notification.alert_missing_price: "Aucun cours récent pour {{.name}} ({{.symbol}}) depuis le {{.last_close}}."
+notification.alert_split: "{{.name}} ({{.symbol}}) a été divisé {{.ratio}} le {{.date}} et {{.account_name}} en détenait {{.held}}. Si votre courtier l'a appliqué, ajoutez une transaction Division (split) de {{.quantity}} titres."
 notification.alert_consent_expiring: "Le consentement bancaire de {{.account_name}} expire le {{.expires_at}}."
 error.source-invalid: "La source est invalide."
 error.amount-invalid: "Le montant est invalide."

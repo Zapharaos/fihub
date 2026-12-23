@@ -13,6 +13,7 @@ import (
 	"github.com/Zapharaos/fihub-backend/internal/models"
 	"github.com/Zapharaos/fihub-backend/internal/portfolio"
 	"github.com/google/uuid"
+	"github.com/shopspring/decimal"
 	"go.uber.org/zap"
 )
 
@@ -37,6 +38,21 @@ func Run(ctx context.Context, repo repositories.Repository, rates fx.Service, us
 	result := portfolio.Run(portfolio.Config{Base: base, Accounts: inputs.Accounts, Assets: inputs.Assets, Market: market},
 		inputs.Txs, from, to)
 	return result, inputs, nil
+}
+
+// quotedClose returns the close really quoted that day: the provider closes are adjusted for the later splits, while
+// the quantities held before a split are not
+func quotedClose(c repositories.Close, splits []repositories.Split) decimal.Decimal {
+	if !c.Source.IsProvider() {
+		return c.Close
+	}
+	value := c.Close
+	for _, s := range splits {
+		if s.AssetID == c.AssetID && portfolio.Day(c.Date).Before(portfolio.Day(s.Date)) {
+			value = value.Mul(s.Ratio)
+		}
+	}
+	return value
 }
 
 // FirstDay returns the day of the first transaction (zero when none)
@@ -80,8 +96,12 @@ func Market(ctx context.Context, repo repositories.Repository, rates fx.Service,
 	if err != nil {
 		return nil, err
 	}
+	splits, err := repo.Splits(ctx, ids)
+	if err != nil {
+		return nil, err
+	}
 	for _, c := range closes {
-		market.AddClose(c.AssetID, c.Date, c.Close, c.Currency)
+		market.AddClose(c.AssetID, c.Date, quotedClose(c, splits), c.Currency)
 		currencies[strings.ToUpper(c.Currency)] = true
 	}
 

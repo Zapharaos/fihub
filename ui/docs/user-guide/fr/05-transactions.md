@@ -47,6 +47,14 @@ Validez avec **Ajouter la transaction**, ou **Ajouter et continuer** pour encha�
 
 Les nombres acceptent « . » ou « , » comme séparateur décimal (jusqu'à 18 décimales).
 
+### Divisions d'actions (splits)
+
+Une division change le nombre d'actions détenues, pas leur valeur (10 actions deviennent 100 lors d'une division 10:1). Enregistrez-la avec une transaction **Division (split)** : la quantité est le nombre d'actions **reçues** (90 ici), ou retirées avec un signe moins pour un regroupement. Aucun montant n'est nécessaire.
+
+Fihub détecte les divisions des actions, ETF et fonds cotés par Yahoo Finance. Si un compte détenait l'actif sans transaction Division (split), vous recevez une seule fois la notification **Division d'actions à enregistrer**, avec un lien vers le formulaire prérempli. Vérifiez d'abord la quantité auprès de votre courtier : un import peut apporter la division plus tard, et elle ne doit pas être enregistrée deux fois.
+
+Saisissez les achats antérieurs à une division avec les quantités et les prix de l'époque, pas ceux convertis après la division.
+
 ## Détail d'une transaction (`/dashboard/transactions/:id`)
 
 - Vue d'ensemble (date, compte, type, actif, quantité, montants, frais, devise, source, notes, ID externe).

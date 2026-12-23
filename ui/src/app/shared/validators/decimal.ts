@@ -1,5 +1,5 @@
 import {AbstractControl, ValidatorFn} from "@angular/forms";
-import {isDecimalPositive, normalizeDecimal} from "@shared/utils/decimal";
+import {isDecimalPositive, normalizeDecimal, normalizeSignedDecimal} from "@shared/utils/decimal";
 import {normalizeCurrency} from "@shared/utils/currency";
 import {isValidIsin} from "@shared/utils/isin";
 
@@ -22,6 +22,17 @@ export function decimalValidator(strictlyPositive = false): ValidatorFn {
       return {positive: true};
     }
     return null;
+  }
+}
+
+/** Validates a decimal string input which may be negative. Empty values are ignored. */
+export function signedDecimalValidator(): ValidatorFn {
+  return (control: AbstractControl) => {
+    const value = control.value;
+    if (value === null || value === undefined || value === '') {
+      return null;
+    }
+    return normalizeSignedDecimal(value) === null ? {decimal: true} : null;
   }
 }
 

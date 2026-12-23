@@ -9,7 +9,7 @@ Asset types: Crypto, Stock, ETF, Fund, Bond, Cash, Other.
 ## Asset detail (`/dashboard/assets/:id`)
 
 - **Price source**: Yahoo Finance, CoinGecko, Manual or No price; date of the latest price; **Refresh prices** button.
-- **Price history** over the chosen period.
+- **Price history** over the chosen period, adjusted for the [share splits](05-transactions.md#share-splits).
 - **Manual prices**: for an asset without market data (euro fund, unlisted asset…), enter its value at a date (date + price). Without a price, Fihub uses the last transaction price.
 - **Custom name**: a readable alias (e.g. "PEA S&P 500") via **Add a custom name / Rename / Remove the name**.
 - **Logo**: https URL to a square image (PNG, SVG, WebP).

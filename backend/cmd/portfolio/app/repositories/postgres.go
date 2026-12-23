@@ -147,10 +147,21 @@ func (r *Postgres) Closes(ctx context.Context, assetIDs []uuid.UUID, from time.T
 	if len(assetIDs) == 0 {
 		return closes, nil
 	}
-	err := r.conn.SelectContext(ctx, &closes, `SELECT asset_id, price_date, close, currency FROM asset_prices
+	err := r.conn.SelectContext(ctx, &closes, `SELECT asset_id, price_date, close, currency, source FROM asset_prices
 		WHERE asset_id = ANY($1::uuid[]) AND price_date >= $2 ORDER BY asset_id, price_date`,
 		pq.Array(uuidStrings(assetIDs)), dayString(from))
 	return closes, err
+}
+
+// Splits implements Repository
+func (r *Postgres) Splits(ctx context.Context, assetIDs []uuid.UUID) ([]Split, error) {
+	splits := []Split{}
+	if len(assetIDs) == 0 {
+		return splits, nil
+	}
+	err := r.conn.SelectContext(ctx, &splits, `SELECT asset_id, split_date, ratio FROM asset_splits
+		WHERE asset_id = ANY($1::uuid[])`, pq.Array(uuidStrings(assetIDs)))
+	return splits, err
 }
 
 // Asset implements Repository

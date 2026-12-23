@@ -28,6 +28,38 @@ func (f *fakeRates) Rates(_ context.Context, from, to string, days []time.Time) 
 	return out, nil
 }
 
+// TestRun_Split tests that the value does not change on a split: the closes of a provider are adjusted for it, the
+// quantities are not; a manual price is used as is
+func TestRun_Split(t *testing.T) {
+	user, account, asset := uuid.New(), uuid.New(), uuid.New()
+	buy := time.Date(2024, 6, 7, 0, 0, 0, 0, time.UTC)
+	split := time.Date(2024, 6, 10, 0, 0, 0, 0, time.UTC)
+	for source, before := range map[models.PriceSource]string{models.PriceSourceYahoo: "120", models.PriceSourceManual: "1200"} {
+		repo := repositories.NewMemory()
+		repo.Data[user] = repositories.Inputs{
+			Accounts: []portfolio.Account{{ID: account, Type: models.AccountTypeCTO}},
+			Assets:   []portfolio.Asset{{ID: asset, Symbol: "NVDA", Type: models.AssetStock, QuoteCurrency: "EUR"}},
+			Txs: []portfolio.Tx{
+				{ID: uuid.New(), AccountID: account, AssetID: asset, Date: buy, Type: models.BUY,
+					Quantity: decimal.NewFromInt(10), Price: decimal.NewFromInt(12000), Currency: "EUR"},
+				{ID: uuid.New(), AccountID: account, AssetID: asset, Date: split, Type: models.SPLIT,
+					Quantity: decimal.NewFromInt(90), Currency: "EUR"},
+			},
+		}
+		repo.CloseRows = []repositories.Close{
+			{AssetID: asset, Date: buy, Close: decimal.RequireFromString(before), Currency: "EUR", Source: source},
+			{AssetID: asset, Date: split, Close: decimal.NewFromInt(120), Currency: "EUR", Source: source},
+		}
+		repo.SplitRows = []repositories.Split{{AssetID: asset, Date: split, Ratio: decimal.NewFromInt(10)}}
+		result, _, err := Run(context.Background(), repo, &fakeRates{}, user, "EUR", buy, split)
+		require.NoError(t, err)
+		require.Len(t, result.Accounts, 4)
+		for _, a := range result.Accounts {
+			assert.Equal(t, "12000", a.MarketValue.String(), "%s %s", source, a.Date)
+		}
+	}
+}
+
 func TestRun(t *testing.T) {
 	repo := repositories.NewMemory()
 	user, account, stock, usdt := uuid.New(), uuid.New(), uuid.New(), uuid.New()

@@ -46,11 +46,19 @@ func (r *Postgres) PortfolioDays(ctx context.Context, userID uuid.UUID, from tim
 	return days, err
 }
 
+// splitRatio is the SQL product of the split ratios of an asset after a day (exclusive) and up to another one: the
+// price of the first day divided by it is comparable with the price of the second one
+func splitRatio(assetID, after, until string) string {
+	return `COALESCE((SELECT EXP(SUM(LN(sp.ratio))) FROM asset_splits sp WHERE sp.asset_id = ` + assetID +
+		` AND sp.split_date > ` + after + ` AND sp.split_date <= ` + until + `), 1)`
+}
+
 // PriceMoves implements Repository (one row per asset and day: the price is the same in every account)
 func (r *Postgres) PriceMoves(ctx context.Context, userID uuid.UUID, from time.Time) ([]PriceMove, error) {
 	var moves []PriceMove
 	err := r.conn.SelectContext(ctx, &moves, `SELECT DISTINCT ON (p.asset_id, p.snapshot_date)
-			p.snapshot_date, p.asset_id, a.symbol, a.name, p.price, prev.price AS prev_price, p.price_currency
+			p.snapshot_date, p.asset_id, a.symbol, a.name, p.price,
+			prev.price / `+splitRatio("p.asset_id", "prev.snapshot_date", "p.snapshot_date")+` AS prev_price, p.price_currency
 		FROM position_snapshots p
 		JOIN position_snapshots prev ON prev.account_id = p.account_id AND prev.asset_id = p.asset_id
 			AND prev.snapshot_date = p.snapshot_date - 1
@@ -100,6 +108,21 @@ func (r *Postgres) MissingPrices(ctx context.Context, before time.Time) ([]Missi
 	return list, err
 }
 
+// UnrecordedSplits implements Repository: a SPLIT transaction within 10 days counts (brokers book it a bit later)
+func (r *Postgres) UnrecordedSplits(ctx context.Context) ([]UnrecordedSplit, error) {
+	var list []UnrecordedSplit
+	err := r.conn.SelectContext(ctx, &list, `SELECT p.user_id, p.account_id, acc.name AS account_name, p.asset_id,
+			a.symbol, a.name, s.split_date, s.ratio, p.quantity
+		FROM asset_splits s
+		JOIN position_snapshots p ON p.asset_id = s.asset_id AND p.snapshot_date = s.split_date - 1 AND p.quantity > 0
+		JOIN accounts acc ON acc.id = p.account_id AND NOT acc.archived
+		JOIN assets a ON a.id = s.asset_id
+		WHERE NOT EXISTS (SELECT 1 FROM transactions t WHERE t.account_id = p.account_id AND t.asset_id = p.asset_id
+			AND t.transaction_type = 'SPLIT' AND (t.date AT TIME ZONE 'UTC')::date BETWEEN s.split_date - 10 AND s.split_date + 10)
+		ORDER BY p.user_id, p.account_id, s.split_date`)
+	return list, err
+}
+
 // MarkSent implements Repository
 func (r *Postgres) MarkSent(ctx context.Context, userID uuid.UUID, kind Kind, target string, d time.Time) (bool, error) {
 	result, err := r.conn.ExecContext(ctx, `INSERT INTO alerts_sent (user_id, kind, target, alert_date)
@@ -123,7 +146,8 @@ func (r *Postgres) RecapUsers(ctx context.Context) ([]RecapPreferences, error) {
 func (r *Postgres) AssetMoves(ctx context.Context, userID uuid.UUID, from, to time.Time) ([]AssetMove, error) {
 	var moves []AssetMove
 	err := r.conn.SelectContext(ctx, &moves, `SELECT DISTINCT ON (e.asset_id)
-			e.asset_id, a.symbol, a.name, s.price AS start_price, e.price AS end_price
+			e.asset_id, a.symbol, a.name,
+			s.price / `+splitRatio("e.asset_id", "s.snapshot_date", "e.snapshot_date")+` AS start_price, e.price AS end_price
 		FROM position_snapshots e
 		JOIN position_snapshots s ON s.account_id = e.account_id AND s.asset_id = e.asset_id AND s.snapshot_date = $2
 		JOIN assets a ON a.id = e.asset_id

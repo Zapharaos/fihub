@@ -23,6 +23,8 @@ func (emptyPrices) LastBefore(context.Context, uuid.UUID, time.Time) (decimal.De
 	return decimal.Zero, false, nil
 }
 
+func (emptyPrices) Insert(context.Context, []pricing.Price) error { return nil }
+
 type failingProvider struct {
 	pricing.PriceProvider
 	err error

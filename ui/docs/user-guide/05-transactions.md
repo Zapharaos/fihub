@@ -47,6 +47,14 @@ Confirm with **Add transaction**, or **Add and continue** to enter several in a 
 
 Numbers accept "." or "," as the decimal separator (up to 18 decimals).
 
+### Share splits
+
+A split changes the number of shares you hold, not their value (10 shares become 100 in a 10:1 split). Record it with a **Split** transaction: the quantity is the number of shares **received** (90 here), or removed with a minus sign for a reverse split. No amount is needed.
+
+Fihub detects the splits of the stocks, ETFs and funds priced by Yahoo Finance. When an account held the asset without a Split transaction, you get a **Share split to record** notification, once, with a link to the form already filled in. Check the quantity with your broker first: an import may bring the split later, and it must not be recorded twice.
+
+Enter the purchases made before a split with the quantities and prices of that time, not the ones converted after the split.
+
 ## Transaction detail (`/dashboard/transactions/:id`)
 
 - Overview (date, account, type, asset, quantity, amounts, fees, currency, source, notes, external ID).

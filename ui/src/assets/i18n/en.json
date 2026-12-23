@@ -1650,6 +1650,10 @@
                 "title": "Missing price",
                 "body": "No recent price for {{name}} ({{symbol}}) since {{last_close}}."
             },
+            "alert-split": {
+                "title": "Share split to record",
+                "body": "{{name}} ({{symbol}}) split {{ratio}} on {{date}} and {{account_name}} held {{held}}. If your broker applied it, add a Split transaction of {{quantity}} shares."
+            },
             "alert-consent-expiring": {
                 "title": "Bank consent expiring",
                 "body": "The bank consent of {{account_name}} expires on {{expires_at}}."
@@ -2980,6 +2984,10 @@
             "alert_missing_price": {
                 "title": "Missing price",
                 "description": "When an asset you hold has no recent price."
+            },
+            "alert_split": {
+                "title": "Share split to record",
+                "description": "When an asset you hold was split and the account has no Split transaction for it."
             },
             "alert_consent_expiring": {
                 "title": "Expiring account access",

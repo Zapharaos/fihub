@@ -6,8 +6,10 @@ import (
 	"errors"
 	"time"
 
+	"github.com/Zapharaos/fihub-backend/internal/models"
 	"github.com/google/uuid"
 	"github.com/jmoiron/sqlx"
+	"github.com/lib/pq"
 	"github.com/shopspring/decimal"
 )
 
@@ -129,4 +131,54 @@ func (r *PostgresRepository) Delete(ctx context.Context, assetID uuid.UUID, day 
 		return false, err
 	}
 	return true, tx.Commit()
+}
+
+// Splits implements Repository
+func (r *PostgresRepository) Splits(ctx context.Context, assetID uuid.UUID) (SplitState, error) {
+	var row struct {
+		Synced     bool       `db:"splits_synced"`
+		FirstClose *time.Time `db:"first_close"`
+	}
+	if err := r.conn.GetContext(ctx, &row, `SELECT splits_synced,
+			(SELECT MIN(price_date) FROM asset_prices WHERE asset_id = a.id) AS first_close
+		FROM assets a WHERE id = $1`, assetID); err != nil {
+		return SplitState{}, err
+	}
+	state := SplitState{Synced: row.Synced, FirstClose: row.FirstClose}
+	err := r.conn.SelectContext(ctx, &state.Splits, `SELECT split_date, ratio FROM asset_splits
+		WHERE asset_id = $1 ORDER BY split_date`, assetID)
+	return state, err
+}
+
+// SaveSplits implements Repository
+func (r *PostgresRepository) SaveSplits(ctx context.Context, assetID uuid.UUID, source models.PriceSource, splits []Split,
+	closes map[string]decimal.Decimal) error {
+	tx, err := r.conn.BeginTxx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = tx.Rollback() }()
+	for _, split := range splits {
+		if _, err = tx.ExecContext(ctx, `INSERT INTO asset_splits (asset_id, split_date, ratio) VALUES ($1, $2, $3)
+			ON CONFLICT (asset_id, split_date) DO UPDATE SET ratio = EXCLUDED.ratio WHERE asset_splits.ratio <> EXCLUDED.ratio`,
+			assetID, split.Date.Format(DateLayout), split.Ratio.String()); err != nil {
+			return err
+		}
+	}
+	if len(closes) > 0 {
+		days, values := make([]string, 0, len(closes)), make([]string, 0, len(closes))
+		for day, value := range closes {
+			days, values = append(days, day), append(values, value.String())
+		}
+		if _, err = tx.ExecContext(ctx, `UPDATE asset_prices p SET close = ROUND(v.close, 10), created_at = NOW()
+			FROM UNNEST($3::date[], $4::numeric[]) AS v(price_date, close)
+			WHERE p.asset_id = $1 AND p.source = $2 AND p.price_date = v.price_date AND p.close <> ROUND(v.close, 10)`,
+			assetID, source, pq.Array(days), pq.Array(values)); err != nil {
+			return err
+		}
+	}
+	if _, err = tx.ExecContext(ctx, `UPDATE assets SET splits_synced = TRUE WHERE id = $1`, assetID); err != nil {
+		return err
+	}
+	return tx.Commit()
 }
