@@ -17,6 +17,8 @@ type Repository interface {
 	Authenticate(email string, password string) (models.User, bool, error)
 	Update(user models.User) error
 	UpdateWithPassword(user models.UserWithPassword) error
+	// SetBlocked blocks or unblocks a User
+	SetBlocked(userID uuid.UUID, blocked bool) error
 	Delete(userID uuid.UUID) error
 	List() (models.Users, error)
 	UpdatePreferences(userID uuid.UUID, prefs models.UserPreferences) error

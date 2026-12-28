@@ -15,6 +15,7 @@ import (
 // userColumns are the columns selected to build a models.User
 const userColumns = `u.id, u.email, u.created_at, u.updated_at, u.first_name, u.last_name, u.analysis_currency, u.hide_amounts,
 			  u.alert_move_threshold, u.alert_strong_move, u.alert_sync_broken, u.alert_missing_price, u.alert_consent_expiring, u.recap_daily, u.recap_weekly, u.recap_monthly, u.recap_yearly, u.date_format,
+			  u.blocked_at IS NOT NULL AS blocked,
 			  EXISTS (SELECT 1 FROM user_avatars a WHERE a.user_id = u.id) AS has_avatar,
 			  (SELECT a.updated_at FROM user_avatars a WHERE a.user_id = u.id) AS avatar_updated_at`
 
@@ -226,6 +227,15 @@ func (r *PostgresRepository) UpdateWithPassword(user models.UserWithPassword) er
 		return err
 	}
 
+	return utils.CheckRowAffected(result, 1)
+}
+
+// SetBlocked blocks or unblocks a User
+func (r *PostgresRepository) SetBlocked(userID uuid.UUID, blocked bool) error {
+	result, err := r.conn.Exec(`UPDATE Users SET blocked_at = CASE WHEN $2 THEN NOW() END WHERE id = $1`, userID, blocked)
+	if err != nil {
+		return err
+	}
 	return utils.CheckRowAffected(result, 1)
 }
 

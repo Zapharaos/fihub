@@ -80,18 +80,32 @@ func TestGrant_NoEscalation(t *testing.T) {
 		_, err := s.UpdatePermission(ctx, &securitypb.UpdatePermissionRequest{Id: id.String(), Value: "*", Scope: "admin", Description: "d"})
 		refused(t, err)
 	})
-	t.Run("what is already granted stays editable", func(t *testing.T) {
+	t.Run("remove or change what it does not have", func(t *testing.T) {
 		rr, _ := setup(t)
-		rr.EXPECT().ListPermissionsByRoleId(roleID).Return(models.Permissions{wildcard}, nil)
-		rr.EXPECT().Update(gomock.Any(), models.RolePermissionsInput{wildcard.Id}).Return(nil)
-		rr.EXPECT().GetWithPermissions(roleID).Return(models.RoleWithPermissions{}, true, nil)
-		_, err := s.UpdateRole(ctx, &securitypb.UpdateRoleRequest{Id: roleID.String(), Name: "renamed", Permissions: ids})
-		assert.NoError(t, err)
-
+		rr.EXPECT().ListPermissionsByRoleId(roleID).Return(models.Permissions{wildcard}, nil).Times(5)
+		rr.EXPECT().ListByUserId(userID).Return(models.Roles{{Id: roleID}}, nil)
+		role, user := roleID.String(), userID.String()
+		_, err := s.UpdateRole(ctx, &securitypb.UpdateRoleRequest{Id: role, Name: "renamed", Permissions: ids})
+		refused(t, err)
+		_, err = s.SetRolePermissions(ctx, &securitypb.SetRolePermissionsRequest{Id: role})
+		refused(t, err)
+		_, err = s.DeleteRole(ctx, &securitypb.DeleteRoleRequest{Id: role})
+		refused(t, err)
+		_, err = s.RemoveUsersFromRole(ctx, &securitypb.RemoveUsersFromRoleRequest{RoleId: role, UserIds: []string{user}})
+		refused(t, err)
+		_, err = s.SetRolesForUser(ctx, &securitypb.SetRolesForUserRequest{UserId: user})
+		refused(t, err)
+		_, err = s.DeletePermission(ctx, &securitypb.DeletePermissionRequest{Id: wildcard.Id.String()})
+		refused(t, err)
+		_, err = s.UpdatePermission(ctx, &securitypb.UpdatePermissionRequest{Id: wildcard.Id.String(), Value: "a", Scope: "admin", Description: "d"})
+		refused(t, err)
+	})
+	t.Run("a role left alone does not block the other changes", func(t *testing.T) {
+		rr, _ := setup(t)
 		rr.EXPECT().ListByUserId(userID).Return(models.Roles{{Id: roleID}}, nil)
 		rr.EXPECT().SetForUser(userID, gomock.Any()).Return(nil)
 		rr.EXPECT().ListWithPermissionsByUserId(userID).Return(models.RolesWithPermissions{}, nil)
-		_, err = s.SetRolesForUser(ctx, &securitypb.SetRolesForUserRequest{UserId: userID.String(), RoleIds: []string{roleID.String()}})
+		_, err := s.SetRolesForUser(ctx, &securitypb.SetRolesForUserRequest{UserId: userID.String(), RoleIds: []string{roleID.String()}})
 		assert.NoError(t, err)
 	})
 }
@@ -103,6 +117,7 @@ func TestUpdateRole_KeepsPermissions(t *testing.T) {
 	gomock.InOrder(
 		client.EXPECT().CheckPermission(gomock.Any(), gomock.Any(), gomock.Any()).Return(&securitypb.CheckPermissionResponse{HasPermission: true}, nil),
 		client.EXPECT().CheckPermission(gomock.Any(), gomock.Any(), gomock.Any()).Return(&securitypb.CheckPermissionResponse{}, nil),
+		client.EXPECT().CheckPermission(gomock.Any(), gomock.Any(), gomock.Any()).Return(&securitypb.CheckPermissionResponse{HasPermission: true}, nil),
 	)
 	security.ReplaceGlobals(security.NewPublicSecurityFacadeWithGrpcClient(client))
 	roleID, permissionID := uuid.New(), uuid.New()

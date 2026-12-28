@@ -43,7 +43,8 @@ func (r *PostgresRepository) CreateSession(session models.Session) error {
 
 // GetSession returns a session, whatever its state
 func (r *PostgresRepository) GetSession(id uuid.UUID) (models.Session, bool, error) {
-	rows, err := r.conn.Queryx(`SELECT `+sessionColumns+` FROM user_sessions as s WHERE s.id = $1`, id)
+	rows, err := r.conn.Queryx(`SELECT `+sessionColumns+` FROM user_sessions as s WHERE s.id = $1
+								AND NOT EXISTS (SELECT 1 FROM users u WHERE u.id = s.user_id AND u.blocked_at IS NOT NULL)`, id)
 	if err != nil {
 		return models.Session{}, false, err
 	}
@@ -125,7 +126,8 @@ func (r *PostgresRepository) CreateMCPToken(token models.MCPToken) error {
 
 // GetMCPTokenByHash returns a token by its hash, whatever its state
 func (r *PostgresRepository) GetMCPTokenByHash(hash string) (models.MCPToken, bool, error) {
-	rows, err := r.conn.Queryx(`SELECT `+mcpTokenColumns+` FROM mcp_tokens as t WHERE t.token_hash = $1`, hash)
+	rows, err := r.conn.Queryx(`SELECT `+mcpTokenColumns+` FROM mcp_tokens as t WHERE t.token_hash = $1
+								AND NOT EXISTS (SELECT 1 FROM users u WHERE u.id = t.user_id AND u.blocked_at IS NOT NULL)`, hash)
 	if err != nil {
 		return models.MCPToken{}, false, err
 	}
@@ -235,4 +237,11 @@ func (r *PostgresRepository) LastSessionCountry(userID uuid.UUID) (string, error
 		return "", nil
 	}
 	return country, err
+}
+
+// IsUserBlocked reports whether an administrator blocked the user
+func (r *PostgresRepository) IsUserBlocked(userID uuid.UUID) (bool, error) {
+	var blocked bool
+	err := r.conn.Get(&blocked, `SELECT EXISTS (SELECT 1 FROM users WHERE id = $1 AND blocked_at IS NOT NULL)`, userID)
+	return blocked, err
 }

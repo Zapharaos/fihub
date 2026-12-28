@@ -6,6 +6,7 @@ import (
 	"github.com/Zapharaos/fihub-backend/internal/models"
 	"github.com/Zapharaos/fihub-backend/test"
 	"github.com/google/uuid"
+	"github.com/stretchr/testify/assert"
 	sqlxmock "github.com/zhashkevych/go-sqlxmock"
 	"testing"
 )
@@ -820,14 +821,15 @@ func TestRolePostgresRepository_ListUsersByRoleId(t *testing.T) {
 	}
 }
 
-// TestRolePostgresRepository_ListUsers test the RolePostgresRepository.ListUsers method
-func TestRolePostgresRepository_ListUsers(t *testing.T) {
+// TestRolePostgresRepository_ListUsers test the RolePostgresRepository.ListUserRoles method
+func TestRolePostgresRepository_ListUserRoles(t *testing.T) {
 	var sqlxMock test.Sqlx
 	sqlxMock.CreateFullTestSqlx(t)
 	defer sqlxMock.CleanTestSqlx()
 
 	repositories.ReplaceGlobals(repositories.NewRepository(repositories.NewRolePostgresRepository(sqlxMock.DB), nil))
 
+	userID := uuid.New()
 	tests := []struct {
 		name        string
 		roleID      uuid.UUID
@@ -848,9 +850,10 @@ func TestRolePostgresRepository_ListUsers(t *testing.T) {
 			name:   "Retrieve users",
 			roleID: uuid.New(),
 			mockSetup: func() {
-				rows := sqlxmock.NewRows([]string{"id"}).
-					AddRow(uuid.New()).
-					AddRow(uuid.New())
+				rows := sqlxmock.NewRows([]string{"user_id", "id", "name"}).
+					AddRow(userID, uuid.New(), "a").
+					AddRow(userID, uuid.New(), "b").
+					AddRow(uuid.New(), uuid.New(), "a")
 				sqlxMock.Mock.ExpectQuery("SELECT").WillReturnRows(rows)
 			},
 			expectErr:   false,
@@ -861,7 +864,10 @@ func TestRolePostgresRepository_ListUsers(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			tt.mockSetup()
-			p, err := repositories.R().R().ListUsers()
+			p, err := repositories.R().R().ListUserRoles()
+			if !tt.expectErr {
+				assert.Len(t, p[userID], 2)
+			}
 			if (err != nil) != tt.expectErr {
 				t.Errorf("GetAllByRoleId() error = %v, expectErr %v", err, tt.expectErr)
 				return

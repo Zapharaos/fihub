@@ -133,6 +133,9 @@ func (s *Service) UpdatePermission(ctx context.Context, req *securitypb.UpdatePe
 		return &securitypb.UpdatePermissionResponse{}, status.Error(codes.NotFound, "Permission not found")
 	}
 	if permission.Value != previous.Value {
+		if err = requireOwned(ctx, previous.Value); err != nil {
+			return &securitypb.UpdatePermissionResponse{}, err
+		}
 		if err = requireOwned(ctx, permission.Value); err != nil {
 			return &securitypb.UpdatePermissionResponse{}, err
 		}
@@ -178,6 +181,19 @@ func (s *Service) DeletePermission(ctx context.Context, req *securitypb.DeletePe
 		return &securitypb.DeletePermissionResponse{
 			Success: false,
 		}, status.Error(codes.InvalidArgument, "Invalid permission ID")
+	}
+
+	// Deleting it removes the right from every role having it
+	permission, found, err := repositories.R().P().Get(permissionID)
+	if err != nil {
+		zap.L().Error("Cannot get permission", zap.String("uuid", permissionID.String()), zap.Error(err))
+		return &securitypb.DeletePermissionResponse{}, status.Error(codes.Internal, err.Error())
+	}
+	if !found {
+		return &securitypb.DeletePermissionResponse{}, status.Error(codes.NotFound, "Permission not found")
+	}
+	if err = requireOwned(ctx, permission.Value); err != nil {
+		return &securitypb.DeletePermissionResponse{}, err
 	}
 
 	// Delete the permission

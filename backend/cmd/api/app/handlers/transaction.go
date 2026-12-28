@@ -16,7 +16,6 @@ import (
 	"github.com/Zapharaos/fihub-backend/internal/mappers"
 	"github.com/Zapharaos/fihub-backend/internal/models"
 	"github.com/google/uuid"
-	"github.com/shopspring/decimal"
 	"go.uber.org/zap"
 	"google.golang.org/protobuf/types/known/timestamppb"
 	"net/http"
@@ -66,6 +65,11 @@ func CreateTransaction(w http.ResponseWriter, r *http.Request) {
 	// The account is required (broker_id alone is refused); its ownership is checked by the transaction service
 	if transactionInput.AccountID == uuid.Nil {
 		render.BadRequest(w, r, models.ErrAccountRequired)
+		return
+	}
+
+	if err := transactionInput.CheckAmounts(); err != nil {
+		render.BadRequest(w, r, err)
 		return
 	}
 
@@ -216,6 +220,11 @@ func UpdateTransaction(w http.ResponseWriter, r *http.Request) {
 	// The account is required (broker_id alone is refused); its ownership is checked by the transaction service
 	if transactionInput.AccountID == uuid.Nil {
 		render.BadRequest(w, r, models.ErrAccountRequired)
+		return
+	}
+
+	if err := transactionInput.CheckAmounts(); err != nil {
+		render.BadRequest(w, r, err)
 		return
 	}
 
@@ -434,7 +443,7 @@ func parseTransactionsQuery(r *http.Request, userID string) (*transactionpb.List
 		if amount == "" {
 			continue
 		}
-		if _, err := decimal.NewFromString(amount); err != nil {
+		if _, err := models.ParseAmount(amount); err != nil {
 			return nil, models.ErrAmountInvalid
 		}
 	}

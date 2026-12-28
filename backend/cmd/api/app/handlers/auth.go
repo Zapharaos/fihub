@@ -64,6 +64,11 @@ func GetToken(w http.ResponseWriter, r *http.Request) {
 			render.ErrorCodesCodeToHttpCode(w, r, err)
 			return
 		}
+		// Only told to who knows the password
+		if isAccountBlocked(err) {
+			render.BadRequest(w, r, models.ErrAccountBlocked)
+			return
+		}
 		render.BadRequest(w, r, ErrLoginInvalid)
 		return
 	}
@@ -77,6 +82,10 @@ func GetToken(w http.ResponseWriter, r *http.Request) {
 	// Browser clients authenticate with the HttpOnly cookie; the token is still returned for API clients.
 	authcookie.Set(w, response.Token)
 	render.JSON(w, r, models.TokenResponse{Token: response.Token})
+}
+
+func isAccountBlocked(err error) bool {
+	return status.Convert(err).Message() == models.ErrAccountBlocked.Error()
 }
 
 // Logout godoc

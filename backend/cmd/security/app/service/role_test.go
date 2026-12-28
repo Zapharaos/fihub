@@ -533,6 +533,7 @@ func TestService_DeleteRole(t *testing.T) {
 				security.ReplaceGlobals(security.NewPublicSecurityFacadeWithGrpcClient(publicSecurityClient))
 				// Mock the role repository
 				rr := mocks.NewSecurityRoleRepository(ctrl)
+				rr.EXPECT().ListPermissionsByRoleId(gomock.Any()).Return(nil, nil)
 				rr.EXPECT().Delete(gomock.Any()).Return(errors.New("some error"))
 				repositories.ReplaceGlobals(repositories.NewRepository(rr, nil))
 			},
@@ -549,6 +550,7 @@ func TestService_DeleteRole(t *testing.T) {
 				security.ReplaceGlobals(security.NewPublicSecurityFacadeWithGrpcClient(publicSecurityClient))
 				// Mock the role repository
 				rr := mocks.NewSecurityRoleRepository(ctrl)
+				rr.EXPECT().ListPermissionsByRoleId(gomock.Any()).Return(nil, nil)
 				rr.EXPECT().Delete(gomock.Any()).Return(nil)
 				repositories.ReplaceGlobals(repositories.NewRepository(rr, nil))
 			},

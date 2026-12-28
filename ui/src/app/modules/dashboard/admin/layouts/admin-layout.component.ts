@@ -62,7 +62,7 @@ export class AdminLayoutComponent {
     {label: 'admin.nav.access', links: [
       {path: '/dashboard/admin/users', label: 'admin.users.title', icon: 'pi-users', permission: 'front.admin.users'},
       {path: '/dashboard/admin/roles', label: 'admin.roles.title', icon: 'pi-key', permission: 'front.admin.roles'},
-      {path: '/dashboard/admin/sso', label: 'admin.sso.title', icon: 'pi-sign-in', permission: 'admin.settings.update'},
+      {path: '/dashboard/admin/sso', label: 'admin.sso.title', icon: 'pi-sign-in', permission: '*'},
     ]},
     {label: 'admin.nav.data', links: [
       {path: '/dashboard/admin/brokers', label: 'admin.brokers.title', icon: 'pi-building', permission: 'front.admin.brokers'},

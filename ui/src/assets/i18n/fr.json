@@ -193,7 +193,7 @@
                     "name-required": "Veuillez saisir un nom.",
                     "name-used": "Ce nom de rôle est déjà utilisé.",
                     "permissions-limit": "Vous pouvez sélectionner au plus {{limit}} permissions.",
-                    "permission-not-grantable": "Vous ne pouvez pas accorder une permission que vous n'avez pas vous-même."
+                    "permission-not-grantable": "Vous ne pouvez pas accorder ou retirer une permission que vous n'avez pas vous-même."
                 },
                 "info": "Informations"
             },
@@ -209,6 +209,11 @@
             }
         },
         "users": {
+            "blocked": "Bloqué",
+            "block": {
+                "header": "Bloquer le compte",
+                "message": "Bloquer {{email}} ? Toutes ses sessions sont fermées et la connexion est refusée. Ses données sont conservées."
+            },
             "title": "Utilisateurs",
             "sub-title": "Consultez et gérez les utilisateurs.",
             "table-column": {
@@ -221,7 +226,9 @@
                 "submit-update": "Modifier les rôles",
                 "show-selected": "Afficher les rôles non sélectionnés",
                 "hide-selected": "Masquer les rôles non sélectionnés",
-                "edit-roles": "Modifier les rôles"
+                "edit-roles": "Modifier les rôles",
+                "block": "Bloquer",
+                "unblock": "Débloquer"
             },
             "form": {
                 "label": {
@@ -239,7 +246,10 @@
             },
             "messages": {
                 "update-success": "Les rôles de l'utilisateur ont été modifiés.",
-                "delete-success": "L'utilisateur {{email}} a été supprimé."
+                "delete-success": "L'utilisateur {{email}} a été supprimé.",
+                "block-success": "{{email}} est bloqué.",
+                "unblock-success": "{{email}} peut de nouveau se connecter.",
+                "more-powerful": "Ce compte a des permissions que vous n'avez pas : vous ne pouvez pas le modifier."
             },
             "update": {
                 "back": "Utilisateurs",
@@ -275,6 +285,7 @@
                 "user_register": "Inscription",
                 "user_update": "Utilisateur modifié",
                 "user_delete": "Utilisateur supprimé",
+                "user_block": "Compte bloqué ou débloqué",
                 "user_preferences_update": "Préférences modifiées",
                 "avatar_update": "Avatar modifié",
                 "avatar_delete": "Avatar supprimé",
@@ -542,7 +553,9 @@
                 "signup-disabled": "Aucun compte n'existe pour cet email et les inscriptions sont fermées.",
                 "login-failed": "La connexion unique a échoué.",
                 "role-sync-failed": "Vos rôles n'ont pas pu être synchronisés, contactez un administrateur.",
-                "role-denied": "Votre compte n'a aucun des rôles autorisés à se connecter."
+                "role-denied": "Votre compte n'a aucun des rôles autorisés à se connecter.",
+                "account-blocked": "Ce compte est bloqué. Contactez un administrateur.",
+                "roles-invalid": "Le fournisseur d'identité a envoyé des rôles illisibles pour Fihub, contactez un administrateur."
             }
         }
     },

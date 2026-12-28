@@ -817,6 +817,11 @@ func importProfile(ctx context.Context, userID string, bundle ProfileExport, inc
 				result.TransactionsSkipped++
 				continue
 			}
+			if err := t.CheckAmounts(); err != nil {
+				result.Errors = append(result.Errors, "transaction "+t.Date.Format(time.DateOnly)+": "+err.Error())
+				result.TransactionsSkipped++
+				continue
+			}
 			t.AccountID, t.AssetID, t.Source, t.ExternalID = accountID, assetID, models.SourceManual, nil
 			if _, err := clients.C().Transaction().CreateTransaction(ctx, &transactionpb.CreateTransactionRequest{UserId: userID, Input: mappers.TransactionInputToProto(t)}); err != nil {
 				result.Errors = append(result.Errors, "transaction "+t.Date.Format(time.DateOnly)+": "+err.Error())

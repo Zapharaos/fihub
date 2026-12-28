@@ -20,6 +20,7 @@ const (
 	AuditUserRegister     = "user_register"
 	AuditUserUpdate       = "user_update"
 	AuditUserDelete       = "user_delete"
+	AuditUserBlock        = "user_block" // blocked or unblocked by an administrator (metadata "blocked")
 	AuditUserPreferences  = "user_preferences_update"
 	AuditAvatarUpdate     = "avatar_update"
 	AuditAvatarDelete     = "avatar_delete"
@@ -47,7 +48,7 @@ const (
 // AuditEventTypes lists the event types of the audit trail
 var AuditEventTypes = []string{
 	AuditLoginSuccess, AuditLoginFailure, AuditLoginSuspicious, AuditLogout, AuditPasswordReset, AuditPasswordChange,
-	AuditUserRegister, AuditUserUpdate, AuditUserDelete, AuditUserPreferences, AuditAvatarUpdate, AuditAvatarDelete,
+	AuditUserRegister, AuditUserUpdate, AuditUserDelete, AuditUserBlock, AuditUserPreferences, AuditAvatarUpdate, AuditAvatarDelete,
 	AuditSessionRevoke, AuditMCPTokenCreate, AuditMCPTokenRevoke, AuditMCPAccess,
 	AuditPermissionChange, AuditRoleChange, AuditBrokerChange, AuditUserBrokerChange, AuditAssetChange, AuditAccountChange,
 	AuditAccountSync, AuditBankChange,

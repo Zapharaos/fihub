@@ -35,5 +35,8 @@ COPY --from=build-production /app/config /config
 # Copy the GeoIP database (optional, see README)
 COPY --from=build-production /app/data /data
 
+# Unprivileged user (nobody)
+USER 65534:65534
+
 # Run the compiled binary
 CMD ["/auth"]

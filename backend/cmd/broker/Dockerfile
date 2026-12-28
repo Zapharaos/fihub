@@ -32,5 +32,8 @@ COPY --from=build-production /app/cmd/broker/broker /broker
 # Copy config files from the build stage
 COPY --from=build-production /app/config /config
 
+# Unprivileged user (nobody)
+USER 65534:65534
+
 # Run the compiled binary
 CMD ["/broker"]

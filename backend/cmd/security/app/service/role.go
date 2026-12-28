@@ -144,7 +144,7 @@ func (s *Service) UpdateRole(ctx context.Context, req *securitypb.UpdateRoleRequ
 
 	allowed := err == nil
 
-	current, err := rolePermissions(roleID)
+	current, err := requireOwnedRole(ctx, roleID)
 	if err != nil {
 		return &securitypb.UpdateRoleResponse{}, err
 	}
@@ -206,6 +206,10 @@ func (s *Service) DeleteRole(ctx context.Context, req *securitypb.DeleteRoleRequ
 		// Log the error and return an invalid response
 		zap.L().Error("Invalid user ID", zap.String("user_id", req.GetId()), zap.Error(err))
 		return &securitypb.DeleteRoleResponse{}, status.Error(codes.InvalidArgument, "Invalid user ID")
+	}
+
+	if _, err = requireOwnedRole(ctx, roleID); err != nil {
+		return &securitypb.DeleteRoleResponse{}, err
 	}
 
 	// Delete the role from the database
@@ -294,7 +298,7 @@ func (s *Service) SetRolePermissions(ctx context.Context, req *securitypb.SetRol
 		return &securitypb.SetRolePermissionsResponse{}, status.Error(codes.InvalidArgument, err.Error())
 	}
 
-	current, err := rolePermissions(roleID)
+	current, err := requireOwnedRole(ctx, roleID)
 	if err != nil {
 		return &securitypb.SetRolePermissionsResponse{}, err
 	}

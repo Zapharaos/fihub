@@ -88,7 +88,7 @@ export class OverviewComponent implements OnInit {
 
     if (can('admin.settings.update')) {
       this.authApiService.authConfig().subscribe(config => this.authConfig.set(config));
-      safe(true, () => this.adminService.getOIDCSettings()).subscribe(s => this.sso.set(s ?? null));
+      safe(can('*'), () => this.adminService.getOIDCSettings()).subscribe(s => this.sso.set(s ?? null));
     }
     safe(can('admin.settings.read'), () => this.adminService.getEmailSettings()).subscribe(s => this.email.set(s ?? null));
 

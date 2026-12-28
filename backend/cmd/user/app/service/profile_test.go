@@ -4,6 +4,8 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"github.com/Zapharaos/fihub-backend/internal/app"
+	"google.golang.org/grpc/metadata"
 	"testing"
 
 	"github.com/Zapharaos/fihub-backend/cmd/user/app/repositories"
@@ -183,4 +185,12 @@ func TestUpdateUser_Names(t *testing.T) {
 	})
 	assert.NoError(t, err)
 	assert.Equal(t, "Ada", response.GetUser().GetFirstName())
+}
+
+// Nobody can lock themselves out, even with every permission
+func TestSetUserBlocked_Self(t *testing.T) {
+	userID := uuid.New().String()
+	ctx := metadata.NewIncomingContext(context.Background(), metadata.MD{string(app.ContextKeyUserID): {userID}})
+	_, err := (&Service{}).SetUserBlocked(ctx, &userpb.SetUserBlockedRequest{Id: userID, Blocked: true})
+	assert.Equal(t, models.ErrBlockSelf.Error(), status.Convert(err).Message())
 }

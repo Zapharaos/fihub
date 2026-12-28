@@ -14,22 +14,22 @@ import (
 	"google.golang.org/grpc/status"
 )
 
-// ErrPermissionNotGrantable is returned to a caller giving, to itself or to others, a right it does not have
+// ErrPermissionNotGrantable is returned to a caller giving or removing, to itself or to others, a right it does not have
 var ErrPermissionNotGrantable = errors.New("permission-not-grantable")
 
-// requireOwned checks that the caller has a permission it is about to grant.
+// requireOwned checks that the caller has a permission it is about to give or remove.
 // A wildcard is only covered by the same or a wider one: "admin.*" does not match "*".
 func requireOwned(ctx context.Context, value string) error {
 	err := security.Facade().CheckPermission(ctx, value)
 	if status.Code(err) == codes.PermissionDenied {
-		zap.L().Warn("Refused to grant a permission the caller does not have", zap.String("permission", value))
+		zap.L().Warn("Refused to give or remove a permission the caller does not have", zap.String("permission", value))
 		return status.Error(codes.FailedPrecondition, ErrPermissionNotGrantable.Error())
 	}
 	return err
 }
 
-// requireGrantablePermissions checks the permissions added to a role. Those it already has (current) are not checked:
-// an administrator may edit a role holding more rights than its own.
+// requireGrantablePermissions checks the permissions added to a role. Those it already has (current) were checked by
+// requireOwnedRole.
 func requireGrantablePermissions(ctx context.Context, wanted []uuid.UUID, current models.Permissions) error {
 	owned := current.GetUUIDs()
 	for _, id := range wanted {
@@ -51,25 +51,18 @@ func requireGrantablePermissions(ctx context.Context, wanted []uuid.UUID, curren
 	return nil
 }
 
-// requireGrantableRole checks every permission of a role given to a user
-func requireGrantableRole(ctx context.Context, roleID uuid.UUID) error {
-	permissions, err := rolePermissions(roleID)
-	if err != nil {
-		return err
-	}
-	for _, permission := range permissions {
-		if err = requireOwned(ctx, permission.Value); err != nil {
-			return err
-		}
-	}
-	return nil
-}
-
-func rolePermissions(roleID uuid.UUID) (models.Permissions, error) {
+// requireOwnedRole checks that the caller has every permission of a role, and returns them. It is required to give or
+// remove the role, and to change it: even its name matters, single sign-on gives the roles by name.
+func requireOwnedRole(ctx context.Context, roleID uuid.UUID) (models.Permissions, error) {
 	permissions, err := repositories.R().R().ListPermissionsByRoleId(roleID)
 	if err != nil {
 		zap.L().Error("Cannot list role permissions", zap.String("uuid", roleID.String()), zap.Error(err))
 		return nil, status.Error(codes.Internal, err.Error())
+	}
+	for _, permission := range permissions {
+		if err = requireOwned(ctx, permission.Value); err != nil {
+			return nil, err
+		}
 	}
 	return permissions, nil
 }

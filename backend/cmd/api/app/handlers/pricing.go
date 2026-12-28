@@ -181,6 +181,10 @@ func SetAssetManualPrice(w http.ResponseWriter, r *http.Request) {
 		render.BadRequest(w, r, errBodyInvalid)
 		return
 	}
+	if !models.AmountInBounds(input.Close) {
+		render.BadRequest(w, r, models.ErrAssetPriceCloseInvalid)
+		return
+	}
 	response, err := clients.C().Pricing().UpsertManualPrice(r.Context(), &pricingpb.UpsertManualPriceRequest{
 		UserId:  userID,
 		AssetId: assetID.String(),

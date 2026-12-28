@@ -22,9 +22,11 @@ const (
 )
 
 type CheckPermissionRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
-	Permission    string                 `protobuf:"bytes,2,opt,name=permission,proto3" json:"permission,omitempty"`
+	state      protoimpl.MessageState `protogen:"open.v1"`
+	UserId     string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	Permission string                 `protobuf:"bytes,2,opt,name=permission,proto3" json:"permission,omitempty"`
+	// The caller acts on the account user_id: unless it is its own, it also needs every permission of this account
+	Manage        bool `protobuf:"varint,3,opt,name=manage,proto3" json:"manage,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -71,6 +73,13 @@ func (x *CheckPermissionRequest) GetPermission() string {
 		return x.Permission
 	}
 	return ""
+}
+
+func (x *CheckPermissionRequest) GetManage() bool {
+	if x != nil {
+		return x.Manage
+	}
+	return false
 }
 
 type CheckPermissionResponse struct {
@@ -121,12 +130,13 @@ var File_security_public_proto protoreflect.FileDescriptor
 
 const file_security_public_proto_rawDesc = "" +
 	"\n" +
-	"\x15security_public.proto\x12\bsecurity\"Q\n" +
+	"\x15security_public.proto\x12\bsecurity\"i\n" +
 	"\x16CheckPermissionRequest\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x1e\n" +
 	"\n" +
 	"permission\x18\x02 \x01(\tR\n" +
-	"permission\"@\n" +
+	"permission\x12\x16\n" +
+	"\x06manage\x18\x03 \x01(\bR\x06manage\"@\n" +
 	"\x17CheckPermissionResponse\x12%\n" +
 	"\x0ehas_permission\x18\x01 \x01(\bR\rhasPermission2o\n" +
 	"\x15PublicSecurityService\x12V\n" +

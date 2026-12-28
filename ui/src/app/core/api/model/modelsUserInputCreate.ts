@@ -21,6 +21,10 @@ export interface ModelsUserInputCreate {
     alert_sync_broken?: boolean;
     analysis_currency?: string;
     avatar_updated_at?: string;
+    /**
+     * Blocked users keep their data but cannot log in
+     */
+    blocked?: boolean;
     checkbox?: boolean;
     confirmation?: string;
     created_at?: string;
