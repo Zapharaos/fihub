@@ -84,8 +84,7 @@ func RefreshPortfolio(w http.ResponseWriter, r *http.Request) {
 		portfolioError(w, r, err, "Refresh portfolio")
 		return
 	}
-	w.WriteHeader(http.StatusAccepted)
-	render.JSON(w, r, models.PortfolioRefresh{Queued: response.GetQueued()})
+	render.JSONStatus(w, r, http.StatusAccepted, models.PortfolioRefresh{Queued: response.GetQueued()})
 }
 
 // GetPortfolioPositions godoc

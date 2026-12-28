@@ -38,7 +38,7 @@ func (r *PermissionPostgresRepository) Create(permission models.Permission) (uui
 	}
 
 	// Execute query
-	_, err := r.conn.NamedQuery(query, params)
+	_, err := r.conn.NamedExec(query, params)
 	if err != nil {
 		return uuid.UUID{}, err
 	}

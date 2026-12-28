@@ -1,5 +1,6 @@
 import { APP_BASE_HREF } from '@angular/common';
 import { CommonEngine } from '@angular/ssr/node';
+import compression from 'compression';
 import express from 'express';
 import helmet from 'helmet';
 import { fileURLToPath } from 'node:url';
@@ -81,6 +82,8 @@ export function app(): express.Express {
       req.pipe(upstream);
     });
   }
+  // After the API proxy, whose responses are compressed by the backend
+  server.use(compression());
   server.set('view engine', 'html');
   server.set('views', browserDistFolder);
 
@@ -119,7 +122,11 @@ export function app(): express.Express {
 
   // Serve static files from /browser
   server.use(express.static(browserDistFolder, {
-    maxAge: '1y',
+    // Only the names holding a content hash can be cached for good: the others (translations, icons) keep their name when
+    // their content changes, the browser must ask again
+    setHeaders: (res, path) => {
+      res.set('Cache-Control', /-[A-Z0-9]{8}\.\w+$/.test(path) ? 'public, max-age=31536000, immutable' : 'no-cache');
+    },
     index: false,
     redirect: false,
   }));

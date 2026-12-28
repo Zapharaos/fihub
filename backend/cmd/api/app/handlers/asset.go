@@ -65,8 +65,7 @@ func CreateAsset(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		zap.L().Warn("Create asset", zap.Error(err))
 		if existing, ok := existingAssetFromError(err); ok {
-			w.WriteHeader(http.StatusConflict)
-			render.JSON(w, r, AssetConflictResponse{
+			render.JSONStatus(w, r, http.StatusConflict, AssetConflictResponse{
 				ErrorResponse: render.ErrorResponse{Title: render.TitleConflict, Message: models.ErrAssetExists.Error()},
 				Asset:         existing,
 			})

@@ -1,6 +1,7 @@
 package database
 
 import (
+	"github.com/Zapharaos/fihub-backend/internal/utils"
 	"go.uber.org/zap"
 	"time"
 )
@@ -67,10 +68,12 @@ func (m *HealthMonitor) Start() func() {
 				return
 			case <-m.ticker.C:
 				for _, entry := range m.targets {
-					if !entry.Checker.IsHealthy() {
-						zap.L().Info("Attempting recovery for target", zap.String("target", entry.Name))
-						entry.Recover()
-					}
+					utils.Safely("health monitor", func() {
+						if !entry.Checker.IsHealthy() {
+							zap.L().Info("Attempting recovery for target", zap.String("target", entry.Name))
+							entry.Recover()
+						}
+					})
 				}
 			}
 		}

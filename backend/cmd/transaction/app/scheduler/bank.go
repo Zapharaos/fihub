@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/Zapharaos/fihub-backend/cmd/transaction/app/repositories"
+	"github.com/Zapharaos/fihub-backend/internal/utils"
 	"go.uber.org/zap"
 )
 
@@ -57,7 +58,7 @@ func (b *Bank) run(ctx context.Context, name string, job func(ctx context.Contex
 		return // another instance runs the job
 	}
 	defer release()
-	job(ctx)
+	utils.Safely("bank "+name, func() { job(ctx) })
 }
 
 // Start runs the jobs until ctx is done (the expiry check runs once at startup). It returns a function waiting

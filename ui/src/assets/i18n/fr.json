@@ -192,7 +192,8 @@
                 "error": {
                     "name-required": "Veuillez saisir un nom.",
                     "name-used": "Ce nom de rôle est déjà utilisé.",
-                    "permissions-limit": "Vous pouvez sélectionner au plus {{limit}} permissions."
+                    "permissions-limit": "Vous pouvez sélectionner au plus {{limit}} permissions.",
+                    "permission-not-grantable": "Vous ne pouvez pas accorder une permission que vous n'avez pas vous-même."
                 },
                 "info": "Informations"
             },

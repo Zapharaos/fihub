@@ -123,6 +123,21 @@ func (s *Service) UpdatePermission(ctx context.Context, req *securitypb.UpdatePe
 		return &securitypb.UpdatePermissionResponse{}, status.Error(codes.InvalidArgument, err.Error())
 	}
 
+	// Changing the value gives the new right to every role having this permission
+	previous, found, err := repositories.R().P().Get(permissionID)
+	if err != nil {
+		zap.L().Error("Cannot get permission", zap.String("uuid", permissionID.String()), zap.Error(err))
+		return &securitypb.UpdatePermissionResponse{}, status.Error(codes.Internal, err.Error())
+	}
+	if !found {
+		return &securitypb.UpdatePermissionResponse{}, status.Error(codes.NotFound, "Permission not found")
+	}
+	if permission.Value != previous.Value {
+		if err = requireOwned(ctx, permission.Value); err != nil {
+			return &securitypb.UpdatePermissionResponse{}, err
+		}
+	}
+
 	// Update the permission
 	err = repositories.R().P().Update(permission)
 	if err != nil {
@@ -131,7 +146,7 @@ func (s *Service) UpdatePermission(ctx context.Context, req *securitypb.UpdatePe
 	}
 
 	// Get the permission from the database
-	permission, found, err := repositories.R().P().Get(permissionID)
+	permission, found, err = repositories.R().P().Get(permissionID)
 	if err != nil {
 		zap.L().Error("Cannot get permission", zap.String("uuid", permissionID.String()), zap.Error(err))
 		return &securitypb.UpdatePermissionResponse{}, status.Error(codes.Internal, err.Error())

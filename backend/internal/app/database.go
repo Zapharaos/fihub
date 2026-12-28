@@ -15,6 +15,7 @@ func InitPostgres() bool {
 		User:     viper.GetString("POSTGRES_USER"),
 		Password: viper.GetString("POSTGRES_PASSWORD"),
 		DbName:   viper.GetString("POSTGRES_DB"),
+		SslMode:  viper.GetString("POSTGRES_SSLMODE"),
 	}))
 
 	// Verify connection

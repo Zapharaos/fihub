@@ -14,6 +14,7 @@ import (
 	"github.com/Zapharaos/fihub-backend/internal/fx"
 	"github.com/Zapharaos/fihub-backend/internal/notifications"
 	"github.com/Zapharaos/fihub-backend/internal/settings"
+	"github.com/Zapharaos/fihub-backend/internal/utils"
 	"github.com/spf13/viper"
 	"go.uber.org/zap"
 	"google.golang.org/grpc"
@@ -36,7 +37,7 @@ func Register(s *grpc.Server) func(ctx context.Context) func() {
 	transactionpb.RegisterTransactionServiceServer(s, &service.Service{Bank: bank})
 
 	return func(ctx context.Context) func() {
-		go service.ReclassifyAllBankTransactions()
+		go utils.Safely("bank reclassification", service.ReclassifyAllBankTransactions)
 		jobs := scheduler.NewBank(bank, viper.GetDuration("BANK_SYNC_PERIOD"), viper.GetDuration("BANK_EXPIRY_CHECK_PERIOD"))
 		wait := jobs.Start(ctx)
 		zap.L().Info("Started bank scheduler", zap.Duration("sync_period", jobs.SyncEvery),

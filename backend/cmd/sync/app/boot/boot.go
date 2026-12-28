@@ -14,6 +14,7 @@ import (
 	"github.com/Zapharaos/fihub-backend/internal/metrics"
 	"github.com/Zapharaos/fihub-backend/internal/notifications"
 	"github.com/Zapharaos/fihub-backend/internal/settings"
+	"github.com/Zapharaos/fihub-backend/internal/utils"
 	"github.com/spf13/viper"
 	"go.uber.org/zap"
 	"google.golang.org/grpc"
@@ -73,7 +74,7 @@ func flushNotifications(ctx context.Context, done chan struct{}) {
 		case <-ctx.Done():
 			return
 		case now := <-ticker.C:
-			notifications.FlushDue(ctx, now)
+			utils.Safely("notifications", func() { notifications.FlushDue(ctx, now) })
 		}
 	}
 }

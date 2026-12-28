@@ -48,6 +48,9 @@ func (s *Service) CreateRole(ctx context.Context, req *securitypb.CreateRoleRequ
 			zap.L().Warn("Permissions are not valid", zap.Error(err))
 			return &securitypb.CreateRoleResponse{}, status.Error(codes.InvalidArgument, err.Error())
 		}
+		if err = requireGrantablePermissions(ctx, permissions, nil); err != nil {
+			return &securitypb.CreateRoleResponse{}, err
+		}
 	}
 
 	// Create the role in the database
@@ -139,9 +142,16 @@ func (s *Service) UpdateRole(ctx context.Context, req *securitypb.UpdateRoleRequ
 	// Check user permissions for updating a role permissions
 	err = security.Facade().CheckPermission(ctx, "admin.roles.permissions.update")
 
-	// If the user has permission to update role permissions, validate and set them
-	var permissions models.RolePermissionsInput
-	if err == nil {
+	allowed := err == nil
+
+	current, err := rolePermissions(roleID)
+	if err != nil {
+		return &securitypb.UpdateRoleResponse{}, err
+	}
+
+	// If the user has permission to update role permissions, validate and set them, else keep the current ones
+	permissions := models.RolePermissionsInput(current.GetUUIDs())
+	if allowed {
 
 		// Construct the Permissions object from the request
 		permissions = models.RolePermissionsInputFromUUIDs(req.GetPermissions())
@@ -150,6 +160,9 @@ func (s *Service) UpdateRole(ctx context.Context, req *securitypb.UpdateRoleRequ
 		if ok, err := permissions.IsValid(); !ok {
 			zap.L().Warn("Permissions are not valid", zap.Error(err))
 			return &securitypb.UpdateRoleResponse{}, status.Error(codes.InvalidArgument, err.Error())
+		}
+		if err = requireGrantablePermissions(ctx, permissions, current); err != nil {
+			return &securitypb.UpdateRoleResponse{}, err
 		}
 	}
 
@@ -279,6 +292,14 @@ func (s *Service) SetRolePermissions(ctx context.Context, req *securitypb.SetRol
 	if ok, err := permissionsInput.IsValid(); !ok {
 		zap.L().Warn("Permissions are not valid", zap.Error(err))
 		return &securitypb.SetRolePermissionsResponse{}, status.Error(codes.InvalidArgument, err.Error())
+	}
+
+	current, err := rolePermissions(roleID)
+	if err != nil {
+		return &securitypb.SetRolePermissionsResponse{}, err
+	}
+	if err = requireGrantablePermissions(ctx, permissionsInput, current); err != nil {
+		return &securitypb.SetRolePermissionsResponse{}, err
 	}
 
 	// Set the role permissions in the database

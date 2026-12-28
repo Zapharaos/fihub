@@ -36,7 +36,7 @@ If you lose both your phone and your recovery codes, contact the administrator o
 #### Password
 **Change** opens a page in two steps:
 1. **Verification**: with two-factor authentication enabled, enter the code of your authenticator app (no email is sent). Otherwise, click **Send me a code by email** and enter the code received.
-2. **New password**: choose it and confirm it, then **Change**.
+2. **New password**: choose it and confirm it, then **Change**. Your other sessions are signed out; this one stays open.
 
 ### Sessions
 List of connected devices (sign-in date, last activity). **Revoke** a session or **Sign out other sessions**.
@@ -75,7 +75,7 @@ A channel is a place outside Fihub where you receive notifications. Add one here
 
 - **Where to send**: **Email** (your account address), **Discord**, **Slack** or **Webhook** (any service that accepts a JSON POST). The type cannot change once the channel exists.
 - **Channel name**: to recognise it, for example "Personal Discord".
-- **Webhook address** (not for email): an `https` address. In Discord: channel settings > Integrations > Webhooks > New webhook. In Slack: create an *Incoming Webhook*. The address is encrypted and never shown in full again; leave the field empty when editing to keep it.
+- **Webhook address** (not for email): an `https` address, reachable from the internet (addresses of a private network are refused unless the server allows them). In Discord: channel settings > Integrations > Webhooks > New webhook. In Slack: create an *Incoming Webhook*. The address is encrypted and never shown in full again; leave the field empty when editing to keep it.
 - **Sender name** and **Sender image** (not for email): Fihub and the Fihub icon by default. Discord refuses a sender name containing "discord" or "clyde".
 - **Active**: pauses the channel without deleting it.
 

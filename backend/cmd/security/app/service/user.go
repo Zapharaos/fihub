@@ -5,12 +5,14 @@ import (
 	"github.com/Zapharaos/fihub-backend/cmd/security/app/repositories"
 	"github.com/Zapharaos/fihub-backend/gen/go/securitypb"
 	"github.com/Zapharaos/fihub-backend/internal/mappers"
+	"github.com/Zapharaos/fihub-backend/internal/models"
 	"github.com/Zapharaos/fihub-backend/internal/security"
 	"github.com/Zapharaos/fihub-backend/internal/utils"
 	"github.com/google/uuid"
 	"go.uber.org/zap"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
+	"slices"
 )
 
 // AddUsersToRole implements the AddUsersToRole RPC method.
@@ -35,6 +37,10 @@ func (s *Service) AddUsersToRole(ctx context.Context, req *securitypb.AddUsersTo
 	if err != nil {
 		zap.L().Error("Invalid user UUIDs", zap.Error(err))
 		return &securitypb.AddUsersToRoleResponse{}, status.Error(codes.InvalidArgument, "Invalid user UUIDs")
+	}
+
+	if err = requireGrantableRole(ctx, roleID); err != nil {
+		return &securitypb.AddUsersToRoleResponse{}, err
 	}
 
 	err = repositories.R().R().AddToUsers(uuidUsers, roleID)
@@ -148,6 +154,21 @@ func (s *Service) SetRolesForUser(ctx context.Context, req *securitypb.SetRolesF
 	if err != nil {
 		zap.L().Error("Invalid role UUIDs", zap.Error(err))
 		return &securitypb.SetRolesForUserResponse{}, status.Error(codes.InvalidArgument, "Invalid role UUIDs")
+	}
+
+	// Only the added roles are checked: the user may keep one that the caller could not give
+	current, err := repositories.R().R().ListByUserId(userID)
+	if err != nil {
+		zap.L().Error("Cannot list roles", zap.Error(err))
+		return &securitypb.SetRolesForUserResponse{}, status.Error(codes.Internal, err.Error())
+	}
+	for _, roleID := range uuidRoles {
+		if slices.ContainsFunc(current, func(role models.Role) bool { return role.Id == roleID }) {
+			continue
+		}
+		if err = requireGrantableRole(ctx, roleID); err != nil {
+			return &securitypb.SetRolesForUserResponse{}, err
+		}
 	}
 
 	// Set roles on user

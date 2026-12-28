@@ -93,7 +93,7 @@ services:
       ALLOWED_HOSTS: ${FIHUB_HOSTNAME:?}
       API_PROXY_TARGET: http://fihub:8080
     ports:
-      - "${FIHUB_PORT:-8080}:4000"
+      - "${FIHUB_BIND_ADDRESS:-127.0.0.1}:${FIHUB_PORT:-8080}:4000"
     depends_on:
       fihub:
         condition: service_healthy

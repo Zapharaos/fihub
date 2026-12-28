@@ -9,6 +9,9 @@ on:
       - 'ui/**'
       - '.github/workflows/ui-angular.yml'
 
+permissions:
+  contents: read
+
 defaults:
   run:
     working-directory: ui

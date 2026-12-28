@@ -16,6 +16,11 @@ import (
 
 // GenerateToken authenticates a user and generates a JWT token for them
 func (s *AuthService) GenerateToken(ctx context.Context, req *authpb.GenerateTokenRequest) (*authpb.GenerateTokenResponse, error) {
+	if err := countLoginAttempt(ctx, req.GetEmail()); err != nil {
+		logLoginFailure(req.GetEmail(), req.GetUserAgent(), req.GetIpAddress())
+		return nil, err
+	}
+
 	// Try to authenticate the user
 	response, err := s.userClient.AuthenticateUser(ctx, &userpb.AuthenticateUserRequest{
 		Email:    req.Email,
@@ -26,6 +31,7 @@ func (s *AuthService) GenerateToken(ctx context.Context, req *authpb.GenerateTok
 		logLoginFailure(req.GetEmail(), req.GetUserAgent(), req.GetIpAddress())
 		return nil, err
 	}
+	resetLoginAttempts(ctx, req.GetEmail())
 
 	user := mappers.UserFromProto(response.GetUser())
 

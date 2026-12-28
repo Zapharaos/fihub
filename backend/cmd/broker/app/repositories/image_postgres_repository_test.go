@@ -26,15 +26,14 @@ func TestImagePostgresRepository_Create(t *testing.T) {
 		{
 			name: "Fail image creation",
 			mockSetup: func() {
-				sqlxMock.Mock.ExpectQuery("INSERT INTO broker_image").WillReturnError(errors.New("error"))
+				sqlxMock.Mock.ExpectExec("INSERT INTO broker_image").WillReturnError(errors.New("error"))
 			},
 			expectErr: true,
 		},
 		{
 			name: "Create image",
 			mockSetup: func() {
-				rows := sqlxmock.NewRows([]string{"id", "broker_id", "name", "data"})
-				sqlxMock.Mock.ExpectQuery("INSERT INTO broker_image").WillReturnRows(rows)
+				sqlxMock.Mock.ExpectExec("INSERT INTO broker_image").WillReturnResult(sqlxmock.NewResult(0, 1))
 			},
 			expectErr: false,
 		},

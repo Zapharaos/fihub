@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"errors"
 	"github.com/Zapharaos/fihub-backend/cmd/user/app/repositories"
 	"github.com/Zapharaos/fihub-backend/gen/go/userpb"
 	"github.com/Zapharaos/fihub-backend/internal/mappers"
@@ -283,7 +284,10 @@ func (s *Service) ListUsers(ctx context.Context, req *userpb.ListUsersRequest) (
 func (s *Service) AuthenticateUser(ctx context.Context, req *userpb.AuthenticateUserRequest) (*userpb.AuthenticateUserResponse, error) {
 	// Try to authenticate the user
 	user, found, err := repositories.R().Authenticate(req.Email, req.Password)
-	if err != nil || !found {
+	if err == nil && !found {
+		err = errors.New("invalid credentials")
+	}
+	if err != nil {
 		zap.L().Error("AuthenticateUser", zap.Error(err))
 		return &userpb.AuthenticateUserResponse{}, status.Error(codes.InvalidArgument, err.Error())
 	}

@@ -16,6 +16,7 @@ import (
 	"github.com/Zapharaos/fihub-backend/internal/fx"
 	"github.com/Zapharaos/fihub-backend/internal/metrics"
 	"github.com/Zapharaos/fihub-backend/internal/portfolio"
+	"github.com/Zapharaos/fihub-backend/internal/utils"
 	"github.com/google/uuid"
 	"go.uber.org/zap"
 )
@@ -226,7 +227,10 @@ func (e *Engine) Start(ctx context.Context) func() {
 		defer ticker.Stop()
 		for {
 			// keep going while a full batch was processed
-			for e.RunOnce(ctx) >= e.Config.BatchSize && ctx.Err() == nil {
+			for more := true; more && ctx.Err() == nil; {
+				more = false
+				// a panic leaves the marks of the user claimed until the lease expires, like an error
+				utils.Safely("portfolio recomputation", func() { more = e.RunOnce(ctx) >= e.Config.BatchSize })
 			}
 			select {
 			case <-ctx.Done():

@@ -29,8 +29,7 @@ const importMultipartMemory = 12 << 20
 
 // renderTooLarge returns an HTTP status 413 with the file-too-large code
 func renderTooLarge(w http.ResponseWriter, r *http.Request) {
-	w.WriteHeader(http.StatusRequestEntityTooLarge)
-	render.JSON(w, r, render.ErrorResponse{Title: "Request Entity Too Large", Message: models.ErrImportFileTooLarge.Error()})
+	render.JSONStatus(w, r, http.StatusRequestEntityTooLarge, render.ErrorResponse{Title: "Request Entity Too Large", Message: models.ErrImportFileTooLarge.Error()})
 }
 
 // ListImportPresets godoc

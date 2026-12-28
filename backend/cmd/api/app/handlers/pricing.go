@@ -148,8 +148,7 @@ func refreshPrices(w http.ResponseWriter, r *http.Request, assetID uuid.UUID) {
 		render.ErrorCodesCodeToHttpCode(w, r, err)
 		return
 	}
-	w.WriteHeader(http.StatusAccepted)
-	render.JSON(w, r, RefreshPricesResponse{Queued: response.GetQueued()})
+	render.JSONStatus(w, r, http.StatusAccepted, RefreshPricesResponse{Queued: response.GetQueued()})
 }
 
 // SetAssetManualPrice godoc

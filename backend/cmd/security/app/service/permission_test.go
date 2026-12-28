@@ -377,12 +377,12 @@ func TestService_UpdatePermission(t *testing.T) {
 			mockSetup: func(ctrl *gomock.Controller) {
 				// Mock the public security facade
 				publicSecurityClient := mocks.NewMockPublicSecurityServiceClient(ctrl)
-				publicSecurityClient.EXPECT().CheckPermission(gomock.Any(), gomock.Any(), gomock.Any()).Return(&securitypb.CheckPermissionResponse{HasPermission: true}, nil)
+				publicSecurityClient.EXPECT().CheckPermission(gomock.Any(), gomock.Any(), gomock.Any()).Return(&securitypb.CheckPermissionResponse{HasPermission: true}, nil).Times(2)
 				security.ReplaceGlobals(security.NewPublicSecurityFacadeWithGrpcClient(publicSecurityClient))
 				// Mock the role repository
 				pr := mocks.NewSecurityPermissionRepository(ctrl)
+				pr.EXPECT().Get(gomock.Any()).Return(models.Permission{Value: "previous"}, true, nil)
 				pr.EXPECT().Update(gomock.Any()).Return(errors.New("error"))
-				pr.EXPECT().Get(gomock.Any()).Times(0)
 				repositories.ReplaceGlobals(repositories.NewRepository(nil, pr))
 			},
 			request:         validRequest,
@@ -394,10 +394,11 @@ func TestService_UpdatePermission(t *testing.T) {
 			mockSetup: func(ctrl *gomock.Controller) {
 				// Mock the public security facade
 				publicSecurityClient := mocks.NewMockPublicSecurityServiceClient(ctrl)
-				publicSecurityClient.EXPECT().CheckPermission(gomock.Any(), gomock.Any(), gomock.Any()).Return(&securitypb.CheckPermissionResponse{HasPermission: true}, nil)
+				publicSecurityClient.EXPECT().CheckPermission(gomock.Any(), gomock.Any(), gomock.Any()).Return(&securitypb.CheckPermissionResponse{HasPermission: true}, nil).Times(2)
 				security.ReplaceGlobals(security.NewPublicSecurityFacadeWithGrpcClient(publicSecurityClient))
 				// Mock the role repository
 				pr := mocks.NewSecurityPermissionRepository(ctrl)
+				pr.EXPECT().Get(gomock.Any()).Return(models.Permission{Value: "previous"}, true, nil)
 				pr.EXPECT().Update(gomock.Any()).Return(nil)
 				pr.EXPECT().Get(gomock.Any()).Return(models.Permission{}, false, errors.New("error"))
 				repositories.ReplaceGlobals(repositories.NewRepository(nil, pr))
@@ -411,10 +412,11 @@ func TestService_UpdatePermission(t *testing.T) {
 			mockSetup: func(ctrl *gomock.Controller) {
 				// Mock the public security facade
 				publicSecurityClient := mocks.NewMockPublicSecurityServiceClient(ctrl)
-				publicSecurityClient.EXPECT().CheckPermission(gomock.Any(), gomock.Any(), gomock.Any()).Return(&securitypb.CheckPermissionResponse{HasPermission: true}, nil)
+				publicSecurityClient.EXPECT().CheckPermission(gomock.Any(), gomock.Any(), gomock.Any()).Return(&securitypb.CheckPermissionResponse{HasPermission: true}, nil).Times(2)
 				security.ReplaceGlobals(security.NewPublicSecurityFacadeWithGrpcClient(publicSecurityClient))
 				// Mock the role repository
 				pr := mocks.NewSecurityPermissionRepository(ctrl)
+				pr.EXPECT().Get(gomock.Any()).Return(models.Permission{Value: "previous"}, true, nil)
 				pr.EXPECT().Update(gomock.Any()).Return(nil)
 				pr.EXPECT().Get(gomock.Any()).Return(models.Permission{}, false, nil)
 				repositories.ReplaceGlobals(repositories.NewRepository(nil, pr))
@@ -428,10 +430,11 @@ func TestService_UpdatePermission(t *testing.T) {
 			mockSetup: func(ctrl *gomock.Controller) {
 				// Mock the public security facade
 				publicSecurityClient := mocks.NewMockPublicSecurityServiceClient(ctrl)
-				publicSecurityClient.EXPECT().CheckPermission(gomock.Any(), gomock.Any(), gomock.Any()).Return(&securitypb.CheckPermissionResponse{HasPermission: true}, nil)
+				publicSecurityClient.EXPECT().CheckPermission(gomock.Any(), gomock.Any(), gomock.Any()).Return(&securitypb.CheckPermissionResponse{HasPermission: true}, nil).Times(2)
 				security.ReplaceGlobals(security.NewPublicSecurityFacadeWithGrpcClient(publicSecurityClient))
 				// Mock the role repository
 				pr := mocks.NewSecurityPermissionRepository(ctrl)
+				pr.EXPECT().Get(gomock.Any()).Return(models.Permission{Value: "previous"}, true, nil)
 				pr.EXPECT().Update(gomock.Any()).Return(nil)
 				pr.EXPECT().Get(gomock.Any()).Return(models.Permission{}, true, nil)
 				repositories.ReplaceGlobals(repositories.NewRepository(nil, pr))

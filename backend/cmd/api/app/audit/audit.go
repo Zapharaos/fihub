@@ -18,6 +18,7 @@ import (
 	"github.com/Zapharaos/fihub-backend/gen/go/auditpb"
 	"github.com/Zapharaos/fihub-backend/internal/app"
 	"github.com/Zapharaos/fihub-backend/internal/models"
+	"github.com/Zapharaos/fihub-backend/internal/utils"
 	"github.com/go-chi/chi/v5"
 	chimw "github.com/go-chi/chi/v5/middleware"
 	"github.com/spf13/viper"
@@ -252,11 +253,11 @@ func record(ctx context.Context, req *auditpb.RecordEventRequest) {
 	if client == nil {
 		return
 	}
-	go func() {
+	go utils.Safely("audit", func() {
 		ctx, cancel := context.WithTimeout(ctx, recordTimeout)
 		defer cancel()
 		if _, err := client.RecordEvent(ctx, req); err != nil {
 			zap.L().Warn("Cannot record audit event", zap.String("type", req.GetEventType()), zap.Error(err))
 		}
-	}()
+	})
 }

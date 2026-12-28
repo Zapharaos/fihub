@@ -13,6 +13,7 @@ import (
 	"github.com/Zapharaos/fihub-backend/internal/notifications"
 	"github.com/Zapharaos/fihub-backend/test/mocks"
 	"github.com/google/uuid"
+	"github.com/spf13/viper"
 	"github.com/stretchr/testify/assert"
 	"go.uber.org/mock/gomock"
 )
@@ -112,6 +113,8 @@ func TestRenderReadableLines(t *testing.T) {
 }
 
 func TestSendTestDiscordUsername(t *testing.T) {
+	viper.Set("NOTIFICATION_ALLOW_PRIVATE_WEBHOOKS", true) // the test server is local
+	t.Cleanup(func() { viper.Set("NOTIFICATION_ALLOW_PRIVATE_WEBHOOKS", nil) })
 	var body struct {
 		Username string `json:"username"`
 	}

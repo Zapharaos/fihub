@@ -35,7 +35,7 @@ func (r *ImagePostgresRepository) Create(brokerImage models.BrokerImage) error {
 	}
 
 	// Execute query
-	_, err := r.conn.NamedQuery(query, params)
+	_, err := r.conn.NamedExec(query, params)
 	if err != nil {
 		return err
 	}

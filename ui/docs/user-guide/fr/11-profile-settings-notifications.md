@@ -36,7 +36,7 @@ Si vous perdez à la fois votre téléphone et vos codes de récupération, cont
 #### Mot de passe
 **Modifier** ouvre une page en deux étapes :
 1. **Vérification** : si l'authentification à deux facteurs est activée, saisissez le code de votre application d'authentification (aucun e-mail n'est envoyé). Sinon, cliquez sur **M'envoyer un code par e-mail** et saisissez le code reçu.
-2. **Nouveau mot de passe** : choisissez-le et confirmez-le, puis **Changer**.
+2. **Nouveau mot de passe** : choisissez-le et confirmez-le, puis **Changer**. Vos autres sessions sont déconnectées ; celle-ci reste ouverte.
 
 ### Sessions
 Liste des appareils connectés (date de connexion, dernière activité). **Révoquer** une session ou **Déconnecter les autres sessions**.
@@ -75,7 +75,7 @@ Un canal est un endroit en dehors de Fihub où recevoir vos notifications. Ajout
 
 - **Où envoyer** : **E-mail** (votre adresse de compte), **Discord**, **Slack** ou **Webhook** (tout service capable de recevoir un POST JSON). Le type ne change plus une fois le canal créé.
 - **Nom du canal** : pour le reconnaître, par exemple « Discord perso ».
-- **Adresse du webhook** (sauf e-mail) : une adresse `https`. Dans Discord : paramètres du salon > Intégrations > Webhooks > Nouveau webhook. Dans Slack : créez un *Incoming Webhook*. L'adresse est chiffrée et n'est plus affichée en entier ; laissez le champ vide en modification pour la conserver.
+- **Adresse du webhook** (sauf e-mail) : une adresse `https`, joignable depuis internet (les adresses d'un réseau privé sont refusées, sauf si le serveur les autorise). Dans Discord : paramètres du salon > Intégrations > Webhooks > Nouveau webhook. Dans Slack : créez un *Incoming Webhook*. L'adresse est chiffrée et n'est plus affichée en entier ; laissez le champ vide en modification pour la conserver.
 - **Nom de l'expéditeur** et **Image de l'expéditeur** (sauf e-mail) : Fihub et l'icône Fihub par défaut. Discord refuse un nom d'expéditeur contenant « discord » ou « clyde ».
 - **Actif** : met le canal en pause sans le supprimer.
 

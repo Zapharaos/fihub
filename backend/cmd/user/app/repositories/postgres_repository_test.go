@@ -30,7 +30,7 @@ func TestUserPostgresRepository_Create(t *testing.T) {
 			name: "Fail user creation",
 			user: models.UserWithPassword{User: models.User{Email: "test@example.com"}, Password: "password"},
 			mockSetup: func() {
-				sqlxMock.Mock.ExpectQuery("INSERT INTO Users").WillReturnError(errors.New("error"))
+				sqlxMock.Mock.ExpectExec("INSERT INTO Users").WillReturnError(errors.New("error"))
 			},
 			expectErr: true,
 		},
@@ -38,8 +38,7 @@ func TestUserPostgresRepository_Create(t *testing.T) {
 			name: "Create user",
 			user: models.UserWithPassword{User: models.User{Email: "test@example.com"}, Password: "password"},
 			mockSetup: func() {
-				rows := sqlxmock.NewRows([]string{"id"}).AddRow(uuid.New())
-				sqlxMock.Mock.ExpectQuery("INSERT INTO Users").WillReturnRows(rows)
+				sqlxMock.Mock.ExpectExec("INSERT INTO Users").WillReturnResult(sqlxmock.NewResult(0, 1))
 			},
 			expectErr: false,
 		},

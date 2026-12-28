@@ -192,7 +192,8 @@
                 "error": {
                     "name-required": "Please provide a name.",
                     "name-used": "Role name is already used.",
-                    "permissions-limit": "You can only select up to {{limit}} permissions."
+                    "permissions-limit": "You can only select up to {{limit}} permissions.",
+                    "permission-not-grantable": "You cannot grant a permission you do not have yourself."
                 },
                 "info": "Information"
             },

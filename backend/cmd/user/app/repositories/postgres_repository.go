@@ -6,7 +6,9 @@ import (
 	"github.com/Zapharaos/fihub-backend/internal/utils"
 	"github.com/google/uuid"
 	"github.com/jmoiron/sqlx"
+	"go.uber.org/zap"
 	"golang.org/x/crypto/bcrypt"
+	"sync"
 	"time"
 )
 
@@ -60,7 +62,7 @@ func (r *PostgresRepository) Create(user models.UserWithPassword) (uuid.UUID, er
 	}
 
 	// Execute query
-	_, err = r.conn.NamedQuery(query, params)
+	_, err = r.conn.NamedExec(query, params)
 	if err != nil {
 		return uuid.UUID{}, err
 	}
@@ -130,6 +132,15 @@ func (r *PostgresRepository) Exists(email string) (bool, error) {
 	return rows.Next(), nil
 }
 
+// unknownUserHash is the hash compared to the password when the email has no account
+var unknownUserHash = sync.OnceValue(func() []byte {
+	hash, err := bcrypt.GenerateFromPassword([]byte(uuid.NewString()), bcrypt.DefaultCost)
+	if err != nil {
+		zap.L().Error("Cannot prepare the hash of the unknown users", zap.Error(err))
+	}
+	return hash
+})
+
 // Authenticate returns a User from the repository by its login and password
 func (r *PostgresRepository) Authenticate(email string, password string) (models.User, bool, error) {
 	// Prepare query
@@ -153,6 +164,8 @@ func (r *PostgresRepository) Authenticate(email string, password string) (models
 		return models.User{}, false, err
 	}
 	if !ok {
+		// Same work as for an existing account: the response time must not tell which emails have one
+		_ = bcrypt.CompareHashAndPassword(unknownUserHash(), []byte(password))
 		return models.User{}, false, errors.New("no User Found, invalid credentials")
 	}
 

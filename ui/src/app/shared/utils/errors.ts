@@ -11,6 +11,10 @@ export interface ResponseError extends Error {
 export function handleErrors(error: ResponseError, notificationService: NotificationService, handler400?: (error: ResponseError) => void) {
   switch (error.status) {
     case 400:
+      if (error.error?.message === 'permission-not-grantable') {
+        notificationService.showToastError('admin.roles.form.error.permission-not-grantable');
+        break;
+      }
       if (handler400) {
         handler400(error);
         break;

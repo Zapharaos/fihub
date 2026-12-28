@@ -23,6 +23,7 @@ import (
 	"github.com/Zapharaos/fihub-backend/internal/models"
 	"github.com/Zapharaos/fihub-backend/internal/notifications"
 	"github.com/Zapharaos/fihub-backend/internal/pricing"
+	"github.com/Zapharaos/fihub-backend/internal/utils"
 	"github.com/google/uuid"
 	"go.uber.org/zap"
 )
@@ -361,18 +362,20 @@ func (e *Engine) Start(ctx context.Context) func() {
 			case <-ctx.Done():
 				return
 			case <-startup.C:
-				e.runDailyIfDue(ctx)
-				e.ProcessPending(ctx)
+				utils.Safely("pricing daily refresh", func() { e.runDailyIfDue(ctx) })
+				utils.Safely("pricing pending backfills", func() { e.ProcessPending(ctx) })
 			case assetID := <-e.trigger:
-				if assetID == uuid.Nil {
-					e.RefreshAll(ctx)
-				} else if err := e.RefreshAsset(ctx, assetID); err != nil {
-					zap.L().Warn("pricing: refresh asset on demand", zap.String("asset_id", assetID.String()), zap.Error(err))
-				}
+				utils.Safely("pricing on demand refresh", func() {
+					if assetID == uuid.Nil {
+						e.RefreshAll(ctx)
+					} else if err := e.RefreshAsset(ctx, assetID); err != nil {
+						zap.L().Warn("pricing: refresh asset on demand", zap.String("asset_id", assetID.String()), zap.Error(err))
+					}
+				})
 			case <-pending.C:
-				e.ProcessPending(ctx)
+				utils.Safely("pricing pending backfills", func() { e.ProcessPending(ctx) })
 			case <-ticker.C:
-				e.runDailyIfDue(ctx)
+				utils.Safely("pricing daily refresh", func() { e.runDailyIfDue(ctx) })
 			}
 		}
 	}()

@@ -15,8 +15,11 @@ import (
 	"github.com/go-chi/httprate"
 	"github.com/spf13/viper"
 	"go.uber.org/zap"
+	"log"
 	"net"
 	"net/http"
+	"os"
+	"runtime"
 	"strings"
 	"time"
 )
@@ -170,10 +173,11 @@ func New(config server.Config) *chi.Mux {
 	} else {
 		r.Use(mw.ClientIPFromRemoteAddr)
 	}
-	r.Use(mw.Logger)
+	r.Use(mw.RequestLogger(accessLog{&mw.DefaultLogFormatter{Logger: log.New(os.Stdout, "", log.LstdFlags), NoColor: runtime.GOOS == "windows"}}))
 	r.Use(mw.Recoverer)
 	r.Use(securityHeaders)
 	r.Use(requestSize)
+	r.Use(mw.Compress(5))
 
 	// CORS
 	if config.CORS {
@@ -701,4 +705,18 @@ func buildProtectedRoutes(config server.Config) func(r chi.Router) {
 			})
 		})
 	}
+}
+
+// accessLog hides the query of the callbacks: it holds the single use codes of the banks and of the SSO provider
+type accessLog struct {
+	mw.LogFormatter
+}
+
+// NewLogEntry implements mw.LogFormatter
+func (f accessLog) NewLogEntry(r *http.Request) mw.LogEntry {
+	if r.URL.RawQuery != "" && strings.HasSuffix(r.URL.Path, "/callback") {
+		r = r.Clone(r.Context())
+		r.RequestURI = r.URL.Path + "?[hidden]"
+	}
+	return f.LogFormatter.NewLogEntry(r)
 }

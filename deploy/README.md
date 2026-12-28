@@ -28,7 +28,10 @@ Fill in `.env` (public URL, secrets, version), then:
 ./deploy.sh <version>   # a release tag, see the GitHub releases
 ```
 
-The app listens on `FIHUB_PORT` (default `8080`). Point your reverse proxy to it.
+The app listens on `FIHUB_PORT` (default `8080`) of `FIHUB_BIND_ADDRESS` (default `127.0.0.1`: this host only). Point
+your reverse proxy to it. If the proxy runs on another machine, or in a container that goes through the host, set
+`FIHUB_BIND_ADDRESS` to the private address it uses. Never expose this port to the internet: whoever bypasses the proxy
+also bypasses the rate limits per IP address.
 
 **Back up `FIHUB_ENCRYPTION_KEY` outside the server.** Without it the stored bank credentials cannot be read, even from a backup.
 
@@ -65,6 +68,8 @@ database: everything recorded since the dump is lost. If it fails, the database 
   (e.g. `FIHUB_LOGGER_LEVEL=info`). You never need to edit the TOML file.
 - `FIHUB_TRUSTED_PROXIES`: number of proxies in front of the API, the UI included. With one reverse proxy it is `2`.
   Add 1 per extra proxy (tunnel, CDN). A wrong value breaks the per-IP rate limits (login, bank callback).
+- Notification webhooks only reach public addresses. If you host the receiver on your own network, set
+  `FIHUB_NOTIFICATION_ALLOW_PRIVATE_WEBHOOKS=true`: every user can then target the machines the container can reach.
 - Bank connections (Enable Banking): declare `<FIHUB_PUBLIC_URL>/api/v1/bank/callback` as redirect URL in your
   Enable Banking application. This route must be reachable without any extra authentication layer.
 - `postgres` and `redis` are pinned to a major version. Upgrading Postgres to a new major needs a dump and a restore.
