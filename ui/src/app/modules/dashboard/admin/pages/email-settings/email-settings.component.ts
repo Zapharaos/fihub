@@ -30,7 +30,7 @@ export function toEmailSettingsUpdate(s: EmailSettings, apiKey: string): EmailSe
   template: `
     @if (settings(); as s) {
       <form class="flex flex-col gap-6" (ngSubmit)="save()">
-        <section class="rounded-xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900/40 p-6 sm:p-8 flex flex-col gap-5">
+        <section class="rounded-xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900/40 p-4 sm:p-8 flex flex-col gap-5">
           <div class="flex flex-row items-center justify-between gap-4">
           <label for="emails-enabled" class="flex flex-col gap-0.5">
             <span class="text-sm font-medium">{{ 'admin.email.enabled' | translate }}</span>
@@ -60,7 +60,7 @@ export function toEmailSettingsUpdate(s: EmailSettings, apiKey: string): EmailSe
         </div>
         </section>
 
-        <section class="rounded-xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900/40 p-6 sm:p-8 flex flex-col gap-1 text-sm">
+        <section class="rounded-xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900/40 p-4 sm:p-8 flex flex-col gap-1 text-sm">
           <span class="text-base font-semibold mb-2">{{ 'admin.email.status' | translate }}</span>
           <span>{{ 'admin.email.effective-provider' | translate }}: {{ s.effective_provider ?? s.provider }}</span>
           <span>{{ 'admin.email.source' | translate }}: {{ s.source ?? '-' }}</span>

@@ -34,8 +34,10 @@ const GEOMETRY: ChartGeometry = {width: 640, height: 200, left: 52, right: 12, t
           <rect [attr.x]="slot.x" [attr.y]="geometry.top" [attr.width]="slot.width" [attr.height]="geometry.height - geometry.top - geometry.bottom"
                 fill="transparent" [class.fill-surface-500/10]="hoverIndex() === i" (mouseenter)="hoverIndex.set(i)" (touchstart)="hoverIndex.set(i)" />
         }
-        @for (label of chart().labels; track label.x) {
-          <text [attr.x]="label.x" [attr.y]="geometry.height - 8" text-anchor="middle" class="fill-surface-500 text-[10px]">{{ dateFmt.axis(label.text, labels(), granularity()) }}</text>
+        @for (label of chart().labels; track label.x; let i = $index) {
+          @if (i % labelStep() === 0) {
+            <text [attr.x]="label.x" [attr.y]="geometry.height - 8" text-anchor="middle" class="fill-surface-500 text-[10px]">{{ dateFmt.axis(label.text, labels(), granularity()) }}</text>
+          }
         }
       </svg>
       @if (hovered(); as h) {
@@ -88,6 +90,8 @@ export class BarChartComponent {
     const slot = bars.length ? (g.width - g.left - g.right) / bars.length : 0;
     return bars.map((_, i) => ({x: g.left + slot * i, width: slot}));
   });
+  /** One label every n bars, about 40 units each: narrow charts have no room for all of them. */
+  protected readonly labelStep = computed(() => Math.max(1, Math.ceil(40 / (this.slots()[0]?.width || 40))));
   /** Index of the bar under the pointer (null: none). */
   protected readonly hoverIndex = signal<number | null>(null);
   /** Tooltip of the hovered bar: label, total and each non-zero part. */

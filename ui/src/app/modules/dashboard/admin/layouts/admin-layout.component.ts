@@ -1,5 +1,6 @@
 import {Component, inject} from '@angular/core';
 import {RouterLink, RouterLinkActive, RouterOutlet} from '@angular/router';
+import {ScrollActiveTabDirective} from '@shared/directives/scroll-active-tab.directive';
 import {TranslatePipe} from '@ngx-translate/core';
 import {AuthService} from '@core/services/auth.service';
 
@@ -19,25 +20,25 @@ interface AdminGroup {
 /** Admin shell: page header, grouped side navigation (a scrollable row on small screens) and the outlet. */
 @Component({
   selector: 'app-admin-layout',
-  imports: [RouterLink, RouterLinkActive, RouterOutlet, TranslatePipe],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet, ScrollActiveTabDirective, TranslatePipe],
   template: `
-    <div class="flex flex-col gap-8">
-      <header class="flex flex-col gap-1">
+    <div class="flex flex-col gap-8 max-md:gap-4">
+      <header class="page-header flex flex-col gap-1">
         <h1 class="text-xl font-semibold tracking-tight m-0">{{ 'nav.group.administration' | translate }}</h1>
         <p class="text-sm text-surface-500 dark:text-surface-400 m-0">{{ 'admin.subtitle' | translate }}</p>
       </header>
 
-      <div class="grid grid-cols-1 lg:grid-cols-[13rem_minmax(0,1fr)] gap-6 lg:gap-10 items-start">
-        <nav class="flex lg:flex-col gap-1 lg:gap-5 overflow-x-auto lg:sticky lg:top-6 pb-1 lg:pb-0 border-b lg:border-b-0 border-surface-200 dark:border-surface-800">
+      <div class="grid grid-cols-1 lg:grid-cols-[13rem_minmax(0,1fr)] gap-6 max-md:gap-4 lg:gap-10 items-start">
+        <nav class="page-tabs flex lg:flex-col gap-1 lg:gap-5 overflow-x-auto lg:sticky lg:top-6 border-b lg:border-b-0 border-surface-200 dark:border-surface-800">
           @for (group of visibleGroups(); track group.label) {
             <div class="flex lg:flex-col gap-1 lg:gap-0.5">
               <span class="hidden lg:block px-3 pb-1 text-xs font-medium uppercase tracking-wide text-surface-400">{{ group.label | translate }}</span>
               @for (link of group.links; track link.path) {
-                <a [routerLink]="link.path"
-                   routerLinkActive="!bg-primary-500/10 !text-primary-600 dark:!text-primary-400 font-medium"
+                <a appScrollActiveTab [routerLink]="link.path"
+                   routerLinkActive="lg:!bg-primary-500/10 max-lg:!border-primary-500 !text-primary-600 dark:!text-primary-400 font-medium"
                    [routerLinkActiveOptions]="{exact: link.exact ?? false}"
-                   class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-surface-600 dark:text-surface-300 hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors whitespace-nowrap no-underline">
-                  <i class="pi {{ link.icon }} text-sm"></i>
+                   class="flex items-center gap-2.5 px-3 py-2 max-md:py-2.5 lg:rounded-lg max-lg:border-b-2 border-transparent text-sm text-surface-600 dark:text-surface-300 lg:hover:bg-surface-100 lg:dark:hover:bg-surface-800 transition-colors whitespace-nowrap no-underline">
+                  <i class="pi {{ link.icon }} text-sm max-md:hidden"></i>
                   {{ link.label | translate }}
                 </a>
               }

@@ -16,7 +16,7 @@ export class DashboardLayoutComponent {
       {
         id: 'home',
         items: [
-          {label: 'dashboard.title', route: '/dashboard/', icon: 'pi-home', routeActiveExact: true},
+          {label: 'dashboard.title', shortLabel: 'nav.short.dashboard', route: '/dashboard/', icon: 'pi-home', routeActiveExact: true},
         ],
       },
       {

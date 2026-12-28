@@ -3,15 +3,17 @@ import {inject, PLATFORM_ID} from "@angular/core";
 import {isPlatformBrowser} from "@angular/common";
 import {map} from "rxjs";
 import {AuthService} from "@core/services/auth.service";
+import {HAS_SESSION_COOKIE} from "@core/config/session-cookie";
 import {NotificationService} from "@shared/services/notification.service";
 
 /**
  * Public-only routes (login, register...): redirects authenticated users to the dashboard.
- * Server side: always allowed (public content, no API call).
+ * Server side: not rendered for a visitor who probably has a session, who would see it before the dashboard
+ * (the browser re-runs the guard and shows it if the session has expired).
  */
 export const noAuthGuard: CanActivateFn = () => {
   if (!isPlatformBrowser(inject(PLATFORM_ID))) {
-    return true;
+    return !inject(HAS_SESSION_COOKIE);
   }
 
   const authService = inject(AuthService);

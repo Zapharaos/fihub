@@ -36,7 +36,7 @@ export type TwoFactorCodeAction = 'disable' | 'regenerate';
                     divide-y divide-surface-200 dark:divide-surface-800">
 
       <!-- Email -->
-      <div class="flex flex-col sm:flex-row sm:items-center gap-4 p-6">
+      <div class="flex flex-col sm:flex-row sm:items-center gap-4 p-4 sm:p-6">
         <span [class]="rowIcon"><i class="pi pi-envelope"></i></span>
         <div class="flex flex-col gap-0.5 flex-1 min-w-0">
           <h2 class="text-sm font-semibold m-0">{{ 'profile.security.email.title' | translate }}</h2>
@@ -46,7 +46,7 @@ export type TwoFactorCodeAction = 'disable' | 'regenerate';
       </div>
 
       <!-- Password -->
-      <div class="flex flex-col sm:flex-row sm:items-center gap-4 p-6">
+      <div class="flex flex-col sm:flex-row sm:items-center gap-4 p-4 sm:p-6">
         <span [class]="rowIcon"><i class="pi pi-lock"></i></span>
         <div class="flex flex-col gap-0.5 flex-1 min-w-0">
           <h2 class="text-sm font-semibold m-0">{{ 'profile.security.password.title' | translate }}</h2>
@@ -56,7 +56,7 @@ export type TwoFactorCodeAction = 'disable' | 'regenerate';
       </div>
 
       <!-- Two-factor authentication -->
-      <div class="flex flex-col sm:flex-row sm:items-center gap-4 p-6">
+      <div class="flex flex-col sm:flex-row sm:items-center gap-4 p-4 sm:p-6">
         <span [class]="rowIcon"><i class="pi pi-shield"></i></span>
         <div class="flex flex-col gap-0.5 flex-1 min-w-0">
           <div class="flex items-center gap-2">
@@ -89,7 +89,7 @@ export type TwoFactorCodeAction = 'disable' | 'regenerate';
 
       <!-- Recovery codes (two-factor authentication enabled) -->
       @if (status()?.enabled) {
-        <div class="flex flex-col sm:flex-row sm:items-center gap-4 p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center gap-4 p-4 sm:p-6">
           <span [class]="rowIcon"><i class="pi pi-key"></i></span>
           <div class="flex flex-col gap-0.5 flex-1 min-w-0">
             <h2 class="text-sm font-semibold m-0">{{ 'profile.security.recovery.title' | translate }}</h2>

@@ -45,7 +45,7 @@ type FilterKind = 'accounts' | 'brokers' | 'assets';
     StackedAreaChartComponent, ViewFiltersComponent, MoneyPipe, PercentValuePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="section-card p-5 flex flex-col gap-4 transition-opacity" [class.opacity-60]="loading()" [attr.aria-busy]="loading()">
+    <section class="section-card p-5 flex flex-col gap-4 transition-opacity" [class.opacity-60]="loading() && dates().length > 1" [attr.aria-busy]="loading()">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-3">
           <h2 class="section-title">{{ title() | translate }}</h2>
@@ -55,10 +55,10 @@ type FilterKind = 'accounts' | 'brokers' | 'assets';
           </p-selectbutton>
           @if (loading()) { <i class="pi pi-spin pi-spinner text-xs text-surface-400"></i> }
         </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <app-period-selector [(period)]="period" [(customRange)]="customRange" [periods]="quickPeriods()" [allowCustom]="period === 'CUSTOM'" (changed)="reload()" />
+        <div class="flex md:flex-wrap items-center gap-2 max-md:w-full">
+          <app-period-selector class="max-md:grow" [(period)]="period" [(customRange)]="customRange" [periods]="quickPeriods()" [allowCustom]="period === 'CUSTOM'" (changed)="reload()" />
           <span class="relative inline-flex">
-            <p-button size="small" severity="secondary" [outlined]="true" icon="pi pi-sliders-h" [label]="'view.options' | translate" (click)="drawer = true" />
+            <p-button size="small" severity="secondary" [outlined]="true" icon="pi pi-sliders-h" styleClass="phone-icon-only" [label]="'view.options' | translate" (click)="drawer = true" />
             @if (filtered()) { <p-badge [value]="filtered()" severity="contrast" class="absolute -top-2 -right-2" /> }
           </span>
         </div>

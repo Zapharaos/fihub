@@ -44,7 +44,7 @@
       </div>
       <div class="kpi-tile">
         <span class="kpi-label">{{ 'scope.kpi.income' | translate }}</span>
-        <span class="kpi-value text-green-600 dark:text-green-400">@if (summariesLoading) { <p-skeleton width="5rem" height="1.5rem" /> } @else { {{ tot.income | money: baseCurrency }} }</span>
+        <span class="kpi-value text-green-700 dark:text-green-400">@if (summariesLoading) { <p-skeleton width="5rem" height="1.5rem" /> } @else { {{ tot.income | money: baseCurrency }} }</span>
         <span class="kpi-hint">{{ 'scope.kpi.fees' | translate: {amount: (tot.fees | money: baseCurrency)} }}</span>
       </div>
       <div class="kpi-tile">
@@ -61,7 +61,7 @@
 
     <!-- Breakdown -->
     @if (!summariesLoading) {
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
       <section class="section-card p-5 flex flex-col gap-4">
         <h2 class="text-sm font-semibold m-0">{{ 'accounts.charts.by-account' | translate }}</h2>
         @let accountAllocationItems = accountAllocation();
@@ -92,18 +92,18 @@
     </div>
 
     <div class="section-card overflow-hidden">
-      <p-table styleClass="data-table !border-0 !rounded-none" [tableStyle]="{ 'min-width': '56rem' }" [value]="rows" dataKey="id" [(selection)]="selected" [rowHover]="true"
+      <p-table styleClass="data-table data-table-fold !border-0 !rounded-none" [tableStyle]="{ 'min-width': '56rem' }" [value]="rows" dataKey="id" [(selection)]="selected" [rowHover]="true"
                rowGroupMode="subheader" groupRowsBy="broker.id">
         <ng-template #header>
           <tr>
-            <th class="w-10"><p-tableHeaderCheckbox /></th>
+            <th class="w-10 max-lg:hidden"><p-tableHeaderCheckbox /></th>
             <th>{{ 'accounts.table-column.name' | translate }}</th>
-            <th>{{ 'accounts.table-column.type' | translate }}</th>
+            <th class="max-lg:hidden">{{ 'accounts.table-column.type' | translate }}</th>
             <th class="num">{{ 'accounts.table-column.value' | translate }}</th>
-            <th class="num !whitespace-normal">{{ 'accounts.table-column.pnl' | translate }}</th>
-            <th class="num">{{ 'accounts.table-column.transactions' | translate }}</th>
-            <th>{{ 'accounts.table-column.sync' | translate }}</th>
-            <th class="col-actions !w-20 !pl-1 !pr-3"></th>
+            <th class="num !whitespace-normal max-lg:hidden">{{ 'accounts.table-column.pnl' | translate }}</th>
+            <th class="num max-lg:hidden">{{ 'accounts.table-column.transactions' | translate }}</th>
+            <th class="max-lg:hidden">{{ 'accounts.table-column.sync' | translate }}</th>
+            <th class="col-actions lg:!w-20 lg:!pl-1 lg:!pr-3"></th>
           </tr>
         </ng-template>
         <ng-template #groupheader let-account>
@@ -111,21 +111,22 @@
           @let g = brokerTotals(account);
           <tr class="group-row cursor-pointer select-none" tabindex="0" (click)="toggleBroker(account)" (keydown.enter)="toggleBroker(account)"
               [attr.aria-expanded]="!isCollapsed(account)">
-            <td></td>
+            <td class="max-lg:hidden"></td>
             <td>
               <div class="flex items-center gap-2 min-w-0">
                 <i class="pi !text-[10px] text-surface-500" [class.pi-chevron-down]="!isCollapsed(account)" [class.pi-chevron-right]="isCollapsed(account)"></i>
                 <app-entity-avatar [src]="account.broker?.imageUrl" [name]="account.broker?.name" size="xs" />
                 <a [routerLink]="['/dashboard/brokers', account.broker?.id]" (click)="$event.stopPropagation()"
                    class="text-xs font-semibold text-surface-600 dark:text-surface-300 no-underline hover:text-primary-500 truncate">{{ account.broker?.name || ('accounts.no-broker' | translate) }}</a>
-                <span class="text-[11px] text-surface-400">{{ 'accounts.summary.count' | translate: {count: g.count} }}</span>
+                <span class="text-[11px] text-surface-400 max-sm:hidden">{{ 'accounts.summary.count' | translate: {count: g.count} }}</span>
               </div>
             </td>
-            <td></td>
+            <td class="max-lg:hidden"></td>
             <td class="num text-xs font-semibold">@if (!summariesLoading) { {{ g.value | money: baseCurrency }} }</td>
-            <td class="num text-xs" [class]="signClass(g.unrealized)">@if (!summariesLoading) { {{ g.unrealized | money: baseCurrency }} }</td>
-            <td class="num text-xs">{{ g.transactions }}</td>
-            <td colspan="2"></td>
+            <td class="num text-xs max-lg:hidden" [class]="signClass(g.unrealized)">@if (!summariesLoading) { {{ g.unrealized | money: baseCurrency }} }</td>
+            <td class="num text-xs max-lg:hidden">{{ g.transactions }}</td>
+            <td class="max-lg:hidden"></td>
+            <td></td>
           </tr>
         </ng-template>
         <ng-template #emptymessage>
@@ -136,13 +137,13 @@
           @let sum = summary(account);
           @if (!isCollapsed(account)) {
           <tr class="cursor-pointer" [class.opacity-60]="account.archived" tabindex="0" (click)="open(account)" (keydown.enter)="open(account)">
-            <td (click)="$event.stopPropagation()"><p-tableCheckbox [value]="account" /></td>
+            <td class="max-lg:hidden" (click)="$event.stopPropagation()"><p-tableCheckbox [value]="account" /></td>
             <td>
               <div class="flex items-center gap-3 min-w-0">
                 <app-entity-avatar [src]="account.broker?.imageUrl" [name]="account.broker?.name || account.name" size="md" />
                 <div class="flex flex-col min-w-0">
-                  <span class="font-medium flex items-center gap-2 truncate">
-                    {{ account.name }}
+                  <span class="font-medium flex items-center gap-2 min-w-0">
+                    <span class="truncate">{{ account.name }}</span>
                     @if (account.has_credentials) { <i class="pi pi-key !text-[11px] text-surface-400" [pTooltip]="'accounts.credentials.configured-short' | translate"></i> }
                     @if (account.archived) { <p-tag severity="secondary" [value]="'accounts.archived' | translate" styleClass="!text-[10px]" /> }
                   </span>
@@ -150,17 +151,18 @@
                 </div>
               </div>
             </td>
-            <td><span class="text-xs px-2 py-1 rounded-md bg-surface-100 dark:bg-surface-800 text-surface-700 dark:text-surface-200 whitespace-nowrap">{{ accountTypeLabel(account.type) | translate }}</span></td>
+            <td class="max-lg:hidden"><span class="text-xs px-2 py-1 rounded-md bg-surface-100 dark:bg-surface-800 text-surface-700 dark:text-surface-200 whitespace-nowrap">{{ accountTypeLabel(account.type) | translate }}</span></td>
             <td class="num font-medium">
               @if (summariesLoading) { <p-skeleton width="5rem" styleClass="ml-auto" /> } @else { {{ sum ? (sum.market_value | money: baseCurrency) : '—' }} }
+              @if (!summariesLoading && sum) { <span class="cell-sub lg:!hidden" [class]="signClass(sum.unrealized_pnl)">{{ sum.unrealized_pnl | money: baseCurrency }}</span> }
             </td>
-            <td class="num" [class]="signClass(sum?.unrealized_pnl)">
+            <td class="num max-lg:hidden" [class]="signClass(sum?.unrealized_pnl)">
               @if (!summariesLoading && sum) { {{ sum.unrealized_pnl | money: baseCurrency }} }
             </td>
-            <td class="num" (click)="$event.stopPropagation()">
+            <td class="num max-lg:hidden" (click)="$event.stopPropagation()">
               <a [routerLink]="'/dashboard/transactions'" [queryParams]="{account_id: account.id}" class="text-inherit hover:text-primary-500">{{ account.transactions_count ?? 0 }}</a>
             </td>
-            <td>
+            <td class="max-lg:hidden">
               @if (connection(account); as c) {
                 <div class="flex flex-col gap-0.5">
                   <span class="flex items-center gap-1.5">
@@ -187,7 +189,7 @@
                 <span class="text-surface-400 text-xs">{{ 'accounts.sync.not-configured' | translate }}</span>
               }
             </td>
-            <td class="col-actions !pl-1 !pr-3" (click)="$event.stopPropagation()">
+            <td class="col-actions lg:!pl-1 lg:!pr-3" (click)="$event.stopPropagation()">
               <app-account-actions [account]="account" [brokers]="brokers" (changed)="onSaved(); loadConnections()"
                                    (deleted)="onSaved()" (syncingChange)="onSyncingChange(account, $event)"
                                    (exportRequested)="openExport([account.id])" />

@@ -16,8 +16,7 @@ export function responsiveGeometry(base: ChartGeometry, box: Signal<ElementRef<H
     if (!el || typeof ResizeObserver === 'undefined') {
       return;
     }
-    const observer = new ResizeObserver(([entry]) => {
-      const {width, height} = entry.contentRect;
+    const fit = (width: number, height: number) => {
       if (width <= 0 || height <= 0) {
         return;
       }
@@ -27,7 +26,10 @@ export function responsiveGeometry(base: ChartGeometry, box: Signal<ElementRef<H
       if (Math.abs(current.width - w) > 1 || Math.abs(current.height - h) > 1) {
         size.set({...base, width: Math.round(w), height: h});
       }
-    });
+    };
+    // Now, before the first paint: the observer alone would first show the chart at its default size
+    fit(el.clientWidth, el.clientHeight);
+    const observer = new ResizeObserver(([entry]) => fit(entry.contentRect.width, entry.contentRect.height));
     observer.observe(el);
     destroyRef.onDestroy(() => observer.disconnect());
   });

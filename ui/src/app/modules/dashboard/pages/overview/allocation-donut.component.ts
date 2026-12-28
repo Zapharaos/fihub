@@ -41,9 +41,9 @@ import {Allocation, buildDonutSlices, MAX_SLICES} from './chart-utils';
                 @if (slice.image) { <img [src]="slice.image" alt="" width="16" height="12" class="rounded-sm shrink-0" /> }
                 <span class="truncate flex-1 min-w-0" [class.text-surface-500]="slice.other" [title]="slice.label">{{ slice.label }}</span>
                 @if (slice.value !== undefined) {
-                  <span class="font-mono tabular-nums text-xs shrink-0">{{ amount(slice.value) | money: currency() }}</span>
+                  <span class="amount text-xs shrink-0">{{ amount(slice.value) | money: currency() }}</span>
                 }
-                <span class="font-mono tabular-nums text-xs text-surface-500 shrink-0 w-12 text-right">{{ pct(slice.weight) }}</span>
+                <span class="amount text-xs text-surface-500 shrink-0 w-12 text-right">{{ pct(slice.weight) }}</span>
               </div>
               <div class="h-1 rounded-full bg-surface-100 dark:bg-surface-800 overflow-hidden ml-[1.125rem]" aria-hidden="true">
                 <div class="h-full rounded-full" [style.width.%]="slice.weight" [style.background]="slice.color"></div>

@@ -1,10 +1,14 @@
 <div class="help flex flex-col lg:flex-row gap-6">
   <nav class="help-toc lg:w-64 shrink-0" [attr.aria-label]="'help.toc' | translate">
-    <div class="font-semibold mb-2 text-color">{{ 'help.toc' | translate }}</div>
-    <ul class="flex flex-col gap-1">
+    <button type="button" class="help-toc-toggle lg:hidden" [attr.aria-expanded]="tocOpen()" aria-controls="help-toc-list" (click)="tocOpen.set(!tocOpen())">
+      <span class="truncate">{{ 'help.toc' | translate }}</span>
+      <i class="pi" [class]="tocOpen() ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
+    </button>
+    <div class="font-semibold mb-2 text-color max-lg:hidden">{{ 'help.toc' | translate }}</div>
+    <ul id="help-toc-list" class="flex flex-col gap-1" [class.max-lg:hidden]="!tocOpen()">
       @for (chapter of chapters; track chapter.slug) {
         <li>
-          <a class="help-toc-link" [routerLink]="[base, chapter.slug]" routerLinkActive="active"
+          <a class="help-toc-link" [routerLink]="[base, chapter.slug]" routerLinkActive="active" (click)="tocOpen.set(false)"
              [class.active]="chapter.slug === current().slug">{{ chapter.titleKey | translate }}</a>
         </li>
       }

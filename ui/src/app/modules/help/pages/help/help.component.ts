@@ -38,6 +38,8 @@ export class HelpComponent {
   protected readonly html = signal('');
   protected readonly loading = signal(true);
   protected readonly error = signal(false);
+  /** Contents list on small screens, where it is folded. */
+  protected readonly tocOpen = signal(false);
   private request?: Subscription;
 
   constructor() {

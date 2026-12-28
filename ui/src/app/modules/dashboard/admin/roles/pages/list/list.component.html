@@ -7,7 +7,7 @@
 ></app-dashboard-content-layout>
 
 <ng-template #actionsTemplate>
-  <span class="relative w-full sm:w-64">
+  <span class="relative max-md:flex-1 max-md:min-w-36 md:w-64">
     <i class="pi pi-search absolute left-3 top-1/2 -translate-y-1/2 text-surface-400 text-xs"></i>
     <input pInputText pSize="small" type="text"
       (input)="applyFilterGlobal($event, dt, 'contains')"
@@ -22,7 +22,7 @@
     </ng-template>
 
     <ng-template #contentTemplate>
-      <div class="rounded-xl border border-surface-200 dark:border-surface-800 overflow-hidden">
+      <div class="section-card overflow-hidden">
 <p-table
         styleClass="data-table !border-0 !rounded-none"
         #dt

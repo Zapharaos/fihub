@@ -13,6 +13,7 @@ export const routes: Routes = [
   },
   {
     path: 'auth',
+    data: {authPage: true},
     canActivate: [noAuthGuard],
     component: BasicLayoutComponent,
     loadChildren: () => import('./modules/auth/auth.routes').then(m => m.routes),

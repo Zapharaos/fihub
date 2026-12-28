@@ -37,6 +37,7 @@ import {DecimalAmountPipe} from '@shared/pipes/decimal-amount.pipe';
 import {PercentValuePipe} from '@shared/pipes/percent-value.pipe';
 import {Drawer} from 'primeng/drawer';
 import {Badge} from 'primeng/badge';
+import {Skeleton} from 'primeng/skeleton';
 import {ViewFiltersComponent} from '@shared/components/portfolio-view/view-filters.component';
 import {EMPTY_VIEW_FILTER, filterCount, ViewAccount, ViewFilter, viewScope} from '@shared/components/portfolio-view/view-filter';
 import {PeriodSelectorComponent} from '@shared/components/period-selector/period-selector.component';
@@ -74,7 +75,7 @@ export const ALLOCATION_GROUPS: AllocationGroup[] = ['asset_class', 'account', '
  */
 @Component({
   selector: 'app-overview',
-  imports: [Drawer, Badge, ViewFiltersComponent, TransactionTypeComponent, InfoHintComponent, LocalDatePipe, AssetNamePipe, EntityAvatarComponent, 
+  imports: [Drawer, Badge, Skeleton, ViewFiltersComponent, TransactionTypeComponent, InfoHintComponent, LocalDatePipe, AssetNamePipe, EntityAvatarComponent, 
     FormsModule, RouterLink, TranslatePipe, ButtonModule, SelectButton, TableModule, Tooltip, Menu, PercentValuePipe, PeriodSelectorComponent,
     ListSkeletonComponent, StatCardsSkeletonComponent, UtcDatePipe, DecimalAmountPipe, MoneyPipe, AllocationDonutComponent,
     StackedAreaChartComponent, LineChartComponent, BarChartComponent, AssetSelectComponent,

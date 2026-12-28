@@ -99,7 +99,7 @@ export function decimalSign(value: string | null | undefined): -1 | 0 | 1 {
 export function signClass(value: string | null | undefined): string {
   switch (decimalSign(value)) {
     case 1:
-      return 'text-green-600 dark:text-green-400';
+      return 'text-green-700 dark:text-green-400';
     case -1:
       return 'text-red-600 dark:text-red-400';
     default:

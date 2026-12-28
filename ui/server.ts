@@ -8,6 +8,14 @@ import { dirname, join, resolve } from 'node:path';
 import { apiProxy } from './api-proxy';
 import bootstrap from './src/main.server';
 import { environment } from './src/environments/environment';
+import type { ModelsAuthConfig } from './src/app/core/api';
+import { REQUEST_AUTH_CONFIG, REQUEST_LANGUAGE, requestLanguage } from './src/app/core/config/first-render';
+import { HAS_SESSION_COOKIE, hasSessionCookie } from './src/app/core/config/session-cookie';
+
+/** Public pages, the same for every visitor without a session: each is rendered once per language, then kept in memory. */
+const PUBLIC_PAGES = new Set(['/', '/auth', '/auth/register', '/auth/password', '/terms', '/privacy']);
+/** How long the public settings of the API are kept (the browser checks them again anyway). */
+const AUTH_CONFIG_TTL_MS = 10_000;
 
 // The Express app is exported so that it can be used by serverless Functions.
 export function app(): express.Express {
@@ -102,8 +110,33 @@ export function app(): express.Express {
     redirect: false,
   }));
 
+  // Public settings of the API, for the sign-up and single sign-on buttons to be in the page from the start.
+  // Unknown (null) when the API is behind a reverse proxy this server does not know, or does not answer.
+  const authConfigOrigin = apiProxyTarget.replace(/\/+$/, '') || apiUrl;
+  let authConfig: Promise<ModelsAuthConfig | null> = Promise.resolve(null);
+  let authConfigReadAt = 0;
+  const readAuthConfig = () => {
+    if (authConfigOrigin && Date.now() - authConfigReadAt > AUTH_CONFIG_TTL_MS) {
+      authConfigReadAt = Date.now();
+      authConfig = fetch(`${authConfigOrigin}/api/v1/auth/config`, { signal: AbortSignal.timeout(1000) })
+        .then((res) => (res.ok ? (res.json() as Promise<ModelsAuthConfig>) : null))
+        .catch(() => null);
+    }
+    return authConfig;
+  };
+
+  // One page at a time: PrimeNG keeps the list of the styles written in a global (see main.server.ts)
+  let lastRender: Promise<unknown> = Promise.resolve();
+  const render = (options: Parameters<CommonEngine['render']>[0]): Promise<string> => {
+    const html = lastRender.then(() => commonEngine.render(options));
+    lastRender = html.catch(() => undefined);
+    return html;
+  };
+  const publicPages = new Map<string, Promise<string>>();
+  let publicPagesConfig = '';
+
   // All regular routes use the Angular engine (Express 5 / path-to-regexp v8 wildcard syntax)
-  server.get('/{*splat}', (req, res, next) => {
+  server.get('/{*splat}', async (req, res, next) => {
     const { protocol, originalUrl, baseUrl } = req;
     // Never trust the Host header blindly: only use it if it is in the allow-list
     const requestHost = (req.hostname || '').toLowerCase();
@@ -113,17 +146,40 @@ export function app(): express.Express {
       ? (port ? `${requestHost}:${port}` : requestHost)
       : defaultHost;
 
-    commonEngine
-      .render({
+    const hasSession = hasSessionCookie(req.headers.cookie);
+    const language = requestLanguage(req.headers.cookie, req.headers['accept-language']);
+    const publicSettings = hasSession ? null : await readAuthConfig();
+    const renderPage = (path: string) =>
+      render({
         // No critical CSS inlining: it loads the stylesheet through an onload handler, blocked by the CSP
         inlineCriticalCss: false,
         bootstrap,
         documentFilePath: indexHtml,
-        url: `${protocol}://${host}${originalUrl}`,
-        publicPath: browserDistFolder,
-        providers: [{ provide: APP_BASE_HREF, useValue: baseUrl }],
-      })
-      .then((html) => res.send(html))
+        url: `${protocol}://${host}${path}`,
+        providers: [
+          { provide: APP_BASE_HREF, useValue: baseUrl },
+          { provide: HAS_SESSION_COOKIE, useValue: hasSession },
+          { provide: REQUEST_LANGUAGE, useValue: language },
+          { provide: REQUEST_AUTH_CONFIG, useValue: publicSettings },
+        ],
+      });
+
+    let page: Promise<string>;
+    if (!hasSession && PUBLIC_PAGES.has(req.path)) {
+      const settings = JSON.stringify(publicSettings);
+      if (settings !== publicPagesConfig) {
+        publicPagesConfig = settings;
+        publicPages.clear();
+      }
+      const key = `${language} ${req.path}`;
+      page = publicPages.get(key) ?? renderPage(req.path);
+      publicPages.set(key, page);
+      page.catch(() => publicPages.delete(key));
+    } else {
+      page = renderPage(originalUrl);
+    }
+    page
+      .then((html) => res.vary('Cookie').vary('Accept-Language').send(html))
       .catch((err) => next(err));
   });
 

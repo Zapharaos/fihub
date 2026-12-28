@@ -2,7 +2,7 @@
 
 ## The main menu
 
-Once signed in, the side menu (or the bottom navigation bar on mobile) is organized as follows:
+Once signed in, the side menu (or the **Menu** button on mobile) is organized as follows:
 
 | Group | Entry | Address |
 |---|---|---|
@@ -18,6 +18,8 @@ Once signed in, the side menu (or the bottom navigation bar on mobile) is organi
 | — | Notifications (badge with the unread count) | `/notifications` |
 | — | Administration (if you have the permission) | `/dashboard/admin` |
 | — | Settings | `/settings` |
+
+On a phone, the bottom bar holds the dashboard, the transactions, the assets, the search and the **Menu** button, which opens everything else (a dot tells that there are unread notifications).
 
 Your avatar gives access to your **Profile** (`/profile`).
 
@@ -35,5 +37,6 @@ In **Settings**, the **Hide all amounts** option replaces amounts with asterisks
 
 - **Period selector**: 1D, 7D, 1M, 3M, YTD (since January), 1Y, 3Y, All, and sometimes **Custom**.
 - **Help icons**: hover over them for an explanation of the indicators (TWR, XIRR, volatility…).
+- **Tables on a phone or a tablet** show the main columns only: open a row for the rest.
 - **Row menus** in tables: actions available for the item (open, edit, archive, delete…).
 - Every irreversible deletion asks for a **Confirmation**.
