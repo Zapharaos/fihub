@@ -3,8 +3,9 @@ import { provideRouter } from '@angular/router';
 import { provideClientHydration } from '@angular/platform-browser';
 import {provideAnimationsAsync} from "@angular/platform-browser/animations/async";
 import {provideHttpClient, withInterceptors, withFetch} from "@angular/common/http";
-import {provideTranslateService} from "@ngx-translate/core";
-import {provideTranslateHttpLoader} from '@ngx-translate/http-loader';
+import {provideTranslateLoader, provideTranslateService} from "@ngx-translate/core";
+import {PageTranslateLoader} from "@core/i18n/translate-loader";
+import {provideTranslateHttpLoader, TranslateHttpLoader} from '@ngx-translate/http-loader';
 import { routes } from './app.routes';
 import {ConfirmationService, MessageService} from "primeng/api";
 import {ApiModule, BASE_PATH} from "@core/api";
@@ -48,9 +49,9 @@ export const appConfig: ApplicationConfig = {
       }
     }),
     provideHttpClient(withFetch(), withInterceptors([authInterceptor])),
-    provideTranslateService({
-      loader: provideTranslateHttpLoader({prefix: './assets/i18n/', suffix: '.json'}),
-    }),
+    provideTranslateHttpLoader({prefix: './assets/i18n/', suffix: '.json'}),
+    TranslateHttpLoader,
+    provideTranslateService({loader: provideTranslateLoader(PageTranslateLoader)}),
     importProvidersFrom(ApiModule),
     {provide: BASE_PATH, useFactory: apiUrl},
     // Browser only: check the cookie session in the background (guards share the same request)

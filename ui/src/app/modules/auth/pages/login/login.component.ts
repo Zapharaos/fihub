@@ -2,6 +2,7 @@ import {isPlatformBrowser} from '@angular/common';
 import {Component, inject, OnInit, PLATFORM_ID, signal, ViewChild} from '@angular/core';
 import {ActivatedRoute, Router} from "@angular/router";
 import {AuthService as AuthApiService, ModelsAuthConfig, ModelsUser, ModelsUserWithPassword} from "@core/api";
+import {initialAuthConfig} from '@core/config/first-render';
 import {apiUrl} from "@core/config/api-url";
 import {finalize} from "rxjs";
 import {FormGroup} from "@angular/forms";
@@ -27,11 +28,14 @@ import {ResponseError} from "@shared/utils/errors";
 })
 export class LoginComponent implements OnInit {
 
+  /** Public settings: single sign-on button and signup link */
+  protected readonly authConfig = signal<ModelsAuthConfig | null>(initialAuthConfig());
+
   authFormFieldConfig: AuthFormFieldConfig = {
     hasEmail: true,
     hasPassword: true,
     submitLabel: "auth.login.submit",
-    hasRegisterLink: false, // shown once the API confirms that signups are open
+    hasRegisterLink: !!this.authConfig()?.signup_enabled,
     hasPasswordLink: true,
   };
 
@@ -55,9 +59,6 @@ export class LoginComponent implements OnInit {
   protected readonly useRecoveryCode = signal(false);
   private email = '';
 
-  /** Public settings: single sign-on button and signup link */
-  protected readonly authConfig = signal<ModelsAuthConfig | null>(null);
-
   private readonly platformId = inject(PLATFORM_ID);
 
   constructor(
@@ -70,7 +71,7 @@ export class LoginComponent implements OnInit {
   ) { }
 
   ngOnInit(): void {
-    // Prerendering has no API to call
+    // Nothing to call from the server
     if (!isPlatformBrowser(this.platformId)) {
       return;
     }

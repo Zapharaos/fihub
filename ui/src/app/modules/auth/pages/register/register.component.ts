@@ -59,7 +59,7 @@ export class RegisterComponent implements OnInit {
   ) { }
 
   ngOnInit(): void {
-    // Prerendering has no API to call
+    // Nothing to call from the server
     if (!isPlatformBrowser(this.platformId)) {
       return;
     }
