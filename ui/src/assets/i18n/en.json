@@ -192,7 +192,8 @@
                 "error": {
                     "name-required": "Please provide a name.",
                     "name-used": "Role name is already used.",
-                    "permissions-limit": "You can only select up to {{limit}} permissions."
+                    "permissions-limit": "You can only select up to {{limit}} permissions.",
+                    "permission-not-grantable": "You cannot give or remove a permission you do not have yourself."
                 },
                 "info": "Information"
             },
@@ -208,6 +209,11 @@
             }
         },
         "users": {
+            "blocked": "Blocked",
+            "block": {
+                "header": "Block the account",
+                "message": "Block {{email}}? They are signed out everywhere and can no longer sign in. Their data is kept."
+            },
             "title": "Users",
             "sub-title": "View and manage the users.",
             "table-column": {
@@ -220,7 +226,9 @@
                 "submit-update": "Update roles",
                 "show-selected": "Show non-selected roles",
                 "hide-selected": "Hide non-selected roles",
-                "edit-roles": "Edit roles"
+                "edit-roles": "Edit roles",
+                "block": "Block",
+                "unblock": "Unblock"
             },
             "form": {
                 "label": {
@@ -238,7 +246,10 @@
             },
             "messages": {
                 "update-success": "User roles have been updated.",
-                "delete-success": "User {{email}} has been deleted."
+                "delete-success": "User {{email}} has been deleted.",
+                "block-success": "{{email}} is blocked.",
+                "unblock-success": "{{email}} can sign in again.",
+                "more-powerful": "This account has permissions you do not have: you cannot change it."
             },
             "update": {
                 "back": "Users",
@@ -274,6 +285,7 @@
                 "user_register": "Registration",
                 "user_update": "User updated",
                 "user_delete": "User deleted",
+                "user_block": "Account blocked or unblocked",
                 "user_preferences_update": "Preferences updated",
                 "avatar_update": "Avatar updated",
                 "avatar_delete": "Avatar removed",
@@ -541,7 +553,9 @@
                 "signup-disabled": "No account exists for this email and signups are closed.",
                 "login-failed": "Single sign-on failed.",
                 "role-sync-failed": "Your roles could not be synchronized, contact an administrator.",
-                "role-denied": "Your account has none of the roles allowed to log in."
+                "role-denied": "Your account has none of the roles allowed to log in.",
+                "account-blocked": "This account is blocked. Contact an administrator.",
+                "roles-invalid": "The identity provider sent roles Fihub cannot read, contact an administrator."
             }
         }
     },

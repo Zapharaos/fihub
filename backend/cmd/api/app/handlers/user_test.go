@@ -6,6 +6,7 @@ import (
 	"errors"
 	"github.com/Zapharaos/fihub-backend/cmd/api/app/clients"
 	"github.com/Zapharaos/fihub-backend/cmd/api/app/handlers"
+	"github.com/Zapharaos/fihub-backend/gen/go/authpb"
 	"github.com/Zapharaos/fihub-backend/gen/go/userpb"
 	"github.com/Zapharaos/fihub-backend/internal/models"
 	"github.com/Zapharaos/fihub-backend/test/mocks"
@@ -370,6 +371,37 @@ func TestDeleteUserSelf(t *testing.T) {
 			defer response.Body.Close()
 
 			assert.Equal(t, tt.expectedStatus, response.StatusCode)
+		})
+	}
+}
+
+// Blocking closes every session; unblocking and refusals do not touch them
+func TestSetUserBlocked(t *testing.T) {
+	userID := uuid.New()
+	for name, tt := range map[string]struct {
+		body           string
+		userErr        error
+		calls, revoked int
+		want           int
+	}{
+		"block":         {`{"blocked":true}`, nil, 1, 1, http.StatusOK},
+		"unblock":       {`{"blocked":false}`, nil, 1, 0, http.StatusOK},
+		"missing value": {`{}`, nil, 0, 0, http.StatusBadRequest},
+		"refused":       {`{"blocked":true}`, errors.New("error"), 1, 0, http.StatusInternalServerError},
+	} {
+		t.Run(name, func(t *testing.T) {
+			ctrl := gomock.NewController(t)
+			m := mocks.NewMockApiUtils(ctrl)
+			m.EXPECT().ParseParamUUID(gomock.Any(), gomock.Any(), "id").Return(userID, true)
+			handlers.ReplaceGlobals(m)
+			uc, ac := mocks.NewMockUserServiceClient(ctrl), mocks.NewMockAuthServiceClient(ctrl)
+			uc.EXPECT().SetUserBlocked(gomock.Any(), gomock.Any()).Return(nil, tt.userErr).Times(tt.calls)
+			ac.EXPECT().RevokeOtherSessions(gomock.Any(), &authpb.RevokeOtherSessionsRequest{UserId: userID.String()}).Return(nil, nil).Times(tt.revoked)
+			clients.ReplaceGlobals(clients.NewClients(clients.WithUserClient(uc), clients.WithAuthClient(ac)))
+
+			w := httptest.NewRecorder()
+			handlers.SetUserBlocked(w, httptest.NewRequest(http.MethodPut, "/", bytes.NewBufferString(tt.body)))
+			assert.Equal(t, tt.want, w.Code)
 		})
 	}
 }

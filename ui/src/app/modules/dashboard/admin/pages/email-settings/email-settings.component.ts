@@ -8,6 +8,7 @@ import {Select} from 'primeng/select';
 import {ToggleSwitch} from 'primeng/toggleswitch';
 import {Message} from 'primeng/message';
 import {AdminService, ModelsEmailSettings as EmailSettings, ModelsEmailSettingsInput as EmailSettingsUpdate} from '@core/api';
+import {AuthService} from '@core/services/auth.service';
 import {NotificationService} from '@shared/services/notification.service';
 import {handleErrors} from '@shared/utils/errors';
 
@@ -70,7 +71,9 @@ export function toEmailSettingsUpdate(s: EmailSettings, apiKey: string): EmailSe
         </section>
 
         <div class="flex justify-end gap-2 pt-1">
-          <p-button type="submit" size="small" [label]="'actions.save' | translate" [loading]="saving()" />
+          @if (canSave) {
+            <p-button type="submit" size="small" [label]="'actions.save' | translate" [loading]="saving()" />
+          }
           <p-button type="button" size="small" severity="secondary" icon="pi pi-send" [label]="'admin.email.test' | translate"
                     [loading]="testing()" (onClick)="test()" />
         </div>
@@ -82,6 +85,8 @@ export class EmailSettingsComponent implements OnInit {
   private readonly api = inject(AdminService);
   private readonly toast = inject(NotificationService);
 
+  /** Superadmin only: whoever chooses the provider reads the password reset codes. */
+  protected readonly canSave = inject(AuthService).currentUserHasPermission('*');
   protected readonly providers = ['sendgrid', 'brevo'];
   protected readonly settings = signal<EmailSettings | undefined>(undefined);
   protected readonly saving = signal(false);

@@ -25,7 +25,7 @@ type RoleRepository interface {
 	RemoveFromUsers(userUUIDs []uuid.UUID, roleUUID uuid.UUID) error
 
 	ListUsersByRoleId(roleUUID uuid.UUID) ([]string, error)
-	ListUsers() ([]string, error)
+	ListUserRoles() (map[uuid.UUID]models.Roles, error)
 
 	SetPermissionsByRoleId(roleUUID uuid.UUID, permissionUUIDs []uuid.UUID) error
 	ListPermissionsByRoleId(roleUUID uuid.UUID) (models.Permissions, error)

@@ -73,9 +73,37 @@ func transportServerOptions() []grpc.ServerOption {
 	return opts
 }
 
-// NewServer creates a gRPC server that rejects calls lacking the shared internal service token.
+// recovered logs a panic of a handler and turns it into an Internal error: in the monolith, an unrecovered panic
+// would stop every service.
+func recovered(method string, reason any) error {
+	zap.L().Error("Recovered from a panic in a gRPC handler", zap.String("method", method), zap.Any("panic", reason),
+		zap.Stack("stack"))
+	return status.Error(codes.Internal, "internal error")
+}
+
+func recoverUnary(ctx context.Context, req any, info *grpc.UnaryServerInfo, handler grpc.UnaryHandler) (resp any, err error) {
+	defer func() {
+		if r := recover(); r != nil {
+			resp, err = nil, recovered(info.FullMethod, r)
+		}
+	}()
+	return handler(ctx, req)
+}
+
+func recoverStream(srv any, ss grpc.ServerStream, info *grpc.StreamServerInfo, handler grpc.StreamHandler) (err error) {
+	defer func() {
+		if r := recover(); r != nil {
+			err = recovered(info.FullMethod, r)
+		}
+	}()
+	return handler(srv, ss)
+}
+
+// NewServer creates a gRPC server that survives the panics of its handlers and rejects calls lacking the shared
+// internal service token.
 func NewServer(opts ...grpc.ServerOption) *grpc.Server {
 	opts = append(opts, transportServerOptions()...)
+	opts = append(opts, grpc.ChainUnaryInterceptor(recoverUnary), grpc.ChainStreamInterceptor(recoverStream))
 	token := internalToken()
 	if token == "" {
 		return grpc.NewServer(opts...)

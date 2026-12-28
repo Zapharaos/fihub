@@ -11,6 +11,8 @@ import (
 	"github.com/Zapharaos/fihub-backend/internal/models"
 	chimw "github.com/go-chi/chi/v5/middleware"
 	"go.uber.org/zap"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 	"io"
 	"net"
 	"net/http"
@@ -58,6 +60,15 @@ func GetToken(w http.ResponseWriter, r *http.Request) {
 	})
 	if err != nil {
 		zap.L().Warn("GetToken: failed", zap.Error(err))
+		if status.Code(err) == codes.ResourceExhausted {
+			render.ErrorCodesCodeToHttpCode(w, r, err)
+			return
+		}
+		// Only told to who knows the password
+		if isAccountBlocked(err) {
+			render.BadRequest(w, r, models.ErrAccountBlocked)
+			return
+		}
 		render.BadRequest(w, r, ErrLoginInvalid)
 		return
 	}
@@ -71,6 +82,10 @@ func GetToken(w http.ResponseWriter, r *http.Request) {
 	// Browser clients authenticate with the HttpOnly cookie; the token is still returned for API clients.
 	authcookie.Set(w, response.Token)
 	render.JSON(w, r, models.TokenResponse{Token: response.Token})
+}
+
+func isAccountBlocked(err error) bool {
+	return status.Convert(err).Message() == models.ErrAccountBlocked.Error()
 }
 
 // Logout godoc
@@ -372,6 +387,14 @@ func SubmitChangePassword(w http.ResponseWriter, r *http.Request) {
 		zap.L().Error("UpdatePassword", zap.Error(err))
 		render.ErrorCodesCodeToHttpCode(w, r, err)
 		return
+	}
+
+	// Whoever knew the previous password is logged out. The password is already changed: a failure is only logged.
+	if _, err = clients.C().Auth().RevokeOtherSessions(r.Context(), &authpb.RevokeOtherSessionsRequest{
+		UserId:           inputChangePassword.UserID.String(),
+		CurrentSessionId: sessionIDFromContext(r),
+	}); err != nil {
+		zap.L().Error("Revoke the other sessions after a password change", zap.Error(err))
 	}
 
 	render.OK(w, r)

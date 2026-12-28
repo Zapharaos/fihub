@@ -222,6 +222,26 @@ func (mr *MockUserServiceClientMockRecorder) SetUserAvatar(ctx, in any, opts ...
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SetUserAvatar", reflect.TypeOf((*MockUserServiceClient)(nil).SetUserAvatar), varargs...)
 }
 
+// SetUserBlocked mocks base method.
+func (m *MockUserServiceClient) SetUserBlocked(ctx context.Context, in *userpb.SetUserBlockedRequest, opts ...grpc.CallOption) (*userpb.SetUserBlockedResponse, error) {
+	m.ctrl.T.Helper()
+	varargs := []any{ctx, in}
+	for _, a := range opts {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "SetUserBlocked", varargs...)
+	ret0, _ := ret[0].(*userpb.SetUserBlockedResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// SetUserBlocked indicates an expected call of SetUserBlocked.
+func (mr *MockUserServiceClientMockRecorder) SetUserBlocked(ctx, in any, opts ...any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]any{ctx, in}, opts...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SetUserBlocked", reflect.TypeOf((*MockUserServiceClient)(nil).SetUserBlocked), varargs...)
+}
+
 // UpdateUser mocks base method.
 func (m *MockUserServiceClient) UpdateUser(ctx context.Context, in *userpb.UpdateUserRequest, opts ...grpc.CallOption) (*userpb.UpdateUserResponse, error) {
 	m.ctrl.T.Helper()
@@ -439,6 +459,21 @@ func (m *MockUserServiceServer) SetUserAvatar(arg0 context.Context, arg1 *userpb
 func (mr *MockUserServiceServerMockRecorder) SetUserAvatar(arg0, arg1 any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SetUserAvatar", reflect.TypeOf((*MockUserServiceServer)(nil).SetUserAvatar), arg0, arg1)
+}
+
+// SetUserBlocked mocks base method.
+func (m *MockUserServiceServer) SetUserBlocked(arg0 context.Context, arg1 *userpb.SetUserBlockedRequest) (*userpb.SetUserBlockedResponse, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "SetUserBlocked", arg0, arg1)
+	ret0, _ := ret[0].(*userpb.SetUserBlockedResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// SetUserBlocked indicates an expected call of SetUserBlocked.
+func (mr *MockUserServiceServerMockRecorder) SetUserBlocked(arg0, arg1 any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SetUserBlocked", reflect.TypeOf((*MockUserServiceServer)(nil).SetUserBlocked), arg0, arg1)
 }
 
 // UpdateUser mocks base method.

@@ -166,7 +166,7 @@ func (h *Service) DeleteBrokerUser(ctx context.Context, req *brokerpb.DeleteBrok
 	}
 
 	// Check user permissions
-	err = security.Facade().CheckPermission(ctx, "admin.users.brokers.delete", userID)
+	err = security.Facade().CheckManageUser(ctx, "admin.users.brokers.delete", userID)
 	if err != nil {
 		zap.L().Error("CheckPermission", zap.Error(err))
 		return &brokerpb.DeleteBrokerUserResponse{}, err

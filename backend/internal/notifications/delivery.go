@@ -14,7 +14,6 @@ import (
 
 	"github.com/Zapharaos/fihub-backend/internal/mail"
 	"github.com/Zapharaos/fihub-backend/internal/models"
-	"github.com/Zapharaos/go-at/webhook"
 	"github.com/google/uuid"
 	"github.com/spf13/viper"
 	"go.uber.org/zap"
@@ -328,8 +327,7 @@ type webhookPayload struct {
 
 // deliver sends a message to a channel (payload is the generic webhook body)
 func deliver(ctx context.Context, repository Repository, channel models.NotificationChannel, payload webhookPayload) error {
-	message := webhook.Message{Title: payload.Title, Text: orDefault(payload.Text, payload.Title)}
-	var notifier webhook.Notifier
+	text := orDefault(payload.Text, payload.Title)
 	switch channel.Type {
 	case models.ChannelEmail:
 		email, err := repository.UserEmail(channel.UserID)
@@ -340,28 +338,17 @@ func deliver(ctx context.Context, repository Repository, channel models.Notifica
 			strings.ReplaceAll(html.EscapeString(payload.Text), "\n", "<br>") + "</p>"
 		return mail.SendNotification(email, "Fihub: "+payload.Title, payload.Title+"\n\n"+payload.Text, htmlContent)
 	case models.ChannelDiscord:
-		d, err := webhook.NewDiscord(channel.URL)
-		if err != nil {
-			return err
-		}
-		notifier = d.WithUsername(discordUsername(channel.Username)).WithAvatarURL(orDefault(channel.AvatarURL, IconURL()))
+		return postWebhook(ctx, channel.URL, discordPayload{Content: chatText(payload.Title, text, "**"),
+			Username: discordUsername(channel.Username), AvatarURL: orDefault(channel.AvatarURL, IconURL())})
 	case models.ChannelSlack:
-		s, err := webhook.NewSlack(channel.URL)
-		if err != nil {
-			return err
-		}
-		notifier = s.WithUsername(orDefault(channel.Username, DefaultUsername)).WithIconURL(orDefault(channel.IconURL, IconURL()))
+		return postWebhook(ctx, channel.URL, slackPayload{Text: chatText(payload.Title, text, "*"),
+			Username: orDefault(channel.Username, DefaultUsername), IconURL: orDefault(channel.IconURL, IconURL())})
 	case models.ChannelWebhook:
 		payload.Username, payload.IconURL = orDefault(channel.Username, DefaultUsername), orDefault(channel.IconURL, IconURL())
-		n, err := webhook.NewGeneric(channel.URL, func(webhook.Message) any { return payload })
-		if err != nil {
-			return err
-		}
-		notifier = n
+		return postWebhook(ctx, channel.URL, payload)
 	default:
 		return models.ErrNotificationChannelInvalid
 	}
-	return notifier.Notify(ctx, message)
 }
 
 // SendTest sends a test message to a channel

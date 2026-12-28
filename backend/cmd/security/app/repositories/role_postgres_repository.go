@@ -438,7 +438,7 @@ func (r *RolePostgresRepository) RemoveFromUsers(userUUIDs []uuid.UUID, roleUUID
 	}
 
 	// Query to remove role from Users
-	query := `DELETE FROM user_roles WHERE user_id = ANY(?) AND role_id = ?`
+	query := `DELETE FROM user_roles WHERE user_id = ANY($1) AND role_id = $2`
 	result, err := tx.ExecContext(ctx, query, pq.Array(userUUIDs), roleUUID)
 	if err != nil {
 		if rollbackErr := tx.Rollback(); rollbackErr != nil {
@@ -482,20 +482,21 @@ func (r *RolePostgresRepository) ListUsersByRoleId(roleUUID uuid.UUID) ([]string
 	return utils.ScanAll(rows, utils.ScanString)
 }
 
-// ListUsers returns all User id's
-func (r *RolePostgresRepository) ListUsers() ([]string, error) {
-	// Prepare query
-	query := `SELECT DISTINCT ur.user_id
-			  FROM user_roles as ur`
-
-	// Execute query
-	rows, err := r.conn.Queryx(query)
+// ListUserRoles returns the roles of every user having some
+func (r *RolePostgresRepository) ListUserRoles() (map[uuid.UUID]models.Roles, error) {
+	var rows []struct {
+		UserID uuid.UUID `db:"user_id"`
+		models.Role
+	}
+	err := r.conn.Select(&rows, `SELECT ur.user_id, r.id, r.name FROM user_roles as ur INNER JOIN roles as r on r.id = ur.role_id`)
 	if err != nil {
 		return nil, err
 	}
-	defer func() { _ = rows.Close() }()
-
-	return utils.ScanAll(rows, utils.ScanString)
+	result := map[uuid.UUID]models.Roles{}
+	for _, row := range rows {
+		result[row.UserID] = append(result[row.UserID], row.Role)
+	}
+	return result, nil
 }
 
 // SetPermissionsByRoleId sets the permissions of a Role in the repository

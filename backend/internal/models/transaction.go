@@ -258,6 +258,37 @@ func (t *TransactionInput) Normalize() {
 	}
 }
 
+// maxAmount is the largest quantity or amount accepted. The portfolio columns hold 20 digits (quantity) and 28 (value).
+var maxAmount = decimal.New(1, 15)
+
+// AmountInBounds reports whether a number received from outside can be computed and stored. The exponent is checked
+// first: writing out "1e999999999" would take gigabytes.
+func AmountInBounds(d decimal.Decimal) bool {
+	return d.Exponent() <= 15 && d.Exponent() >= -100 && d.NumDigits() <= 150 && d.Abs().LessThanOrEqual(maxAmount)
+}
+
+// ParseAmount parses a number received from outside (see AmountInBounds)
+func ParseAmount(value string) (decimal.Decimal, error) {
+	d, err := decimal.NewFromString(value)
+	if err != nil || !AmountInBounds(d) {
+		return decimal.Zero, ErrAmountInvalid
+	}
+	return d, nil
+}
+
+// CheckAmounts checks the bounds of the numbers of a TransactionInput: call it before any other use of them
+func (t *TransactionInput) CheckAmounts() error {
+	switch {
+	case !AmountInBounds(t.Quantity):
+		return errQuantityInvalid
+	case !AmountInBounds(t.Price), !AmountInBounds(t.PriceUnit.Decimal):
+		return errPriceInvalid
+	case !AmountInBounds(t.Fee):
+		return errFeeInvalid
+	}
+	return nil
+}
+
 // ComputePriceUnit returns price / quantity, or 0 when quantity is not positive
 func ComputePriceUnit(price, quantity decimal.Decimal) decimal.Decimal {
 	if !quantity.IsPositive() {

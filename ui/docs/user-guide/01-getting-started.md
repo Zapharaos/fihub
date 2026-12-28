@@ -17,7 +17,7 @@ Common errors: "Email is already used.", "Password confirmation does not match."
 
 ## Sign in (`/auth`)
 
-Enter your email and password, then **Sign in**. On error: "Invalid email or password."
+Enter your email and password, then **Sign in**. On error: "Invalid email or password." After 20 wrong passwords, signing in to the account is blocked for up to 15 minutes ("Too Many Requests").
 
 When your session expires, you are sent back to the sign-in page with the message "Your session has expired. Please log in again." Signing in from a new device generates a **New sign-in** notification.
 

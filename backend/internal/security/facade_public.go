@@ -51,17 +51,24 @@ func NewPublicSecurityFacadeWithGrpcClient(client securitypb.PublicSecurityServi
 
 // CheckPermission wraps the CheckPermission call
 func (s *PublicSecurityFacade) CheckPermission(ctx context.Context, permission string, userIDs ...uuid.UUID) error {
-	// Propagate metadata from the incoming context to the outgoing context
-	ctx = grpcutil.PropagateContextMetadata(ctx)
-
-	// Setup the request
 	req := &securitypb.CheckPermissionRequest{
 		Permission: permission,
 	}
-
 	if len(userIDs) > 0 {
 		req.UserId = userIDs[0].String()
 	}
+	return s.check(ctx, req)
+}
+
+// CheckManageUser checks that the caller may change the account of userID: its own, or the one of someone else with
+// this permission and every permission of that account
+func (s *PublicSecurityFacade) CheckManageUser(ctx context.Context, permission string, userID uuid.UUID) error {
+	return s.check(ctx, &securitypb.CheckPermissionRequest{Permission: permission, UserId: userID.String(), Manage: true})
+}
+
+func (s *PublicSecurityFacade) check(ctx context.Context, req *securitypb.CheckPermissionRequest) error {
+	// Propagate metadata from the incoming context to the outgoing context
+	ctx = grpcutil.PropagateContextMetadata(ctx)
 
 	response, err := s.service.CheckPermission(ctx, req)
 	if err != nil {
@@ -70,7 +77,7 @@ func (s *PublicSecurityFacade) CheckPermission(ctx context.Context, permission s
 	}
 
 	if !response.GetHasPermission() {
-		zap.L().Error("PublicSecurityFacade.PermissionDenied", zap.String("permission", permission))
+		zap.L().Error("PublicSecurityFacade.PermissionDenied", zap.String("permission", req.GetPermission()))
 		return status.Error(codes.PermissionDenied, "Permission denied")
 	}
 

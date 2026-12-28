@@ -15,6 +15,7 @@ import (
 )
 
 func (f *twoFactorFixture) expectSession() {
+	f.repository.EXPECT().IsUserBlocked(gomock.Any()).Return(false, nil)
 	f.repository.EXPECT().DeviceKnown(gomock.Any(), gomock.Any()).Return(false, false, nil)
 	f.repository.EXPECT().LastSessionCountry(gomock.Any()).Return("", nil)
 	f.repository.EXPECT().CreateSession(gomock.Any()).Return(nil)

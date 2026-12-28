@@ -1,10 +1,11 @@
 import { APP_BASE_HREF } from '@angular/common';
 import { CommonEngine } from '@angular/ssr/node';
+import compression from 'compression';
 import express from 'express';
 import helmet from 'helmet';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve } from 'node:path';
-import { request as httpRequest } from 'node:http';
+import { apiProxy } from './api-proxy';
 import bootstrap from './src/main.server';
 import { environment } from './src/environments/environment';
 
@@ -50,37 +51,10 @@ export function app(): express.Express {
       console.error(`Invalid API_PROXY_TARGET "${apiProxyTarget}": expected an http URL such as http://fihub:8080`);
       process.exit(1);
     }
-    server.use('/api', (req, res) => {
-      // Append the peer address, like any proxy (the backend counts trusted proxies from the right)
-      const forwardedFor = req.headers['x-forwarded-for'];
-      const peer = req.socket.remoteAddress ?? '';
-      const headers = {
-        ...req.headers,
-        'x-forwarded-for': forwardedFor ? `${forwardedFor}, ${peer}` : peer,
-        'x-forwarded-proto': req.headers['x-forwarded-proto'] ?? req.protocol,
-        'x-forwarded-host': req.headers['x-forwarded-host'] ?? req.headers.host,
-      };
-      const upstream = httpRequest({
-        hostname: target.hostname,
-        port: target.port || 80,
-        method: req.method,
-        path: req.originalUrl,
-        headers,
-      }, (response) => {
-        res.writeHead(response.statusCode ?? 502, response.headers);
-        response.pipe(res);
-      });
-      upstream.on('error', (err) => {
-        console.error(`API proxy error: ${err.message}`);
-        if (res.headersSent) {
-          res.destroy();
-        } else {
-          res.status(502).end();
-        }
-      });
-      req.pipe(upstream);
-    });
+    server.use('/api', apiProxy(target));
   }
+  // After the API proxy, whose responses are compressed by the backend
+  server.use(compression());
   server.set('view engine', 'html');
   server.set('views', browserDistFolder);
 
@@ -119,7 +93,11 @@ export function app(): express.Express {
 
   // Serve static files from /browser
   server.use(express.static(browserDistFolder, {
-    maxAge: '1y',
+    // Only the names holding a content hash can be cached for good: the others (translations, icons) keep their name when
+    // their content changes, the browser must ask again
+    setHeaders: (res, path) => {
+      res.set('Cache-Control', /-[A-Z0-9]{8}\.\w+$/.test(path) ? 'public, max-age=31536000, immutable' : 'no-cache');
+    },
     index: false,
     redirect: false,
   }));

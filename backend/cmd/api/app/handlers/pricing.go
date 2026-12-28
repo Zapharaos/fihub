@@ -148,8 +148,7 @@ func refreshPrices(w http.ResponseWriter, r *http.Request, assetID uuid.UUID) {
 		render.ErrorCodesCodeToHttpCode(w, r, err)
 		return
 	}
-	w.WriteHeader(http.StatusAccepted)
-	render.JSON(w, r, RefreshPricesResponse{Queued: response.GetQueued()})
+	render.JSONStatus(w, r, http.StatusAccepted, RefreshPricesResponse{Queued: response.GetQueued()})
 }
 
 // SetAssetManualPrice godoc
@@ -180,6 +179,10 @@ func SetAssetManualPrice(w http.ResponseWriter, r *http.Request) {
 	if err := json.NewDecoder(r.Body).Decode(&input); err != nil {
 		zap.L().Warn("Manual price json decode", zap.Error(err))
 		render.BadRequest(w, r, errBodyInvalid)
+		return
+	}
+	if !models.AmountInBounds(input.Close) {
+		render.BadRequest(w, r, models.ErrAssetPriceCloseInvalid)
 		return
 	}
 	response, err := clients.C().Pricing().UpsertManualPrice(r.Context(), &pricingpb.UpsertManualPriceRequest{

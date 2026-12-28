@@ -24,6 +24,7 @@ const (
 	UserService_GetByEmail_FullMethodName            = "/user.UserService/GetByEmail"
 	UserService_UpdateUser_FullMethodName            = "/user.UserService/UpdateUser"
 	UserService_UpdateUserPassword_FullMethodName    = "/user.UserService/UpdateUserPassword"
+	UserService_SetUserBlocked_FullMethodName        = "/user.UserService/SetUserBlocked"
 	UserService_DeleteUser_FullMethodName            = "/user.UserService/DeleteUser"
 	UserService_ListUsers_FullMethodName             = "/user.UserService/ListUsers"
 	UserService_AuthenticateUser_FullMethodName      = "/user.UserService/AuthenticateUser"
@@ -42,6 +43,7 @@ type UserServiceClient interface {
 	GetByEmail(ctx context.Context, in *GetByEmailRequest, opts ...grpc.CallOption) (*GetByEmailResponse, error)
 	UpdateUser(ctx context.Context, in *UpdateUserRequest, opts ...grpc.CallOption) (*UpdateUserResponse, error)
 	UpdateUserPassword(ctx context.Context, in *UpdateUserPasswordRequest, opts ...grpc.CallOption) (*UpdateUserPasswordResponse, error)
+	SetUserBlocked(ctx context.Context, in *SetUserBlockedRequest, opts ...grpc.CallOption) (*SetUserBlockedResponse, error)
 	DeleteUser(ctx context.Context, in *DeleteUserRequest, opts ...grpc.CallOption) (*DeleteUserResponse, error)
 	ListUsers(ctx context.Context, in *ListUsersRequest, opts ...grpc.CallOption) (*ListUsersResponse, error)
 	AuthenticateUser(ctx context.Context, in *AuthenticateUserRequest, opts ...grpc.CallOption) (*AuthenticateUserResponse, error)
@@ -103,6 +105,16 @@ func (c *userServiceClient) UpdateUserPassword(ctx context.Context, in *UpdateUs
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(UpdateUserPasswordResponse)
 	err := c.cc.Invoke(ctx, UserService_UpdateUserPassword_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *userServiceClient) SetUserBlocked(ctx context.Context, in *SetUserBlockedRequest, opts ...grpc.CallOption) (*SetUserBlockedResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SetUserBlockedResponse)
+	err := c.cc.Invoke(ctx, UserService_SetUserBlocked_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -188,6 +200,7 @@ type UserServiceServer interface {
 	GetByEmail(context.Context, *GetByEmailRequest) (*GetByEmailResponse, error)
 	UpdateUser(context.Context, *UpdateUserRequest) (*UpdateUserResponse, error)
 	UpdateUserPassword(context.Context, *UpdateUserPasswordRequest) (*UpdateUserPasswordResponse, error)
+	SetUserBlocked(context.Context, *SetUserBlockedRequest) (*SetUserBlockedResponse, error)
 	DeleteUser(context.Context, *DeleteUserRequest) (*DeleteUserResponse, error)
 	ListUsers(context.Context, *ListUsersRequest) (*ListUsersResponse, error)
 	AuthenticateUser(context.Context, *AuthenticateUserRequest) (*AuthenticateUserResponse, error)
@@ -219,6 +232,9 @@ func (UnimplementedUserServiceServer) UpdateUser(context.Context, *UpdateUserReq
 }
 func (UnimplementedUserServiceServer) UpdateUserPassword(context.Context, *UpdateUserPasswordRequest) (*UpdateUserPasswordResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method UpdateUserPassword not implemented")
+}
+func (UnimplementedUserServiceServer) SetUserBlocked(context.Context, *SetUserBlockedRequest) (*SetUserBlockedResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method SetUserBlocked not implemented")
 }
 func (UnimplementedUserServiceServer) DeleteUser(context.Context, *DeleteUserRequest) (*DeleteUserResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method DeleteUser not implemented")
@@ -348,6 +364,24 @@ func _UserService_UpdateUserPassword_Handler(srv interface{}, ctx context.Contex
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(UserServiceServer).UpdateUserPassword(ctx, req.(*UpdateUserPasswordRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _UserService_SetUserBlocked_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SetUserBlockedRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserServiceServer).SetUserBlocked(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: UserService_SetUserBlocked_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserServiceServer).SetUserBlocked(ctx, req.(*SetUserBlockedRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -504,6 +538,10 @@ var UserService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "UpdateUserPassword",
 			Handler:    _UserService_UpdateUserPassword_Handler,
+		},
+		{
+			MethodName: "SetUserBlocked",
+			Handler:    _UserService_SetUserBlocked_Handler,
 		},
 		{
 			MethodName: "DeleteUser",

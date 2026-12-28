@@ -201,6 +201,7 @@ model/modelsTwoFactorSetup.ts
 model/modelsTwoFactorSetupInput.ts
 model/modelsTwoFactorStatus.ts
 model/modelsUser.ts
+model/modelsUserBlockedInput.ts
 model/modelsUserInputChangePassword.ts
 model/modelsUserInputCreate.ts
 model/modelsUserInputResetPassword.ts

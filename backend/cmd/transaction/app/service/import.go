@@ -93,6 +93,9 @@ func assetTypeOfPreset(presetID string) models.AssetType {
 	return models.AssetOther
 }
 
+// importSlots limits the files parsed at the same time: an XLSX of 10 MB may take 200 MB of memory once opened
+var importSlots = make(chan struct{}, 2)
+
 // PreviewImport implements the PreviewImport RPC method: the file is parsed, converted with the preset and
 // compared with the account transactions. The preview is stored for models.ImportPreviewTTL, bound to the user.
 func (s *Service) PreviewImport(ctx context.Context, req *transactionpb.PreviewImportRequest) (*transactionpb.PreviewImportResponse, error) {
@@ -103,6 +106,13 @@ func (s *Service) PreviewImport(ctx context.Context, req *transactionpb.PreviewI
 	account, err := getWritableAccount(userID, accountID)
 	if err != nil {
 		return &transactionpb.PreviewImportResponse{}, err
+	}
+
+	select {
+	case importSlots <- struct{}{}:
+		defer func() { <-importSlots }()
+	case <-ctx.Done():
+		return &transactionpb.PreviewImportResponse{}, status.FromContextError(ctx.Err()).Err()
 	}
 
 	filename := sanitizeFilename(req.GetFilename())

@@ -67,7 +67,7 @@ services:
       dockerfile: cmd/fihub/Dockerfile
       target: ${FIHUB_BUILD_TARGET:-production}
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
     environment:
       - FIHUB_DEPLOYMENT_MODE=monolith
     depends_on:
@@ -82,7 +82,7 @@ services:
       dockerfile: cmd/api/Dockerfile
       target: ${FIHUB_BUILD_TARGET:-production}
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
     depends_on:
       - postgres
 

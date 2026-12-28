@@ -32,7 +32,7 @@ func (r *UserPostgresRepository) Create(userBroker models.BrokerUser) error {
 	}
 
 	// Execute query
-	_, err := r.conn.NamedQuery(query, params)
+	_, err := r.conn.NamedExec(query, params)
 	if err != nil {
 		return err
 	}

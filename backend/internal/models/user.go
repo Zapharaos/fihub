@@ -18,6 +18,10 @@ var (
 	ErrCurrencyInvalid      = errors.New("currency-invalid")
 	ErrAvatarTooLarge       = errors.New("avatar-too-large")
 	ErrAvatarInvalidType    = errors.New("avatar-invalid-type")
+	ErrAccountBlocked       = errors.New("account-blocked")
+	ErrBlockSelf            = errors.New("block-self")
+	// ErrUserMorePowerful is returned to an administrator acting on an account with permissions it does not have
+	ErrUserMorePowerful = errors.New("user-more-powerful")
 )
 
 const (
@@ -34,6 +38,11 @@ type UserInputCreate struct {
 	UserInputPassword
 	Checkbox     bool      `json:"checkbox"`
 	OtpRequestID uuid.UUID `json:"otp_request_id"`
+}
+
+// UserBlockedInput blocks or unblocks a user
+type UserBlockedInput struct {
+	Blocked *bool `json:"blocked"`
 }
 
 // UserInputPassword extends UserWithPassword with a password-confirmation
@@ -61,6 +70,8 @@ type User struct {
 	HideAmounts      bool       `json:"hide_amounts" db:"hide_amounts"`
 	HasAvatar        bool       `json:"has_avatar" db:"has_avatar"`
 	AvatarUpdatedAt  *time.Time `json:"avatar_updated_at" db:"avatar_updated_at"`
+	// Blocked users keep their data but cannot log in
+	Blocked bool `json:"blocked" db:"blocked"`
 
 	// Alert preferences (see UserPreferences)
 	AlertMoveThreshold   float64 `json:"alert_move_threshold" db:"alert_move_threshold" example:"5"`

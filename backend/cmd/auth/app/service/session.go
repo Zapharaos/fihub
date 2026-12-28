@@ -52,6 +52,17 @@ func (s *AuthService) startSession(ctx context.Context, user models.User, userAg
 		return "", status.Error(codes.Unavailable, "sessions unavailable")
 	}
 
+	// Every login ends here: password, two-factor code and single sign-on
+	blocked, err := repository.IsUserBlocked(user.ID)
+	if err != nil {
+		zap.L().Error("failed to check whether the user is blocked", zap.Error(err))
+		return "", status.Error(codes.Internal, err.Error())
+	}
+	if blocked {
+		logLoginFailure(user.Email, userAgent, ip)
+		return "", status.Error(codes.PermissionDenied, models.ErrAccountBlocked.Error())
+	}
+
 	hasSessions, known, err := repository.DeviceKnown(user.ID, userAgent)
 	if err != nil {
 		zap.L().Warn("failed to check the device", zap.Error(err))

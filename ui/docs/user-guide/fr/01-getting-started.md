@@ -17,7 +17,7 @@ Erreurs fréquentes : « Cet e-mail est déjà utilisé », « La confirmation n
 
 ## Se connecter (`/auth`)
 
-Saisissez votre e-mail et votre mot de passe puis **Se connecter**. En cas d'erreur : « E-mail ou mot de passe invalide. »
+Saisissez votre e-mail et votre mot de passe puis **Se connecter**. En cas d'erreur : « E-mail ou mot de passe invalide. » Après 20 mots de passe erronés, la connexion au compte est bloquée pendant 15 minutes au plus (« Trop de requêtes »).
 
 Lorsque votre session expire, vous êtes renvoyé vers la connexion avec le message « Votre session a expiré. Veuillez vous reconnecter. » Une connexion depuis un nouvel appareil génère une notification **Nouvelle connexion**.
 

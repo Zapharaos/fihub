@@ -12,6 +12,7 @@ service UserService {
 	rpc GetByEmail(GetByEmailRequest) returns (GetByEmailResponse);
 	rpc UpdateUser(UpdateUserRequest) returns (UpdateUserResponse);
 	rpc UpdateUserPassword(UpdateUserPasswordRequest) returns (UpdateUserPasswordResponse);
+	rpc SetUserBlocked(SetUserBlockedRequest) returns (SetUserBlockedResponse);
 	rpc DeleteUser(DeleteUserRequest) returns (DeleteUserResponse);
 	rpc ListUsers(ListUsersRequest) returns (ListUsersResponse);
 	rpc AuthenticateUser(AuthenticateUserRequest) returns (AuthenticateUserResponse);
@@ -42,6 +43,7 @@ message User {
 	bool recap_monthly = 19;
 	bool recap_yearly = 20;
 	string date_format = 16;
+	bool blocked = 21;
 }
 
 message CreateUserRequest {
@@ -91,6 +93,15 @@ message UpdateUserPasswordRequest {
 }
 
 message UpdateUserPasswordResponse {
+	bool success = 1;
+}
+
+message SetUserBlockedRequest {
+	string id = 1;
+	bool blocked = 2;
+}
+
+message SetUserBlockedResponse {
 	bool success = 1;
 }
 

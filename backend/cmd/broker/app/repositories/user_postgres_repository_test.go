@@ -26,7 +26,7 @@ func TestUserPostgresRepository_Create(t *testing.T) {
 		{
 			name: "Fail user broker creation",
 			mockSetup: func() {
-				sqlxMock.Mock.ExpectQuery("INSERT INTO user_brokers").WillReturnError(errors.New("error"))
+				sqlxMock.Mock.ExpectExec("INSERT INTO user_brokers").WillReturnError(errors.New("error"))
 			},
 			expectErr: true,
 		},
@@ -34,8 +34,7 @@ func TestUserPostgresRepository_Create(t *testing.T) {
 			name: "Create user broker",
 			mockSetup: func() {
 
-				rows := sqlxmock.NewRows([]string{"user_id", "broker_id"})
-				sqlxMock.Mock.ExpectQuery("INSERT INTO user_brokers").WillReturnRows(rows)
+				sqlxMock.Mock.ExpectExec("INSERT INTO user_brokers").WillReturnResult(sqlxmock.NewResult(0, 1))
 			},
 			expectErr: false,
 		},

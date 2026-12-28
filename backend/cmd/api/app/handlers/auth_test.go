@@ -66,6 +66,18 @@ func TestGetToken(t *testing.T) {
 			expectedStatus: http.StatusBadRequest,
 		},
 		{
+			name: "too many attempts on the account",
+			body: validCredsBody,
+			mockSetup: func(ctrl *gomock.Controller) {
+				ac := mocks.NewMockAuthServiceClient(ctrl)
+				ac.EXPECT().GenerateToken(gomock.Any(), gomock.Any()).Return(nil, status.Error(codes.ResourceExhausted, "error"))
+				clients.ReplaceGlobals(clients.NewClients(
+					clients.WithAuthClient(ac),
+				))
+			},
+			expectedStatus: http.StatusTooManyRequests,
+		},
+		{
 			name: "succeeded",
 			body: validCredsBody,
 			mockSetup: func(ctrl *gomock.Controller) {
@@ -421,6 +433,20 @@ func TestSubmitChangePassword(t *testing.T) {
 			mockSetup: func(ctrl *gomock.Controller) {
 				ac := mocks.NewMockAuthServiceClient(ctrl)
 				ac.EXPECT().UpdatePassword(gomock.Any(), gomock.Any()).Return(validResponse, nil)
+				ac.EXPECT().RevokeOtherSessions(gomock.Any(), gomock.Any()).Return(&authpb.RevokeOtherSessionsResponse{}, nil)
+				clients.ReplaceGlobals(clients.NewClients(
+					clients.WithAuthClient(ac),
+				))
+			},
+			expectedStatus: http.StatusOK,
+		},
+		{
+			name: "the password stays changed when the other sessions cannot be closed",
+			body: validRequestBody,
+			mockSetup: func(ctrl *gomock.Controller) {
+				ac := mocks.NewMockAuthServiceClient(ctrl)
+				ac.EXPECT().UpdatePassword(gomock.Any(), gomock.Any()).Return(validResponse, nil)
+				ac.EXPECT().RevokeOtherSessions(gomock.Any(), gomock.Any()).Return(nil, status.Error(codes.Internal, "error"))
 				clients.ReplaceGlobals(clients.NewClients(
 					clients.WithAuthClient(ac),
 				))

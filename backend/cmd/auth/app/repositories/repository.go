@@ -13,7 +13,9 @@ import (
 type Repository interface {
 	// CreateSession stores a new session
 	CreateSession(session models.Session) error
-	// GetSession returns a session, whatever its state (revoked or expired included)
+	// IsUserBlocked reports whether an administrator blocked the user
+	IsUserBlocked(userID uuid.UUID) (bool, error)
+	// GetSession returns a session, whatever its state (revoked or expired included), unless its user is blocked
 	GetSession(id uuid.UUID) (models.Session, bool, error)
 	// TouchSession records the activity of a session (throttled to one write per minute)
 	TouchSession(id uuid.UUID) error
@@ -35,7 +37,7 @@ type Repository interface {
 
 	// CreateMCPToken stores a new token (hash only)
 	CreateMCPToken(token models.MCPToken) error
-	// GetMCPTokenByHash returns a token by its hash, whatever its state
+	// GetMCPTokenByHash returns a token by its hash, whatever its state, unless its user is blocked
 	GetMCPTokenByHash(hash string) (models.MCPToken, bool, error)
 	// ListMCPTokens returns the tokens of a user, newest first
 	ListMCPTokens(userID uuid.UUID) ([]models.MCPToken, error)

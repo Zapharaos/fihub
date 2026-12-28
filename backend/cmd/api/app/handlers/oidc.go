@@ -30,6 +30,9 @@ import (
 // oidcStateCookie carries state, nonce and PKCE verifier between the login redirect and the callback
 const oidcStateCookie = "fihub_oidc"
 
+// oidcHTTPClient bounds every call to the provider: a silent one must not hold the logins
+var oidcHTTPClient = &http.Client{Timeout: 10 * time.Second}
+
 var (
 	oidcMu        sync.Mutex
 	oidcProviders = map[string]*oidc.Provider{} // by issuer, discovered once (retried after a failure)
@@ -60,7 +63,7 @@ func oidcSetup(ctx context.Context, settings *authpb.OIDCSettings, host string) 
 	oidcMu.Unlock()
 	if provider == nil {
 		// Discovery must outlive the request: the provider keeps the context to refresh its keys
-		discoveryCtx := context.WithoutCancel(ctx)
+		discoveryCtx := oidc.ClientContext(context.WithoutCancel(ctx), oidcHTTPClient)
 		if settings.GetSkipIssuerCheck() {
 			discoveryCtx = oidc.InsecureIssuerURLContext(discoveryCtx, issuer)
 		}
@@ -224,13 +227,14 @@ func OIDCCallback(w http.ResponseWriter, r *http.Request) {
 		fail("provider-unavailable", err)
 		return
 	}
-	oauthToken, err := config.Exchange(r.Context(), r.URL.Query().Get("code"), oauth2.VerifierOption(parts[2]))
+	ctx := oidc.ClientContext(r.Context(), oidcHTTPClient)
+	oauthToken, err := config.Exchange(ctx, r.URL.Query().Get("code"), oauth2.VerifierOption(parts[2]))
 	if err != nil {
 		fail("exchange-failed", err)
 		return
 	}
 	rawIDToken, _ := oauthToken.Extra("id_token").(string)
-	idToken, err := provider.Verifier(&oidc.Config{ClientID: config.ClientID, SkipIssuerCheck: settings.GetSkipIssuerCheck()}).Verify(r.Context(), rawIDToken)
+	idToken, err := provider.Verifier(&oidc.Config{ClientID: config.ClientID, SkipIssuerCheck: settings.GetSkipIssuerCheck()}).Verify(ctx, rawIDToken)
 	if err != nil || idToken.Nonce != parts[1] {
 		fail("token-invalid", err)
 		return
@@ -241,14 +245,21 @@ func OIDCCallback(w http.ResponseWriter, r *http.Request) {
 		fail("token-invalid", err)
 		return
 	}
-	if err := mergeUserInfo(r.Context(), provider, oauthToken, idToken.Subject, claims); err != nil {
-		// Unknown roles are not "no roles": going on would remove the managed ones
-		if managed, _ := mapRoles(nil, settings); (len(managed) > 0 || len(settings.GetAllowedRoles()) > 0) &&
-			claimRoles(claims, settings.GetRoleClaim()) == nil {
-			fail("provider-unavailable", err)
+	userInfoErr := mergeUserInfo(ctx, provider, oauthToken, idToken.Subject, claims)
+	roles, rolesErr := claimRoles(claims, settings.GetRoleClaim())
+	// Unknown roles are not "no roles": going on would remove the managed ones
+	if managed, _ := mapRoles(nil, settings); len(managed) > 0 || len(settings.GetAllowedRoles()) > 0 {
+		if rolesErr != nil {
+			fail("roles-invalid", rolesErr)
 			return
 		}
-		zap.L().Warn("OIDC userinfo failed, using the ID token alone", zap.Error(err))
+		if userInfoErr != nil && roles == nil {
+			fail("provider-unavailable", userInfoErr)
+			return
+		}
+	}
+	if userInfoErr != nil {
+		zap.L().Warn("OIDC userinfo failed, using the ID token alone", zap.Error(userInfoErr))
 	}
 
 	email, _ := claims["email"].(string)
@@ -263,7 +274,6 @@ func OIDCCallback(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Access restricted to some provider roles
-	roles := claimRoles(claims, settings.GetRoleClaim())
 	if len(settings.GetAllowedRoles()) > 0 && !hasAny(roles, settings.GetAllowedRoles()) {
 		fail("role-denied", nil)
 		return
@@ -285,6 +295,10 @@ func OIDCCallback(w http.ResponseWriter, r *http.Request) {
 		ManagedRoles: managed, GrantedRoles: granted,
 	})
 	if err != nil {
+		if isAccountBlocked(err) {
+			fail(models.ErrAccountBlocked.Error(), err)
+			return
+		}
 		if status.Code(err) == codes.PermissionDenied {
 			fail("signup-disabled", err)
 			return
@@ -325,12 +339,25 @@ func mergeUserInfo(ctx context.Context, provider *oidc.Provider, token *oauth2.T
 	if err := info.Claims(&extra); err != nil {
 		return err
 	}
+	mergeClaims(claims, extra)
+	return nil
+}
+
+// mergeClaims adds the claims of extra missing from claims. "email_verified" only speaks of the email it came with:
+// it is never paired with the email of the other answer.
+func mergeClaims(claims, extra map[string]any) {
+	email, _ := claims["email"].(string)
+	if email == "" {
+		delete(claims, "email")
+		delete(claims, "email_verified")
+	} else if other, _ := extra["email"].(string); !strings.EqualFold(email, other) {
+		delete(extra, "email_verified")
+	}
 	for k, v := range extra {
 		if _, ok := claims[k]; !ok {
 			claims[k] = v
 		}
 	}
-	return nil
 }
 
 // syncRoles applies the roles driven by the provider, which is their source of truth
@@ -347,31 +374,40 @@ func syncRoles(ctx context.Context, userID string, managed, granted []string) er
 // superadminRole is the fihub role granted by the admin roles of the provider
 const superadminRole = "superadmin"
 
+// errRolesUnreadable: the role claim is there, but not as a list of names
+var errRolesUnreadable = errors.New("unreadable role claim")
+
 // claimRoles reads the roles at a claim path ("groups", "realm_access.roles", "\\." for a literal dot):
-// a list of strings or a comma separated string. It returns nil when the claim is absent.
-func claimRoles(claims map[string]any, path string) []string {
+// a list of strings or a comma separated string. It returns nil when the claim is absent, an error when it has
+// another form.
+func claimRoles(claims map[string]any, path string) ([]string, error) {
 	if path == "" {
 		path = "groups"
 	}
 	var value any = claims
 	for _, key := range splitClaimPath(path) {
+		if value == nil {
+			return nil, nil
+		}
 		object, ok := value.(map[string]any)
 		if !ok {
-			return nil
+			return nil, errRolesUnreadable
 		}
 		value = object[key]
 	}
 	if value == nil {
-		return nil
+		return nil, nil
 	}
 
 	roles := []string{}
 	switch v := value.(type) {
 	case []any:
 		for _, item := range v {
-			if role, ok := item.(string); ok {
-				roles = append(roles, role)
+			role, ok := item.(string)
+			if !ok {
+				return nil, errRolesUnreadable
 			}
+			roles = append(roles, role)
 		}
 	case string:
 		for _, role := range strings.Split(v, ",") {
@@ -379,8 +415,10 @@ func claimRoles(claims map[string]any, path string) []string {
 				roles = append(roles, role)
 			}
 		}
+	default:
+		return nil, errRolesUnreadable
 	}
-	return roles
+	return roles, nil
 }
 
 // splitClaimPath splits a claim path on the dots not escaped by a backslash
@@ -536,7 +574,7 @@ func oidcSettingsToModel(s *authpb.OIDCSettings) models.OIDCSettings {
 //	@Failure		403	{string}	string	"Permission denied"
 //	@Router			/api/v1/admin/settings/oidc [get]
 func GetOIDCSettings(w http.ResponseWriter, r *http.Request) {
-	// Permission admin.settings.update: checked by the auth service
+	// Superadmin only: checked by the auth service
 	settings, err := clients.C().Auth().GetOIDCAdminSettings(r.Context(), &authpb.GetOIDCSettingsRequest{})
 	if err != nil {
 		render.ErrorCodesCodeToHttpCode(w, r, err)
@@ -550,7 +588,8 @@ func GetOIDCSettings(w http.ResponseWriter, r *http.Request) {
 //	@Id				SetOIDCSettings
 //
 //	@Summary		Update the single sign-on settings
-//	@Description	Replaces the settings. An empty client_secret keeps the stored one.
+//	@Description	Replaces the settings. An empty client_secret keeps the stored one. Superadmin only: these settings can
+//	@Description	give any role to any account.
 //	@Tags			Admin
 //	@Accept			json
 //	@Produce		json
