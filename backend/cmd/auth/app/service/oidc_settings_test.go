@@ -3,6 +3,7 @@ package service
 import (
 	"context"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/Zapharaos/fihub-backend/cmd/auth/app/repositories"
@@ -115,4 +116,20 @@ func TestOIDCSettings_SuperadminOnly(t *testing.T) {
 	security.ReplaceGlobals(security.NewPublicSecurityFacadeWithGrpcClient(checker))
 	_, err := NewAuthService(nil).SetOIDCSettings(context.Background(), &authpb.OIDCSettings{AdminRoles: []string{"mine"}})
 	assert.Equal(t, codes.PermissionDenied, status.Code(err))
+}
+
+// The public auth configuration reads these settings on every request: writing to viper there kills the process
+func TestConfigDefaults_ConcurrentReads(t *testing.T) {
+	var wg sync.WaitGroup
+	for range 50 {
+		wg.Go(func() {
+			for range 200 {
+				settings := oidcSettingsFromEnv()
+				assert.Equal(t, []string{"groups"}, settings.GetAdditionalScopes())
+				assert.False(t, settings.GetSkipEmailVerified())
+				assert.False(t, signupLockedByConfig())
+			}
+		})
+	}
+	wg.Wait()
 }
