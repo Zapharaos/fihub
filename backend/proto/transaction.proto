@@ -27,6 +27,7 @@ service TransactionService {
   rpc DeleteSpendingCategory(DeleteSpendingCategoryRequest) returns (DeleteSpendingCategoryResponse);
   rpc ListSpendingRules(ListSpendingRulesRequest) returns (ListSpendingRulesResponse);
   rpc CreateSpendingRule(CreateSpendingRuleRequest) returns (SpendingRule);
+  rpc UpdateSpendingRule(UpdateSpendingRuleRequest) returns (SpendingRule);
   rpc DeleteSpendingRule(DeleteSpendingRuleRequest) returns (DeleteSpendingRuleResponse);
 
   rpc CreateAsset(CreateAssetRequest) returns (CreateAssetResponse);
@@ -455,6 +456,13 @@ message CreateSpendingRuleRequest {
   string user_id = 1;
   string pattern = 2;
   string category_id = 3;
+}
+
+message UpdateSpendingRuleRequest {
+  string user_id = 1;
+  string id = 2;
+  string pattern = 3;
+  string category_id = 4;
 }
 
 message DeleteSpendingRuleRequest {

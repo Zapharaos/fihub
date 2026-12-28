@@ -25,6 +25,7 @@ type SpendingRepository interface {
 	DeleteCategory(userID, categoryID uuid.UUID) error
 	ListRules(userID uuid.UUID) ([]models.SpendingRule, error)
 	CreateRule(userID uuid.UUID, pattern string, categoryID uuid.UUID) (models.SpendingRule, error)
+	UpdateRule(userID, ruleID uuid.UUID, pattern string, categoryID uuid.UUID) (models.SpendingRule, error)
 	DeleteRule(userID, ruleID uuid.UUID) error
 	// InvestmentBrokers returns the names of the brokers of the user, without those where they also have a bank
 	// account: a payment to such a bank is not always an investment
@@ -164,6 +165,16 @@ func (r *PostgresSpendingRepository) CreateRule(userID uuid.UUID, pattern string
 		SELECT user_id, $3, id FROM spending_categories WHERE id = $1 AND user_id = $2
 		RETURNING id, pattern, category_id`, categoryID, userID, pattern)
 	return rule, mapSpendingError(err, models.ErrSpendingCategoryNotFound, models.ErrSpendingRuleExists)
+}
+
+// UpdateRule implements SpendingRepository
+func (r *PostgresSpendingRepository) UpdateRule(userID, ruleID uuid.UUID, pattern string, categoryID uuid.UUID) (models.SpendingRule, error) {
+	var rule models.SpendingRule
+	err := r.conn.Get(&rule, `UPDATE spending_rules r SET pattern = $3, category_id = c.id
+		FROM spending_categories c
+		WHERE r.id = $1 AND r.user_id = $2 AND c.id = $4 AND c.user_id = $2
+		RETURNING r.id, r.pattern, r.category_id`, ruleID, userID, pattern, categoryID)
+	return rule, mapSpendingError(err, models.ErrSpendingRuleNotFound, models.ErrSpendingRuleExists)
 }
 
 // DeleteRule implements SpendingRepository

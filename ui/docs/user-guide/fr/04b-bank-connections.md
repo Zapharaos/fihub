@@ -66,14 +66,14 @@ La page [Dépenses](/dashboard/spending) affiche, pour le mois choisi, les dépe
 
 **Comment un paiement reçoit sa catégorie**, dans l'ordre :
 
-1. la catégorie **choisie par vous** sur le paiement, dans la liste de la page. Ni une règle ni une synchronisation ne la modifie ; choisissez « Automatique » pour l'annuler ;
+1. la catégorie **choisie par vous** sur le paiement, dans la liste de la page ou sur la page de la transaction. Ni une règle ni une synchronisation ne la modifie ; choisissez « Automatique » pour l'annuler ;
 2. vos **règles** : « la contrepartie contient *texte* ». La casse et les accents sont ignorés, et le texte le plus long l'emporte. Quand la banque ne donne pas de contrepartie, le texte est cherché dans le libellé ;
 3. **« Investissements »** quand le paiement nomme un de vos courtiers (le courtier d'un de vos comptes). Ceux chez qui vous avez aussi un compte bancaire sont ignorés, car un paiement vers eux n'est pas toujours un investissement ;
 4. le **code de catégorie marchand** fourni par la banque, pour les paiements par carte. Les frais bancaires vont dans « Frais bancaires ».
 
 Sinon, le paiement est « Sans catégorie ».
 
-**Catégories et règles** (bouton en haut de la page) : ajoutez, renommez ou supprimez des catégories, choisissez une icône ou votre propre image pour chacune (elle est réduite en miniature avant l'envoi), et gérez les règles. Une nouvelle règle s'applique aussi aux paiements passés. Supprimer une catégorie supprime ses règles, et ses paiements reprennent leur catégorie automatique.
+**Catégories et règles** (bouton en haut de la page) : ajoutez, renommez ou supprimez des catégories, choisissez une icône ou votre propre image pour chacune (elle est réduite en miniature avant l'envoi), et gérez les règles. Une règle ajoutée ou modifiée s'applique aussi aux paiements passés. Supprimer une catégorie supprime ses règles, et ses paiements reprennent leur catégorie automatique.
 
 **Ce qui est compté** : les retraits et les frais. Les virements internes, les revenus et la catégorie « Investissements » ne sont pas comptés : ajoutez une règle vers « Investissements » pour les virements vers un courtier non reconnu, ou vers une autre catégorie pour un paiement pris à tort pour un investissement (par exemple l'assurance auto de l'assureur qui détient votre assurance vie). Un **remboursement par carte** est déduit de sa catégorie ; pour un remboursement par virement, choisissez sa catégorie à la main. Un compte joint compte pour son montant total.
 

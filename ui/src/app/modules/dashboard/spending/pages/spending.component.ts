@@ -20,6 +20,7 @@ import {NotificationService} from '@shared/services/notification.service';
 import {handleErrors} from '@shared/utils/errors';
 import {SERIES_COLORS} from '@shared/utils/portfolio-charts';
 import {CategoryIconComponent} from '../components/category-icon.component';
+import {PaymentCategoryComponent} from '../components/payment-category.component';
 import {categoryOptions, chartSeries, compareYears, elapsedMonths, previousAverage} from '../spending-utils';
 
 /** Value of the "automatic" choice of a payment, and key of the payments without category. */
@@ -36,7 +37,7 @@ const pad = (month: number) => String(month).padStart(2, '0');
 /** Spending per category of a month (next to the previous one) or of a year (next to the one before), and its payments. */
 @Component({
   selector: 'app-spending',
-  imports: [FormsModule, RouterLink, TranslatePipe, Button, Message, MultiSelect, Select, TableModule, BarChartComponent, ListSkeletonComponent, EntityAvatarComponent, CategoryIconComponent, MoneyPipe, UtcDatePipe],
+  imports: [FormsModule, RouterLink, TranslatePipe, Button, Message, MultiSelect, Select, TableModule, BarChartComponent, ListSkeletonComponent, EntityAvatarComponent, CategoryIconComponent, PaymentCategoryComponent, MoneyPipe, UtcDatePipe],
   templateUrl: './spending.component.html',
 })
 export class SpendingComponent implements OnInit {
@@ -223,11 +224,6 @@ export class SpendingComponent implements OnInit {
         this.reload.next();
       },
     });
-  }
-
-  /** Choices of a payment: "automatic" only makes sense after a manual choice. */
-  protected paymentOptions(payment: ModelsSpendingPayment) {
-    return payment.manual ? [{id: NONE, label: this.translate.instant('spending.automatic') as string, icon: '🔄'}, ...this.options()] : this.options();
   }
 
   protected label(id: string): string {

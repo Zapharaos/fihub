@@ -23,7 +23,7 @@ type SpendingCategoryInput struct {
 	Icon string `json:"icon" example:"🐾"`
 }
 
-// SpendingRuleInput is the body of CreateSpendingRule
+// SpendingRuleInput is the body of CreateSpendingRule and UpdateSpendingRule
 type SpendingRuleInput struct {
 	// Pattern is the text the counterparty contains (max 100 characters; case and accents are ignored)
 	Pattern    string `json:"pattern" example:"supermarket"`
@@ -378,6 +378,44 @@ func CreateSpendingRule(w http.ResponseWriter, r *http.Request) {
 	}
 	rule, err := clients.C().Transaction().CreateSpendingRule(r.Context(), &transactionpb.CreateSpendingRuleRequest{
 		UserId: userID, Pattern: input.Pattern, CategoryId: input.CategoryID,
+	})
+	if err != nil {
+		spendingFailed(w, r, err)
+		return
+	}
+	render.JSON(w, r, mappers.SpendingRuleFromProto(rule))
+}
+
+// UpdateSpendingRule godoc
+//
+// @Id 				UpdateSpendingRule
+//
+// @Summary 		Change the text or the category of a spending rule
+// @Tags 			Spending
+// @Accept 			json
+// @Produce 		json
+// @Param 			id path 		string true 				"rule ID"
+// @Param 			rule body 		handlers.SpendingRuleInput true "rule (json)"
+// @Security 		Bearer
+// @Success 		200 {object} 	models.SpendingRule 	"Rule"
+// @Failure 		400 {object} 	render.ErrorResponse 	"Bad Request (spending-pattern-invalid, spending-category-invalid)"
+// @Failure 		401 {string} 	string 					"Permission denied"
+// @Failure 		404 {string} 	string 					"Not Found (rule or category)"
+// @Failure 		409 {object} 	render.ErrorResponse 	"Conflict (spending-rule-exists)"
+// @Failure 		500 {object} 	render.ErrorResponse 	"Internal Server Error"
+// @Router /api/v1/spending/rules/{id} [put]
+func UpdateSpendingRule(w http.ResponseWriter, r *http.Request) {
+	userID, id, ok := spendingRequest(w, r, true)
+	if !ok {
+		return
+	}
+	var input SpendingRuleInput
+	if err := json.NewDecoder(r.Body).Decode(&input); err != nil {
+		render.BadRequest(w, r, models.ErrSpendingPatternInvalid)
+		return
+	}
+	rule, err := clients.C().Transaction().UpdateSpendingRule(r.Context(), &transactionpb.UpdateSpendingRuleRequest{
+		UserId: userID, Id: id.String(), Pattern: input.Pattern, CategoryId: input.CategoryID,
 	})
 	if err != nil {
 		spendingFailed(w, r, err)

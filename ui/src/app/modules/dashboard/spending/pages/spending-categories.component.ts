@@ -54,6 +54,10 @@ export class SpendingCategoriesComponent implements OnInit {
   protected editedIcon = '';
   protected pattern = '';
   protected ruleCategory: string | null = null;
+  /** Rule being edited. */
+  protected readonly editingRule = signal<string | undefined>(undefined);
+  protected editedPattern = '';
+  protected editedRuleCategory: string | null = null;
 
   ngOnInit(): void {
     this.load();
@@ -154,6 +158,19 @@ export class SpendingCategoriesComponent implements OnInit {
   protected addRule(): void {
     if (this.pattern.trim() && this.ruleCategory) {
       this.save(this.spendingService.createSpendingRule({pattern: this.pattern, category_id: this.ruleCategory}), () => this.pattern = '');
+    }
+  }
+
+  protected editRule(rule: ModelsSpendingRule): void {
+    this.editedPattern = rule.pattern ?? '';
+    this.editedRuleCategory = rule.category_id ?? null;
+    this.editingRule.set(rule.id);
+  }
+
+  protected updateRule(rule: ModelsSpendingRule): void {
+    if (this.editedPattern.trim() && this.editedRuleCategory) {
+      this.save(this.spendingService.updateSpendingRule(rule.id ?? '', {pattern: this.editedPattern, category_id: this.editedRuleCategory}),
+        () => this.editingRule.set(undefined));
     }
   }
 

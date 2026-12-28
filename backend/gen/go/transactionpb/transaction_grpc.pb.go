@@ -36,6 +36,7 @@ const (
 	TransactionService_DeleteSpendingCategory_FullMethodName    = "/transaction.TransactionService/DeleteSpendingCategory"
 	TransactionService_ListSpendingRules_FullMethodName         = "/transaction.TransactionService/ListSpendingRules"
 	TransactionService_CreateSpendingRule_FullMethodName        = "/transaction.TransactionService/CreateSpendingRule"
+	TransactionService_UpdateSpendingRule_FullMethodName        = "/transaction.TransactionService/UpdateSpendingRule"
 	TransactionService_DeleteSpendingRule_FullMethodName        = "/transaction.TransactionService/DeleteSpendingRule"
 	TransactionService_CreateAsset_FullMethodName               = "/transaction.TransactionService/CreateAsset"
 	TransactionService_GetAsset_FullMethodName                  = "/transaction.TransactionService/GetAsset"
@@ -92,6 +93,7 @@ type TransactionServiceClient interface {
 	DeleteSpendingCategory(ctx context.Context, in *DeleteSpendingCategoryRequest, opts ...grpc.CallOption) (*DeleteSpendingCategoryResponse, error)
 	ListSpendingRules(ctx context.Context, in *ListSpendingRulesRequest, opts ...grpc.CallOption) (*ListSpendingRulesResponse, error)
 	CreateSpendingRule(ctx context.Context, in *CreateSpendingRuleRequest, opts ...grpc.CallOption) (*SpendingRule, error)
+	UpdateSpendingRule(ctx context.Context, in *UpdateSpendingRuleRequest, opts ...grpc.CallOption) (*SpendingRule, error)
 	DeleteSpendingRule(ctx context.Context, in *DeleteSpendingRuleRequest, opts ...grpc.CallOption) (*DeleteSpendingRuleResponse, error)
 	CreateAsset(ctx context.Context, in *CreateAssetRequest, opts ...grpc.CallOption) (*CreateAssetResponse, error)
 	GetAsset(ctx context.Context, in *GetAssetRequest, opts ...grpc.CallOption) (*GetAssetResponse, error)
@@ -297,6 +299,16 @@ func (c *transactionServiceClient) CreateSpendingRule(ctx context.Context, in *C
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(SpendingRule)
 	err := c.cc.Invoke(ctx, TransactionService_CreateSpendingRule_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *transactionServiceClient) UpdateSpendingRule(ctx context.Context, in *UpdateSpendingRuleRequest, opts ...grpc.CallOption) (*SpendingRule, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SpendingRule)
+	err := c.cc.Invoke(ctx, TransactionService_UpdateSpendingRule_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -627,6 +639,7 @@ type TransactionServiceServer interface {
 	DeleteSpendingCategory(context.Context, *DeleteSpendingCategoryRequest) (*DeleteSpendingCategoryResponse, error)
 	ListSpendingRules(context.Context, *ListSpendingRulesRequest) (*ListSpendingRulesResponse, error)
 	CreateSpendingRule(context.Context, *CreateSpendingRuleRequest) (*SpendingRule, error)
+	UpdateSpendingRule(context.Context, *UpdateSpendingRuleRequest) (*SpendingRule, error)
 	DeleteSpendingRule(context.Context, *DeleteSpendingRuleRequest) (*DeleteSpendingRuleResponse, error)
 	CreateAsset(context.Context, *CreateAssetRequest) (*CreateAssetResponse, error)
 	GetAsset(context.Context, *GetAssetRequest) (*GetAssetResponse, error)
@@ -718,6 +731,9 @@ func (UnimplementedTransactionServiceServer) ListSpendingRules(context.Context, 
 }
 func (UnimplementedTransactionServiceServer) CreateSpendingRule(context.Context, *CreateSpendingRuleRequest) (*SpendingRule, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method CreateSpendingRule not implemented")
+}
+func (UnimplementedTransactionServiceServer) UpdateSpendingRule(context.Context, *UpdateSpendingRuleRequest) (*SpendingRule, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method UpdateSpendingRule not implemented")
 }
 func (UnimplementedTransactionServiceServer) DeleteSpendingRule(context.Context, *DeleteSpendingRuleRequest) (*DeleteSpendingRuleResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method DeleteSpendingRule not implemented")
@@ -1132,6 +1148,24 @@ func _TransactionService_CreateSpendingRule_Handler(srv interface{}, ctx context
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(TransactionServiceServer).CreateSpendingRule(ctx, req.(*CreateSpendingRuleRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _TransactionService_UpdateSpendingRule_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateSpendingRuleRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TransactionServiceServer).UpdateSpendingRule(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: TransactionService_UpdateSpendingRule_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TransactionServiceServer).UpdateSpendingRule(ctx, req.(*UpdateSpendingRuleRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -1750,6 +1784,10 @@ var TransactionService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "CreateSpendingRule",
 			Handler:    _TransactionService_CreateSpendingRule_Handler,
+		},
+		{
+			MethodName: "UpdateSpendingRule",
+			Handler:    _TransactionService_UpdateSpendingRule_Handler,
 		},
 		{
 			MethodName: "DeleteSpendingRule",

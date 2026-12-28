@@ -369,6 +369,27 @@ func (s *Service) CreateSpendingRule(_ context.Context, req *transactionpb.Creat
 	return mappers.SpendingRuleToProto(rule), nil
 }
 
+// UpdateSpendingRule implements the UpdateSpendingRule RPC method.
+func (s *Service) UpdateSpendingRule(_ context.Context, req *transactionpb.UpdateSpendingRuleRequest) (*transactionpb.SpendingRule, error) {
+	userID, ruleID, err := parseSpendingIDs(req.GetUserId(), req.GetId(), models.ErrSpendingRuleNotFound)
+	if err != nil {
+		return nil, spendingError(err)
+	}
+	categoryID, err := uuid.Parse(req.GetCategoryId())
+	if err != nil {
+		return nil, spendingError(models.ErrSpendingCategoryInvalid)
+	}
+	pattern, err := models.NormalizeSpendingPattern(req.GetPattern())
+	if err != nil {
+		return nil, spendingError(err)
+	}
+	rule, err := repositories.Spending().UpdateRule(userID, ruleID, pattern, categoryID)
+	if err != nil {
+		return nil, spendingError(err)
+	}
+	return mappers.SpendingRuleToProto(rule), nil
+}
+
 // DeleteSpendingRule implements the DeleteSpendingRule RPC method.
 func (s *Service) DeleteSpendingRule(_ context.Context, req *transactionpb.DeleteSpendingRuleRequest) (*transactionpb.DeleteSpendingRuleResponse, error) {
 	userID, ruleID, err := parseSpendingIDs(req.GetUserId(), req.GetId(), models.ErrSpendingRuleNotFound)

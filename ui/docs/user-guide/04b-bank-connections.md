@@ -66,14 +66,14 @@ The [Spending](/dashboard/spending) page shows, for the month you pick, the spen
 
 **How a payment gets its category**, the first that applies:
 
-1. the category **you chose** on the payment, in the list of the page. It is never changed by a rule or a synchronization; pick "Automatic" to undo it;
+1. the category **you chose** on the payment, in the list of the page or on the page of the transaction. It is never changed by a rule or a synchronization; pick "Automatic" to undo it;
 2. your **rules**: "counterparty contains *text*". Case and accents are ignored, and the longest text wins. When the bank gives no counterparty, the text is looked for in the remittance information;
 3. **"Investments"** when the payment names one of your brokers (a broker of one of your accounts). Brokers where you also have a bank account are skipped, since a payment to them is not always an investment;
 4. the **merchant category code** given by the bank, for card payments. Bank fees go to "Bank fees".
 
 Otherwise the payment is "Uncategorized".
 
-**Categories and rules** (button at the top of the page): add, rename or delete categories, pick an icon or your own image for each (it is reduced to a small thumbnail before being sent), and manage the rules. A new rule applies to past payments too. Deleting a category deletes its rules, and its payments go back to their automatic category.
+**Categories and rules** (button at the top of the page): add, rename or delete categories, pick an icon or your own image for each (it is reduced to a small thumbnail before being sent), and manage the rules. A new or edited rule applies to past payments too. Deleting a category deletes its rules, and its payments go back to their automatic category.
 
 **What is counted**: withdrawals and fees. Internal transfers, income and the "Investments" category are left out: add a rule towards "Investments" for the transfers to a broker that is not recognized, or towards another category for a payment wrongly taken for an investment (e.g. car insurance from the insurer holding your life insurance). A **card refund** is deducted from its category; for a refund by bank transfer, choose its category by hand. A joint account counts for its full amount.
 

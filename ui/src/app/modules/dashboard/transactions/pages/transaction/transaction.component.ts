@@ -21,6 +21,7 @@ import {transactionTypeLabel, transactionTypeSeverity} from "@shared/utils/trans
 import {signClass} from "@shared/utils/portfolio";
 import {EntityAvatarComponent} from "@shared/components/entity-avatar/entity-avatar.component";
 import {SyncStatusTagComponent} from "@modules/dashboard/sync/components/sync-status-tag.component";
+import {TransactionCategoryComponent} from "@modules/dashboard/spending/components/transaction-category.component";
 import {SOURCE_ICONS} from "../list/list.component";
 
 import {AssetNamePipe} from "@shared/pipes/asset-name.pipe";
@@ -30,7 +31,7 @@ import {TransactionTypeComponent} from "@shared/components/transaction-type/tran
   selector: 'app-transaction',
   imports: [TransactionTypeComponent, AssetNamePipe, BackLinkDirective, 
     RouterLink, TranslatePipe, Button, Skeleton, Tooltip, UtcDatePipe, DecimalAmountPipe, MoneyPipe,
-    EntityAvatarComponent, SyncStatusTagComponent,
+    EntityAvatarComponent, SyncStatusTagComponent, TransactionCategoryComponent,
   ],
   templateUrl: './transaction.component.html',
 })

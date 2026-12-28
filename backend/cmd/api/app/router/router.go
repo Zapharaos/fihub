@@ -516,6 +516,7 @@ func buildProtectedRoutes(config server.Config) func(r chi.Router) {
 			r.Delete("/categories/{id}", handlers.DeleteSpendingCategory)
 			r.Get("/rules", handlers.ListSpendingRules)
 			r.Post("/rules", handlers.CreateSpendingRule)
+			r.Put("/rules/{id}", handlers.UpdateSpendingRule)
 			r.Delete("/rules/{id}", handlers.DeleteSpendingRule)
 		})
 

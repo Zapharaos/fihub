@@ -70,6 +70,13 @@ func TestPostgresIntegrationSpending(t *testing.T) {
 	require.NoError(t, err)
 	_, err = repo.CreateRule(owner, "VET", pets.ID)
 	assert.ErrorIs(t, err, models.ErrSpendingRuleExists)
+	other, err := repo.CreateRule(owner, "clinic", pets.ID)
+	require.NoError(t, err)
+	_, err = repo.UpdateRule(owner, other.ID, "Vet", pets.ID)
+	assert.ErrorIs(t, err, models.ErrSpendingRuleExists)
+	updated, err := repo.UpdateRule(owner, rule.ID, "VET", categories[0].ID)
+	require.NoError(t, err)
+	assert.Equal(t, models.SpendingRule{ID: rule.ID, Pattern: "VET", CategoryID: categories[0].ID}, updated)
 
 	// IDOR: nothing of another user can be used nor changed
 	_, err = repo.UpdateCategory(intruder, pets.ID, "x", "")
@@ -80,6 +87,10 @@ func TestPostgresIntegrationSpending(t *testing.T) {
 	assert.ErrorIs(t, repo.DeleteRule(intruder, rule.ID), models.ErrSpendingRuleNotFound)
 	others, err := repo.ListCategories(intruder)
 	require.NoError(t, err)
+	_, err = repo.UpdateRule(intruder, rule.ID, "x", others[0].ID)
+	assert.ErrorIs(t, err, models.ErrSpendingRuleNotFound)
+	_, err = repo.UpdateRule(owner, rule.ID, "x", others[0].ID)
+	assert.ErrorIs(t, err, models.ErrSpendingRuleNotFound)
 	assert.ErrorIs(t, repo.SetPaymentCategory(intruder, paymentID, others[0].ID), models.ErrSpendingCategoryNotFound)
 	assert.ErrorIs(t, repo.SetPaymentCategory(owner, paymentID, others[0].ID), models.ErrSpendingCategoryNotFound)
 
@@ -122,5 +133,5 @@ func TestPostgresIntegrationSpending(t *testing.T) {
 	assert.False(t, chosen().Valid)
 	rules, err := repo.ListRules(owner)
 	require.NoError(t, err)
-	assert.Empty(t, rules)
+	assert.Equal(t, []models.SpendingRule{updated}, rules)
 }
