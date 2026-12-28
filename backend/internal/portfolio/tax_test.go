@@ -143,3 +143,43 @@ func TestWrapperReport(t *testing.T) {
 	*pea.Ceiling = dec("1")
 	assertDec(t, "150000", PEACeiling)
 }
+
+func TestForeignAccountsReport(t *testing.T) {
+	day := func(value string) *time.Time {
+		d, err := time.Parse(DateLayout, value)
+		require.NoError(t, err)
+		return &d
+	}
+	complete := ForeignDetails{Country: "DE", Number: "DE89", LegalName: "Bank GmbH", Address: "Berlin"}
+	with := func(change func(*ForeignDetails)) ForeignDetails {
+		d := complete
+		change(&d)
+		return d
+	}
+	accounts := []Account{
+		{Name: "a complete", Type: models.AccountTypeCTO, OpenedAt: day("2020-01-01"), Foreign: complete},
+		{Name: "b closed in the year", Type: models.AccountTypeBank, OpenedAt: day("2020-01-01"),
+			Foreign: with(func(d *ForeignDetails) { d.ClosedAt = day("2024-01-01"); d.Archived = true })},
+		{Name: "c opened on the last day", Type: models.AccountTypeAssuranceVie, OpenedAt: day("2024-12-31"), Foreign: complete},
+		{Name: "d exchange", Type: models.AccountTypeExchange, BrokerName: "Binance", Foreign: ForeignDetails{Country: "MT", Archived: true}},
+		{Name: "e unknown country", Type: models.AccountTypeSavings, OpenedAt: day("2020-01-01"),
+			Foreign: with(func(d *ForeignDetails) { d.Country = "" })},
+		{Name: "closed before", Type: models.AccountTypeBank, Foreign: with(func(d *ForeignDetails) { d.ClosedAt = day("2023-12-31") })},
+		{Name: "opened after", Type: models.AccountTypeBank, OpenedAt: day("2025-01-01"), Foreign: complete},
+		{Name: "France", Type: models.AccountTypeBank, Foreign: with(func(d *ForeignDetails) { d.Country = "FR" })},
+		{Name: "Reunion", Type: models.AccountTypeBank, Foreign: with(func(d *ForeignDetails) { d.Country = "RE" })},
+		{Name: "self-custody", Type: models.AccountTypeWallet},
+	}
+	out := ForeignAccountsReport(2024, accounts)
+	require.Len(t, out, 5)
+	assert.Equal(t, ForeignKindBank, out[0].Kind)
+	assert.Equal(t, "Bank GmbH", out[0].Institution)
+	assert.Empty(t, out[0].Missing)
+	assert.Equal(t, "b closed in the year", out[1].Name)
+	assert.Empty(t, out[1].Missing)
+	assert.Equal(t, ForeignKindInsurance, out[2].Kind)
+	assert.Equal(t, ForeignKindDigitalAssets, out[3].Kind)
+	assert.Equal(t, "Binance", out[3].Institution, "the name of the broker without legal name")
+	assert.Equal(t, []string{"legal_name", "address", "website", "number", "opened_at", "closed_at"}, out[3].Missing)
+	assert.Equal(t, []string{"country"}, out[4].Missing)
+}

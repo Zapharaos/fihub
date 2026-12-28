@@ -8,6 +8,8 @@ import (
 type BrokerUser struct {
 	UserID uuid.UUID `json:"-" db:"user_id"`
 	Broker Broker    `json:"broker" db:"broker"`
+	// Details filled in by the user: they win over the ones of the broker
+	Details BrokerDetails `json:"details" db:"details"`
 }
 
 // BrokerUserInput represents a user Broker entity received by the system

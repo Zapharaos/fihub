@@ -44,6 +44,7 @@ func TestClassify(t *testing.T) {
 		{"POST", "/api/v1/broker/", models.AuditBrokerChange, true},
 		{"POST", "/api/v1/broker/{id}/image/", models.AuditBrokerChange, true},
 		{"DELETE", "/api/v1/broker/{id}/user/", models.AuditUserBrokerChange, true},
+		{"PUT", "/api/v1/broker/{id}/user/", models.AuditUserBrokerChange, true},
 		{"POST", "/api/v1/broker/user/", models.AuditUserBrokerChange, true},
 		{"GET", "/api/v1/broker/", "", false},
 		{"PUT", "/api/v1/security/role/{id}/permission/", models.AuditRoleChange, true},

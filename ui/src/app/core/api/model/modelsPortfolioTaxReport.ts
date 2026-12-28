@@ -9,12 +9,17 @@
  */
 import { ModelsPortfolioWrapper } from './modelsPortfolioWrapper';
 import { ModelsPortfolioCryptoTax } from './modelsPortfolioCryptoTax';
+import { ModelsPortfolioForeignAccount } from './modelsPortfolioForeignAccount';
 import { ModelsPortfolioSecuritiesTax } from './modelsPortfolioSecuritiesTax';
 
 
 export interface ModelsPortfolioTaxReport { 
     crypto?: ModelsPortfolioCryptoTax;
     currency?: string;
+    /**
+     * ForeignAccounts are the accounts held outside France during the year, and those whose country is unknown
+     */
+    foreign_accounts?: Array<ModelsPortfolioForeignAccount>;
     securities?: ModelsPortfolioSecuritiesTax;
     /**
      * Warnings are data quality issues (missing rates or prices, oversold positions)

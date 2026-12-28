@@ -13,6 +13,7 @@ func BrokerToProto(broker models.Broker) *brokerpb.Broker {
 		Name:     broker.Name,
 		ImageId:  broker.ImageID.UUID.String(),
 		Disabled: broker.Disabled,
+		Country:  broker.Country, LegalName: broker.LegalName, Address: broker.Address, Website: broker.Website,
 	}
 }
 
@@ -31,6 +32,7 @@ func BrokerFromProto(broker *brokerpb.Broker) models.Broker {
 			Valid: imageId != uuid.Nil,
 		},
 		Disabled: broker.GetDisabled(),
+		Country:  broker.Country, LegalName: broker.LegalName, Address: broker.Address, Website: broker.Website,
 	}
 }
 
@@ -77,14 +79,22 @@ func BrokerUserToProto(user models.BrokerUser) *brokerpb.BrokerUser {
 	return &brokerpb.BrokerUser{
 		UserId: user.UserID.String(),
 		Broker: BrokerToProto(user.Broker),
+		Details: &brokerpb.BrokerDetails{Country: user.Details.Country, LegalName: user.Details.LegalName,
+			Address: user.Details.Address, Website: user.Details.Website},
 	}
+}
+
+// BrokerDetailsFromProto converts a brokerpb.BrokerDetails to a models.BrokerDetails
+func BrokerDetailsFromProto(d *brokerpb.BrokerDetails) models.BrokerDetails {
+	return models.BrokerDetails{Country: d.GetCountry(), LegalName: d.GetLegalName(), Address: d.GetAddress(), Website: d.GetWebsite()}
 }
 
 // BrokerUserFromProto converts a brokerpb.BrokerUser to a models.BrokerUser
 func BrokerUserFromProto(user *brokerpb.BrokerUser) models.BrokerUser {
 	return models.BrokerUser{
-		UserID: uuid.MustParse(user.GetUserId()),
-		Broker: BrokerFromProto(user.GetBroker()),
+		UserID:  uuid.MustParse(user.GetUserId()),
+		Broker:  BrokerFromProto(user.GetBroker()),
+		Details: BrokerDetailsFromProto(user.GetDetails()),
 	}
 }
 

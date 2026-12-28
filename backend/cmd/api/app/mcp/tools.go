@@ -215,12 +215,16 @@ func registerTools(s *mcpsdk.Server) {
 			response, err := clients.C().Portfolio().GetIncome(ctx, &portfoliopb.GetIncomeRequest{UserId: userID, AccountIds: in.AccountIDs, From: in.From, To: in.To})
 			return mappers.PortfolioIncomeFromProto(response), err
 		})
-	addTool(s, "tax_report_get", "Get the French tax aid of a year, in EUR: crypto disposals (form 2086), securities sales (form 2074), and the state of the PEA, life insurance and PER accounts.",
+	addTool(s, "tax_report_get", "Get the French tax aid of a year, in EUR: crypto disposals (form 2086), securities sales (form 2074), the state of the PEA, life insurance and PER accounts, and the accounts held outside France (form 3916).",
 		func(ctx context.Context, userID string, in taxInput) (models.PortfolioTaxReport, error) {
 			response, err := clients.C().Portfolio().GetTaxReport(ctx, &portfoliopb.GetTaxReportRequest{UserId: userID, Year: in.Year})
 			report := mappers.PortfolioTaxReportFromProto(response)
 			for i := range report.Warnings {
 				report.Warnings[i] = explainWarning(report.Warnings[i])
+			}
+			// account numbers and IBANs are not given to an assistant
+			for i := range report.ForeignAccounts {
+				report.ForeignAccounts[i].Number = ""
 			}
 			return report, err
 		})

@@ -10,9 +10,16 @@
 
 
 export interface ModelsBroker { 
+    address?: string;
+    /**
+     * Details of the institution, asked by the French form 3916. On update: absent keeps the value, an empty string clears it. Country is an ISO 3166-1 alpha-2 code
+     */
+    country?: string;
     disabled?: boolean;
     id?: string;
     image_id?: string;
+    legal_name?: string;
     name?: string;
+    website?: string;
 }
 

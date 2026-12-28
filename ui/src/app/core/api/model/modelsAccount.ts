@@ -20,10 +20,19 @@ export interface ModelsAccount {
     bank_connection_id?: string;
     broker?: ModelsBroker;
     broker_id?: string;
+    closed_at?: string;
+    /**
+     * Country (ISO 3166-1 alpha-2) of the account when it is not the one of the broker (\"\": same as the broker)
+     */
+    country?: string;
     created_at?: string;
     currency?: string;
     external_ref?: string;
     has_credentials?: boolean;
+    /**
+     * IBAN is the number of an account linked to a bank connection, whose external_ref is a technical id
+     */
+    iban?: string;
     id?: string;
     last_sync_at?: string;
     last_sync_status?: ModelsAccount.LastSyncStatusEnum;

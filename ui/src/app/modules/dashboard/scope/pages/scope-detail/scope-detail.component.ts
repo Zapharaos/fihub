@@ -46,6 +46,7 @@ import {AssetNamePipe} from "@shared/pipes/asset-name.pipe";
 import {InfoHintComponent} from "@shared/components/info-hint/info-hint.component";
 import {TransactionTypeComponent} from "@shared/components/transaction-type/transaction-type.component";
 import {AccountActionsComponent} from "@modules/dashboard/accounts/components/account-actions/account-actions.component";
+import {BrokerDetailsDialogComponent} from "@modules/dashboard/brokers/components/broker-details-dialog/broker-details-dialog.component";
 export type ScopeKind = 'account' | 'broker';
 
 import {TransactionExportDialogComponent} from "@modules/dashboard/transactions/components/export-dialog/export-dialog.component";
@@ -56,7 +57,7 @@ import {TransactionExportDialogComponent} from "@modules/dashboard/transactions/
   imports: [ToggleSwitch, TransactionExportDialogComponent, TransactionTypeComponent, InfoHintComponent, AssetNamePipe, BackLinkDirective, 
     FormsModule, RouterLink, TranslatePipe, Button, SelectButton, Skeleton, PercentValuePipe, PortfolioChartComponent, Tag, TableModule,
     Tabs, TabList, Tab, TabPanels, TabPanel, MoneyPipe, DecimalAmountPipe, UtcDatePipe,
-    EntityAvatarComponent, SyncRunsTableComponent, SyncStatusTagComponent, AccountActionsComponent,
+    EntityAvatarComponent, SyncRunsTableComponent, SyncStatusTagComponent, AccountActionsComponent, BrokerDetailsDialogComponent,
   ],
   templateUrl: './scope-detail.component.html',
 })
@@ -84,6 +85,8 @@ export class ScopeDetailComponent implements OnInit {
   protected kind: ScopeKind = 'account';
   protected id = '';
   protected exportVisible = false;
+  /** Broker page: details dialog, opened at once by ?edit=1 (link of the tax page). */
+  protected detailsVisible = false;
 
   protected readonly loading = signal(true);
   protected readonly failed = signal(false);
@@ -144,6 +147,7 @@ export class ScopeDetailComponent implements OnInit {
       this.brokerIds = kind === 'broker' ? [id] : undefined;
       // the tab is kept in the URL: back from a transaction returns to it
       this.tab = this.route.snapshot.queryParamMap.get('tab') ?? 'positions';
+      this.detailsVisible = this.route.snapshot.queryParamMap.has('edit');
       this.load();
     });
   }

@@ -10,6 +10,9 @@ export function countryName(code: string | undefined, lang: string): string {
   }
 }
 
+/** ISO 3166 alpha-2 code, for Validators.pattern. */
+export const COUNTRY_PATTERN = /^[A-Za-z]{2}$/;
+
 /** Flag image URL (flagcdn.com) — renders reliably across OSes, unlike emoji flags. */
 export function flagUrl(code: string | undefined, size: '20x15' | '40x30' | '80x60' = '40x30'): string | null {
   if (!code || code.length !== 2) {

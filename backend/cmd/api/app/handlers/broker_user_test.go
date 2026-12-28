@@ -2,6 +2,7 @@ package handlers_test
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"github.com/Zapharaos/fihub-backend/cmd/api/app/clients"
 	"github.com/Zapharaos/fihub-backend/cmd/api/app/handlers"
@@ -13,10 +14,12 @@ import (
 	"github.com/spf13/viper"
 	"github.com/stretchr/testify/assert"
 	"go.uber.org/mock/gomock"
+	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 )
 
@@ -301,5 +304,29 @@ func TestListUserBrokers(t *testing.T) {
 
 			assert.Equal(t, tt.expectedStatus, response.StatusCode)
 		})
+	}
+}
+
+// TestUpdateUserBroker: the details are saved for the current user, whatever the body says
+func TestUpdateUserBroker(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	userID, brokerID := uuid.NewString(), uuid.New()
+	m := mocks.NewMockApiUtils(ctrl)
+	m.EXPECT().ParseParamUUID(gomock.Any(), gomock.Any(), gomock.Any()).Return(brokerID, true).Times(2)
+	m.EXPECT().GetUserIDFromContext(gomock.Any()).Return(userID, true).Times(2)
+	handlers.ReplaceGlobals(m)
+	bc := mocks.NewMockBrokerServiceClient(ctrl)
+	bc.EXPECT().UpdateBrokerUser(gomock.Any(), gomock.Any()).DoAndReturn(
+		func(_ context.Context, req *brokerpb.UpdateBrokerUserRequest, _ ...grpc.CallOption) (*brokerpb.UpdateBrokerUserResponse, error) {
+			assert.Equal(t, userID, req.GetUserId())
+			assert.Equal(t, brokerID.String(), req.GetBrokerId())
+			assert.Equal(t, "Berlin", req.GetDetails().GetAddress())
+			return &brokerpb.UpdateBrokerUserResponse{}, nil
+		})
+	clients.ReplaceGlobals(clients.NewClients(clients.WithBrokerClient(bc)))
+	for body, expected := range map[string]int{`{"address":"Berlin","user_id":"other"}`: http.StatusOK, `{`: http.StatusBadRequest} {
+		w := httptest.NewRecorder()
+		handlers.UpdateUserBroker(w, httptest.NewRequest("PUT", "/", strings.NewReader(body)))
+		assert.Equal(t, expected, w.Code)
 	}
 }

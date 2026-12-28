@@ -3,6 +3,7 @@ package models
 import (
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
+	"strings"
 	"testing"
 )
 
@@ -51,4 +52,25 @@ func TestBroker_IsValid(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestBrokerDetails(t *testing.T) {
+	country, address, long := " de ", " Berlin ", strings.Repeat("é", brokerAddressMaxLength+1)
+	b := Broker{Name: "Trade Republic", Country: &country, Address: &address}
+	b.Normalize()
+	_, err := b.IsValid()
+	assert.NoError(t, err)
+	assert.Equal(t, "DE", *b.Country)
+	assert.Equal(t, "Berlin", *b.Address)
+	assert.Nil(t, b.LegalName, "absent stays absent: the update keeps the value")
+
+	b.Address = &long
+	_, err = b.IsValid()
+	assert.ErrorIs(t, err, errBrokerDetailsInvalid)
+	country = "Germany"
+	_, err = Broker{Name: "x", Country: &country}.IsValid()
+	assert.ErrorIs(t, err, ErrCountryInvalid)
+	country = ""
+	_, err = Broker{Name: "x", Country: &country}.IsValid()
+	assert.NoError(t, err, "the country is optional")
 }

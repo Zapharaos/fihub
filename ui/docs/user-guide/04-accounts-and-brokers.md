@@ -21,8 +21,10 @@ Click **Add an account**, then fill in:
 | Account name | 1 to 100 characters, unique among your accounts. |
 | Account type | Bank account, Broker, Crypto exchange, Crypto wallet, PEA, PEA-PME, Securities account (CTO), Life insurance, PER, Savings account, Other. **The type determines the tax treatment.** |
 | Reference currency | e.g. EUR. |
-| Reference (optional) | Masked IBAN, account number, public address… (200 characters max). |
+| Account number (optional) | IBAN, account number or wallet address. For an account linked to a bank, the IBAN given by the bank, which you can correct. The form 3916 asks for the full number. |
 | Opening date (optional) | Used for tax milestones (5 years for a PEA, 8 years for life insurance). **Fill it in.** |
+| Closing date (optional) | Used for the yearly list of accounts held outside France (see [Tax](10-taxes.md)). Set it before you archive the account. |
+| Country (optional) | Two-letter code, only if it is not the country of the provider (e.g. a French IBAN at a foreign bank). |
 | Track cash | On: deposits and withdrawals are the money flows and the cash balance is tracked. Off: every buy/sell is treated as a contribution/withdrawal. |
 | Archived account | Closes the account: hidden by default and read-only. |
 
@@ -63,4 +65,4 @@ List of the brokers you use with their number of accounts, a chart comparing the
 
 Automatic synchronization is then set up account by account, from each account's **Synchronization** settings.
 
-The broker detail (`/dashboard/brokers/:id`) shows the same consolidated view as the account detail, with an **Accounts** tab. Removing a broker **deletes all associated transactions** (irreversible).
+The broker detail (`/dashboard/brokers/:id`) shows the same consolidated view as the account detail, with an **Accounts** tab. **Edit** (here or in the row menu of the list) sets the legal name, address, country and website of the broker for you only: they are used to declare your foreign accounts (see [Tax](10-taxes.md)) and win over the ones of the administrator. They apply to all your accounts at this broker. Removing a broker **deletes all associated transactions** (irreversible).

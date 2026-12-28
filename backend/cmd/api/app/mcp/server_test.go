@@ -128,7 +128,8 @@ func start(t *testing.T) *backend {
 	p.EXPECT().GetAllocation(one, one).DoAndReturn(answer[*portfoliopb.GetAllocationRequest](b, empty[portfoliopb.GetAllocationResponse])).AnyTimes()
 	p.EXPECT().GetIncome(one, one).DoAndReturn(answer[*portfoliopb.GetIncomeRequest](b, empty[portfoliopb.GetIncomeResponse])).AnyTimes()
 	p.EXPECT().GetTaxReport(one, one).DoAndReturn(answer[*portfoliopb.GetTaxReportRequest](b, func() *portfoliopb.GetTaxReportResponse {
-		return &portfoliopb.GetTaxReportResponse{Warnings: []string{"oversold: 2 (BTC)"}}
+		return &portfoliopb.GetTaxReportResponse{Warnings: []string{"oversold: 2 (BTC)"},
+			ForeignAccounts: []*portfoliopb.ForeignAccount{{Name: "Livret", Number: "DE89370400440532013000"}}}
 	})).AnyTimes()
 	p.EXPECT().GetAnalysisPortfolio(one, one).DoAndReturn(answer[*portfoliopb.GetAnalysisPortfolioRequest](b, empty[portfoliopb.GetAnalysisPortfolioResponse])).AnyTimes()
 	p.EXPECT().GetAnalysisSignals(one, one).DoAndReturn(answer[*portfoliopb.GetAnalysisSignalsRequest](b, func() *portfoliopb.GetAnalysisSignalsResponse { return b.signals })).AnyTimes()
@@ -361,6 +362,15 @@ func TestCodesAreExplained(t *testing.T) {
 		assert.Contains(t, out, want, tool)
 		assert.NotContains(t, out, "analysis.", tool)
 	}
+}
+
+// TestTaxReportHidesAccountNumbers: the assistant gets the foreign accounts without their IBAN
+func TestTaxReportHidesAccountNumbers(t *testing.T) {
+	b := start(t)
+	out, toolError := call(t, b.connect(t, aliceToken), "tax_report_get", tools["tax_report_get"])
+	require.Empty(t, toolError)
+	assert.Contains(t, out, "Livret")
+	assert.NotContains(t, out, "DE89370400440532013000")
 }
 
 func TestPerformanceDatesWithoutPeriod(t *testing.T) {

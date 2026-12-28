@@ -137,7 +137,8 @@ func PortfolioTaxReportFromProto(r *portfoliopb.GetTaxReportResponse) models.Por
 			Disposals: make([]models.PortfolioCryptoDisposal, 0, len(c.GetDisposals()))},
 		Securities: models.PortfolioSecuritiesTax{Proceeds: s.GetProceeds(), Gains: s.GetGains(), Losses: s.GetLosses(), Net: s.GetNet(),
 			Dividends: s.GetDividends(), Interest: s.GetInterest(), Disposals: make([]models.PortfolioSecuritiesDisposal, 0, len(s.GetDisposals()))},
-		Wrappers: make([]models.PortfolioWrapper, 0, len(r.GetWrappers())),
+		Wrappers:        make([]models.PortfolioWrapper, 0, len(r.GetWrappers())),
+		ForeignAccounts: make([]models.PortfolioForeignAccount, 0, len(r.GetForeignAccounts())),
 	}
 	for _, d := range c.GetDisposals() {
 		out.Crypto.Disposals = append(out.Crypto.Disposals, models.PortfolioCryptoDisposal{Date: d.GetDate(), AccountID: d.GetAccountId(),
@@ -157,6 +158,12 @@ func PortfolioTaxReportFromProto(r *portfoliopb.GetTaxReportResponse) models.Por
 			OpenedAt: w.OpenedAt, MilestoneYears: w.GetMilestoneYears(), MilestoneDate: w.MilestoneDate,
 			MilestoneReached: w.GetMilestoneReached(), Deposits: w.GetDeposits(), Withdrawals: w.GetWithdrawals(),
 			Ceiling: w.Ceiling, Remaining: w.Remaining})
+	}
+	for _, f := range r.GetForeignAccounts() {
+		out.ForeignAccounts = append(out.ForeignAccounts, models.PortfolioForeignAccount{AccountID: f.GetAccountId(),
+			BrokerID: f.GetBrokerId(), Name: f.GetName(), Type: f.GetType(), Kind: f.GetKind(), Institution: f.GetInstitution(), Country: f.GetCountry(), Address: f.GetAddress(),
+			Website: f.GetWebsite(), Number: f.GetNumber(), OpenedAt: f.OpenedAt, ClosedAt: f.ClosedAt,
+			Missing: append([]string{}, f.GetMissing()...)})
 	}
 	return out
 }

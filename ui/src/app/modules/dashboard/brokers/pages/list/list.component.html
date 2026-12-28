@@ -65,7 +65,7 @@
   </div>
 
   <div class="section-card overflow-hidden">
-    <p-table styleClass="data-table data-table-fold !border-0 !rounded-none" #dt dataKey="broker.id" editMode="row" [value]="userBrokers" [(selection)]="selected" [globalFilterFields]="tablePropertiesFilter"
+    <p-table styleClass="data-table data-table-fold !border-0 !rounded-none" #dt dataKey="broker.id" [value]="userBrokers" [(selection)]="selected" [globalFilterFields]="tablePropertiesFilter"
              [loading]="loading" [showLoader]="false" [rowHover]="true" sortField="broker.name" [sortOrder]="1" [tableStyle]="{'min-width': '52rem'}">
       <ng-template pTemplate="header">
         <tr>
@@ -102,22 +102,14 @@
         </tr>
       </ng-template>
 
-      <ng-template pTemplate="body" let-userBroker let-editing="editing">
+      <ng-template pTemplate="body" let-userBroker>
         @let sum = summary(userBroker);
-        <tr [pEditableRow]="userBroker" class="cursor-pointer" tabindex="0" (click)="open(userBroker)" (keydown.enter)="open(userBroker)">
+        <tr class="cursor-pointer" tabindex="0" (click)="open(userBroker)" (keydown.enter)="open(userBroker)">
           <td class="max-lg:hidden" (click)="$event.stopPropagation()"><p-tableCheckbox [value]="userBroker" /></td>
           <td>
             <div class="flex items-center gap-3 min-w-0">
               <app-entity-avatar [src]="userBroker.broker.imageUrl" [name]="userBroker.broker.name" size="md" />
-              <p-cellEditor>
-                <ng-template pTemplate="input">
-                  <input pInputText type="text" pSize="small" [(ngModel)]="userBroker.broker.name" (click)="$event.stopPropagation()"
-                         [attr.aria-label]="'brokers.table-column.name' | translate" required />
-                </ng-template>
-                <ng-template pTemplate="output">
-                  <span class="font-medium">{{ userBroker.broker.name }}</span>
-                </ng-template>
-              </p-cellEditor>
+              <span class="font-medium">{{ userBroker.broker.name }}</span>
             </div>
           </td>
           <td class="num max-lg:hidden">{{ sum?.account_ids?.length ?? 0 }}</td>
@@ -129,19 +121,13 @@
           <td class="num max-lg:hidden">@if (sum) { {{ sum.income | money: baseCurrency }} }</td>
           <td class="num max-lg:hidden" [class]="signClass(sum?.twr)">{{ sum?.twr | pct: 'ratio' }}</td>
           <td class="col-actions" (click)="$event.stopPropagation()">
-            <div class="flex items-center justify-end gap-1">
-              @if (editing) {
-                <p-button pCancelEditableRow (click)="onRowEditCancel(userBroker)" icon="pi pi-times" size="small" [text]="true" severity="secondary" [ariaLabel]="'actions.cancel' | translate" />
-                <p-button pSaveEditableRow (click)="onWrapperRowEditSave(userBroker)" icon="pi pi-check" size="small" [text]="true" severity="success" [ariaLabel]="'actions.save' | translate" />
-              } @else {
-                <app-row-menu [items]="rowMenu(userBroker)" />
-              }
-            </div>
+            <app-row-menu [items]="rowMenu(userBroker)" />
           </td>
         </tr>
       </ng-template>
     </p-table>
   </div>
 
+  <app-broker-details-dialog [(visible)]="detailsVisible" [brokerId]="detailsId" />
   <app-transaction-export-dialog [(visible)]="exportVisible" kind="brokers" [ids]="exportIds" />
 </ng-template>

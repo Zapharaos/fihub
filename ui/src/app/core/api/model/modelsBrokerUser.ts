@@ -8,9 +8,14 @@
  * Do not edit the class manually.
  */
 import { ModelsBroker } from './modelsBroker';
+import { ModelsBrokerDetails } from './modelsBrokerDetails';
 
 
 export interface ModelsBrokerUser { 
     broker?: ModelsBroker;
+    /**
+     * Details filled in by the user: they win over the ones of the broker
+     */
+    details?: ModelsBrokerDetails;
 }
 

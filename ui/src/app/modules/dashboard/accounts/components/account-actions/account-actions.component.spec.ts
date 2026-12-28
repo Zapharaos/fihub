@@ -103,9 +103,12 @@ describe('AccountActionsComponent', () => {
     expect(notificationService.showToastError).toHaveBeenCalled();
   });
 
-  it('should archive an account', () => {
+  it('should archive an account without clearing its other fields', () => {
+    setAccount({...account, opened_at: '2020-01-31T00:00:00Z', closed_at: '2024-06-30T00:00:00Z', country: 'DE', track_cash: true});
     component.toggleArchived();
-    expect(accountsService.updateAccount).toHaveBeenCalledWith('acc1', expect.objectContaining({archived: true, name: 'PEA'}));
+    expect(accountsService.updateAccount).toHaveBeenCalledWith('acc1', expect.objectContaining({
+      archived: true, name: 'PEA', opened_at: '2020-01-31', closed_at: '2024-06-30', country: 'DE', track_cash: true,
+    }));
     expect(changed).toHaveBeenCalled();
   });
 
