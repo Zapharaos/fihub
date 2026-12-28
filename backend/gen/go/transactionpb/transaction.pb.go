@@ -765,6 +765,7 @@ type ListTransactionsRequest struct {
 	// Bounds of the quantity, decimal strings (empty: none)
 	MinQuantity   string `protobuf:"bytes,19,opt,name=min_quantity,json=minQuantity,proto3" json:"min_quantity,omitempty"`
 	MaxQuantity   string `protobuf:"bytes,20,opt,name=max_quantity,json=maxQuantity,proto3" json:"max_quantity,omitempty"`
+	Uncategorized bool   `protobuf:"varint,21,opt,name=uncategorized,proto3" json:"uncategorized,omitempty"` // only the payments of the bank accounts without spending category
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -937,6 +938,13 @@ func (x *ListTransactionsRequest) GetMaxQuantity() string {
 		return x.MaxQuantity
 	}
 	return ""
+}
+
+func (x *ListTransactionsRequest) GetUncategorized() bool {
+	if x != nil {
+		return x.Uncategorized
+	}
+	return false
 }
 
 // Response message for listing transactions
@@ -7646,7 +7654,7 @@ const file_transaction_proto_rawDesc = "" +
 	" DeleteTransactionByBrokerRequest\x12\x1b\n" +
 	"\tbroker_id\x18\x01 \x01(\tR\bbrokerId\x12\x17\n" +
 	"\auser_id\x18\x02 \x01(\tR\x06userId\"#\n" +
-	"!DeleteTransactionByBrokerResponse\"\x93\x05\n" +
+	"!DeleteTransactionByBrokerResponse\"\xb9\x05\n" +
 	"\x17ListTransactionsRequest\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x12\n" +
 	"\x04page\x18\x02 \x01(\x05R\x04page\x12\x1b\n" +
@@ -7674,7 +7682,8 @@ const file_transaction_proto_rawDesc = "" +
 	"\vsync_run_id\x18\x11 \x01(\tR\tsyncRunId\x12\x1b\n" +
 	"\timport_id\x18\x12 \x01(\tR\bimportId\x12!\n" +
 	"\fmin_quantity\x18\x13 \x01(\tR\vminQuantity\x12!\n" +
-	"\fmax_quantity\x18\x14 \x01(\tR\vmaxQuantity\"\x9f\x01\n" +
+	"\fmax_quantity\x18\x14 \x01(\tR\vmaxQuantity\x12$\n" +
+	"\runcategorized\x18\x15 \x01(\bR\runcategorized\"\x9f\x01\n" +
 	"\x18ListTransactionsResponse\x12<\n" +
 	"\ftransactions\x18\x01 \x03(\v2\x18.transaction.TransactionR\ftransactions\x12\x14\n" +
 	"\x05total\x18\x02 \x01(\x03R\x05total\x12\x12\n" +

@@ -22,6 +22,7 @@ import {handleErrors} from '@shared/utils/errors';
 import {SERIES_COLORS} from '@shared/utils/portfolio-charts';
 import {CategoryIconComponent} from '../components/category-icon.component';
 import {PaymentCategoryComponent} from '../components/payment-category.component';
+import {UncategorizedLinkComponent} from '../components/uncategorized-link.component';
 import {budgetProgress, categoryOptions, chartSeries, compareYears, elapsedMonths, previousAverage} from '../spending-utils';
 
 /** Value of the "automatic" choice of a payment, and key of the payments without category. */
@@ -38,7 +39,7 @@ const pad = (month: number) => String(month).padStart(2, '0');
 /** Spending per category of a month (next to its usual average) or of a year (next to the one before), and its payments. */
 @Component({
   selector: 'app-spending',
-  imports: [NgTemplateOutlet, FormsModule, RouterLink, TranslatePipe, Button, Message, MultiSelect, Select, TableModule, BarChartComponent, ListSkeletonComponent, EntityAvatarComponent, CategoryIconComponent, PaymentCategoryComponent, MoneyPipe, UtcDatePipe],
+  imports: [NgTemplateOutlet, FormsModule, RouterLink, TranslatePipe, Button, Message, MultiSelect, Select, TableModule, BarChartComponent, ListSkeletonComponent, EntityAvatarComponent, CategoryIconComponent, PaymentCategoryComponent, UncategorizedLinkComponent, MoneyPipe, UtcDatePipe],
   templateUrl: './spending.component.html',
 })
 export class SpendingComponent implements OnInit {

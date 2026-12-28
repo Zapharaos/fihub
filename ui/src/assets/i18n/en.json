@@ -1084,6 +1084,7 @@
             "clear-all": "Clear all",
             "amount-chip": "{{min}} – {{max}}",
             "sync-run": "Synchronization",
+            "category": "Category",
             "import": "File import",
             "quantity": "Quantity",
             "quantity-chip": "Qty {{min}} – {{max}}"
@@ -3307,6 +3308,9 @@
         "amount": "Amount",
         "not-counted": "Not counted",
         "uncategorized": "Uncategorized",
+        "to-categorize": "To categorize ({{count}})",
+        "rule-offer": "Put all the payments of “{{name}}” in “{{category}}”, the next ones too?",
+        "rule-offer-accept": "Create the rule",
         "automatic": "Automatic",
         "manual": "Chosen by you",
         "category-of": "Category of {{name}}",

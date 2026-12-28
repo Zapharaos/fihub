@@ -49,7 +49,7 @@
   </div>
 
   <!-- Toolbar: search grows, buttons never wrap under it -->
-  <div class="flex items-center gap-2" role="search">
+  <div class="flex max-sm:flex-wrap items-center gap-2" role="search">
     <span class="relative flex-1 min-w-0">
       <i class="pi pi-search absolute left-3 top-1/2 -translate-y-1/2 text-surface-400 text-xs"></i>
       <input pInputText pSize="small" type="search" class="w-full !pl-9"
@@ -62,6 +62,7 @@
               [label]="'transactions.filters.title' | translate" styleClass="shrink-0 whitespace-nowrap"
               [badge]="filterCount > 0 ? '' + filterCount : undefined" badgeSeverity="contrast"
               (click)="filtersVisible = true" />
+    @if (!filters.uncategorized) { <app-uncategorized-link class="max-sm:order-last max-sm:basis-full" [accountIds]="filters.accountIds" [brokerIds]="filters.brokerIds" /> }
     <p-button size="small" severity="secondary" [outlined]="true" icon="pi pi-download"
               [label]="'transactions.export.button' | translate" styleClass="shrink-0 whitespace-nowrap" class="max-sm:hidden"
               (click)="exportVisible = true" />
@@ -84,6 +85,16 @@
       <button type="button" (click)="clearFilters()" class="h-7 max-md:h-9 px-2 text-xs text-primary-600 dark:text-primary-400 hover:underline">
         {{ 'transactions.filters.clear-all' | translate }}
       </button>
+    </div>
+  }
+
+  @if (filters.uncategorized && ruleOffer; as offer) {
+    <div class="section-card px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-sm" role="status" data-testid="rule-offer">
+      <span>{{ 'spending.rule-offer' | translate: offer }}</span>
+      <span class="flex items-center gap-2">
+        <p-button size="small" [label]="'spending.rule-offer-accept' | translate" (click)="createRule(offer)" />
+        <p-button size="small" severity="secondary" [text]="true" icon="pi pi-times" [ariaLabel]="'actions.close' | translate" (click)="ruleOffer = undefined" />
+      </span>
     </div>
   }
 
@@ -112,8 +123,12 @@
         <th pSortableColumn="date" class="w-36 max-lg:hidden">{{ 'transactions.table-column.date' | translate }} <p-sortIcon field="date" /></th>
         <th pSortableColumn="asset">{{ 'transactions.table-column.asset' | translate }} <p-sortIcon field="asset" /></th>
         <th class="max-lg:hidden">{{ 'transactions.table-column.type' | translate }}</th>
+        @if (filters.uncategorized) {
+          <th colspan="2" class="w-64 max-lg:hidden">{{ 'spending.category-label' | translate }}</th>
+        } @else {
         <th pSortableColumn="quantity" class="num w-32 max-lg:hidden">{{ 'transactions.table-column.quantity' | translate }} <p-sortIcon field="quantity" /></th>
         <th class="num w-36 max-lg:hidden">{{ 'transactions.table-column.priceUnit' | translate }}</th>
+        }
         <th pSortableColumn="price" class="num w-40">{{ 'transactions.table-column.price' | translate }} <p-sortIcon field="price" /></th>
         <th class="max-lg:hidden">{{ 'transactions.table-column.account' | translate }}</th>
         <th class="col-actions"></th>
@@ -167,12 +182,18 @@
                  (click)="$event.stopPropagation(); open(transaction, $event)" (auxclick)="$event.stopPropagation()">{{ transaction.asset?.symbol || '—' }}</a>
               @if (transaction.counterparty_name) {
                 <span class="cell-sub truncate max-w-[16rem]" [title]="transaction.counterparty_iban ?? ''">{{ transaction.counterparty_name }}</span>
+              } @else if (filters.uncategorized && transaction.notes) {
+                <!-- what tells such a payment apart -->
+                <span class="cell-sub truncate max-w-[16rem]" [title]="transaction.notes">{{ transaction.notes }}</span>
               } @else {
                 <span class="cell-sub truncate max-w-[16rem]">{{ transaction.asset?.name | assetName: transaction.asset?.id }}</span>
               }
               <span class="cell-sub lg:!hidden">{{ transaction.date | utcDate }}</span>
             </div>
           </div>
+          @if (filters.uncategorized) {
+            <div class="lg:hidden mt-2"><ng-container [ngTemplateOutlet]="category" [ngTemplateOutletContext]="{$implicit: transaction}" /></div>
+          }
         </td>
         <td class="max-lg:hidden">
           <div class="flex items-center gap-1.5">
@@ -187,10 +208,14 @@
             }
           </div>
         </td>
+        @if (filters.uncategorized) {
+          <td colspan="2" class="max-lg:hidden"><ng-container [ngTemplateOutlet]="category" [ngTemplateOutletContext]="{$implicit: transaction}" /></td>
+        } @else {
         <td class="num max-lg:hidden">{{ transaction.quantity | decimalAmount }}</td>
         <td class="num text-surface-600 dark:text-surface-300 max-lg:hidden">
           <span [pTooltip]="transaction.price_unit | decimalAmount: transaction.currency" tooltipPosition="top">{{ transaction.price_unit | decimalAmount: transaction.currency : displayDigits }}</span>
         </td>
+        }
         <td class="num">
           <span class="font-medium">{{ transaction.price | decimalAmount: transaction.currency }}</span>
           <div class="lg:hidden mt-1 font-sans"><app-transaction-type [type]="transaction.transaction_type" /></div>
@@ -216,6 +241,13 @@
     </ng-template>
   </p-table>
   </div>
+
+  <ng-template #category let-transaction>
+    <!-- picking a category does not open the transaction -->
+    <app-payment-category [payment]="{counterparty: transaction.counterparty_name, description: transaction.notes}" [options]="categories"
+                          (click)="$event.stopPropagation()" (auxclick)="$event.stopPropagation()" (keydown.enter)="$event.stopPropagation()"
+                          (categoryChange)="setCategory(transaction, $event)" />
+  </ng-template>
 
   <app-transaction-filter-drawer
     [(visible)]="filtersVisible"

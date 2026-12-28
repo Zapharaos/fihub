@@ -127,3 +127,39 @@ func TestListSpendingPayments(t *testing.T) {
 	_, err = (&Service{}).ListSpendingPayments(context.Background(), &transactionpb.ListSpendingPaymentsRequest{UserId: uuid.NewString(), Months: 25})
 	assert.Equal(t, codes.InvalidArgument, status.Code(err))
 }
+
+// fakeTransactions records the filter of the list
+type fakeTransactions struct {
+	repositories.Repository
+	filter models.TransactionFilter
+}
+
+func (f *fakeTransactions) List(filter models.TransactionFilter) ([]models.Transaction, int64, error) {
+	f.filter = filter
+	return nil, 0, nil
+}
+
+func TestListTransactionsUncategorized(t *testing.T) {
+	rows := spendingFixture()
+	defer repositories.ReplaceSpendingGlobals(&fakeSpending{rows: rows})()
+	list := &fakeTransactions{}
+	defer repositories.ReplaceGlobals(list)()
+	request := &transactionpb.ListTransactionsRequest{UserId: uuid.NewString()}
+
+	_, err := (&Service{}).ListTransactions(context.Background(), request)
+	require.NoError(t, err)
+	assert.Nil(t, list.filter.IDs)
+
+	// neither the income, nor the transfers and investments
+	request.Uncategorized = true
+	_, err = (&Service{}).ListTransactions(context.Background(), request)
+	require.NoError(t, err)
+	assert.Equal(t, []uuid.UUID{rows[4].ID}, list.filter.IDs)
+
+	// everything has a category: an empty list, not every transaction
+	defer repositories.ReplaceSpendingGlobals(&fakeSpending{rows: rows[:2]})()
+	_, err = (&Service{}).ListTransactions(context.Background(), request)
+	require.NoError(t, err)
+	assert.NotNil(t, list.filter.IDs)
+	assert.Empty(t, list.filter.IDs)
+}

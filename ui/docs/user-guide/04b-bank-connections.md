@@ -64,6 +64,8 @@ The page of a bank transaction also shows the counterparty, its IBAN, the bank t
 
 The [Spending](/dashboard/spending) page shows, for the month you pick, the spending of your bank accounts per category, next to the average of the 12 months before. Choose "All" instead of a month to see the whole year, compared with the same months of the year before. The chart shows the whole year month by month, with the month you picked marked. Your seven biggest categories of the year have their own color and the smaller ones are added up in "Others": hover it in the legend to see their names. Click a category in the legend to hide it (e.g. the rent, to see the others better) and again to show it, or tick the categories to show in the list above the chart: both always match, and the table is not affected. Click a category to see it alone in the chart and list its payments. Amounts are converted into your analysis currency.
 
+**Payments without category**: the "To categorize" button lists them all, whatever their date, with the category to pick in each row. When the same counterparty has other payments in the list, a rule is offered to categorize them all at once. It is on this page, on [Transactions](/dashboard/transactions) and on the page of an account or a broker (for its payments only), and disappears once everything has a category. Money received is not listed: it needs no category.
+
 **How a payment gets its category**, the first that applies:
 
 1. the category **you chose** on the payment, in the list of the page or on the page of the transaction. It is never changed by a rule or a synchronization; pick "Automatic" to undo it;

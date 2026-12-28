@@ -1048,6 +1048,7 @@
             "clear-all": "Tout effacer",
             "amount-chip": "{{min}} – {{max}}",
             "sync-run": "Synchronisation",
+            "category": "Catégorie",
             "import": "Import de fichier",
             "quantity": "Quantité",
             "quantity-chip": "Qté {{min}} – {{max}}"
@@ -3307,6 +3308,9 @@
         "amount": "Montant",
         "not-counted": "Non compté",
         "uncategorized": "Sans catégorie",
+        "to-categorize": "À catégoriser ({{count}})",
+        "rule-offer": "Classer tous les paiements de « {{name}} » dans « {{category}} », les prochains aussi ?",
+        "rule-offer-accept": "Créer la règle",
         "automatic": "Automatique",
         "manual": "Choisie par vous",
         "category-of": "Catégorie de {{name}}",

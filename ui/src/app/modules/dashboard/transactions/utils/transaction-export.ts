@@ -125,6 +125,7 @@ export interface ExportArgs {
   search?: string;
   lang?: string;
   sort?: string;
+  uncategorized?: boolean;
 }
 
 /**
@@ -160,6 +161,7 @@ export function exportArgs(options: ExportOptions, filters: TransactionFilters, 
     search: q?.search,
     lang: lang || undefined,
     sort: filters.sort,
+    uncategorized: q?.uncategorized,
   };
 }
 

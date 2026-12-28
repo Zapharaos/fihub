@@ -1,4 +1,5 @@
 import {utcIsoToTime} from "@shared/utils/date";
+import {NgTemplateOutlet} from '@angular/common';
 import {Component, DestroyRef, OnInit} from '@angular/core';
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {FormsModule} from "@angular/forms";
@@ -14,7 +15,10 @@ import {TableLazyLoadEvent, TableModule} from "primeng/table";
 import {InputTextModule} from "primeng/inputtext";
 import {Skeleton} from "primeng/skeleton";
 import {Tooltip} from "primeng/tooltip";
-import {ModelsAsset, ModelsTransactionStats, TransactionsService} from "@core/api";
+import {ModelsAsset, ModelsTransactionStats, SpendingService, TransactionsService} from "@core/api";
+import {CategoryOption, categoryOptions} from "@modules/dashboard/spending/spending-utils";
+import {PaymentCategoryComponent} from "@modules/dashboard/spending/components/payment-category.component";
+import {UncategorizedLinkComponent} from "@modules/dashboard/spending/components/uncategorized-link.component";
 import {NotificationService} from "@shared/services/notification.service";
 import {ConfirmService} from "@shared/services/confirm.service";
 import {TransactionStore} from "@modules/dashboard/transactions/stores/transaction.service";
@@ -56,11 +60,17 @@ import {TransactionTypeComponent} from "@shared/components/transaction-type/tran
 /** Icons of the transaction sources. */
 export const SOURCE_ICONS: Record<string, string> = {manual: 'pi-pencil', csv: 'pi-file', api: 'pi-sync'};
 
+interface RuleOffer {
+  name: string;
+  categoryId: string;
+  category: string;
+}
+
 const SCROLL_KEY = 'transactions.listScroll';
 
 @Component({
   selector: 'app-transactions-list',
-  imports: [TransactionTypeComponent, AssetNamePipe, 
+  imports: [NgTemplateOutlet, TransactionTypeComponent, AssetNamePipe, 
     DashboardContentLayoutComponent,
     TranslatePipe,
     PrimeTemplate,
@@ -78,6 +88,8 @@ const SCROLL_KEY = 'transactions.listScroll';
     RowMenuComponent,
     TransactionFilterDrawerComponent,
     TransactionExportDialogComponent,
+    PaymentCategoryComponent,
+    UncategorizedLinkComponent,
   ],
   templateUrl: './list.component.html',
   styleUrl: './list.component.scss'
@@ -98,6 +110,10 @@ export class ListComponent implements OnInit {
   /** Assets seen in the drawer / the rows, for the chips labels. */
   knownAssets = new Map<string, ModelsAsset>();
   stats: ModelsTransactionStats | undefined;
+  /** Categories offered in the rows, loaded with the first list of payments without category. */
+  categories: CategoryOption[] = [];
+  /** Rule offered after a choice, when the same counterparty has other payments in the list. */
+  ruleOffer: RuleOffer | undefined;
 
   filtersVisible = false;
   exportVisible = false;
@@ -121,6 +137,7 @@ export class ListComponent implements OnInit {
     private route: ActivatedRoute,
     private destroyRef: DestroyRef,
     private translateService: TranslateService,
+    private spendingService: SpendingService,
   ) { }
 
   ngOnInit(): void {
@@ -141,7 +158,11 @@ export class ListComponent implements OnInit {
         this.filters = queryParamsToFilters(params);
         this.chips = filterChips(this.filters);
         this.searchText = this.filters.search ?? '';
-        this.loading = true;
+        // the rows stay while the same page is refreshed (a category chosen, a transaction deleted)
+        this.loading = !this.transactions.length || !sameFilters(previous, this.filters);
+        if (this.filters.uncategorized && !this.categories.length) {
+          this.loadCategories();
+        }
         if (!this.stats || statsKey(previous) !== statsKey(this.filters)) {
           this.loadStats();
         }
@@ -155,6 +176,10 @@ export class ListComponent implements OnInit {
       )),
       takeUntilDestroyed(this.destroyRef),
     ).subscribe((page: TransactionPageWithImage) => {
+      if (!page.items.length && page.total && this.filters.page > 1) { // the last page was emptied
+        this.applyFilters({page: this.filters.page - 1}, false);
+        return;
+      }
       this.transactions = page.items;
       this.totalRecords = page.total;
       this.menus.clear();
@@ -174,6 +199,41 @@ export class ListComponent implements OnInit {
         accounts.forEach(a => a.broker?.id && brokers.set(a.broker.id, a.broker));
         this.brokers = [...brokers.values()].sort((a, b) => (a.name ?? '').localeCompare(b.name ?? ''));
       },
+      error: (error: Error) => handleErrors(error, this.notificationService),
+    });
+  }
+
+  private loadCategories() {
+    this.spendingService.listSpendingCategories().subscribe({
+      next: categories => this.categories = categoryOptions(categories, this.translateService),
+      error: (error: Error) => handleErrors(error, this.notificationService),
+    });
+  }
+
+  /** The payment then leaves the list. */
+  setCategory(transaction: TransactionWithImage, categoryId: string) {
+    const name = transaction.counterparty_name;
+    const repeated = !!name && this.transactions.some(t => t.id !== transaction.id && t.counterparty_name === name);
+    this.ruleOffer = undefined;
+    this.spendingService.setPaymentCategory(transaction.id ?? '', {category_id: categoryId}).subscribe({
+      next: () => {
+        if (repeated) {
+          this.ruleOffer = {name, categoryId, category: this.categories.find(c => c.id === categoryId)?.label ?? ''};
+        }
+        this.refresh$.next();
+      },
+      error: (error: Error) => {
+        handleErrors(error, this.notificationService);
+        this.refresh$.next();
+      },
+    });
+  }
+
+  createRule(offer: RuleOffer) {
+    this.ruleOffer = undefined;
+    // a rule looks for a part of the name: 100 characters at most
+    this.spendingService.createSpendingRule({pattern: offer.name.slice(0, 100), category_id: offer.categoryId}).subscribe({
+      next: () => this.refresh$.next(),
       error: (error: Error) => handleErrors(error, this.notificationService),
     });
   }
@@ -241,7 +301,7 @@ export class ListComponent implements OnInit {
   exportFilterGroups(): {title: string; values: string[]}[] {
     const titles: Partial<Record<FilterChip['key'], string>> = {
       accountIds: 'accounts', brokerIds: 'brokers', assetIds: 'assets', types: 'types', sources: 'sources', currencies: 'currencies',
-      minAmount: 'amount', minQuantity: 'quantity', syncRunId: 'sync-run', importId: 'import', search: 'search',
+      minAmount: 'amount', minQuantity: 'quantity', syncRunId: 'sync-run', importId: 'import', uncategorized: 'category', search: 'search',
     };
     const groups = new Map<string, string[]>();
     for (const chip of this.chips) {
@@ -249,7 +309,7 @@ export class ListComponent implements OnInit {
       if (title) {
         const values = groups.get(title) ?? [];
         // the sync run and import chips are only their title
-        if (chip.value !== undefined || title === 'amount' || title === 'quantity' || title === 'search') {
+        if (chip.value !== undefined || title === 'amount' || title === 'quantity' || title === 'category' || title === 'search') {
           values.push(this.chipLabel(chip));
         }
         groups.set(title, values);
@@ -286,6 +346,8 @@ export class ListComponent implements OnInit {
         return t('transactions.filters.sync-run');
       case 'importId':
         return t('transactions.filters.import');
+      case 'uncategorized':
+        return t('spending.uncategorized');
       case 'search':
         return `“${this.filters.search}”`;
     }
@@ -302,6 +364,7 @@ export class ListComponent implements OnInit {
       case 'from': case 'to': return 'pi-calendar';
       case 'syncRunId': return 'pi-sync';
       case 'importId': return 'pi-upload';
+      case 'uncategorized': return 'pi-tags';
       case 'search': return 'pi-search';
       default: return 'pi-filter';
     }

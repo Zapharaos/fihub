@@ -188,7 +188,7 @@ export class TransactionExportDialogComponent {
     const transactions = (a: ExportArgs): Observable<HttpResponse<Blob>> => this.transactionsService.exportTransactions(
       a.format, a.preset, a.columns, a.delimiter, a.decimalSeparator, a.header, accountIds(a), sel ? undefined : a.brokerId, assetIds(a),
       a.type, a.source, a.currency, a.minAmount, a.maxAmount, a.minQuantity, a.maxQuantity, a.syncRunId, a.importId, a.from, a.to,
-      a.search, a.lang, a.sort, 'response', false, accept(a));
+      a.search, a.lang, a.sort, a.uncategorized, 'response', false, accept(a));
     const requests: Observable<HttpResponse<Blob>>[] = [];
     if (this.kind() === 'transactions') {
       requests.push(transactions(args('transactions')));

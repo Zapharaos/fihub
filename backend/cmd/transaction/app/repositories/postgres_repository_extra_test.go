@@ -121,6 +121,13 @@ func TestPostgresRepository_List(t *testing.T) {
 		expectTotal int64
 	}{
 		{
+			name:   "no id matches nothing",
+			filter: models.TransactionFilter{IDs: []uuid.UUID{}, Page: 1, PageSize: 25},
+			mockSetup: func(m sqlxmock.Sqlmock) {
+				m.ExpectQuery(`t.id = ANY\(\$2::uuid\[\]\)`).WithArgs(sqlxmock.AnyArg(), "{}").WillReturnRows(sqlxmock.NewRows([]string{"count"}).AddRow(0))
+			},
+		},
+		{
 			name:      "invalid sort",
 			filter:    models.TransactionFilter{Sort: "id; DROP TABLE"},
 			mockSetup: func(m sqlxmock.Sqlmock) {},

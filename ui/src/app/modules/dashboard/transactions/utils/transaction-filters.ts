@@ -50,6 +50,8 @@ export interface TransactionFilters {
   maxQuantity?: string;
   syncRunId?: string;
   importId?: string;
+  /** Only the bank payments without spending category. */
+  uncategorized?: boolean;
   from?: string;
   to?: string;
   search?: string;
@@ -119,6 +121,7 @@ export function queryParamsToFilters(params: Params): TransactionFilters {
   filters.maxQuantity = parseAmount(params['max_quantity']);
   filters.syncRunId = single(params['sync_run_id']);
   filters.importId = single(params['import_id']);
+  filters.uncategorized = single(params['uncategorized']) === 'true' || undefined;
   filters.from = day(params['from']);
   filters.to = day(params['to']);
   filters.search = single(params['search']);
@@ -144,6 +147,7 @@ export function filtersToQueryParams(filters: TransactionFilters): Params {
   if (filters.maxQuantity) params['max_quantity'] = filters.maxQuantity;
   if (filters.syncRunId) params['sync_run_id'] = filters.syncRunId;
   if (filters.importId) params['import_id'] = filters.importId;
+  if (filters.uncategorized) params['uncategorized'] = 'true';
   if (filters.from) params['from'] = filters.from;
   if (filters.to) params['to'] = filters.to;
   if (filters.search) params['search'] = filters.search;
@@ -172,6 +176,7 @@ export function filtersToQuery(filters: TransactionFilters, withPagination = tru
     maxQuantity: filters.maxQuantity,
     syncRunId: filters.syncRunId,
     importId: filters.importId,
+    uncategorized: filters.uncategorized,
     from: from ? toUtcMidnightIso(from) : undefined,
     to: to ? toUtcEndOfDayIso(to) : undefined,
     search: filters.search,
@@ -186,7 +191,7 @@ export function activeFilterCount(filters: TransactionFilters): number {
     + (filters.minAmount || filters.maxAmount ? 1 : 0)
     + (filters.minQuantity || filters.maxQuantity ? 1 : 0)
     + (filters.from || filters.to ? 1 : 0)
-    + (filters.syncRunId ? 1 : 0) + (filters.importId ? 1 : 0)
+    + (filters.syncRunId ? 1 : 0) + (filters.importId ? 1 : 0) + (filters.uncategorized ? 1 : 0)
     + (filters.search ? 1 : 0);
 }
 
@@ -213,6 +218,7 @@ export function filterChips(filters: TransactionFilters): FilterChip[] {
   if (filters.from || filters.to) chips.push({key: 'from'});
   if (filters.syncRunId) chips.push({key: 'syncRunId'});
   if (filters.importId) chips.push({key: 'importId'});
+  if (filters.uncategorized) chips.push({key: 'uncategorized'});
   if (filters.search) chips.push({key: 'search'});
   return chips;
 }

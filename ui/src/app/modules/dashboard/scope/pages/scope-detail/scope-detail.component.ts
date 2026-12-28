@@ -1,3 +1,4 @@
+import {UncategorizedLinkComponent} from '@modules/dashboard/spending/components/uncategorized-link.component';
 import {BackLinkDirective} from "@shared/directives/back-link.directive";
 import {Component, computed, DestroyRef, ElementRef, inject, OnInit, signal, viewChild} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
@@ -57,7 +58,7 @@ import {TransactionExportDialogComponent} from "@modules/dashboard/transactions/
   imports: [ToggleSwitch, TransactionExportDialogComponent, TransactionTypeComponent, InfoHintComponent, AssetNamePipe, BackLinkDirective, 
     FormsModule, RouterLink, TranslatePipe, Button, SelectButton, Skeleton, PercentValuePipe, PortfolioChartComponent, Tag, TableModule,
     Tabs, TabList, Tab, TabPanels, TabPanel, MoneyPipe, DecimalAmountPipe, UtcDatePipe,
-    EntityAvatarComponent, SyncRunsTableComponent, SyncStatusTagComponent, AccountActionsComponent, BrokerDetailsDialogComponent,
+    EntityAvatarComponent, SyncRunsTableComponent, SyncStatusTagComponent, AccountActionsComponent, BrokerDetailsDialogComponent, UncategorizedLinkComponent,
   ],
   templateUrl: './scope-detail.component.html',
 })

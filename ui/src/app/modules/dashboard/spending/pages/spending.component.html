@@ -119,9 +119,12 @@
       <section class="section-card p-5 flex flex-col gap-4" data-testid="spending-payments">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 class="text-sm font-semibold m-0">{{ 'spending.payments' | translate: {period: periodLabel()} }}@if (selected() !== undefined) { · {{ label(selected()!) }} }</h2>
-          @if (selected() !== undefined) {
-            <p-button size="small" severity="secondary" [text]="true" icon="pi pi-times" [label]="'spending.show-all' | translate" (click)="selected.set(undefined)" />
-          }
+          <div class="flex flex-wrap items-center gap-2">
+            @if (selected() !== undefined) {
+              <p-button size="small" severity="secondary" [text]="true" icon="pi pi-times" [label]="'spending.show-all' | translate" (click)="selected.set(undefined)" />
+            }
+            <app-uncategorized-link [refresh]="payments()" />
+          </div>
         </div>
         @if (shownPayments().length === 0) {
           <p class="text-sm text-surface-500 m-0">{{ 'spending.no-payment' | translate }}</p>

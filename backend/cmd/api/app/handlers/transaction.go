@@ -336,6 +336,7 @@ func DeleteTransaction(w http.ResponseWriter, r *http.Request) {
 // @Param 			to 			query 	string 		false 	"max date (RFC3339, inclusive)"
 // @Param 			search 		query 	string 		false 	"search on asset symbol/name/isin, notes and external id"
 // @Param 			sort 		query 	string 		false 	"date | -date (default) | price | -price | quantity | -quantity | asset | -asset"
+// @Param 			uncategorized query 	bool 		false 	"only the payments of the bank accounts without spending category"
 // @Security 		Bearer
 // @Success 		200 {object} 	models.TransactionPage 	"Page of transactions"
 // @Failure 		400 {object} 	render.ErrorResponse 		"Bad Request (page-invalid, sort-invalid, type-invalid, date-invalid, currency-invalid, account-invalid, source-invalid, amount-invalid, sync-run-invalid, import-invalid)"
@@ -427,6 +428,8 @@ func parseTransactionsQuery(r *http.Request, userID string) (*transactionpb.List
 		MaxQuantity: query.Get("max_quantity"),
 		SyncRunId:   query.Get("sync_run_id"),
 		ImportId:    query.Get("import_id"),
+
+		Uncategorized: query.Get("uncategorized") == "true",
 	}
 	// currency: a single value keeps the historical behaviour, several values (repeatable or comma separated) filter on any
 	if currencies := splitList(query["currency"]); len(currencies) == 1 {

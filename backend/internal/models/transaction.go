@@ -165,6 +165,7 @@ type Transaction struct {
 // TransactionFilter holds the list parameters for transactions
 type TransactionFilter struct {
 	UserID     uuid.UUID
+	IDs        []uuid.UUID // nil: no filter (empty: nothing matches)
 	AccountIDs []uuid.UUID
 	BrokerIDs  []uuid.UUID
 	AssetIDs   []uuid.UUID

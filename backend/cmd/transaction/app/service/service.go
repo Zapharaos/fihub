@@ -154,6 +154,12 @@ func (s *Service) ListTransactions(ctx context.Context, req *transactionpb.ListT
 		return &transactionpb.ListTransactionsResponse{}, status.Error(codes.InvalidArgument, err.Error())
 	}
 
+	if req.GetUncategorized() {
+		if filter.IDs, err = uncategorizedPayments(filter.UserID); err != nil {
+			return nil, spendingError(err)
+		}
+	}
+
 	// Get the page of transactions
 	t, total, err := repositories.R().List(filter)
 	if err != nil {

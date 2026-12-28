@@ -51,6 +51,7 @@
           <p-button size="small" severity="secondary" [outlined]="true" icon="pi pi-pencil" [label]="'actions.edit' | translate" (click)="detailsVisible = true" />
         }
         <p-button size="small" severity="secondary" [outlined]="true" icon="pi pi-download" [label]="'transactions.export.button' | translate" (click)="exportVisible = true" />
+        <app-uncategorized-link [accountIds]="accountIds" [brokerIds]="brokerIds" />
         <p-button size="small" icon="pi pi-list" [label]="'scope.see-transactions' | translate" routerLink="/dashboard/transactions" [queryParams]="transactionsQuery()" />
         @if (kind === 'account' && account()) {
           <app-account-actions mode="header" [account]="accountWithImage()" (changed)="load()" (deleted)="onAccountDeleted()" />

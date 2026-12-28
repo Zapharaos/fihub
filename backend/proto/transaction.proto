@@ -182,6 +182,7 @@ message ListTransactionsRequest {
   // Bounds of the quantity, decimal strings (empty: none)
   string min_quantity = 19;
   string max_quantity = 20;
+  bool uncategorized = 21;  // only the payments of the bank accounts without spending category
 }
 
 // Response message for listing transactions

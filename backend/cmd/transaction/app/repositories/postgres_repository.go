@@ -184,6 +184,9 @@ func (r PostgresRepository) Exists(transactionID uuid.UUID, userID uuid.UUID) (b
 func buildTransactionWhere(filter models.TransactionFilter, args *queryArgs) string {
 	conditions := []string{"t.user_id = " + args.add(filter.UserID)}
 
+	if filter.IDs != nil {
+		conditions = append(conditions, "t.id = ANY("+args.add(pq.Array(uuidStrings(filter.IDs)))+"::uuid[])")
+	}
 	if len(filter.AccountIDs) > 0 {
 		conditions = append(conditions, "t.account_id = ANY("+args.add(pq.Array(uuidStrings(filter.AccountIDs)))+"::uuid[])")
 	}

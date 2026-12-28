@@ -210,6 +210,7 @@ func transactionExportColumns(keys []string, lang language.Tag) spit.Columns {
 // @Param 			search 		query 	string 		false 	"search on asset symbol/name/isin, notes and external id"
 // @Param 			lang 		query 	string 		false 	"language of the headers (en | fr), defaults from Accept-Language"
 // @Param 			sort 		query 	string 		false 	"date | -date (default) | price | -price | quantity | -quantity | asset | -asset"
+// @Param 			uncategorized query 	bool 		false 	"only the payments of the bank accounts without spending category"
 // @Security 		Bearer
 // @Success 		200 {file} 		file 						"transactions-YYYYMMDD.csv|xlsx|json"
 // @Failure 		400 {object} 	render.ErrorResponse 		"Bad Request (format-invalid, export-preset-invalid, export-columns-invalid, export-delimiter-invalid, export-decimal-separator-invalid, export-header-invalid, sort-invalid, type-invalid, date-invalid, currency-invalid, source-invalid, amount-invalid)"

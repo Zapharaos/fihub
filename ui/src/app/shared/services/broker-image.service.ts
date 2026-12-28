@@ -47,6 +47,7 @@ export interface TransactionQuery {
   to?: string;
   search?: string;
   sort?: TransactionSort;
+  uncategorized?: boolean;
 }
 
 @Injectable({
@@ -221,7 +222,7 @@ export class BrokerImageService {
     // Fetch a page of transactions from the service
     return this.transactionService.getTransactions(
       query.page, query.pageSize, query.accountId, query.brokerId, query.assetId, query.type, query.source, query.currency,
-      query.minAmount, query.maxAmount, query.minQuantity, query.maxQuantity, query.syncRunId, query.importId, query.from, query.to, query.search, query.sort
+      query.minAmount, query.maxAmount, query.minQuantity, query.maxQuantity, query.syncRunId, query.importId, query.from, query.to, query.search, query.sort, query.uncategorized
     ).pipe(
       switchMap((page: ModelsTransactionPage) => {
         const transactions = page.items ?? [];

@@ -15,6 +15,18 @@ test('a rule and a manual choice categorize the payments of the month', async ({
   const categories = page.getByTestId('spending-categories');
   await expect(categories.getByRole('row', {name: 'Uncategorized'})).toContainText('€65.00');
 
+  // every payment without category, also from the page of the account
+  await page.goto(`/dashboard/accounts/${account.id}`);
+  await page.getByRole('button', {name: 'To categorize (2)'}).click();
+  await expect(page).toHaveURL(/uncategorized=true/);
+  await expect(page.getByRole('combobox', {name: /^Category of/})).toHaveCount(2);
+  await page.getByRole('combobox', {name: 'Category of CORNER SHOP'}).click();
+  await page.getByRole('option', {name: 'Travel'}).click();
+  await expect(page.getByRole('combobox', {name: /^Category of/})).toHaveCount(1);
+  await expect(page.getByRole('combobox', {name: 'Category of VETERINARY CLINIC'})).toBeVisible();
+  await page.goto('/dashboard/spending');
+  await expect(page.getByRole('button', {name: 'To categorize (1)'})).toBeVisible();
+
   // a category of one's own, assigned by a rule
   await page.getByRole('button', {name: 'Categories and rules'}).click();
   await page.getByPlaceholder('New category').fill('Pets');

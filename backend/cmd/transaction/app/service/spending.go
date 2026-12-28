@@ -125,6 +125,20 @@ func spendingCounted(row models.TransactionStatsRow, category uuid.NullUUID, c b
 	return !c.IsInvestment(category) && (row.Type != models.DEPOSIT || category.Valid)
 }
 
+// uncategorizedPayments returns the payments of any date counted as spending without category (never nil). The categories
+// are computed (rules, merchant codes...), not stored: the database alone cannot tell.
+func uncategorizedPayments(userID uuid.UUID) ([]uuid.UUID, error) {
+	rows, _, categorizer, err := spendingRows(userID, time.Time{}, time.Date(9999, 1, 1, 0, 0, 0, 0, time.UTC))
+	ids := []uuid.UUID{}
+	for _, row := range rows {
+		category := categorizer.Category(row)
+		if _, ok := spendingAmount(row); ok && !category.Valid && spendingCounted(row, category, categorizer) {
+			ids = append(ids, row.ID)
+		}
+	}
+	return ids, err
+}
+
 // GetSpending implements the GetSpending RPC method: monthly spending per category of the bank accounts
 func (s *Service) GetSpending(ctx context.Context, req *transactionpb.GetSpendingRequest) (*transactionpb.GetSpendingResponse, error) {
 	userID, err := uuid.Parse(req.GetUserId())
