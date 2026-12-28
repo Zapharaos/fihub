@@ -37,6 +37,8 @@ const (
 	AccountNameMaxLength = 100
 	// AccountExternalRefMaxLength is the maximum length of an account external reference
 	AccountExternalRefMaxLength = 200
+	// accountIBANMaxLength is the maximum length of an IBAN
+	accountIBANMaxLength = 34
 )
 
 var (
@@ -51,6 +53,8 @@ var (
 	ErrAccountExternalRefLong = errors.New("external-ref-invalid")
 	ErrBrokerInvalid          = errors.New("broker-invalid")
 	ErrAccountOpenedAtInvalid = errors.New("opened-at-invalid")
+	ErrAccountClosedAtInvalid = errors.New("closed-at-invalid")
+	ErrAccountIBANInvalid     = errors.New("iban-invalid")
 )
 
 // IsValid checks if an AccountType is valid
@@ -82,7 +86,12 @@ type Account struct {
 	ExternalRef *string     `json:"external_ref" db:"external_ref"`
 	Archived    bool        `json:"archived" db:"archived"`
 	OpenedAt    *time.Time  `json:"opened_at" db:"opened_at" swaggertype:"string" format:"date" example:"2020-01-31"`
-	TrackCash   bool        `json:"track_cash" db:"track_cash"`
+	ClosedAt    *time.Time  `json:"closed_at" db:"closed_at" swaggertype:"string" format:"date" example:"2024-06-30"`
+	// Country (ISO 3166-1 alpha-2) of the account when it is not the one of the broker ("": same as the broker)
+	Country   string `json:"country" db:"country" example:"DE"`
+	TrackCash bool   `json:"track_cash" db:"track_cash"`
+	// IBAN is the number of an account linked to a bank connection, whose external_ref is a technical id
+	IBAN *string `json:"iban" db:"iban"`
 	// BankConnectionID is the bank connection the account is synchronized through (bank accounts linked via Enable Banking)
 	BankConnectionID  *uuid.UUID `json:"bank_connection_id" db:"bank_connection_id"`
 	HasCredentials    bool       `json:"has_credentials" db:"has_credentials"`
@@ -105,6 +114,12 @@ type AccountInput struct {
 	Archived    bool        `json:"archived"`
 	// OpenedAt is the opening date of the account (YYYY-MM-DD, optional)
 	OpenedAt *string `json:"opened_at" example:"2020-01-31"`
+	// ClosedAt is the closing date of the account (YYYY-MM-DD, optional)
+	ClosedAt *string `json:"closed_at" example:"2024-06-30"`
+	// Country (ISO 3166-1 alpha-2) of the account when it is not the one of the broker (empty: same as the broker)
+	Country string `json:"country" example:"DE"`
+	// IBAN of an account linked to a bank connection, on update only: absent keeps the value, an empty string clears it
+	IBAN *string `json:"iban,omitempty"`
 	// TrackCash: the external flows are the deposits and withdrawals (true) or every buy and sell (false)
 	TrackCash bool `json:"track_cash"`
 }
@@ -132,26 +147,43 @@ func (a *AccountInput) Normalize() {
 			a.ExternalRef = &ref
 		}
 	}
-	if a.OpenedAt != nil {
-		openedAt := strings.TrimSpace(*a.OpenedAt)
-		if openedAt == "" {
-			a.OpenedAt = nil
-		} else {
-			a.OpenedAt = &openedAt
-		}
+	a.OpenedAt = trimDay(a.OpenedAt)
+	a.ClosedAt = trimDay(a.ClosedAt)
+	a.Country = strings.ToUpper(strings.TrimSpace(a.Country))
+	if a.IBAN != nil {
+		// same form as the one of a bank connection, which finds the account by its IBAN
+		iban := strings.ToUpper(strings.Join(strings.Fields(*a.IBAN), ""))
+		a.IBAN = &iban
 	}
 }
 
-// OpenedAtDate returns the parsed opening date (nil when absent or invalid)
-func (a *AccountInput) OpenedAtDate() *time.Time {
-	if a.OpenedAt == nil {
+// trimDay trims an optional day (nil when empty)
+func trimDay(value *string) *string {
+	if value == nil {
 		return nil
 	}
-	d, err := time.Parse(time.DateOnly, *a.OpenedAt)
+	day := strings.TrimSpace(*value)
+	if day == "" {
+		return nil
+	}
+	return &day
+}
+
+// parseDay parses an optional YYYY-MM-DD day (nil when absent or invalid)
+func parseDay(value *string) *time.Time {
+	if value == nil {
+		return nil
+	}
+	d, err := time.Parse(time.DateOnly, *value)
 	if err != nil {
 		return nil
 	}
 	return &d
+}
+
+// OpenedAtDate returns the parsed opening date (nil when absent or invalid)
+func (a *AccountInput) OpenedAtDate() *time.Time {
+	return parseDay(a.OpenedAt)
 }
 
 // IsValid checks an AccountInput (call Normalize first). checkBroker is false on update (broker is immutable).
@@ -176,6 +208,18 @@ func (a *AccountInput) IsValid(checkBroker bool) (bool, error) {
 		if d == nil || d.After(time.Now().UTC()) || d.Year() < 1900 {
 			return false, ErrAccountOpenedAtInvalid
 		}
+	}
+	if a.ClosedAt != nil {
+		d, opened := parseDay(a.ClosedAt), a.OpenedAtDate()
+		if d == nil || d.After(time.Now().UTC()) || d.Year() < 1900 || (opened != nil && d.Before(*opened)) {
+			return false, ErrAccountClosedAtInvalid
+		}
+	}
+	if a.Country != "" && !IsValidCountry(a.Country) {
+		return false, ErrCountryInvalid
+	}
+	if a.IBAN != nil && utf8.RuneCountInString(*a.IBAN) > accountIBANMaxLength {
+		return false, ErrAccountIBANInvalid
 	}
 	return true, nil
 }

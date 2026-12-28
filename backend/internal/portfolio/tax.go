@@ -228,3 +228,78 @@ func WrapperReport(accounts []Account, flows map[uuid.UUID]FlowTotals, today tim
 	}
 	return out
 }
+
+// ForeignDetails is what the form 3916 asks for about an account, besides its name, type and opening date
+type ForeignDetails struct {
+	Archived bool
+	ClosedAt *time.Time
+	// Country is the country of the account, else the one the user set on the broker, else the one of the broker ("" when unknown)
+	Country string
+	Number  string
+	// LegalName, Address and Website of the broker: the ones the user filled in, else the ones of the administrator
+	LegalName string
+	Address   string
+	Website   string
+}
+
+// Kinds of declaration of the form 3916 / 3916-bis
+const (
+	ForeignKindBank          = "bank"
+	ForeignKindDigitalAssets = "digital_assets"
+	ForeignKindInsurance     = "insurance"
+)
+
+// frenchCountries is France as the notice of the form 3916 defines it: the mainland and the overseas departments
+var frenchCountries = map[string]bool{"FR": true, "GP": true, "MQ": true, "GF": true, "RE": true, "YT": true}
+
+// ForeignAccount is an account to declare on the form 3916 / 3916-bis
+type ForeignAccount struct {
+	Account
+	Kind        string
+	Institution string
+	// Missing lists the fields the form asks for that are not filled in
+	Missing []string
+}
+
+// ForeignAccountsReport returns the accounts opened, held or closed outside France during a year (art. 1649 A,
+// 1649 AA and 1649 bis C CGI). An account whose country is unknown is returned with "country" in Missing. Wallets are
+// left out: the form covers the accounts opened with a third party holding the assets, not self-custody.
+func ForeignAccountsReport(year int, accounts []Account) []ForeignAccount {
+	out := []ForeignAccount{}
+	for _, a := range accounts {
+		d := a.Foreign
+		if a.Type == models.AccountTypeWallet || frenchCountries[d.Country] ||
+			(a.OpenedAt != nil && a.OpenedAt.Year() > year) || (d.ClosedAt != nil && d.ClosedAt.Year() < year) {
+			continue
+		}
+		f := ForeignAccount{Account: a, Kind: ForeignKindBank, Institution: d.LegalName, Missing: []string{}}
+		switch a.Type {
+		case models.AccountTypeExchange:
+			f.Kind = ForeignKindDigitalAssets
+		case models.AccountTypeAssuranceVie:
+			f.Kind = ForeignKindInsurance
+		}
+		if f.Institution == "" {
+			f.Institution = a.BrokerName
+		}
+		for _, field := range []struct {
+			name    string
+			missing bool
+		}{
+			{"country", d.Country == ""},
+			{"legal_name", d.LegalName == ""},
+			{"address", d.Address == ""},
+			{"website", d.Website == "" && f.Kind == ForeignKindDigitalAssets},
+			{"number", d.Number == ""},
+			{"opened_at", a.OpenedAt == nil},
+			{"closed_at", d.Archived && d.ClosedAt == nil},
+		} {
+			if field.missing {
+				f.Missing = append(f.Missing, field.name)
+			}
+		}
+		out = append(out, f)
+	}
+	sort.SliceStable(out, func(i, j int) bool { return out[i].Name < out[j].Name })
+	return out
+}

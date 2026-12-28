@@ -77,7 +77,7 @@ func ListAccounts(w http.ResponseWriter, r *http.Request) {
 // @Param 			account body 	models.AccountInput true 	"account (broker_id, name, type, currency?, external_ref?)"
 // @Security 		Bearer
 // @Success 		200 {object} 	models.Account 			"account"
-// @Failure 		400 {object} 	render.ErrorResponse 	"Bad Request (broker-invalid, account-name-invalid, account-type-invalid, currency-invalid, external-ref-invalid)"
+// @Failure 		400 {object} 	render.ErrorResponse 	"Bad Request (broker-invalid, account-name-invalid, account-type-invalid, currency-invalid, external-ref-invalid, opened-at-invalid, closed-at-invalid, country-invalid)"
 // @Failure 		401 {string} 	string 					"Permission denied"
 // @Failure 		409 {object} 	render.ErrorResponse 	"Conflict (account-name-used)"
 // @Failure 		500 {object} 	render.ErrorResponse 	"Internal Server Error"
@@ -151,7 +151,7 @@ func GetAccount(w http.ResponseWriter, r *http.Request) {
 // @Id 				UpdateAccount
 //
 // @Summary 		Update an account
-// @Description 	Updates the name, type, currency, external reference and archived flag of an account (the broker cannot be changed).
+// @Description 	Updates the name, type, currency, external reference, opening and closing dates, country and archived flag of an account (the broker cannot be changed).
 // @Tags 			Accounts
 // @Accept 			json
 // @Produce 		json
@@ -159,7 +159,7 @@ func GetAccount(w http.ResponseWriter, r *http.Request) {
 // @Param 			account body 	models.AccountInput true 	"account (broker_id is ignored)"
 // @Security 		Bearer
 // @Success 		200 {object} 	models.Account 			"account"
-// @Failure 		400 {object} 	render.ErrorResponse 	"Bad Request (account-name-invalid, account-type-invalid, currency-invalid, external-ref-invalid)"
+// @Failure 		400 {object} 	render.ErrorResponse 	"Bad Request (account-name-invalid, account-type-invalid, currency-invalid, external-ref-invalid, opened-at-invalid, closed-at-invalid, country-invalid, iban-invalid)"
 // @Failure 		401 {string} 	string 					"Permission denied"
 // @Failure 		404 {object} 	render.ErrorResponse 	"Not Found (account-not-found)"
 // @Failure 		409 {object} 	render.ErrorResponse 	"Conflict (account-name-used, account-archived)"

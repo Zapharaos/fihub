@@ -38,6 +38,9 @@ func AccountToProto(a models.Account) *transactionpb.Account {
 		AutoSync:          a.AutoSync,
 		LastSyncStatus:    a.LastSyncStatus,
 		OpenedAt:          DateToProto(a.OpenedAt),
+		ClosedAt:          DateToProto(a.ClosedAt),
+		Country:           a.Country,
+		Iban:              a.IBAN,
 		TrackCash:         a.TrackCash,
 	}
 	if a.LastSyncAt != nil {
@@ -69,6 +72,9 @@ func AccountFromProto(a *transactionpb.Account) models.Account {
 		AutoSync:          a.GetAutoSync(),
 		LastSyncStatus:    a.LastSyncStatus,
 		OpenedAt:          DateFromProto(a.OpenedAt),
+		ClosedAt:          DateFromProto(a.ClosedAt),
+		Country:           a.GetCountry(),
+		IBAN:              a.Iban,
 		TrackCash:         a.GetTrackCash(),
 	}
 	if a.BankConnectionId != nil {
@@ -120,6 +126,9 @@ func AccountInputToProto(a models.AccountInput) *transactionpb.AccountInput {
 		Archived:    a.Archived,
 		OpenedAt:    a.OpenedAt,
 		TrackCash:   a.TrackCash,
+		ClosedAt:    a.ClosedAt,
+		Country:     a.Country,
+		Iban:        a.IBAN,
 	}
 }
 
@@ -134,6 +143,9 @@ func AccountInputFromProto(a *transactionpb.AccountInput) models.AccountInput {
 		Archived:    a.GetArchived(),
 		OpenedAt:    a.OpenedAt,
 		TrackCash:   a.GetTrackCash(),
+		ClosedAt:    a.ClosedAt,
+		Country:     a.GetCountry(),
+		IBAN:        a.Iban,
 	}
 }
 

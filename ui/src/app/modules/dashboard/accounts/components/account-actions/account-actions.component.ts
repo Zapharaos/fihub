@@ -61,7 +61,7 @@ export function isBankLinked(account: ModelsAccount | null | undefined): boolean
       <app-account-form-dialog [(visible)]="dialogVisible" [account]="account" [brokers]="brokerList" (saved)="changed.emit()" />
     }
     @if (syncOpened) {
-      <app-account-sync-dialog class="text-left" [(visible)]="syncDialogVisible" [account]="account" (saved)="changed.emit()" />
+      <app-account-sync-dialog [(visible)]="syncDialogVisible" [account]="account" (saved)="changed.emit()" />
     }
     @if (bankOpened) {
       <app-account-bank-sync-dialog [(visible)]="bankDialogVisible" [account]="account" (synced)="changed.emit()" />
@@ -212,6 +212,9 @@ export class AccountActionsComponent implements OnChanges, OnDestroy {
     const archived = !account.archived;
     this.accountsService.updateAccount(account.id, {
       name: account.name, type: account.type, currency: account.currency, external_ref: account.external_ref ?? '', archived,
+      // absent fields would be cleared
+      opened_at: account.opened_at?.slice(0, 10), closed_at: account.closed_at?.slice(0, 10), country: account.country,
+      track_cash: account.track_cash,
     }).subscribe({
       next: () => {
         this.notificationService.showToastSuccess(

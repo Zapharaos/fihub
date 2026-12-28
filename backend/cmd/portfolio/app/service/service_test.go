@@ -427,7 +427,10 @@ func TestGetTaxReport(t *testing.T) {
 	pea := uuid.New()
 	opened := time.Date(2019, 5, 2, 0, 0, 0, 0, time.UTC)
 	in := repo.Data[user]
-	in.Accounts = append(in.Accounts, portfolio.Account{ID: pea, Name: "PEA", Type: models.AccountTypePEA, TrackCash: true, OpenedAt: &opened})
+	in.Accounts = append(in.Accounts, portfolio.Account{ID: pea, Name: "PEA", Type: models.AccountTypePEA, TrackCash: true, OpenedAt: &opened,
+		Foreign: portfolio.ForeignDetails{Country: "FR"}},
+		portfolio.Account{ID: uuid.New(), Name: "Trade Republic", Type: models.AccountTypeBrokerage, OpenedAt: &opened,
+			Foreign: portfolio.ForeignDetails{Country: "DE", LegalName: "Trade Republic Bank GmbH", Number: "DE89"}})
 	in.Txs = append(in.Txs, tx(2, pea, etf, models.DEPOSIT, "0", "2000"), tx(8, wallet, bitcoin, models.SELL, "0.5", "12500"))
 	repo.Data[user] = in
 
@@ -450,6 +453,19 @@ func TestGetTaxReport(t *testing.T) {
 	assert.Equal(t, "148000", r.GetWrappers()[0].GetRemaining())
 	assert.Equal(t, "2024-05-02", r.GetWrappers()[0].GetMilestoneDate())
 	assert.False(t, r.GetWrappers()[0].GetMilestoneReached(), "not reached on 2024-01-10")
+
+	// foreign accounts: the PEA is held in France
+	var foreign *portfoliopb.ForeignAccount
+	for _, f := range r.GetForeignAccounts() {
+		assert.NotEqual(t, "PEA", f.GetName())
+		if f.GetName() == "Trade Republic" {
+			foreign = f
+		}
+	}
+	require.NotNil(t, foreign)
+	assert.Equal(t, "Trade Republic Bank GmbH", foreign.GetInstitution())
+	assert.Equal(t, "2019-05-02", foreign.GetOpenedAt())
+	assert.Equal(t, []string{"address"}, foreign.GetMissing())
 
 	_, err = svc.GetTaxReport(ctx(), &portfoliopb.GetTaxReportRequest{UserId: user.String(), Year: 2030})
 	assertCode(t, err, codes.InvalidArgument, "tax-year-invalid")

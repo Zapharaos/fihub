@@ -367,8 +367,10 @@ func GetPortfolioIncome(w http.ResponseWriter, r *http.Request) {
 // @Description 	form 2086 for the crypto-assets (global portfolio method, art. 150 VH bis CGI:
 // @Description 	gain = proceeds − fees − net acquisition price × proceeds / portfolio value; crypto-to-crypto exchanges
 // @Description 	are not taxable; exemption under 305 € of yearly disposals), form 2074 summary for the securities of
-// @Description 	the ordinary accounts (CTO, brokerage: disposals at the PRU, gains, losses, gross dividends), and the
-// @Description 	information of the PEA, PEA-PME, life insurance and PER accounts (milestone date, deposits, ceiling).
+// @Description 	the ordinary accounts (CTO, brokerage: disposals at the PRU, gains, losses, gross dividends), the
+// @Description 	information of the PEA, PEA-PME, life insurance and PER accounts (milestone date, deposits, ceiling),
+// @Description 	and the accounts held outside France during the year (form 3916 / 3916-bis; self-custody wallets are left out)
+// @Description 	with what is missing to declare them. An account whose country is unknown is listed with country in missing.
 // @Tags 			Portfolio
 // @Produce 		json
 // @Param 			year 	path 	int 	true 	"tax year"

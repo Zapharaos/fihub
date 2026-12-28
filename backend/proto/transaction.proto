@@ -623,6 +623,12 @@ message Account {
   bool track_cash = 19;
   // Bank connection (Enable Banking) the account is synchronized through
   optional string bank_connection_id = 20;
+  // Closing date (YYYY-MM-DD)
+  optional string closed_at = 21;
+  // Country when it is not the one of the broker (ISO 3166-1 alpha-2, "": same as the broker)
+  string country = 22;
+  // Account number of a bank account linked to a connection (its external_ref is a technical id)
+  optional string iban = 23;
 }
 
 // AccountInput carries the writable fields of an account
@@ -636,6 +642,11 @@ message AccountInput {
   // Opening date (YYYY-MM-DD)
   optional string opened_at = 7;
   bool track_cash = 8;
+  // Closing date (YYYY-MM-DD)
+  optional string closed_at = 9;
+  string country = 10;
+  // Update only: absent keeps the value, "" clears it
+  optional string iban = 11;
 }
 
 message CreateAccountRequest {

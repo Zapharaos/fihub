@@ -50,6 +50,25 @@ func TestPostgresIntegration(t *testing.T) {
 	_, err = accounts.Create(owner, models.AccountInput{BrokerID: disabledBroker, Name: "Other", Type: models.AccountTypeBank, Currency: "EUR"})
 	assert.ErrorIs(t, err, models.ErrBrokerInvalid)
 
+	closedAt := "2024-06-30"
+	require.NoError(t, accounts.Update(owner, accountID, models.AccountInput{Name: "Main", Type: models.AccountTypeExchange, Currency: "EUR",
+		ClosedAt: &closedAt, Country: "DE"}))
+	updated, _, err := accounts.Get(owner, accountID)
+	require.NoError(t, err)
+	require.NotNil(t, updated.ClosedAt)
+	assert.Equal(t, closedAt, updated.ClosedAt.Format(time.DateOnly))
+	assert.Equal(t, "DE", updated.Country)
+
+	// the IBAN: set, kept when absent, cleared by an empty string
+	iban, empty := "DE89370400440532013000", ""
+	for _, step := range []struct{ input, expected *string }{{&iban, &iban}, {nil, &iban}, {&empty, nil}} {
+		require.NoError(t, accounts.Update(owner, accountID, models.AccountInput{Name: "Main", Type: models.AccountTypeExchange,
+			Currency: "EUR", IBAN: step.input}))
+		updated, _, err = accounts.Get(owner, accountID)
+		require.NoError(t, err)
+		assert.Equal(t, step.expected, updated.IBAN)
+	}
+
 	_, found, err := accounts.Get(intruder, accountID)
 	require.NoError(t, err)
 	assert.False(t, found, "IDOR: another user must not read the account")

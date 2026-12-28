@@ -68,6 +68,55 @@ func CreateUserBroker(w http.ResponseWriter, r *http.Request) {
 	render.JSON(w, r, userBrokers)
 }
 
+// UpdateUserBroker godoc
+//
+//	@Id				UpdateUserBroker
+//
+//	@Summary		Update the details of a broker for the user
+//	@Description	Sets the details of a broker (country, legal name, address, website) for the current user only: they win over the
+//	@Description	ones of the administrator in the list of foreign accounts. An empty field falls back to the one of the broker.
+//	@Tags			Broker, User
+//	@Accept			json
+//	@Produce		json
+//	@Param			id		path	string					true	"broker ID"
+//	@Param			details	body	models.BrokerDetails	true	"details (json)"
+//	@Security		Bearer
+//	@Success		200	{array}		string					"Status OK"
+//	@Failure		400	{object}	render.ErrorResponse	"Bad Request (country-invalid, broker-details-invalid)"
+//	@Failure		401	{string}	string					"Permission denied"
+//	@Failure		404	{object}	render.ErrorResponse	"Broker not found"
+//	@Failure		500	{object}	render.ErrorResponse	"Internal Server Error"
+//	@Router			/api/v1/broker/{id}/user [put]
+func UpdateUserBroker(w http.ResponseWriter, r *http.Request) {
+	brokerID, ok := U().ParseParamUUID(w, r, "id")
+	if !ok {
+		return
+	}
+	userID, ok := U().GetUserIDFromContext(r)
+	if !ok {
+		w.WriteHeader(http.StatusUnauthorized)
+		return
+	}
+	var details models.BrokerDetails
+	if err := json.NewDecoder(r.Body).Decode(&details); err != nil {
+		zap.L().Warn("BrokerDetails json decode", zap.Error(err))
+		render.BadRequest(w, r, err)
+		return
+	}
+	_, err := clients.C().Broker().UpdateBrokerUser(r.Context(), &brokerpb.UpdateBrokerUserRequest{
+		UserId:   userID,
+		BrokerId: brokerID.String(),
+		Details: &brokerpb.BrokerDetails{Country: details.Country, LegalName: details.LegalName, Address: details.Address,
+			Website: details.Website},
+	})
+	if err != nil {
+		zap.L().Error("Update BrokerUser", zap.Error(err))
+		render.ErrorCodesCodeToHttpCode(w, r, err)
+		return
+	}
+	render.OK(w, r)
+}
+
 // DeleteUserBroker godoc
 //
 //	@Id				DeleteUserBroker

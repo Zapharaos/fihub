@@ -14,6 +14,7 @@ service BrokerService {
 
 	// Broker user management
 	rpc CreateBrokerUser(CreateBrokerUserRequest) returns (CreateBrokerUserResponse);
+	rpc UpdateBrokerUser(UpdateBrokerUserRequest) returns (UpdateBrokerUserResponse);
 	rpc GetBrokerUser(GetBrokerUserRequest) returns (GetBrokerUserResponse);
 	rpc DeleteBrokerUser(DeleteBrokerUserRequest) returns (DeleteBrokerUserResponse);
 	rpc ListUserBrokers(ListUserBrokersRequest) returns (ListUserBrokersResponse);
@@ -32,11 +33,21 @@ message Broker {
 	string name = 2;
 	string image_id = 3;
 	bool disabled = 4;
+	// Details of the institution (form 3916); on update, absent keeps the value
+	optional string country = 5;
+	optional string legal_name = 6;
+	optional string address = 7;
+	optional string website = 8;
 }
 
 message CreateBrokerRequest {
 	string name = 1;
 	bool disabled = 3;
+	// Details of the institution (form 3916); on update, absent keeps the value
+	optional string country = 4;
+	optional string legal_name = 5;
+	optional string address = 6;
+	optional string website = 7;
 }
 
 message CreateBrokerResponse {
@@ -56,6 +67,11 @@ message UpdateBrokerRequest {
 	string name = 2;
 	string image_id = 3;
 	bool disabled = 4;
+	// Details of the institution (form 3916); on update, absent keeps the value
+	optional string country = 5;
+	optional string legal_name = 6;
+	optional string address = 7;
+	optional string website = 8;
 }
 
 message UpdateBrokerResponse {
@@ -80,10 +96,27 @@ message ListBrokersResponse {
 
 // Broker user
 
+// Details of a broker filled in by a user ("": same as the broker)
+message BrokerDetails {
+	string country = 1;
+	string legal_name = 2;
+	string address = 3;
+	string website = 4;
+}
+
 message BrokerUser {
 	string user_id = 1;
 	Broker broker = 2;
+	BrokerDetails details = 3;
 }
+
+message UpdateBrokerUserRequest {
+	string user_id = 1;
+	string broker_id = 2;
+	BrokerDetails details = 3;
+}
+
+message UpdateBrokerUserResponse {}
 
 message CreateBrokerUserRequest {
 	string user_id = 1;

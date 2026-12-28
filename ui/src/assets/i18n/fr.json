@@ -39,7 +39,8 @@
         "number-positive-strict": "Le nombre doit être strictement supérieur à 0.",
         "no-permission": "Vous n'avez pas la permission d'accéder à cette page.",
         "decimal": "Saisissez un nombre positif (séparateur « . » ou « , », jusqu'à 18 décimales).",
-        "currency": "Saisissez un code de devise valide (ex. EUR, USD, BTC)."
+        "currency": "Saisissez un code de devise valide (ex. EUR, USD, BTC).",
+        "country": "Saisissez un code pays à deux lettres (ex. FR, DE)."
     },
     "http": {
         "400": {
@@ -124,6 +125,8 @@
             "title": "Courtiers",
             "sub-title": "Consultez et gérez les courtiers que les utilisateurs peuvent sélectionner.",
             "table-column": {
+                "institution": "Établissement",
+                "country": "Pays",
                 "name": "Nom",
                 "image": "Image",
                 "disabled": "Statut"
@@ -137,6 +140,11 @@
                 "name": "Nom",
                 "disabled": "Désactivé",
                 "disabled-description": "Empêcher les utilisateurs d'interagir avec ce courtier.",
+                "details": "Informations légales facultatives, utilisées pour déclarer les comptes à l'étranger (formulaire 3916 / 3916-bis).",
+                "legal-name": "Nom légal",
+                "address": "Adresse",
+                "country": "Pays (ISO 3166-1, ex. DE)",
+                "website": "Site web (plateformes crypto uniquement)",
                 "image": {
                     "label": "Image du courtier",
                     "choose": "Choisir une image",
@@ -659,6 +667,9 @@
         "title": "Courtiers",
         "sub-title": "Un courtier est un service tiers qui exécute les transactions entre acheteurs et vendeurs.",
         "add-button": "Ajouter un courtier",
+        "details": {
+            "hint": "Ces informations servent à déclarer vos comptes à l'étranger et ne valent que pour vous. Un champ vide reprend la valeur de l'administrateur, affichée en gris."
+        },
         "table-column": {
             "name": "Nom",
             "accounts": "Comptes"
@@ -1742,22 +1753,25 @@
                 "name": "Nom du compte",
                 "type": "Type de compte",
                 "currency": "Devise de référence",
-                "external-ref": "Référence (facultatif)",
+                "external-ref": "N° de compte (facultatif)",
                 "archived": "Compte archivé (masqué par défaut)",
                 "opened-at": "Date d'ouverture (facultatif)",
+                "closed-at": "Date de clôture (facultatif)",
+                "country": "Pays (facultatif, ex. DE)",
                 "track-cash": "Suivre les liquidités"
             },
             "hint": {
-                "external-ref": "Ex. : IBAN masqué, n° de compte, adresse publique de wallet.",
-                "opened-at": "Utilisée pour les jalons fiscaux (5 ans pour un PEA, 8 ans pour une assurance vie).",
-                "track-cash": "Activé : les dépôts et retraits sont les flux d'argent (solde espèces suivi). Désactivé : chaque achat et vente compte comme un apport ou un retrait."
+                "external-ref": "IBAN, n° de compte ou adresse de wallet.",
+                "country": "Seulement s'il diffère du courtier.",
+                "track-cash": "Les flux sont vos dépôts et retraits, et non chaque achat et vente."
             },
             "error": {
                 "broker-required": "Veuillez sélectionner un fournisseur.",
                 "name-used": "Vous avez déjà un compte portant ce nom.",
                 "name-invalid": "Le nom est invalide (1 à 100 caractères).",
-                "external-ref-invalid": "La référence est invalide (200 caractères max).",
-                "opened-at-invalid": "La date d'ouverture est invalide."
+                "external-ref-invalid": "Le numéro de compte est invalide.",
+                "opened-at-invalid": "La date d'ouverture est invalide.",
+                "closed-at-invalid": "La date de clôture est invalide (ni future, ni antérieure à l'ouverture)."
             }
         },
         "messages": {
@@ -2115,6 +2129,35 @@
             "milestone-reached": "Jalon des {{years}} ans atteint",
             "flows": "Versements {{deposits}} · Retraits {{withdrawals}}",
             "ceiling": "Plafond {{ceiling}} · Restant {{remaining}}"
+        },
+        "foreign": {
+            "title": "Comptes détenus hors de France (formulaires 3916 et 3916-bis)",
+            "hint": "Comptes ouverts, détenus ou clos pendant l'année. Les portefeuilles en auto-conservation sont exclus. L'usage de chaque compte, ainsi que la valeur et les versements d'une assurance vie, restent à compléter par vos soins sur le formulaire.",
+            "empty": "Aucun compte à l'étranger pour cette année.",
+            "export": "Exporter (CSV)",
+            "account": "Compte",
+            "institution": "Établissement",
+            "country": "Pays",
+            "number": "Numéro de compte",
+            "opened": "Ouverture",
+            "closed": "Clôture",
+            "to-complete": "À compléter",
+            "complete": "Complet",
+            "incomplete": "Des informations manquent : complétez-les sur le courtier ou sur le compte. Un compte sans pays est peut-être détenu en France : il n'est pas exporté.",
+            "kind": {
+                "bank": "Compte bancaire",
+                "digital_assets": "Actifs numériques",
+                "insurance": "Contrat d'assurance"
+            },
+            "missing": {
+                "country": "Pays",
+                "legal_name": "Nom légal",
+                "address": "Adresse",
+                "website": "Site web",
+                "number": "Numéro de compte",
+                "opened_at": "Date d'ouverture",
+                "closed_at": "Date de clôture (désarchivez d'abord le compte)"
+            }
         }
     },
     "sync": {

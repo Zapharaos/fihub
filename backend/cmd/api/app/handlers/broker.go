@@ -40,6 +40,7 @@ func CreateBroker(w http.ResponseWriter, r *http.Request) {
 	brokerUserRequest := &brokerpb.CreateBrokerRequest{
 		Name:     broker.Name,
 		Disabled: broker.Disabled,
+		Country:  broker.Country, LegalName: broker.LegalName, Address: broker.Address, Website: broker.Website,
 	}
 
 	// Create the Broker
@@ -129,6 +130,7 @@ func UpdateBroker(w http.ResponseWriter, r *http.Request) {
 		Id:       brokerID.String(),
 		Name:     broker.Name,
 		Disabled: broker.Disabled,
+		Country:  broker.Country, LegalName: broker.LegalName, Address: broker.Address, Website: broker.Website,
 	}
 
 	// Update the Broker

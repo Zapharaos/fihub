@@ -175,6 +175,75 @@ func ExportPositions(w http.ResponseWriter, r *http.Request) {
 	writeExportFile(w, filename, options.Format, content)
 }
 
+// foreignAccountExportPresets are the columns of the foreign accounts export
+var foreignAccountExportPresets = map[string][]string{
+	exportPresetFull: {"kind", "institution", "country", "address", "website", "account_number", "opened_at", "closed_at",
+		"account_type", "account"},
+}
+
+// ExportForeignAccounts godoc
+//
+// @Id 				ExportForeignAccounts
+//
+// @Summary 		Export the foreign accounts
+// @Description 	Exports the accounts held outside France during a year (see GetPortfolioTaxReport), to copy them into the form
+// @Description 	3916 / 3916-bis. The accounts whose country is unknown are left out. Same format options as the transactions export.
+// @Description 	Columns: kind, institution, country, address, website, account_number, opened_at, closed_at, account_type, account.
+// @Tags 			Export
+// @Produce 		text/csv
+// @Produce 		application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+// @Produce 		json
+// @Param 			format 		query 	string 		true 	"csv | xlsx | json" Enums(csv, xlsx, json)
+// @Param 			year 		query 	int 		true 	"tax year"
+// @Param 			lang 		query 	string 		false 	"language of the headers (en | fr)"
+// @Security 		Bearer
+// @Success 		200 {file} 		file 						"foreign-accounts-YYYY.csv|xlsx|json"
+// @Failure 		400 {object} 	render.ErrorResponse 		"Bad Request (tax-year-invalid, format-invalid, ...)"
+// @Failure 		401 {string} 	string 						"Permission denied"
+// @Failure 		500 {object} 	render.ErrorResponse 		"Internal Server Error"
+// @Router /api/v1/export/foreign-accounts [get]
+func ExportForeignAccounts(w http.ResponseWriter, r *http.Request) {
+	userID, ok := U().GetUserIDFromContext(r)
+	if !ok {
+		w.WriteHeader(http.StatusUnauthorized)
+		return
+	}
+	options, err := parseExportOptionsFor(r, foreignAccountExportPresets, nil)
+	if err != nil {
+		render.BadRequest(w, r, err)
+		return
+	}
+	year, err := strconv.ParseInt(r.URL.Query().Get("year"), 10, 32)
+	if err != nil {
+		render.BadRequest(w, r, errTaxYearInvalid)
+		return
+	}
+	response, err := clients.C().Portfolio().GetTaxReport(r.Context(), &portfoliopb.GetTaxReportRequest{UserId: userID, Year: int32(year)})
+	if err != nil {
+		portfolioError(w, r, err, "Export foreign accounts")
+		return
+	}
+	var rows []map[string]string
+	for _, a := range response.GetForeignAccounts() {
+		if a.GetCountry() == "" {
+			continue
+		}
+		rows = append(rows, map[string]string{
+			"kind":        i18n.T(options.Lang, "export.foreign-kind."+a.GetKind(), a.GetKind(), nil),
+			"institution": a.GetInstitution(), "country": a.GetCountry(), "address": a.GetAddress(), "website": a.GetWebsite(),
+			"account_number": a.GetNumber(), "opened_at": a.GetOpenedAt(), "closed_at": a.GetClosedAt(),
+			"account_type": a.GetType(), "account": a.GetName(),
+		})
+	}
+	name := i18n.T(options.Lang, "export.filename.foreign-accounts", "foreign-accounts", nil)
+	content, err := buildExport(rows, options, name)
+	if err != nil {
+		render.Error(w, r, err, "Export foreign accounts")
+		return
+	}
+	writeExportFile(w, exportFileName(options.Format, name, strconv.Itoa(int(response.GetYear()))), options.Format, content)
+}
+
 // buildPositionsWithTransactions builds the positions export with the transactions of the request (XLSX: two sheets,
 // JSON: one object). On error it answers the request and returns a nil content.
 func buildPositionsWithTransactions(w http.ResponseWriter, r *http.Request, userID string, positions []map[string]string,
@@ -464,7 +533,8 @@ func buildProfileExport(ctx context.Context, userID string, brokerIDs, accountID
 		selectedIDs = append(selectedIDs, a.ID.String())
 		usedBrokers[a.BrokerID] = true
 		input := models.AccountInput{BrokerID: a.BrokerID, Name: a.Name, Type: a.Type, Currency: a.Currency,
-			ExternalRef: a.ExternalRef, Archived: a.Archived, TrackCash: a.TrackCash}
+			ExternalRef: a.ExternalRef, Archived: a.Archived, TrackCash: a.TrackCash,
+			ClosedAt: mappers.DateToProto(a.ClosedAt), Country: a.Country}
 		if a.OpenedAt != nil {
 			openedAt := a.OpenedAt.Format(time.DateOnly)
 			input.OpenedAt = &openedAt

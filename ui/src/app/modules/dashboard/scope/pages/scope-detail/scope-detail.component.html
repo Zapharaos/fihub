@@ -47,6 +47,9 @@
           <p-button size="small" severity="secondary" [outlined]="true" icon="pi pi-upload" [label]="'accounts.actions.import' | translate"
                     routerLink="/dashboard/imports/new" [queryParams]="{account_id: id}" class="max-sm:hidden" />
         }
+        @if (kind === 'broker') {
+          <p-button size="small" severity="secondary" [outlined]="true" icon="pi pi-pencil" [label]="'actions.edit' | translate" (click)="detailsVisible = true" />
+        }
         <p-button size="small" severity="secondary" [outlined]="true" icon="pi pi-download" [label]="'transactions.export.button' | translate" (click)="exportVisible = true" />
         <p-button size="small" icon="pi pi-list" [label]="'scope.see-transactions' | translate" routerLink="/dashboard/transactions" [queryParams]="transactionsQuery()" />
         @if (kind === 'account' && account()) {
@@ -274,6 +277,9 @@
     </p-tabs>
   }
 </div>
+@if (kind === 'broker') {
+  <app-broker-details-dialog [(visible)]="detailsVisible" [brokerId]="id" />
+}
 @if (exportVisible) {
   <app-transaction-export-dialog [(visible)]="exportVisible" [kind]="kind === 'account' ? 'accounts' : 'brokers'" [ids]="[id]" />
 }

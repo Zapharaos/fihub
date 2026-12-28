@@ -107,6 +107,37 @@ func (h *Service) CreateBrokerUser(ctx context.Context, req *brokerpb.CreateBrok
 	}, nil
 }
 
+// UpdateBrokerUser implements the UpdateBrokerUser RPC method: the details of a broker filled in by a user.
+func (h *Service) UpdateBrokerUser(ctx context.Context, req *brokerpb.UpdateBrokerUserRequest) (*brokerpb.UpdateBrokerUserResponse, error) {
+	response := &brokerpb.UpdateBrokerUserResponse{}
+	userID, err := uuid.Parse(req.GetUserId())
+	if err != nil {
+		return response, status.Error(codes.InvalidArgument, "Invalid user ID")
+	}
+	if err = security.Facade().CheckManageUser(ctx, "admin.users.brokers.update", userID); err != nil {
+		zap.L().Error("CheckPermission", zap.Error(err))
+		return response, err
+	}
+	brokerID, err := uuid.Parse(req.GetBrokerId())
+	if err != nil {
+		return response, status.Error(codes.InvalidArgument, "Invalid broker ID")
+	}
+	details := mappers.BrokerDetailsFromProto(req.GetDetails())
+	details.Normalize()
+	if valid, err := details.IsValid(); !valid {
+		return response, status.Error(codes.InvalidArgument, err.Error())
+	}
+	found, err := repositories.R().U().SaveDetails(models.BrokerUser{UserID: userID, Broker: models.Broker{ID: brokerID}, Details: details})
+	if err != nil {
+		zap.L().Error("Cannot save the user broker details", zap.Error(err))
+		return response, status.Error(codes.Internal, err.Error())
+	}
+	if !found {
+		return response, status.Error(codes.NotFound, "Broker not found")
+	}
+	return response, nil
+}
+
 // GetBrokerUser implements the GetBrokerUser RPC method.
 func (h *Service) GetBrokerUser(ctx context.Context, req *brokerpb.GetBrokerUserRequest) (*brokerpb.GetBrokerUserResponse, error) {
 	// Parse the user ID from the request

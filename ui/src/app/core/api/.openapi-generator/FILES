@@ -98,6 +98,7 @@ model/modelsBankCredentialsInput.ts
 model/modelsBankCredentialsStatus.ts
 model/modelsBankSyncResult.ts
 model/modelsBroker.ts
+model/modelsBrokerDetails.ts
 model/modelsBrokerImage.ts
 model/modelsBrokerUser.ts
 model/modelsBrokerUserInput.ts
@@ -144,6 +145,7 @@ model/modelsPortfolioContribution.ts
 model/modelsPortfolioCostPoint.ts
 model/modelsPortfolioCryptoDisposal.ts
 model/modelsPortfolioCryptoTax.ts
+model/modelsPortfolioForeignAccount.ts
 model/modelsPortfolioIncome.ts
 model/modelsPortfolioIncomeMonth.ts
 model/modelsPortfolioPerformance.ts

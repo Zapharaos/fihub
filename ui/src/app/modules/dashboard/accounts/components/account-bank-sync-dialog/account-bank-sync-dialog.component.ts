@@ -21,7 +21,7 @@ import {BANK_SETTINGS_ROUTE, bankErrorKey, bankStatusSeverity, daysUntil} from '
   selector: 'app-account-bank-sync-dialog',
   imports: [TranslatePipe, RouterLink, Dialog, Button, Message, Skeleton, Tag, UtcDatePipe],
   template: `
-    <p-dialog [visible]="visible" (visibleChange)="$event ? null : close()" [modal]="true" [draggable]="false"
+    <p-dialog appendTo="body" [visible]="visible" (visibleChange)="$event ? null : close()" [modal]="true" [draggable]="false"
               [style]="{width: '34rem'}" [breakpoints]="{'640px': '95vw'}"
               header="{{ 'accounts.sync.title' | translate: {name: account?.name ?? ''} }}">
       @if (loading) {

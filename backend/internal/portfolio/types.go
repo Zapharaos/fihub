@@ -42,6 +42,8 @@ type Account struct {
 	// BrokerID and BrokerName (catalog only, unused by the engine)
 	BrokerID   uuid.UUID
 	BrokerName string
+	// What the form 3916 asks for (catalog only, unused by the engine)
+	Foreign ForeignDetails
 }
 
 // TracksCash indicates whether the cash of the account is valued and its external flows are the deposits and

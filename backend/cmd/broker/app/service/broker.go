@@ -27,9 +27,11 @@ func (h *Service) CreateBroker(ctx context.Context, req *brokerpb.CreateBrokerRe
 		ID:       uuid.New(),
 		Name:     req.GetName(),
 		Disabled: req.GetDisabled(),
+		Country:  req.Country, LegalName: req.LegalName, Address: req.Address, Website: req.Website,
 	}
 
 	// Validate the broker
+	broker.Normalize()
 	if valid, err := broker.IsValid(); !valid {
 		zap.L().Warn("Broker is not valid", zap.Error(err))
 		return &brokerpb.CreateBrokerResponse{}, status.Error(codes.InvalidArgument, err.Error())
@@ -119,9 +121,11 @@ func (h *Service) UpdateBroker(ctx context.Context, req *brokerpb.UpdateBrokerRe
 		ID:       brokerID,
 		Name:     req.GetName(),
 		Disabled: req.GetDisabled(),
+		Country:  req.Country, LegalName: req.LegalName, Address: req.Address, Website: req.Website,
 	}
 
 	// Validate the broker
+	broker.Normalize()
 	if valid, err := broker.IsValid(); !valid {
 		zap.L().Warn("Broker is not valid", zap.Error(err))
 		return &brokerpb.UpdateBrokerResponse{}, status.Error(codes.InvalidArgument, err.Error())

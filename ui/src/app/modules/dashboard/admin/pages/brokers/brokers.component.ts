@@ -23,6 +23,7 @@ import {ConfirmService} from "@shared/services/confirm.service";
 import {FormService} from "@shared/services/form.service";
 import {BrokerImageService, BrokerWithImage} from "@shared/services/broker-image.service";
 import {handleErrors, ResponseError} from "@shared/utils/errors";
+import {COUNTRY_PATTERN, countryName} from "@shared/utils/country";
 import {Skeleton} from "primeng/skeleton";
 import {PermissionDirective} from "@shared/directives/permission.directive";
 import {EntityAvatarComponent} from "@shared/components/entity-avatar/entity-avatar.component";
@@ -62,7 +63,7 @@ export class BrokersComponent implements OnInit {
   // Table
   brokers!: BrokerWithImage[];
   @ViewChild('dt') dt: Table | undefined;
-  protected readonly tablePropertiesFilter = ['name', 'disabled']
+  protected readonly tablePropertiesFilter = ['name', 'disabled', 'legal_name', 'address', 'country', 'website']
   private readonly authService = inject(AuthService);
   /** Row menus, cached by broker id so the popup keeps its model. */
   private readonly menus = new Map<string, MenuItem[]>();
@@ -94,6 +95,10 @@ export class BrokersComponent implements OnInit {
     this.formService.init(this.fb.group({
       name: ['', Validators.required],
       disabled: [false, Validators.required],
+      country: ['', Validators.pattern(COUNTRY_PATTERN)],
+      legal_name: ['', Validators.maxLength(200)],
+      address: ['', Validators.maxLength(300)],
+      website: ['', Validators.maxLength(200)],
     }))
 
     this.dialogService.init([
@@ -138,6 +143,10 @@ export class BrokersComponent implements OnInit {
   }
 
   // Utils
+
+  protected countryLabel(code: string): string {
+    return countryName(code, this.translateService.getCurrentLang() || 'en');
+  }
 
   getStatusValue(disabled: boolean): string {
     return disabled ? this.translateService.instant('admin.brokers.disabled.true') : this.translateService.instant('admin.brokers.disabled.false');
@@ -244,12 +253,15 @@ export class BrokersComponent implements OnInit {
   // Broker - Errors
 
   handleBrokerErrors400(error: ResponseError) {
-    switch (error.message) {
+    switch (error.error?.message ?? error.message) {
       case 'name-required':
         this.formService.setFieldErrors('name', ['submit-required']);
         break;
       case 'name-used':
         this.formService.setFieldErrors('name', ['submit-used']);
+        break;
+      case 'country-invalid':
+        this.formService.setFieldErrors('country', ['pattern']);
         break;
       default:
         this.notificationService.showToastError('http.400.detail', undefined, 'http.400.summary')
