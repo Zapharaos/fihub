@@ -20,7 +20,6 @@ var ErrSignupDisabled = status.Error(codes.PermissionDenied, "signup-disabled")
 
 // signupLockedByConfig reports whether SIGNUP_ENABLED = "false" disables signups regardless of the admin setting
 func signupLockedByConfig() bool {
-	viper.SetDefault("SIGNUP_ENABLED", true)
 	return !viper.GetBool("SIGNUP_ENABLED")
 }
 
