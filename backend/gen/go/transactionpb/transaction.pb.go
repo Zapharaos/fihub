@@ -3371,8 +3371,12 @@ type Account struct {
 	TrackCash bool    `protobuf:"varint,19,opt,name=track_cash,json=trackCash,proto3" json:"track_cash,omitempty"`
 	// Bank connection (Enable Banking) the account is synchronized through
 	BankConnectionId *string `protobuf:"bytes,20,opt,name=bank_connection_id,json=bankConnectionId,proto3,oneof" json:"bank_connection_id,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// Closing date (YYYY-MM-DD)
+	ClosedAt *string `protobuf:"bytes,21,opt,name=closed_at,json=closedAt,proto3,oneof" json:"closed_at,omitempty"`
+	// Country when it is not the one of the broker (ISO 3166-1 alpha-2, "": same as the broker)
+	Country       string `protobuf:"bytes,22,opt,name=country,proto3" json:"country,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *Account) Reset() {
@@ -3545,6 +3549,20 @@ func (x *Account) GetBankConnectionId() string {
 	return ""
 }
 
+func (x *Account) GetClosedAt() string {
+	if x != nil && x.ClosedAt != nil {
+		return *x.ClosedAt
+	}
+	return ""
+}
+
+func (x *Account) GetCountry() string {
+	if x != nil {
+		return x.Country
+	}
+	return ""
+}
+
 // AccountInput carries the writable fields of an account
 type AccountInput struct {
 	state       protoimpl.MessageState `protogen:"open.v1"`
@@ -3555,8 +3573,11 @@ type AccountInput struct {
 	ExternalRef *string                `protobuf:"bytes,5,opt,name=external_ref,json=externalRef,proto3,oneof" json:"external_ref,omitempty"`
 	Archived    bool                   `protobuf:"varint,6,opt,name=archived,proto3" json:"archived,omitempty"`
 	// Opening date (YYYY-MM-DD)
-	OpenedAt      *string `protobuf:"bytes,7,opt,name=opened_at,json=openedAt,proto3,oneof" json:"opened_at,omitempty"`
-	TrackCash     bool    `protobuf:"varint,8,opt,name=track_cash,json=trackCash,proto3" json:"track_cash,omitempty"`
+	OpenedAt  *string `protobuf:"bytes,7,opt,name=opened_at,json=openedAt,proto3,oneof" json:"opened_at,omitempty"`
+	TrackCash bool    `protobuf:"varint,8,opt,name=track_cash,json=trackCash,proto3" json:"track_cash,omitempty"`
+	// Closing date (YYYY-MM-DD)
+	ClosedAt      *string `protobuf:"bytes,9,opt,name=closed_at,json=closedAt,proto3,oneof" json:"closed_at,omitempty"`
+	Country       string  `protobuf:"bytes,10,opt,name=country,proto3" json:"country,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3645,6 +3666,20 @@ func (x *AccountInput) GetTrackCash() bool {
 		return x.TrackCash
 	}
 	return false
+}
+
+func (x *AccountInput) GetClosedAt() string {
+	if x != nil && x.ClosedAt != nil {
+		return *x.ClosedAt
+	}
+	return ""
+}
+
+func (x *AccountInput) GetCountry() string {
+	if x != nil {
+		return x.Country
+	}
+	return ""
 }
 
 type CreateAccountRequest struct {
@@ -6427,7 +6462,7 @@ const file_transaction_proto_rawDesc = "" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x1e\n" +
 	"\bimage_id\x18\x03 \x01(\tH\x00R\aimageId\x88\x01\x01\x12\x1a\n" +
 	"\bdisabled\x18\x04 \x01(\bR\bdisabledB\v\n" +
-	"\t_image_id\"\xde\x06\n" +
+	"\t_image_id\"\xa8\a\n" +
 	"\aAccount\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x17\n" +
 	"\auser_id\x18\x02 \x01(\tR\x06userId\x12\x1b\n" +
@@ -6453,13 +6488,17 @@ const file_transaction_proto_rawDesc = "" +
 	"\topened_at\x18\x12 \x01(\tH\x03R\bopenedAt\x88\x01\x01\x12\x1d\n" +
 	"\n" +
 	"track_cash\x18\x13 \x01(\bR\ttrackCash\x121\n" +
-	"\x12bank_connection_id\x18\x14 \x01(\tH\x04R\x10bankConnectionId\x88\x01\x01B\x0f\n" +
+	"\x12bank_connection_id\x18\x14 \x01(\tH\x04R\x10bankConnectionId\x88\x01\x01\x12 \n" +
+	"\tclosed_at\x18\x15 \x01(\tH\x05R\bclosedAt\x88\x01\x01\x12\x18\n" +
+	"\acountry\x18\x16 \x01(\tR\acountryB\x0f\n" +
 	"\r_external_refB\x10\n" +
 	"\x0e_sync_providerB\x13\n" +
 	"\x11_last_sync_statusB\f\n" +
 	"\n" +
 	"_opened_atB\x15\n" +
-	"\x13_bank_connection_id\"\x93\x02\n" +
+	"\x13_bank_connection_idB\f\n" +
+	"\n" +
+	"_closed_at\"\xdd\x02\n" +
 	"\fAccountInput\x12\x1b\n" +
 	"\tbroker_id\x18\x01 \x01(\tR\bbrokerId\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x12\n" +
@@ -6469,10 +6508,15 @@ const file_transaction_proto_rawDesc = "" +
 	"\barchived\x18\x06 \x01(\bR\barchived\x12 \n" +
 	"\topened_at\x18\a \x01(\tH\x01R\bopenedAt\x88\x01\x01\x12\x1d\n" +
 	"\n" +
-	"track_cash\x18\b \x01(\bR\ttrackCashB\x0f\n" +
+	"track_cash\x18\b \x01(\bR\ttrackCash\x12 \n" +
+	"\tclosed_at\x18\t \x01(\tH\x02R\bclosedAt\x88\x01\x01\x12\x18\n" +
+	"\acountry\x18\n" +
+	" \x01(\tR\acountryB\x0f\n" +
 	"\r_external_refB\f\n" +
 	"\n" +
-	"_opened_at\"`\n" +
+	"_opened_atB\f\n" +
+	"\n" +
+	"_closed_at\"`\n" +
 	"\x14CreateAccountRequest\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x12/\n" +
 	"\x05input\x18\x02 \x01(\v2\x19.transaction.AccountInputR\x05input\"<\n" +

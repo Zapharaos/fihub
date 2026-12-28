@@ -300,6 +300,26 @@ type PortfolioWrapper struct {
 	Remaining *string `json:"remaining"`
 }
 
+// PortfolioForeignAccount is an account held outside France during the year (form 3916 / 3916-bis)
+type PortfolioForeignAccount struct {
+	AccountID string `json:"account_id"`
+	Name      string `json:"name"`
+	Type      string `json:"type" enums:"bank,brokerage,exchange,wallet,other,pea,pea_pme,cto,assurance_vie,per,savings"`
+	// Kind of declaration: bank account, digital asset account (3916-bis) or insurance contract
+	Kind string `json:"kind" enums:"bank,digital_assets,insurance"`
+	// Institution is the legal name of the broker, else its name
+	Institution string `json:"institution"`
+	// Country (ISO 3166-1 alpha-2), "" when unknown: the account may be held in France
+	Country  string  `json:"country" example:"DE"`
+	Address  string  `json:"address"`
+	Website  string  `json:"website"`
+	Number   string  `json:"number"`
+	OpenedAt *string `json:"opened_at"`
+	ClosedAt *string `json:"closed_at"`
+	// Missing lists what the form asks for and is not filled in
+	Missing []string `json:"missing" enums:"country,legal_name,address,website,number,opened_at,closed_at"`
+}
+
 // PortfolioTaxReport is the tax aid of a year (EUR). It is an aid to fill the forms, not tax advice.
 type PortfolioTaxReport struct {
 	Year       int32                  `json:"year"`
@@ -307,6 +327,8 @@ type PortfolioTaxReport struct {
 	Crypto     PortfolioCryptoTax     `json:"crypto"`
 	Securities PortfolioSecuritiesTax `json:"securities"`
 	Wrappers   []PortfolioWrapper     `json:"wrappers"`
+	// ForeignAccounts are the accounts held outside France during the year, and those whose country is unknown
+	ForeignAccounts []PortfolioForeignAccount `json:"foreign_accounts"`
 	// Warnings are data quality issues (missing rates or prices, oversold positions)
 	Warnings []string `json:"warnings"`
 }

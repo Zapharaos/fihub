@@ -20,6 +20,11 @@ export interface ModelsAccount {
     bank_connection_id?: string;
     broker?: ModelsBroker;
     broker_id?: string;
+    closed_at?: string;
+    /**
+     * Country (ISO 3166-1 alpha-2) of the account when it is not the one of the broker (\"\": same as the broker)
+     */
+    country?: string;
     created_at?: string;
     currency?: string;
     external_ref?: string;

@@ -13,6 +13,7 @@ func BrokerToProto(broker models.Broker) *brokerpb.Broker {
 		Name:     broker.Name,
 		ImageId:  broker.ImageID.UUID.String(),
 		Disabled: broker.Disabled,
+		Country:  broker.Country, LegalName: broker.LegalName, Address: broker.Address, Website: broker.Website,
 	}
 }
 
@@ -31,6 +32,7 @@ func BrokerFromProto(broker *brokerpb.Broker) models.Broker {
 			Valid: imageId != uuid.Nil,
 		},
 		Disabled: broker.GetDisabled(),
+		Country:  broker.Country, LegalName: broker.LegalName, Address: broker.Address, Website: broker.Website,
 	}
 }
 

@@ -139,6 +139,7 @@ model/modelsPortfolioContribution.ts
 model/modelsPortfolioCostPoint.ts
 model/modelsPortfolioCryptoDisposal.ts
 model/modelsPortfolioCryptoTax.ts
+model/modelsPortfolioForeignAccount.ts
 model/modelsPortfolioIncome.ts
 model/modelsPortfolioIncomeMonth.ts
 model/modelsPortfolioPerformance.ts

@@ -58,6 +58,13 @@ type accountRow struct {
 	OpenedAt   *time.Time         `db:"opened_at"`
 	BrokerID   uuid.UUID          `db:"broker_id"`
 	BrokerName string             `db:"broker_name"`
+	Archived   bool               `db:"archived"`
+	ClosedAt   *time.Time         `db:"closed_at"`
+	Country    string             `db:"country"`
+	Number     string             `db:"number"`
+	LegalName  string             `db:"legal_name"`
+	Address    string             `db:"address"`
+	Website    string             `db:"website"`
 }
 
 type assetRow struct {
@@ -104,7 +111,10 @@ func (r *Postgres) Inputs(ctx context.Context, userID uuid.UUID) (Inputs, error)
 func (r *Postgres) load(ctx context.Context, userID uuid.UUID, withTxs bool) (Inputs, error) {
 	var accounts []accountRow
 	if err := r.conn.SelectContext(ctx, &accounts, `SELECT ac.id, ac.name, ac.type, ac.currency, ac.track_cash,
-		ac.opened_at, ac.broker_id, b.name AS broker_name
+		ac.opened_at, ac.broker_id, b.name AS broker_name,
+		ac.archived, ac.closed_at, COALESCE(NULLIF(ac.country, ''), b.country) AS country, b.legal_name, b.address, b.website,
+		-- the external_ref of a bank connection is a technical id, not an account number
+		COALESCE(NULLIF(ac.iban, ''), CASE WHEN ac.bank_connection_id IS NULL THEN ac.external_ref END, '') AS number
 		FROM accounts ac JOIN brokers b ON b.id = ac.broker_id WHERE ac.user_id = $1 ORDER BY ac.id`, userID); err != nil {
 		return Inputs{}, err
 	}
@@ -128,7 +138,9 @@ func (r *Postgres) load(ctx context.Context, userID uuid.UUID, withTxs bool) (In
 	}
 	for _, a := range accounts {
 		in.Accounts = append(in.Accounts, portfolio.Account{ID: a.ID, Name: a.Name, Type: a.Type, Currency: a.Currency,
-			TrackCash: a.TrackCash, OpenedAt: a.OpenedAt, BrokerID: a.BrokerID, BrokerName: a.BrokerName})
+			TrackCash: a.TrackCash, OpenedAt: a.OpenedAt, BrokerID: a.BrokerID, BrokerName: a.BrokerName,
+			Foreign: portfolio.ForeignDetails{Archived: a.Archived, ClosedAt: a.ClosedAt, Country: a.Country, Number: a.Number,
+				LegalName: a.LegalName, Address: a.Address, Website: a.Website}})
 	}
 	for _, a := range assets {
 		in.Assets = append(in.Assets, a.asset())

@@ -32,11 +32,21 @@ message Broker {
 	string name = 2;
 	string image_id = 3;
 	bool disabled = 4;
+	// Details of the institution (form 3916); on update, absent keeps the value
+	optional string country = 5;
+	optional string legal_name = 6;
+	optional string address = 7;
+	optional string website = 8;
 }
 
 message CreateBrokerRequest {
 	string name = 1;
 	bool disabled = 3;
+	// Details of the institution (form 3916); on update, absent keeps the value
+	optional string country = 4;
+	optional string legal_name = 5;
+	optional string address = 6;
+	optional string website = 7;
 }
 
 message CreateBrokerResponse {
@@ -56,6 +66,11 @@ message UpdateBrokerRequest {
 	string name = 2;
 	string image_id = 3;
 	bool disabled = 4;
+	// Details of the institution (form 3916); on update, absent keeps the value
+	optional string country = 5;
+	optional string legal_name = 6;
+	optional string address = 7;
+	optional string website = 8;
 }
 
 message UpdateBrokerResponse {

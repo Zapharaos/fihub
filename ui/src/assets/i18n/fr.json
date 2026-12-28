@@ -39,7 +39,8 @@
         "number-positive-strict": "Le nombre doit être strictement supérieur à 0.",
         "no-permission": "Vous n'avez pas la permission d'accéder à cette page.",
         "decimal": "Saisissez un nombre positif (séparateur « . » ou « , », jusqu'à 18 décimales).",
-        "currency": "Saisissez un code de devise valide (ex. EUR, USD, BTC)."
+        "currency": "Saisissez un code de devise valide (ex. EUR, USD, BTC).",
+        "country": "Saisissez un code pays à deux lettres (ex. FR, DE)."
     },
     "http": {
         "400": {
@@ -137,6 +138,11 @@
                 "name": "Nom",
                 "disabled": "Désactivé",
                 "disabled-description": "Empêcher les utilisateurs d'interagir avec ce courtier.",
+                "details": "Informations légales facultatives, utilisées pour déclarer les comptes à l'étranger (formulaire 3916 / 3916-bis).",
+                "legal-name": "Nom légal",
+                "address": "Adresse",
+                "country": "Pays (ISO 3166-1, ex. DE)",
+                "website": "Site web",
                 "image": {
                     "label": "Image du courtier",
                     "choose": "Choisir une image",
@@ -1737,11 +1743,15 @@
                 "external-ref": "Référence (facultatif)",
                 "archived": "Compte archivé (masqué par défaut)",
                 "opened-at": "Date d'ouverture (facultatif)",
+                "closed-at": "Date de clôture (facultatif)",
+                "country": "Pays (facultatif, ex. DE)",
                 "track-cash": "Suivre les liquidités"
             },
             "hint": {
-                "external-ref": "Ex. : IBAN masqué, n° de compte, adresse publique de wallet.",
+                "external-ref": "Ex. : IBAN, n° de compte, adresse publique de wallet. Le formulaire des comptes à l'étranger demande le numéro complet.",
                 "opened-at": "Utilisée pour les jalons fiscaux (5 ans pour un PEA, 8 ans pour une assurance vie).",
+                "closed-at": "Utilisée pour la liste annuelle des comptes à l'étranger. À renseigner avant d'archiver le compte.",
+                "country": "Seulement s'il diffère du pays du fournisseur, ex. un IBAN français dans une banque étrangère.",
                 "track-cash": "Activé : les dépôts et retraits sont les flux d'argent (solde espèces suivi). Désactivé : chaque achat et vente compte comme un apport ou un retrait."
             },
             "error": {
@@ -1749,7 +1759,8 @@
                 "name-used": "Vous avez déjà un compte portant ce nom.",
                 "name-invalid": "Le nom est invalide (1 à 100 caractères).",
                 "external-ref-invalid": "La référence est invalide (200 caractères max).",
-                "opened-at-invalid": "La date d'ouverture est invalide."
+                "opened-at-invalid": "La date d'ouverture est invalide.",
+                "closed-at-invalid": "La date de clôture est invalide (ni future, ni antérieure à l'ouverture)."
             }
         },
         "messages": {
@@ -2107,6 +2118,36 @@
             "milestone-reached": "Jalon des {{years}} ans atteint",
             "flows": "Versements {{deposits}} · Retraits {{withdrawals}}",
             "ceiling": "Plafond {{ceiling}} · Restant {{remaining}}"
+        },
+        "foreign": {
+            "title": "Comptes détenus hors de France (formulaires 3916 et 3916-bis)",
+            "hint": "Comptes ouverts, détenus ou clos pendant l'année. Les portefeuilles en auto-conservation sont exclus. L'usage de chaque compte, ainsi que la valeur et les versements d'une assurance vie, restent à compléter par vos soins sur le formulaire.",
+            "empty": "Aucun compte à l'étranger pour cette année.",
+            "export": "Exporter (CSV)",
+            "account": "Compte",
+            "institution": "Établissement",
+            "country": "Pays",
+            "number": "Numéro de compte",
+            "opened": "Ouverture",
+            "closed": "Clôture",
+            "to-complete": "À compléter",
+            "complete": "Complet",
+            "broker-incomplete": "Des informations manquent sur certains fournisseurs : un administrateur les renseigne. Un compte sans pays est peut-être détenu en France : il n'est pas exporté.",
+            "complete-brokers": "Compléter les courtiers",
+            "kind": {
+                "bank": "Compte bancaire",
+                "digital_assets": "Actifs numériques",
+                "insurance": "Contrat d'assurance"
+            },
+            "missing": {
+                "country": "Pays",
+                "legal_name": "Nom légal",
+                "address": "Adresse",
+                "website": "Site web",
+                "number": "Numéro de compte",
+                "opened_at": "Date d'ouverture",
+                "closed_at": "Date de clôture (désarchivez d'abord le compte)"
+            }
         }
     },
     "sync": {

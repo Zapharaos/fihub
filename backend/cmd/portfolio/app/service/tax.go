@@ -28,12 +28,13 @@ func securitiesAccount(t models.AccountType) bool {
 }
 
 // GetTaxReport implements the GetTaxReport RPC method: forms 2086 (crypto-assets, global portfolio method) and
-// 2074 (securities of the ordinary accounts) for a year, and the information of the tax wrappers. The history is
+// 2074 (securities of the ordinary accounts) for a year, the information of the tax wrappers and the accounts held outside France (form 3916). The history is
 // replayed in EUR (rates of the day of each operation). This is an aid, not tax advice.
 func (s *Service) GetTaxReport(ctx context.Context, req *portfoliopb.GetTaxReportRequest) (*portfoliopb.GetTaxReportResponse, error) {
 	response := &portfoliopb.GetTaxReportResponse{Currency: taxCurrency, Wrappers: []*portfoliopb.Wrapper{}, Warnings: []string{},
-		Crypto:     &portfoliopb.CryptoTax{Disposals: []*portfoliopb.CryptoDisposal{}},
-		Securities: &portfoliopb.SecuritiesTax{Disposals: []*portfoliopb.SecuritiesDisposal{}}}
+		ForeignAccounts: []*portfoliopb.ForeignAccount{},
+		Crypto:          &portfoliopb.CryptoTax{Disposals: []*portfoliopb.CryptoDisposal{}},
+		Securities:      &portfoliopb.SecuritiesTax{Disposals: []*portfoliopb.SecuritiesDisposal{}}}
 	userID, err := parseUser(req.GetUserId())
 	if err != nil {
 		return response, err
@@ -116,6 +117,21 @@ func (s *Service) GetTaxReport(ctx context.Context, req *portfoliopb.GetTaxRepor
 			out.Remaining = &v
 		}
 		response.Wrappers = append(response.Wrappers, out)
+	}
+
+	for _, f := range portfolio.ForeignAccountsReport(year, inputs.Accounts) {
+		out := &portfoliopb.ForeignAccount{AccountId: f.ID.String(), Name: f.Name, Type: string(f.Type), Kind: f.Kind,
+			Institution: f.Institution, Country: f.Foreign.Country, Address: f.Foreign.Address, Website: f.Foreign.Website,
+			Number: f.Foreign.Number, Missing: f.Missing}
+		if f.OpenedAt != nil {
+			v := dayString(*f.OpenedAt)
+			out.OpenedAt = &v
+		}
+		if f.Foreign.ClosedAt != nil {
+			v := dayString(*f.Foreign.ClosedAt)
+			out.ClosedAt = &v
+		}
+		response.ForeignAccounts = append(response.ForeignAccounts, out)
 	}
 
 	seen := map[string]bool{}

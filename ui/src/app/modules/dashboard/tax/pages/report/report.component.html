@@ -153,5 +153,65 @@
         </div>
       }
     </section>
+
+    <!-- Accounts held outside France: form 3916 / 3916-bis -->
+    <section class="section-card p-5 flex flex-col gap-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-sm font-semibold m-0">{{ 'tax.foreign.title' | translate }}</h2>
+        @if (exportable()) {
+          <p-button size="small" severity="secondary" [outlined]="true" icon="pi pi-download" [label]="'tax.foreign.export' | translate"
+                    [loading]="exporting()" (click)="exportForeignAccounts()" />
+        }
+      </div>
+      <p class="text-sm text-surface-500 m-0">{{ 'tax.foreign.hint' | translate }}</p>
+      @if ((r.foreign_accounts?.length ?? 0) === 0) {
+        <p class="text-sm text-surface-500 m-0">{{ 'tax.foreign.empty' | translate }}</p>
+      } @else {
+        @if (brokerIncomplete()) {
+          <p-message severity="info">
+            {{ 'tax.foreign.broker-incomplete' | translate }}
+            <a *appPermission="'admin.brokers.list'" routerLink="/dashboard/admin/brokers" class="text-primary-500">{{ 'tax.foreign.complete-brokers' | translate }}</a>
+          </p-message>
+        }
+        <div class="rounded-lg border border-surface-200 dark:border-surface-800 overflow-hidden">
+        <p-table [value]="r.foreign_accounts ?? []" [scrollable]="true" styleClass="data-table !border-0 !rounded-none" [tableStyle]="{'min-width': '56rem'}">
+          <ng-template pTemplate="header">
+            <tr>
+              <th>{{ 'tax.foreign.account' | translate }}</th>
+              <th>{{ 'tax.foreign.institution' | translate }}</th>
+              <th>{{ 'tax.foreign.country' | translate }}</th>
+              <th>{{ 'tax.foreign.number' | translate }}</th>
+              <th>{{ 'tax.foreign.opened' | translate }}</th>
+              <th>{{ 'tax.foreign.closed' | translate }}</th>
+              <th>{{ 'tax.foreign.to-complete' | translate }}</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-a>
+            <tr>
+              <td><span class="font-medium">{{ a.name }}</span><span class="cell-sub">{{ 'tax.foreign.kind.' + a.kind | translate }} · {{ accountTypeLabel(a.type) | translate }}</span></td>
+              <td><span>{{ a.institution }}</span><span class="cell-sub">{{ a.address }}</span><span class="cell-sub">{{ a.website }}</span></td>
+              <td>{{ a.country ? countryLabel(a.country) : '—' }}</td>
+              <td class="break-all">{{ a.number || '—' }}</td>
+              <td class="whitespace-nowrap">{{ a.opened_at ? (a.opened_at | utcDate) : '—' }}</td>
+              <td class="whitespace-nowrap">{{ a.closed_at ? (a.closed_at | utcDate) : '—' }}</td>
+              <td>
+                @if (a.missing.length) {
+                  @for (field of a.missing; track field) {
+                    @if (brokerOnly(field)) {
+                      <span class="block">{{ 'tax.foreign.missing.' + field | translate }}</span>
+                    } @else {
+                      <a [routerLink]="['/dashboard/accounts', a.account_id]" class="block text-amber-600 dark:text-amber-400">{{ 'tax.foreign.missing.' + field | translate }}</a>
+                    }
+                  }
+                } @else {
+                  <i class="pi pi-check-circle text-green-700 dark:text-green-400" [attr.aria-label]="'tax.foreign.complete' | translate" role="img"></i>
+                }
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+        </div>
+      }
+    </section>
   }
 </div>

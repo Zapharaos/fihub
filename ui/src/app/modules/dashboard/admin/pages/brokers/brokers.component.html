@@ -131,6 +131,27 @@
                         </div>
                         <p class="text-xs text-surface-500 dark:text-surface-400 m-0">{{ 'admin.brokers.dialog.disabled-description' | translate }}</p>
                       </div>
+                      <!-- Details of the institution (form 3916) -->
+                      <p class="text-xs text-surface-500 dark:text-surface-400 m-0">{{ 'admin.brokers.dialog.details' | translate }}</p>
+                      <div class="flex flex-col gap-1.5">
+                        <label for="legal_name" class="text-xs font-medium uppercase tracking-wide text-surface-500">{{'admin.brokers.dialog.legal-name' | translate}}</label>
+                        <input formControlName="legal_name" pInputText type="text" id="legal_name" class="w-full" maxlength="200" />
+                      </div>
+                      <div class="flex flex-col gap-1.5">
+                        <label for="address" class="text-xs font-medium uppercase tracking-wide text-surface-500">{{'admin.brokers.dialog.address' | translate}}</label>
+                        <input formControlName="address" pInputText type="text" id="address" class="w-full" maxlength="300" />
+                      </div>
+                      <div class="flex flex-col gap-1.5">
+                        <label for="country" class="text-xs font-medium uppercase tracking-wide text-surface-500">{{'admin.brokers.dialog.country' | translate}}</label>
+                        <input formControlName="country" pInputText type="text" id="country" class="w-full uppercase" maxlength="2" />
+                        @if (formService.hasSpecifiedError('country', 'pattern')) {
+                          <small class="text-red-500">{{'error.country' | translate}}</small>
+                        }
+                      </div>
+                      <div class="flex flex-col gap-1.5">
+                        <label for="website" class="text-xs font-medium uppercase tracking-wide text-surface-500">{{'admin.brokers.dialog.website' | translate}}</label>
+                        <input formControlName="website" pInputText type="text" id="website" class="w-full" maxlength="200" placeholder="https://" />
+                      </div>
                     </div>
                       <div class="flex flex-col gap-1.5">
                         <span class="text-xs font-medium uppercase tracking-wide text-surface-500">{{'admin.brokers.dialog.image.label' | translate}}</span>

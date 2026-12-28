@@ -105,4 +105,19 @@ func TestAccountInputWrappers(t *testing.T) {
 		assert.False(t, ok, openedAt)
 		assert.ErrorIs(t, err, ErrAccountOpenedAtInvalid)
 	}
+
+	input.OpenedAt, input.ClosedAt, input.Country = strPtr("2019-05-02"), strPtr(" 2024-06-30 "), " de "
+	input.Normalize()
+	ok, err = input.IsValid(true)
+	assert.True(t, ok)
+	assert.NoError(t, err)
+	assert.Equal(t, "DE", input.Country)
+	for _, closedAt := range []string{"30/06/2024", "2999-01-01", "2019-05-01"} {
+		input.ClosedAt = strPtr(closedAt)
+		_, err = input.IsValid(true)
+		assert.ErrorIs(t, err, ErrAccountClosedAtInvalid, closedAt)
+	}
+	input.ClosedAt, input.Country = nil, "Germany"
+	_, err = input.IsValid(true)
+	assert.ErrorIs(t, err, ErrCountryInvalid)
 }

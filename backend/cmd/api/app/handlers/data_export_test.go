@@ -188,3 +188,29 @@ func TestExportPositionsWithTransactions(t *testing.T) {
 	response = serve(handlers.ExportPositions, http.MethodGet, base+"&format=csv", nil, "")
 	assert.Equal(t, http.StatusBadRequest, response.StatusCode)
 }
+
+// TestExportForeignAccounts: the accounts whose country is unknown are left out, formulas are neutralized
+func TestExportForeignAccounts(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	tc := setUserClients(ctrl, uuid.New().String(), uuid.Nil)
+	pc := mocks.NewMockPortfolioServiceClient(ctrl)
+	clients.ReplaceGlobals(clients.NewClients(clients.WithTransactionClient(tc), clients.WithPortfolioClient(pc)))
+	opened := "2020-01-31"
+	pc.EXPECT().GetTaxReport(gomock.Any(), gomock.Any()).Return(&portfoliopb.GetTaxReportResponse{Year: 2024,
+		ForeignAccounts: []*portfoliopb.ForeignAccount{
+			{Name: "=TR", Type: "cto", Kind: "bank", Institution: "Trade Republic Bank GmbH", Country: "DE", Number: "DE89", OpenedAt: &opened},
+			{Name: "Unknown", Type: "bank", Kind: "bank", Missing: []string{"country"}},
+		}}, nil)
+	response := serve(handlers.ExportForeignAccounts, http.MethodGet, "/api/v1/export/foreign-accounts?format=csv&delimiter=semicolon&year=2024", nil, "")
+	require.Equal(t, http.StatusOK, response.StatusCode)
+	assert.Contains(t, response.Header.Get("Content-Disposition"), "2024.csv")
+	body, err := io.ReadAll(response.Body)
+	require.NoError(t, err)
+	lines := strings.Split(strings.TrimSpace(string(body)), "\n")
+	require.Len(t, lines, 2)
+	assert.Contains(t, lines[1], "Trade Republic Bank GmbH;DE;;;DE89;2020-01-31;;cto;")
+	assert.NotContains(t, lines[1], ";=TR")
+
+	response = serve(handlers.ExportForeignAccounts, http.MethodGet, "/api/v1/export/foreign-accounts?format=csv", nil, "")
+	assert.Equal(t, http.StatusBadRequest, response.StatusCode)
+}

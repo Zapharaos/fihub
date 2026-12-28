@@ -14,6 +14,14 @@ export interface HandlersProfileAccount {
     archived?: boolean;
     broker?: string;
     broker_id?: string;
+    /**
+     * ClosedAt is the closing date of the account (YYYY-MM-DD, optional)
+     */
+    closed_at?: string;
+    /**
+     * Country (ISO 3166-1 alpha-2) of the account when it is not the one of the broker (empty: same as the broker)
+     */
+    country?: string;
     currency?: string;
     external_ref?: string;
     id?: string;

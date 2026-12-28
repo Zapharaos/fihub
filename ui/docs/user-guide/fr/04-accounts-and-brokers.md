@@ -21,8 +21,10 @@ Cliquez sur **Ajouter un compte** puis renseignez :
 | Nom du compte | 1 à 100 caractères, unique parmi vos comptes. |
 | Type de compte | Compte bancaire, Courtier, Plateforme crypto, Portefeuille crypto, PEA, PEA-PME, Compte-titres (CTO), Assurance vie, PER, Livret / épargne, Autre. **Le type détermine le traitement fiscal.** |
 | Devise de référence | ex. EUR. |
-| Référence (facultatif) | IBAN masqué, n° de compte, adresse publique… (200 caractères max). |
+| Référence (facultatif) | IBAN, n° de compte, adresse publique… (200 caractères max). |
 | Date d'ouverture (facultatif) | Utilisée pour les jalons fiscaux (5 ans PEA, 8 ans assurance vie). **Renseignez-la.** |
+| Date de clôture (facultatif) | Utilisée pour la liste annuelle des comptes détenus hors de France (voir [Fiscalité](10-taxes.md)). À renseigner avant d'archiver le compte. |
+| Pays (facultatif) | Code à deux lettres, seulement s'il diffère du pays du fournisseur (ex. un IBAN français dans une banque étrangère). |
 | Suivre les liquidités | Activé : dépôts et retraits sont les flux d'argent et le solde espèces est suivi. Désactivé : chaque achat/vente est traité comme un apport/retrait. |
 | Compte archivé | Clôture le compte : masqué par défaut et en lecture seule. |
 

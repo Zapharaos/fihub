@@ -21,8 +21,10 @@ Click **Add an account**, then fill in:
 | Account name | 1 to 100 characters, unique among your accounts. |
 | Account type | Bank account, Broker, Crypto exchange, Crypto wallet, PEA, PEA-PME, Securities account (CTO), Life insurance, PER, Savings account, Other. **The type determines the tax treatment.** |
 | Reference currency | e.g. EUR. |
-| Reference (optional) | Masked IBAN, account number, public address… (200 characters max). |
+| Reference (optional) | IBAN, account number, public address… (200 characters max). |
 | Opening date (optional) | Used for tax milestones (5 years for a PEA, 8 years for life insurance). **Fill it in.** |
+| Closing date (optional) | Used for the yearly list of accounts held outside France (see [Tax](10-taxes.md)). Set it before you archive the account. |
+| Country (optional) | Two-letter code, only if it is not the country of the provider (e.g. a French IBAN at a foreign bank). |
 | Track cash | On: deposits and withdrawals are the money flows and the cash balance is tracked. Off: every buy/sell is treated as a contribution/withdrawal. |
 | Archived account | Closes the account: hidden by default and read-only. |
 

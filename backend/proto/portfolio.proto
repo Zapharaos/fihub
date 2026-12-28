@@ -386,6 +386,26 @@ message Wrapper {
   optional string remaining = 11;
 }
 
+// Account held outside France during the year (form 3916 / 3916-bis)
+message ForeignAccount {
+  string account_id = 1;
+  string name = 2;
+  string type = 3;
+  // Kind of declaration: bank | digital_assets | insurance
+  string kind = 4;
+  // Legal name of the broker, else its name
+  string institution = 5;
+  // ISO 3166-1 alpha-2, "" when unknown: the account may be held in France
+  string country = 6;
+  string address = 7;
+  string website = 8;
+  string number = 9;
+  optional string opened_at = 10;
+  optional string closed_at = 11;
+  // Fields the form asks for that are not filled in: country, legal_name, address, website, number, opened_at, closed_at
+  repeated string missing = 12;
+}
+
 message GetTaxReportRequest {
   string user_id = 1;
   int32 year = 2;
@@ -400,6 +420,7 @@ message GetTaxReportResponse {
   repeated Wrapper wrappers = 5;
   // Data quality issues (missing rates or prices, oversold positions)
   repeated string warnings = 6;
+  repeated ForeignAccount foreign_accounts = 7;
 }
 
 message GetAccountSummariesRequest {

@@ -25,13 +25,15 @@ func NewPostgresRepository(dbClient *sqlx.DB) BrokerRepository {
 func (r *BrokerPostgresRepository) Create(broker models.Broker) (uuid.UUID, error) {
 
 	// Prepare query
-	query := `INSERT INTO brokers (id, name, disabled)
-			  VALUES (:id, :name, :disabled)
+	query := `INSERT INTO brokers (id, name, disabled, country, legal_name, address, website)
+			  VALUES (:id, :name, :disabled, COALESCE(:country, ''), COALESCE(:legal_name, ''), COALESCE(:address, ''),
+			          COALESCE(:website, ''))
 			  RETURNING id`
 	params := map[string]interface{}{
 		"id":       uuid.New(),
 		"name":     broker.Name,
 		"disabled": broker.Disabled,
+		"country":  broker.Country, "legal_name": broker.LegalName, "address": broker.Address, "website": broker.Website,
 	}
 
 	// Execute query
@@ -79,12 +81,15 @@ func (r *BrokerPostgresRepository) Update(broker models.Broker) error {
 
 	// Prepare query
 	query := `UPDATE brokers
-			  SET name = :name, disabled = :disabled
+			  SET name = :name, disabled = :disabled, country = COALESCE(:country, country),
+			      legal_name = COALESCE(:legal_name, legal_name), address = COALESCE(:address, address),
+			      website = COALESCE(:website, website)
 			  WHERE id = :id`
 	params := map[string]interface{}{
 		"id":       broker.ID,
 		"name":     broker.Name,
 		"disabled": broker.Disabled,
+		"country":  broker.Country, "legal_name": broker.LegalName, "address": broker.Address, "website": broker.Website,
 	}
 
 	// Execute query

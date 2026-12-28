@@ -84,6 +84,22 @@
         }
       </div>
       <div class="flex flex-col gap-2">
+        <label for="account-closed-at" class="font-medium">{{ 'accounts.form.label.closed-at' | translate }}</label>
+        <p-datePicker formControlName="closed_at" inputId="account-closed-at" [showIcon]="true" [showClear]="true" [minDate]="form.get('opened_at')?.value" [maxDate]="today" appendTo="body" fluid />
+        <small class="text-light">{{ 'accounts.form.hint.closed-at' | translate }}</small>
+        @if (form.get('closed_at')?.hasError('invalid')) {
+          <p-message severity="error" variant="simple" size="small">{{ 'accounts.form.error.closed-at-invalid' | translate }}</p-message>
+        }
+      </div>
+      <div class="flex flex-col gap-2">
+        <label for="account-country" class="font-medium">{{ 'accounts.form.label.country' | translate }}</label>
+        <input pInputText id="account-country" formControlName="country" maxlength="2" autocomplete="off" class="uppercase" />
+        <small class="text-light">{{ 'accounts.form.hint.country' | translate }}</small>
+        @if (form.get('country')?.invalid) {
+          <p-message severity="error" variant="simple" size="small">{{ 'error.country' | translate }}</p-message>
+        }
+      </div>
+      <div class="flex flex-col gap-2">
         <div class="flex items-center gap-3 md:mt-8">
           <p-toggleswitch formControlName="track_cash" inputId="account-track-cash" />
           <label for="account-track-cash" class="font-medium">{{ 'accounts.form.label.track-cash' | translate }}</label>

@@ -21,6 +21,7 @@ import {
   accountTypeLabel,
   accountTypeOptionGroups,
 } from "@shared/utils/accounts";
+import {COUNTRY_PATTERN} from "@shared/utils/country";
 import {toIsoDay, utcIsoToLocalDate} from "@shared/utils/date";
 
 /** Create / edit an account (dialog). */
@@ -62,6 +63,8 @@ export class AccountFormDialogComponent implements OnChanges {
       currency: [DEFAULT_CURRENCY, [Validators.required, currencyValidator()]],
       external_ref: ['', [Validators.maxLength(ACCOUNT_EXTERNAL_REF_MAX_LENGTH)]],
       opened_at: [null as Date | null],
+      closed_at: [null as Date | null],
+      country: ['', [Validators.pattern(COUNTRY_PATTERN)]],
       track_cash: [false],
       archived: [false],
     });
@@ -86,6 +89,8 @@ export class AccountFormDialogComponent implements OnChanges {
       currency: account?.currency ?? DEFAULT_CURRENCY,
       external_ref: account?.external_ref ?? '',
       opened_at: utcIsoToLocalDate(account?.opened_at),
+      closed_at: utcIsoToLocalDate(account?.closed_at),
+      country: account?.country ?? '',
       track_cash: account?.track_cash ?? false,
       archived: account?.archived ?? false,
     });
@@ -105,6 +110,8 @@ export class AccountFormDialogComponent implements OnChanges {
       currency: normalizeCurrency(value.currency) ?? DEFAULT_CURRENCY,
       external_ref: (value.external_ref ?? '').trim(),
       opened_at: value.opened_at ? toIsoDay(value.opened_at) : '',
+      closed_at: value.closed_at ? toIsoDay(value.closed_at) : '',
+      country: (value.country ?? '').trim().toUpperCase(),
       track_cash: !!value.track_cash,
     };
     if (this.isEdit) {
@@ -162,6 +169,12 @@ export class AccountFormDialogComponent implements OnChanges {
         break;
       case 'opened-at-invalid':
         this.form.get('opened_at')?.setErrors({invalid: true});
+        break;
+      case 'closed-at-invalid':
+        this.form.get('closed_at')?.setErrors({invalid: true});
+        break;
+      case 'country-invalid':
+        this.form.get('country')?.setErrors({invalid: true});
         break;
       case 'currency-invalid':
         this.form.get('currency')?.setErrors({currency: true});

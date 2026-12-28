@@ -614,6 +614,7 @@ func buildProtectedRoutes(config server.Config) func(r chi.Router) {
 		r.Get("/export/profile", handlers.ExportProfile)
 		r.Get("/export/tree", handlers.GetExportTree)
 		r.Get("/export/positions", handlers.ExportPositions)
+		r.Get("/export/foreign-accounts", handlers.ExportForeignAccounts)
 
 		r.Route("/import", func(r chi.Router) {
 			r.Get("/", handlers.ListImports)

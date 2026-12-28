@@ -107,6 +107,7 @@ export * from './modelsPortfolioContribution';
 export * from './modelsPortfolioCostPoint';
 export * from './modelsPortfolioCryptoDisposal';
 export * from './modelsPortfolioCryptoTax';
+export * from './modelsPortfolioForeignAccount';
 export * from './modelsPortfolioIncome';
 export * from './modelsPortfolioIncomeMonth';
 export * from './modelsPortfolioPerformance';

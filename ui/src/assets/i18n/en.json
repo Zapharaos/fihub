@@ -39,7 +39,8 @@
         "no-permission": "You do not have the permission to access this page.",
         "max-length": "This field must be at most {{length}} characters long.",
         "decimal": "Enter a positive number (\".\" or \",\" as separator, up to 18 decimals).",
-        "currency": "Enter a valid currency code (e.g. EUR, USD, BTC)."
+        "currency": "Enter a valid currency code (e.g. EUR, USD, BTC).",
+        "country": "Enter a two-letter country code (e.g. FR, DE)."
     },
     "http": {
         "400": {
@@ -143,6 +144,11 @@
                     "description": "Optional. Square image, 1 MB max, saved with the broker."
                 },
                 "disabled-description": "Forbid users from interacting with the broker.",
+                "details": "Optional legal details, used to declare foreign accounts (form 3916 / 3916-bis).",
+                "legal-name": "Legal name",
+                "address": "Address",
+                "country": "Country (ISO 3166-1, e.g. DE)",
+                "website": "Website",
                 "create-title": "New broker"
             },
             "error": {
@@ -1794,11 +1800,15 @@
                 "external-ref": "Reference (optional)",
                 "archived": "Archived account (hidden by default)",
                 "opened-at": "Opening date (optional)",
+                "closed-at": "Closing date (optional)",
+                "country": "Country (optional, e.g. DE)",
                 "track-cash": "Track cash"
             },
             "hint": {
-                "external-ref": "E.g. masked IBAN, account number, public wallet address.",
+                "external-ref": "E.g. IBAN, account number, public wallet address. The foreign accounts form asks for the full number.",
                 "opened-at": "Used for the tax milestones (5 years for a PEA, 8 years for a life insurance).",
+                "closed-at": "Used for the yearly list of foreign accounts. Set it before you archive the account.",
+                "country": "Only if it is not the country of the provider, e.g. a French IBAN at a foreign bank.",
                 "track-cash": "On: deposits and withdrawals are the money flows (cash balance tracked). Off: every buy and sell is treated as a deposit or withdrawal."
             },
             "error": {
@@ -1806,7 +1816,8 @@
                 "name-used": "You already have an account with this name.",
                 "name-invalid": "The name is invalid (1 to 100 characters).",
                 "external-ref-invalid": "The reference is invalid (200 characters max).",
-                "opened-at-invalid": "The opening date is invalid."
+                "opened-at-invalid": "The opening date is invalid.",
+                "closed-at-invalid": "The closing date is invalid (not in the future, nor before the opening date)."
             }
         },
         "messages": {
@@ -2164,6 +2175,36 @@
             "milestone-reached": "{{years}}-year milestone reached",
             "flows": "Deposits {{deposits}} · Withdrawals {{withdrawals}}",
             "ceiling": "Ceiling {{ceiling}} · Remaining {{remaining}}"
+        },
+        "foreign": {
+            "title": "Accounts held outside France (forms 3916 and 3916-bis)",
+            "hint": "Accounts opened, held or closed during the year. Self-custody wallets are left out. The use of each account, and the value and payments of a life insurance contract, are to be added by you on the form.",
+            "empty": "No foreign account for this year.",
+            "export": "Export (CSV)",
+            "account": "Account",
+            "institution": "Institution",
+            "country": "Country",
+            "number": "Account number",
+            "opened": "Opened",
+            "closed": "Closed",
+            "to-complete": "To complete",
+            "complete": "Complete",
+            "broker-incomplete": "Some provider details are missing: an administrator fills them in. An account without a country may be held in France: it is not exported.",
+            "complete-brokers": "Complete the brokers",
+            "kind": {
+                "bank": "Bank account",
+                "digital_assets": "Digital assets",
+                "insurance": "Insurance contract"
+            },
+            "missing": {
+                "country": "Country",
+                "legal_name": "Legal name",
+                "address": "Address",
+                "website": "Website",
+                "number": "Account number",
+                "opened_at": "Opening date",
+                "closed_at": "Closing date (unarchive the account first)"
+            }
         }
     },
     "sync": {

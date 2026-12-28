@@ -95,6 +95,89 @@ export class ExportService {
     }
 
     /**
+     * Export the foreign accounts
+     * Exports the accounts held outside France during a year (see GetPortfolioTaxReport), to copy them into the form 3916 / 3916-bis. The accounts whose country is unknown are left out. Same format options as the transactions export. Columns: kind, institution, country, address, website, account_number, opened_at, closed_at, account_type, account.
+     * @param format csv | xlsx | json
+     * @param year tax year
+     * @param lang language of the headers (en | fr)
+     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
+     * @param reportProgress flag to report request and response progress.
+     */
+    public exportForeignAccounts(format: 'csv' | 'xlsx' | 'json', year: number, lang?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'text/csv' | 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' | 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<Blob>;
+    public exportForeignAccounts(format: 'csv' | 'xlsx' | 'json', year: number, lang?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'text/csv' | 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' | 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<Blob>>;
+    public exportForeignAccounts(format: 'csv' | 'xlsx' | 'json', year: number, lang?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'text/csv' | 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' | 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<Blob>>;
+    public exportForeignAccounts(format: 'csv' | 'xlsx' | 'json', year: number, lang?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'text/csv' | 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' | 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+        if (format === null || format === undefined) {
+            throw new Error('Required parameter format was null or undefined when calling exportForeignAccounts.');
+        }
+        if (year === null || year === undefined) {
+            throw new Error('Required parameter year was null or undefined when calling exportForeignAccounts.');
+        }
+
+        let localVarQueryParameters = new HttpParams({encoder: this.encoder});
+        if (format !== undefined && format !== null) {
+          localVarQueryParameters = this.addToHttpParams(localVarQueryParameters,
+            <any>format, 'format');
+        }
+        if (year !== undefined && year !== null) {
+          localVarQueryParameters = this.addToHttpParams(localVarQueryParameters,
+            <any>year, 'year');
+        }
+        if (lang !== undefined && lang !== null) {
+          localVarQueryParameters = this.addToHttpParams(localVarQueryParameters,
+            <any>lang, 'lang');
+        }
+
+        let localVarHeaders = this.defaultHeaders;
+
+        let localVarCredential: string | undefined;
+        // authentication (Bearer) required
+        localVarCredential = this.configuration.lookupCredential('Bearer');
+        if (localVarCredential) {
+            localVarHeaders = localVarHeaders.set('Authorization', localVarCredential);
+        }
+
+        let localVarHttpHeaderAcceptSelected: string | undefined = options && options.httpHeaderAccept;
+        if (localVarHttpHeaderAcceptSelected === undefined) {
+            // to determine the Accept header
+            const httpHeaderAccepts: string[] = [
+                'text/csv',
+                'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                'application/json'
+            ];
+            localVarHttpHeaderAcceptSelected = this.configuration.selectHeaderAccept(httpHeaderAccepts);
+        }
+        if (localVarHttpHeaderAcceptSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
+        }
+
+        let localVarHttpContext: HttpContext | undefined = options && options.context;
+        if (localVarHttpContext === undefined) {
+            localVarHttpContext = new HttpContext();
+        }
+
+        let localVarTransferCache: boolean | undefined = options && options.transferCache;
+        if (localVarTransferCache === undefined) {
+            localVarTransferCache = true;
+        }
+
+
+        let localVarPath = `/api/v1/export/foreign-accounts`;
+        return this.httpClient.request('get', `${this.configuration.basePath}${localVarPath}`,
+            {
+                context: localVarHttpContext,
+                params: localVarQueryParameters,
+                responseType: "blob",
+                withCredentials: this.configuration.withCredentials,
+                headers: localVarHeaders,
+                observe: observe,
+                transferCache: localVarTransferCache,
+                reportProgress: reportProgress
+            }
+        );
+    }
+
+    /**
      * Export the positions
      * Exports the positions held (see GetPortfolioPositions) as a CSV, XLSX or JSON file: one row per asset over the selected accounts, with the quantity, the PRU and price (cost currency of the asset), the cost basis, the market value and the P&amp;L (base currency), the income, fees and weight. Same format options as the transactions export. Columns: asset_symbol, asset_name, asset_type, accounts, quantity, currency, average_cost, price, cost_basis, market_value, unrealized_pnl, unrealized_pnl_percent, realized_pnl, income, fees, weight (preset full; preset compact: asset_symbol, asset_name, quantity, average_cost, market_value, unrealized_pnl, unrealized_pnl_percent; preset tax: asset_symbol, asset_name, asset_type, accounts, quantity, currency, average_cost, cost_basis, realized_pnl, income, fees) and, on request only, asset_id. transactions&#x3D;true adds the transactions of the same accounts and assets (columns: tx_preset / tx_columns, as in ExportTransactions; period: from / to): a second sheet in XLSX, {\&quot;positions\&quot;: [...], \&quot;transactions\&quot;: [...]} in JSON. CSV holds a single table: export the transactions with ExportTransactions instead.
      * @param format csv | xlsx | json

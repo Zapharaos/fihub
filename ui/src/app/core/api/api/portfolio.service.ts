@@ -1024,7 +1024,7 @@ export class PortfolioService {
 
     /**
      * Tax aid
-     * Returns the French tax aid of a year, in EUR (an aid to fill the forms, not tax advice): form 2086 for the crypto-assets (global portfolio method, art. 150 VH bis CGI: gain &#x3D; proceeds − fees − net acquisition price × proceeds / portfolio value; crypto-to-crypto exchanges are not taxable; exemption under 305 € of yearly disposals), form 2074 summary for the securities of the ordinary accounts (CTO, brokerage: disposals at the PRU, gains, losses, gross dividends), and the information of the PEA, PEA-PME, life insurance and PER accounts (milestone date, deposits, ceiling).
+     * Returns the French tax aid of a year, in EUR (an aid to fill the forms, not tax advice): form 2086 for the crypto-assets (global portfolio method, art. 150 VH bis CGI: gain &#x3D; proceeds − fees − net acquisition price × proceeds / portfolio value; crypto-to-crypto exchanges are not taxable; exemption under 305 € of yearly disposals), form 2074 summary for the securities of the ordinary accounts (CTO, brokerage: disposals at the PRU, gains, losses, gross dividends), the information of the PEA, PEA-PME, life insurance and PER accounts (milestone date, deposits, ceiling), and the accounts held outside France during the year (form 3916 / 3916-bis; self-custody wallets are left out) with what is missing to declare them. An account whose country is unknown is listed with country in missing.
      * @param year tax year
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.

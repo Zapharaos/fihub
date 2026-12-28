@@ -22,11 +22,16 @@ const (
 )
 
 type Broker struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
-	ImageId       string                 `protobuf:"bytes,3,opt,name=image_id,json=imageId,proto3" json:"image_id,omitempty"`
-	Disabled      bool                   `protobuf:"varint,4,opt,name=disabled,proto3" json:"disabled,omitempty"`
+	state    protoimpl.MessageState `protogen:"open.v1"`
+	Id       string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Name     string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	ImageId  string                 `protobuf:"bytes,3,opt,name=image_id,json=imageId,proto3" json:"image_id,omitempty"`
+	Disabled bool                   `protobuf:"varint,4,opt,name=disabled,proto3" json:"disabled,omitempty"`
+	// Details of the institution (form 3916); on update, absent keeps the value
+	Country       *string `protobuf:"bytes,5,opt,name=country,proto3,oneof" json:"country,omitempty"`
+	LegalName     *string `protobuf:"bytes,6,opt,name=legal_name,json=legalName,proto3,oneof" json:"legal_name,omitempty"`
+	Address       *string `protobuf:"bytes,7,opt,name=address,proto3,oneof" json:"address,omitempty"`
+	Website       *string `protobuf:"bytes,8,opt,name=website,proto3,oneof" json:"website,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -89,10 +94,43 @@ func (x *Broker) GetDisabled() bool {
 	return false
 }
 
+func (x *Broker) GetCountry() string {
+	if x != nil && x.Country != nil {
+		return *x.Country
+	}
+	return ""
+}
+
+func (x *Broker) GetLegalName() string {
+	if x != nil && x.LegalName != nil {
+		return *x.LegalName
+	}
+	return ""
+}
+
+func (x *Broker) GetAddress() string {
+	if x != nil && x.Address != nil {
+		return *x.Address
+	}
+	return ""
+}
+
+func (x *Broker) GetWebsite() string {
+	if x != nil && x.Website != nil {
+		return *x.Website
+	}
+	return ""
+}
+
 type CreateBrokerRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	Disabled      bool                   `protobuf:"varint,3,opt,name=disabled,proto3" json:"disabled,omitempty"`
+	state    protoimpl.MessageState `protogen:"open.v1"`
+	Name     string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Disabled bool                   `protobuf:"varint,3,opt,name=disabled,proto3" json:"disabled,omitempty"`
+	// Details of the institution (form 3916); on update, absent keeps the value
+	Country       *string `protobuf:"bytes,4,opt,name=country,proto3,oneof" json:"country,omitempty"`
+	LegalName     *string `protobuf:"bytes,5,opt,name=legal_name,json=legalName,proto3,oneof" json:"legal_name,omitempty"`
+	Address       *string `protobuf:"bytes,6,opt,name=address,proto3,oneof" json:"address,omitempty"`
+	Website       *string `protobuf:"bytes,7,opt,name=website,proto3,oneof" json:"website,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -139,6 +177,34 @@ func (x *CreateBrokerRequest) GetDisabled() bool {
 		return x.Disabled
 	}
 	return false
+}
+
+func (x *CreateBrokerRequest) GetCountry() string {
+	if x != nil && x.Country != nil {
+		return *x.Country
+	}
+	return ""
+}
+
+func (x *CreateBrokerRequest) GetLegalName() string {
+	if x != nil && x.LegalName != nil {
+		return *x.LegalName
+	}
+	return ""
+}
+
+func (x *CreateBrokerRequest) GetAddress() string {
+	if x != nil && x.Address != nil {
+		return *x.Address
+	}
+	return ""
+}
+
+func (x *CreateBrokerRequest) GetWebsite() string {
+	if x != nil && x.Website != nil {
+		return *x.Website
+	}
+	return ""
 }
 
 type CreateBrokerResponse struct {
@@ -274,11 +340,16 @@ func (x *GetBrokerResponse) GetBroker() *Broker {
 }
 
 type UpdateBrokerRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
-	ImageId       string                 `protobuf:"bytes,3,opt,name=image_id,json=imageId,proto3" json:"image_id,omitempty"`
-	Disabled      bool                   `protobuf:"varint,4,opt,name=disabled,proto3" json:"disabled,omitempty"`
+	state    protoimpl.MessageState `protogen:"open.v1"`
+	Id       string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Name     string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	ImageId  string                 `protobuf:"bytes,3,opt,name=image_id,json=imageId,proto3" json:"image_id,omitempty"`
+	Disabled bool                   `protobuf:"varint,4,opt,name=disabled,proto3" json:"disabled,omitempty"`
+	// Details of the institution (form 3916); on update, absent keeps the value
+	Country       *string `protobuf:"bytes,5,opt,name=country,proto3,oneof" json:"country,omitempty"`
+	LegalName     *string `protobuf:"bytes,6,opt,name=legal_name,json=legalName,proto3,oneof" json:"legal_name,omitempty"`
+	Address       *string `protobuf:"bytes,7,opt,name=address,proto3,oneof" json:"address,omitempty"`
+	Website       *string `protobuf:"bytes,8,opt,name=website,proto3,oneof" json:"website,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -339,6 +410,34 @@ func (x *UpdateBrokerRequest) GetDisabled() bool {
 		return x.Disabled
 	}
 	return false
+}
+
+func (x *UpdateBrokerRequest) GetCountry() string {
+	if x != nil && x.Country != nil {
+		return *x.Country
+	}
+	return ""
+}
+
+func (x *UpdateBrokerRequest) GetLegalName() string {
+	if x != nil && x.LegalName != nil {
+		return *x.LegalName
+	}
+	return ""
+}
+
+func (x *UpdateBrokerRequest) GetAddress() string {
+	if x != nil && x.Address != nil {
+		return *x.Address
+	}
+	return ""
+}
+
+func (x *UpdateBrokerRequest) GetWebsite() string {
+	if x != nil && x.Website != nil {
+		return *x.Website
+	}
+	return ""
 }
 
 type UpdateBrokerResponse struct {
@@ -1469,26 +1568,62 @@ var File_broker_proto protoreflect.FileDescriptor
 
 const file_broker_proto_rawDesc = "" +
 	"\n" +
-	"\fbroker.proto\x12\x06broker\"c\n" +
+	"\fbroker.proto\x12\x06broker\"\x97\x02\n" +
 	"\x06Broker\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x19\n" +
 	"\bimage_id\x18\x03 \x01(\tR\aimageId\x12\x1a\n" +
-	"\bdisabled\x18\x04 \x01(\bR\bdisabled\"E\n" +
+	"\bdisabled\x18\x04 \x01(\bR\bdisabled\x12\x1d\n" +
+	"\acountry\x18\x05 \x01(\tH\x00R\acountry\x88\x01\x01\x12\"\n" +
+	"\n" +
+	"legal_name\x18\x06 \x01(\tH\x01R\tlegalName\x88\x01\x01\x12\x1d\n" +
+	"\aaddress\x18\a \x01(\tH\x02R\aaddress\x88\x01\x01\x12\x1d\n" +
+	"\awebsite\x18\b \x01(\tH\x03R\awebsite\x88\x01\x01B\n" +
+	"\n" +
+	"\b_countryB\r\n" +
+	"\v_legal_nameB\n" +
+	"\n" +
+	"\b_addressB\n" +
+	"\n" +
+	"\b_website\"\xf9\x01\n" +
 	"\x13CreateBrokerRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x1a\n" +
-	"\bdisabled\x18\x03 \x01(\bR\bdisabled\">\n" +
+	"\bdisabled\x18\x03 \x01(\bR\bdisabled\x12\x1d\n" +
+	"\acountry\x18\x04 \x01(\tH\x00R\acountry\x88\x01\x01\x12\"\n" +
+	"\n" +
+	"legal_name\x18\x05 \x01(\tH\x01R\tlegalName\x88\x01\x01\x12\x1d\n" +
+	"\aaddress\x18\x06 \x01(\tH\x02R\aaddress\x88\x01\x01\x12\x1d\n" +
+	"\awebsite\x18\a \x01(\tH\x03R\awebsite\x88\x01\x01B\n" +
+	"\n" +
+	"\b_countryB\r\n" +
+	"\v_legal_nameB\n" +
+	"\n" +
+	"\b_addressB\n" +
+	"\n" +
+	"\b_website\">\n" +
 	"\x14CreateBrokerResponse\x12&\n" +
 	"\x06broker\x18\x01 \x01(\v2\x0e.broker.BrokerR\x06broker\"\"\n" +
 	"\x10GetBrokerRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\";\n" +
 	"\x11GetBrokerResponse\x12&\n" +
-	"\x06broker\x18\x01 \x01(\v2\x0e.broker.BrokerR\x06broker\"p\n" +
+	"\x06broker\x18\x01 \x01(\v2\x0e.broker.BrokerR\x06broker\"\xa4\x02\n" +
 	"\x13UpdateBrokerRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x19\n" +
 	"\bimage_id\x18\x03 \x01(\tR\aimageId\x12\x1a\n" +
-	"\bdisabled\x18\x04 \x01(\bR\bdisabled\">\n" +
+	"\bdisabled\x18\x04 \x01(\bR\bdisabled\x12\x1d\n" +
+	"\acountry\x18\x05 \x01(\tH\x00R\acountry\x88\x01\x01\x12\"\n" +
+	"\n" +
+	"legal_name\x18\x06 \x01(\tH\x01R\tlegalName\x88\x01\x01\x12\x1d\n" +
+	"\aaddress\x18\a \x01(\tH\x02R\aaddress\x88\x01\x01\x12\x1d\n" +
+	"\awebsite\x18\b \x01(\tH\x03R\awebsite\x88\x01\x01B\n" +
+	"\n" +
+	"\b_countryB\r\n" +
+	"\v_legal_nameB\n" +
+	"\n" +
+	"\b_addressB\n" +
+	"\n" +
+	"\b_website\">\n" +
 	"\x14UpdateBrokerResponse\x12&\n" +
 	"\x06broker\x18\x01 \x01(\v2\x0e.broker.BrokerR\x06broker\"%\n" +
 	"\x13DeleteBrokerRequest\x12\x0e\n" +
@@ -1660,6 +1795,9 @@ func file_broker_proto_init() {
 	if File_broker_proto != nil {
 		return
 	}
+	file_broker_proto_msgTypes[0].OneofWrappers = []any{}
+	file_broker_proto_msgTypes[1].OneofWrappers = []any{}
+	file_broker_proto_msgTypes[5].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{

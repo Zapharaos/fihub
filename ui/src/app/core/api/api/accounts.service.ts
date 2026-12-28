@@ -644,7 +644,7 @@ export class AccountsService {
 
     /**
      * Update an account
-     * Updates the name, type, currency, external reference and archived flag of an account (the broker cannot be changed).
+     * Updates the name, type, currency, external reference, opening and closing dates, country and archived flag of an account (the broker cannot be changed).
      * @param id account id
      * @param account account (broker_id is ignored)
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
