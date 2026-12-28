@@ -19,8 +19,8 @@ import {CategoryIconComponent} from './category-icon.component';
       <ng-template #selectedItem let-o><app-category-icon class="mr-2" [icon]="o.icon" />{{ o.label }}</ng-template>
       <ng-template #item let-o><app-category-icon class="mr-2" [icon]="o.icon" />{{ o.label }}</ng-template>
     </p-select>
-    @if (p.category_id) {
-      <span class="cell-sub">{{ (p.manual ? 'spending.manual' : 'spending.automatic') | translate }}</span>
+    @if (p.category_id && p.manual) {
+      <span class="block mt-1 text-xs text-surface-500">{{ 'spending.manual' | translate }}</span>
     }
   `,
 })

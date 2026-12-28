@@ -86,13 +86,13 @@ export function previousAverage(amounts: string[], totals: string[]): number | u
   return previous.length ? previous.reduce((sum, a) => sum + Number(a), 0) / previous.length : undefined;
 }
 
-/** Progress of a budget: `percent` is rounded down (80: close, over 100 or not), `left` is negative once exceeded. */
+/** Progress of a budget: `percent` is rounded down (80: close, over 100 or not), `left` is what exceeds it once over. */
 export function budgetProgress(budget: string, spent: string | undefined) {
-  const amount = Math.max(0, Number(spent ?? 0)); // refunds may exceed the payments
-  const cents = Math.round(Number(budget) * 100) - Math.round(amount * 100);
+  const used = Math.max(0, Number(spent ?? 0)); // refunds may exceed the payments
+  const cents = Math.round(Number(budget) * 100) - Math.round(used * 100);
   // same rounding as the alerts of the backend
-  const percent = Math.floor(Math.round(amount * 100) * 100 / Math.round(Number(budget) * 100));
-  return {spent: amount.toFixed(2), left: (cents / 100).toFixed(2), percent, state: cents < 0 ? 'over' : percent >= 80 ? 'close' : 'ok'};
+  const percent = Math.floor(Math.round(used * 100) * 100 / Math.round(Number(budget) * 100));
+  return {amount: budget, left: (Math.abs(cents) / 100).toFixed(2), percent, state: cents < 0 ? 'over' : percent >= 80 ? 'close' : 'ok'};
 }
 
 /** Whether an icon is an image of the user (data URL), not an emoji. */

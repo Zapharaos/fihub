@@ -30,7 +30,7 @@
         <p-message severity="warn">{{ 'spending.missing-rates' | translate: {count: s.missing_rate_count} }}</p-message>
       }
 
-      @if (rows().length) {
+      @if (chartOptions().length) {
         <section class="section-card p-5 flex flex-col gap-4" data-testid="spending-chart">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h2 class="text-sm font-semibold m-0">{{ 'spending.by-month' | translate }} · {{ year() }}@if (selected() !== undefined) { · {{ label(selected()!) }} }</h2>
@@ -56,39 +56,6 @@
         </section>
       }
 
-      @if (!wholeYear()) {
-        <section class="section-card p-5 flex flex-col gap-4" data-testid="spending-budgets">
-          <h2 class="text-sm font-semibold m-0">{{ 'spending.budgets' | translate }} · {{ periodLabel() }}</h2>
-          @if (budgets().length === 0) {
-            <p class="text-sm text-surface-500 m-0">{{ 'spending.no-budget' | translate }}
-              <a routerLink="/dashboard/spending/categories" class="text-primary-500 no-underline hover:underline">{{ 'spending.manage' | translate }}</a></p>
-          } @else {
-            <ul class="grid grid-cols-1 lg:grid-cols-2 gap-x-8 gap-y-4 m-0 p-0 list-none">
-              @for (b of budgets(); track b.id) {
-                <li class="flex flex-col gap-1.5 text-sm">
-                  <div class="flex items-baseline justify-between gap-3">
-                    <span class="font-medium min-w-0 break-words"><app-category-icon class="mr-2" [icon]="b.icon" />{{ b.label }}</span>
-                    <span class="amount shrink-0"><strong>{{ b.spent | money: s.currency }}</strong><span class="text-surface-500 ml-1">/ {{ b.budget | money: s.currency }}</span></span>
-                  </div>
-                  <div class="h-2 rounded-full bg-surface-200 dark:bg-surface-800 overflow-hidden" role="progressbar" [attr.aria-label]="b.label"
-                       [attr.aria-valuenow]="b.percent" aria-valuemin="0" [attr.aria-valuemax]="b.percent > 100 ? b.percent : 100">
-                    <div class="h-full rounded-full" [style.width.%]="b.percent > 100 ? 100 : b.percent"
-                         [class]="b.state === 'over' ? 'bg-red-500' : b.state === 'close' ? 'bg-amber-500' : 'bg-primary-500'"></div>
-                  </div>
-                  <div class="flex justify-between gap-3 text-xs" [class]="b.state === 'over' ? 'text-red-600 dark:text-red-400' : 'text-surface-500'">
-                    <span class="amount ![font-family:inherit]">
-                      @if (b.state === 'over') { <i class="pi pi-exclamation-triangle !text-xs mr-1" aria-hidden="true"></i>{{ 'spending.budget-over' | translate: {amount: b.left.slice(1) | money: s.currency} }} }
-                      @else { {{ 'spending.budget-left' | translate: {amount: b.left | money: s.currency} }} }
-                    </span>
-                    <span>{{ b.percent }} %</span>
-                  </div>
-                </li>
-              }
-            </ul>
-          }
-        </section>
-      }
-
       <section class="section-card p-5 flex flex-col gap-4" data-testid="spending-categories">
         <h2 class="text-sm font-semibold m-0">{{ 'spending.by-category' | translate }}</h2>
         @if (rows().length === 0) {
@@ -101,8 +68,9 @@
                 @for (column of columns(); track column) {
                   <th class="num" [class.max-lg:hidden]="!$last">{{ column }}</th>
                 }
-                <th class="num max-md:hidden">{{ (wholeYear() ? 'spending.monthly-average' : 'spending.average') | translate }}</th>
-                <th class="num max-md:hidden">{{ (wholeYear() ? 'spending.change' : 'spending.change-average') | translate }}</th>
+                @if (hasBudget()) { <th class="max-xl:hidden">{{ 'spending.budget' | translate }}</th> }
+                <th class="num max-lg:hidden">{{ (wholeYear() ? 'spending.monthly-average' : 'spending.average') | translate }}</th>
+                <th class="num max-lg:hidden">{{ (wholeYear() ? 'spending.change' : 'spending.change-average') | translate }}</th>
               </tr>
             </ng-template>
             <ng-template pTemplate="body" let-row>
@@ -114,18 +82,40 @@
                           [class]="selected() === row.id ? 'font-semibold text-primary-500' : 'font-medium'"
                           [attr.aria-pressed]="selected() === row.id" (click)="toggle(row.id)"><app-category-icon [icon]="icon(row.id)" /><span>{{ label(row.id) }}</span></button>
                   }
+                  @if (row.budget) { <div class="mt-2 xl:hidden"><ng-container [ngTemplateOutlet]="budget" [ngTemplateOutletContext]="{$implicit: row}" /></div> }
                 </td>
                 @for (a of row.amounts; track $index) {
                   <td class="num" [class.max-lg:hidden]="!$last" [class.font-semibold]="$last">
                     {{ a | money: s.currency }}
-                    @if ($last) { <span class="cell-sub md:!hidden">{{ change }}</span> }
+                    @if ($last) { <span class="cell-sub lg:!hidden">{{ change }}</span> }
                   </td>
                 }
-                <td class="num max-md:hidden">{{ row.average ? (row.average | money: s.currency) : '—' }}</td>
-                <td class="num max-md:hidden">{{ change }}</td>
+                @if (hasBudget()) {
+                  <td class="max-xl:hidden">@if (row.budget) { <ng-container [ngTemplateOutlet]="budget" [ngTemplateOutletContext]="{$implicit: row}" /> }</td>
+                }
+                <td class="num max-lg:hidden">{{ row.average ? (row.average | money: s.currency) : '—' }}</td>
+                <td class="num max-lg:hidden">{{ change }}</td>
               </tr>
             </ng-template>
           </p-table>
+          <ng-template #budget let-row>
+            @let b = row.budget;
+            <div class="flex flex-col gap-1.5">
+              <div class="h-1.5 rounded-full bg-surface-200 dark:bg-surface-800 overflow-hidden" role="progressbar" [attr.aria-label]="'spending.budget-of' | translate: {name: label(row.id)}"
+                   [attr.aria-valuenow]="b.percent" aria-valuemin="0" [attr.aria-valuemax]="b.percent > 100 ? b.percent : 100">
+                <div class="h-full rounded-full" [style.width.%]="b.percent > 100 ? 100 : b.percent"
+                     [class]="b.state === 'over' ? 'bg-red-500' : b.state === 'close' ? 'bg-amber-500' : 'bg-primary-500'"></div>
+              </div>
+              <span class="text-xs amount ![font-family:inherit]" [class]="b.state === 'over' ? 'text-red-600 dark:text-red-400' : 'text-surface-500'">
+                @if (b.state === 'over') { <i class="pi pi-exclamation-triangle !text-xs mr-1" aria-hidden="true"></i> }
+                {{ (b.state === 'over' ? 'spending.budget-over' : 'spending.budget-left') | translate: {amount: b.left | money: s.currency, budget: b.amount | money: s.currency} }}
+              </span>
+            </div>
+          </ng-template>
+        }
+        @if (!wholeYear() && !hasBudget()) {
+          <p class="text-xs text-surface-500 m-0">{{ 'spending.no-budget' | translate }}
+            <a routerLink="/dashboard/spending/categories" class="text-primary-500 no-underline hover:underline">{{ 'spending.manage' | translate }}</a></p>
         }
         <p class="text-xs text-surface-500 m-0">{{ (wholeYear() ? 'spending.hint-year' : 'spending.hint') | translate }}</p>
       </section>

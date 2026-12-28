@@ -1,3 +1,4 @@
+import {NgTemplateOutlet} from '@angular/common';
 import {Component, computed, DestroyRef, inject, OnInit, signal} from '@angular/core';
 import {takeUntilDestroyed, toSignal} from '@angular/core/rxjs-interop';
 import {FormsModule} from '@angular/forms';
@@ -37,7 +38,7 @@ const pad = (month: number) => String(month).padStart(2, '0');
 /** Spending per category of a month (next to the previous one) or of a year (next to the one before), and its payments. */
 @Component({
   selector: 'app-spending',
-  imports: [FormsModule, RouterLink, TranslatePipe, Button, Message, MultiSelect, Select, TableModule, BarChartComponent, ListSkeletonComponent, EntityAvatarComponent, CategoryIconComponent, PaymentCategoryComponent, MoneyPipe, UtcDatePipe],
+  imports: [NgTemplateOutlet, FormsModule, RouterLink, TranslatePipe, Button, Message, MultiSelect, Select, TableModule, BarChartComponent, ListSkeletonComponent, EntityAvatarComponent, CategoryIconComponent, PaymentCategoryComponent, MoneyPipe, UtcDatePipe],
   templateUrl: './spending.component.html',
 })
 export class SpendingComponent implements OnInit {
@@ -96,15 +97,25 @@ export class SpendingComponent implements OnInit {
     return [0, 12].map(start => elapsed === 12 ? `${this.year() - (start ? 0 : 1)}`
       : elapsed === 1 ? short(months[start]) : `${short(months[start])} – ${short(months[start + elapsed - 1])}`);
   });
+  /** Monthly budgets by category: none for a whole year, nor for the investments, never counted as spending. */
+  private readonly budgets = computed(() => new Map(this.wholeYear() ? [] : this.categories().filter(c => c.budget && c.key !== 'investments').map(c => [c.id!, c.budget!])));
+  protected readonly hasBudget = computed(() => this.budgets().size > 0);
   /** One row per category with something to show, then the total (without id). */
   protected readonly rows = computed(() => {
     const s = this.spending();
     const totals = s?.totals ?? [];
     const row = (id: string | undefined, amounts: string[]) => ({id, ...(this.wholeYear() ? this.yearRow(amounts, totals) : this.monthRow(amounts, totals))});
-    const categories = (s?.categories ?? []).map(c => row(c.category_id ?? NONE, c.amounts ?? []))
-      .filter(r => [...r.amounts, r.average].some(a => Number(a ?? 0) !== 0))
+    const budgets = this.budgets();
+    const spent = s?.categories ?? [];
+    // a budget is listed even when nothing was ever spent on it
+    const unspent = [...budgets.keys()].filter(id => !spent.some(c => c.category_id === id)).map(id => ({category_id: id, amounts: totals.map(() => '0')}));
+    const categories = [...spent, ...unspent].map(c => {
+      const r = row(c.category_id ?? NONE, c.amounts ?? []);
+      const budget = budgets.get(r.id ?? NONE);
+      return {...r, budget: budget ? budgetProgress(budget, r.amounts[1]) : undefined};
+    }).filter(r => r.budget || [...r.amounts, r.average].some(a => Number(a ?? 0) !== 0))
       .sort((a, b) => Number(b.amounts[1]) - Number(a.amounts[1]));
-    return categories.length ? [...categories, row(undefined, totals)] : [];
+    return categories.length ? [...categories, {...row(undefined, totals), budget: undefined}] : [];
   });
   /** Categories hidden from the chart, by its list or its legend. The table and the payments keep them all. */
   private readonly hidden = signal<string[]>([]);
@@ -145,14 +156,6 @@ export class SpendingComponent implements OnInit {
       colors: series.map(x => x.color),
       hidden: selected === undefined ? series.map(x => x.hidden) : undefined,
     };
-  });
-  /** Budgets of the picked month, the most used first. */
-  protected readonly budgets = computed(() => {
-    const investments = this.categories().find(c => c.key === 'investments')?.id; // never counted as spending
-    const amounts = new Map((this.spending()?.categories ?? []).map(c => [c.category_id, c.amounts?.[this.monthIndex()]]));
-    return this.options().filter(o => o.budget && o.id !== investments)
-      .map(o => ({...o, ...budgetProgress(o.budget!, amounts.get(o.id))}))
-      .sort((a, b) => b.percent - a.percent);
   });
   protected readonly shownPayments = computed(() => {
     const id = this.selected();
