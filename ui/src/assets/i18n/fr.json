@@ -933,6 +933,10 @@
             "alert_consent_expiring": {
                 "title": "Consentement bancaire expirant",
                 "description": "Quand l'accès à un compte bancaire va expirer."
+            },
+            "alert_budget": {
+                "title": "Budgets",
+                "description": "Quand 80 % puis 100 % du budget mensuel d'une catégorie de dépenses est dépensé."
             }
         },
         "date-format": {
@@ -1617,6 +1621,10 @@
             "alert-consent-expiring": {
                 "title": "Consentement bancaire expirant",
                 "body": "Le consentement bancaire de {{account_name}} expire le {{expires_at}}."
+            },
+            "alert-budget": {
+                "title": "Alerte budget : {{category}}",
+                "body": "{{spent}} dépensés sur {{budget}} en {{month}} ({{percent}} %)."
             },
             "analysis-signal-critical": {
                 "title": "Signal critique de l'analyse",
@@ -2953,6 +2961,10 @@
                 "title": "Accès bientôt expiré",
                 "description": "Quand l'accès à un compte synchronisé est sur le point d'expirer."
             },
+            "alert_budget": {
+                "title": "Budget",
+                "description": "Quand 80 % puis 100 % du budget mensuel d'une catégorie de dépenses est dépensé."
+            },
             "bank_consent_expiring": {
                 "title": "Consentement bancaire bientôt expiré",
                 "description": "Quand le consentement donné à votre banque arrive à expiration (14, 7 et 1 jour avant)."
@@ -2986,7 +2998,7 @@
             "security": "Connexions et changements de sécurité de votre compte.",
             "sync": "Synchronisations des comptes et des courtiers.",
             "alerts": "Variations de marché et problèmes de données sur votre portefeuille.",
-            "bank": "Le consentement qui permet à Fihub de lire vos comptes bancaires.",
+            "bank": "L'accès à vos comptes bancaires, et vos budgets de dépenses.",
             "analysis": "Problèmes relevés par l'analyse du portefeuille.",
             "recaps": "Résumés périodiques de votre portefeuille."
         },
@@ -3230,6 +3242,12 @@
         "chart-none": "Aucune catégorie",
         "change-average": "vs moyenne",
         "by-category": "Par catégorie",
+        "budgets": "Budgets",
+        "no-budget": "Aucun budget. Fixez un montant mensuel sur une catégorie dans",
+        "budget-left": "Reste {{amount}}",
+        "budget-over": "Dépassé de {{amount}}",
+        "monthly-budget": "Budget mensuel",
+        "budget-month": "Budget : {{amount}} par mois",
         "empty": "Aucune dépense sur cette période.",
         "category-label": "Catégorie",
         "average": "Moyenne 12 mois",

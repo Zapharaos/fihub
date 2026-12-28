@@ -11,8 +11,9 @@ import (
 
 type countingJobs struct{ syncs, checks atomic.Int32 }
 
-func (c *countingJobs) SyncAll(context.Context)           { c.syncs.Add(1) }
-func (c *countingJobs) CheckExpiry(context.Context) error { c.checks.Add(1); return nil }
+func (c *countingJobs) SyncAll(context.Context)               { c.syncs.Add(1) }
+func (c *countingJobs) CheckAllBudgets(context.Context) error { return nil }
+func (c *countingJobs) CheckExpiry(context.Context) error     { c.checks.Add(1); return nil }
 
 func TestBank_RunsUnderLock(t *testing.T) {
 	jobs := &countingJobs{}

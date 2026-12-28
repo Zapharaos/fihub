@@ -18,9 +18,10 @@ const bankLockKey int64 = 0x66696875_62616e6b // "fihubank"
 type BankJobs interface {
 	SyncAll(ctx context.Context)
 	CheckExpiry(ctx context.Context) error
+	CheckAllBudgets(ctx context.Context) error
 }
 
-// Bank runs the synchronization of the bank connections (every SyncEvery) and the consent expiry check
+// Bank runs the synchronization of the bank connections (every SyncEvery), and the consent expiry and budget checks
 // (every CheckEvery). A job runs only when its instance holds the advisory lock.
 type Bank struct {
 	Jobs       BankJobs
@@ -75,6 +76,9 @@ func (b *Bank) Start(ctx context.Context) func() {
 		check := func(ctx context.Context) {
 			if err := b.Jobs.CheckExpiry(ctx); err != nil {
 				zap.L().Warn("Bank consent expiry check", zap.Error(err))
+			}
+			if err := b.Jobs.CheckAllBudgets(ctx); err != nil {
+				zap.L().Warn("Budget check", zap.Error(err))
 			}
 		}
 		b.run(ctx, "expiry", check)

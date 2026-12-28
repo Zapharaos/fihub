@@ -45,6 +45,7 @@ type User struct {
 	RecapYearly          bool                   `protobuf:"varint,20,opt,name=recap_yearly,json=recapYearly,proto3" json:"recap_yearly,omitempty"`
 	DateFormat           string                 `protobuf:"bytes,16,opt,name=date_format,json=dateFormat,proto3" json:"date_format,omitempty"`
 	Blocked              bool                   `protobuf:"varint,21,opt,name=blocked,proto3" json:"blocked,omitempty"`
+	AlertBudget          bool                   `protobuf:"varint,22,opt,name=alert_budget,json=alertBudget,proto3" json:"alert_budget,omitempty"`
 	unknownFields        protoimpl.UnknownFields
 	sizeCache            protoimpl.SizeCache
 }
@@ -222,6 +223,13 @@ func (x *User) GetDateFormat() string {
 func (x *User) GetBlocked() bool {
 	if x != nil {
 		return x.Blocked
+	}
+	return false
+}
+
+func (x *User) GetAlertBudget() bool {
+	if x != nil {
+		return x.AlertBudget
 	}
 	return false
 }
@@ -1121,6 +1129,7 @@ type UpdateUserPreferencesRequest struct {
 	RecapMonthly         *bool                  `protobuf:"varint,12,opt,name=recap_monthly,json=recapMonthly,proto3,oneof" json:"recap_monthly,omitempty"`
 	RecapYearly          *bool                  `protobuf:"varint,13,opt,name=recap_yearly,json=recapYearly,proto3,oneof" json:"recap_yearly,omitempty"`
 	DateFormat           *string                `protobuf:"bytes,9,opt,name=date_format,json=dateFormat,proto3,oneof" json:"date_format,omitempty"`
+	AlertBudget          *bool                  `protobuf:"varint,14,opt,name=alert_budget,json=alertBudget,proto3,oneof" json:"alert_budget,omitempty"`
 	unknownFields        protoimpl.UnknownFields
 	sizeCache            protoimpl.SizeCache
 }
@@ -1244,6 +1253,13 @@ func (x *UpdateUserPreferencesRequest) GetDateFormat() string {
 		return *x.DateFormat
 	}
 	return ""
+}
+
+func (x *UpdateUserPreferencesRequest) GetAlertBudget() bool {
+	if x != nil && x.AlertBudget != nil {
+		return *x.AlertBudget
+	}
+	return false
 }
 
 type UpdateUserPreferencesResponse struct {
@@ -1591,7 +1607,7 @@ var File_user_proto protoreflect.FileDescriptor
 const file_user_proto_rawDesc = "" +
 	"\n" +
 	"\n" +
-	"user.proto\x12\x04user\x1a\x1fgoogle/protobuf/timestamp.proto\"\xcc\x06\n" +
+	"user.proto\x12\x04user\x1a\x1fgoogle/protobuf/timestamp.proto\"\xef\x06\n" +
 	"\x04User\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x14\n" +
 	"\x05email\x18\x02 \x01(\tR\x05email\x129\n" +
@@ -1620,7 +1636,8 @@ const file_user_proto_rawDesc = "" +
 	"\frecap_yearly\x18\x14 \x01(\bR\vrecapYearly\x12\x1f\n" +
 	"\vdate_format\x18\x10 \x01(\tR\n" +
 	"dateFormat\x12\x18\n" +
-	"\ablocked\x18\x15 \x01(\bR\ablocked\"\xc1\x01\n" +
+	"\ablocked\x18\x15 \x01(\bR\ablocked\x12!\n" +
+	"\falert_budget\x18\x16 \x01(\bR\valertBudget\"\xc1\x01\n" +
 	"\x11CreateUserRequest\x12\x14\n" +
 	"\x05email\x18\x01 \x01(\tR\x05email\x12\x1a\n" +
 	"\bpassword\x18\x02 \x01(\tR\bpassword\x12\"\n" +
@@ -1675,7 +1692,7 @@ const file_user_proto_rawDesc = "" +
 	"\bpassword\x18\x02 \x01(\tR\bpassword\":\n" +
 	"\x18AuthenticateUserResponse\x12\x1e\n" +
 	"\x04user\x18\x02 \x01(\v2\n" +
-	".user.UserR\x04user\"\xca\x06\n" +
+	".user.UserR\x04user\"\x83\a\n" +
 	"\x1cUpdateUserPreferencesRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x120\n" +
 	"\x11analysis_currency\x18\x02 \x01(\tH\x00R\x10analysisCurrency\x88\x01\x01\x12&\n" +
@@ -1693,7 +1710,8 @@ const file_user_proto_rawDesc = "" +
 	"\frecap_yearly\x18\r \x01(\bH\n" +
 	"R\vrecapYearly\x88\x01\x01\x12$\n" +
 	"\vdate_format\x18\t \x01(\tH\vR\n" +
-	"dateFormat\x88\x01\x01B\x14\n" +
+	"dateFormat\x88\x01\x01\x12&\n" +
+	"\falert_budget\x18\x0e \x01(\bH\fR\valertBudget\x88\x01\x01B\x14\n" +
 	"\x12_analysis_currencyB\x0f\n" +
 	"\r_hide_amountsB\x17\n" +
 	"\x15_alert_move_thresholdB\x14\n" +
@@ -1705,7 +1723,8 @@ const file_user_proto_rawDesc = "" +
 	"\r_recap_weeklyB\x10\n" +
 	"\x0e_recap_monthlyB\x0f\n" +
 	"\r_recap_yearlyB\x0e\n" +
-	"\f_date_format\"?\n" +
+	"\f_date_formatB\x0f\n" +
+	"\r_alert_budget\"?\n" +
 	"\x1dUpdateUserPreferencesResponse\x12\x1e\n" +
 	"\x04user\x18\x01 \x01(\v2\n" +
 	".user.UserR\x04user\"W\n" +

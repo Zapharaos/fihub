@@ -75,6 +75,8 @@ Sinon, le paiement est « Sans catégorie ».
 
 **Catégories et règles** (bouton en haut de la page) : ajoutez, renommez ou supprimez des catégories, choisissez une icône ou votre propre image pour chacune (elle est réduite en miniature avant l'envoi), et gérez les règles. Une règle ajoutée ou modifiée s'applique aussi aux paiements passés. Supprimer une catégorie supprime ses règles, et ses paiements reprennent leur catégorie automatique.
 
+**Budgets** : modifiez une catégorie pour lui donner un budget mensuel, dans votre devise d'analyse. La page Dépenses affiche alors, pour le mois choisi, ce qui est dépensé et ce qui reste. Vous êtes prévenu une fois par mois quand 80 % puis 100 % d'un budget est dépensé, après une synchronisation bancaire ou au plus tard dans la journée ; désactivez-le dans Paramètres > Notifications > Alertes. Un montant non dépensé n'est pas reporté, et les mois passés sont comparés au budget actuel.
+
 **Ce qui est compté** : les retraits et les frais. Les virements internes, les revenus et la catégorie « Investissements » ne sont pas comptés : ajoutez une règle vers « Investissements » pour les virements vers un courtier non reconnu, ou vers une autre catégorie pour un paiement pris à tort pour un investissement (par exemple l'assurance auto de l'assureur qui détient votre assurance vie). Un **remboursement par carte** est déduit de sa catégorie ; pour un remboursement par virement, choisissez sa catégorie à la main. Un compte joint compte pour son montant total.
 
 ## 6. Expiration du consentement (DSP2)

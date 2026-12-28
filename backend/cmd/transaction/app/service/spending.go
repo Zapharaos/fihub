@@ -26,6 +26,7 @@ const spendingDefaultMonths = 6
 func spendingError(err error) error {
 	switch {
 	case errors.Is(err, models.ErrSpendingNameInvalid), errors.Is(err, models.ErrSpendingIconInvalid), errors.Is(err, models.ErrSpendingPatternInvalid),
+		errors.Is(err, models.ErrSpendingBudgetInvalid),
 		errors.Is(err, models.ErrSpendingCategoryInvalid), errors.Is(err, models.ErrSpendingPeriodInvalid),
 		errors.Is(err, models.ErrSpendingLimitExceeded), errors.Is(err, models.ErrUserIDInvalid):
 		return status.Error(codes.InvalidArgument, err.Error())
@@ -130,18 +131,26 @@ func (s *Service) GetSpending(ctx context.Context, req *transactionpb.GetSpendin
 	if err != nil {
 		return nil, spendingError(models.ErrUserIDInvalid)
 	}
-	first, end, count, err := spendingPeriod(req.GetMonth(), int(req.GetMonths()), spendingDefaultMonths)
+	first, _, count, err := spendingPeriod(req.GetMonth(), int(req.GetMonths()), spendingDefaultMonths)
 	if err != nil {
 		return nil, spendingError(err)
 	}
-	currency := models.NormalizeCurrency(req.GetCurrency())
-	rows, accounts, categorizer, err := spendingRows(userID, first, end)
+	spending, err := loadSpending(ctx, userID, first, count, models.NormalizeCurrency(req.GetCurrency()))
 	if err != nil {
 		return nil, spendingError(err)
 	}
-	firstYear, err := repositories.Spending().FirstYear(userID)
-	if err != nil {
+	if spending.FirstYear, err = repositories.Spending().FirstYear(userID); err != nil {
 		return nil, spendingError(err)
+	}
+	return mappers.SpendingToProto(spending), nil
+}
+
+// loadSpending computes the spending of a user over count months from first, converted into the currency (empty: the
+// most used one, without conversion)
+func loadSpending(ctx context.Context, userID uuid.UUID, first time.Time, count int, currency string) (models.Spending, error) {
+	rows, accounts, categorizer, err := spendingRows(userID, first, first.AddDate(0, count, 0))
+	if err != nil {
+		return models.Spending{}, err
 	}
 	var conversion statsConversion
 	if currency != "" {
@@ -149,10 +158,9 @@ func (s *Service) GetSpending(ctx context.Context, req *transactionpb.GetSpendin
 	}
 	spending := ComputeSpending(rows, categorizer, first, count, currency)
 	spending.AccountCount = accounts
-	spending.FirstYear = firstYear
 	spending.Converted = conversion.converted
 	spending.MissingRateCount = conversion.missing
-	return mappers.SpendingToProto(spending), nil
+	return spending, nil
 }
 
 // ComputeSpending aggregates the payments per category and month, over count months from first. Only the rows in the
@@ -317,6 +325,23 @@ func (s *Service) UpdateSpendingCategory(_ context.Context, req *transactionpb.U
 		return nil, spendingError(err)
 	}
 	category, err := repositories.Spending().UpdateCategory(userID, categoryID, name, icon)
+	if err != nil {
+		return nil, spendingError(err)
+	}
+	return mappers.SpendingCategoryToProto(category), nil
+}
+
+// SetSpendingBudget implements the SetSpendingBudget RPC method (empty amount: no budget)
+func (s *Service) SetSpendingBudget(_ context.Context, req *transactionpb.SetSpendingBudgetRequest) (*transactionpb.SpendingCategory, error) {
+	userID, categoryID, err := parseSpendingIDs(req.GetUserId(), req.GetId(), models.ErrSpendingCategoryNotFound)
+	if err != nil {
+		return nil, spendingError(err)
+	}
+	amount, err := models.ParseSpendingBudget(req.GetAmount())
+	if err != nil {
+		return nil, spendingError(err)
+	}
+	category, err := repositories.Spending().SetBudget(userID, categoryID, amount)
 	if err != nil {
 		return nil, spendingError(err)
 	}

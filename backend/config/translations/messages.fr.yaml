@@ -131,6 +131,7 @@ error.price-refresh-busy: "Trop de mises à jour des cours sont en attente, rée
 
 # Dépenses
 error.spending-icon-invalid: "L'icône doit être un emoji ou une petite image PNG, JPEG ou WebP."
+error.spending-budget-invalid: "Le budget doit être un montant supérieur à 0."
 error.spending-name-invalid: "Le nom est obligatoire (60 caractères maximum)."
 error.spending-pattern-invalid: "Le texte à rechercher est obligatoire (100 caractères maximum)."
 error.spending-category-invalid: "La catégorie est invalide."
@@ -156,6 +157,7 @@ notification.alert_sync_broken: "La synchronisation de {{.account_name}} échoue
 notification.alert_missing_price: "Aucun cours récent pour {{.name}} ({{.symbol}}) depuis le {{.last_close}}."
 notification.alert_split: "{{.name}} ({{.symbol}}) a été divisé {{.ratio}} le {{.date}} et {{.account_name}} en détenait {{.held}}. Si votre courtier l'a appliqué, ajoutez une transaction Division (split) de {{.quantity}} titres."
 notification.alert_consent_expiring: "Le consentement bancaire de {{.account_name}} expire le {{.expires_at}}."
+notification.alert_budget: "{{.category}} : {{.spent}} {{.currency}} dépensés sur un budget de {{.budget}} {{.currency}} en {{.month}} ({{.percent}} %)."
 error.source-invalid: "La source est invalide."
 error.amount-invalid: "Le montant est invalide."
 error.import-invalid: "L'import est invalide."

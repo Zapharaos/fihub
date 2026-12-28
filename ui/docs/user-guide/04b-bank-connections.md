@@ -75,6 +75,8 @@ Otherwise the payment is "Uncategorized".
 
 **Categories and rules** (button at the top of the page): add, rename or delete categories, pick an icon or your own image for each (it is reduced to a small thumbnail before being sent), and manage the rules. A new or edited rule applies to past payments too. Deleting a category deletes its rules, and its payments go back to their automatic category.
 
+**Budgets**: edit a category to give it a monthly budget, in your analysis currency. The Spending page then shows, for the month you pick, what is spent and what is left. You are notified once per month when 80% then 100% of a budget is spent, after a bank synchronization or at the latest within a day; turn this off in Settings > Notifications > Alerts. An unspent amount is not carried over, and the past months are compared with the current budget.
+
 **What is counted**: withdrawals and fees. Internal transfers, income and the "Investments" category are left out: add a rule towards "Investments" for the transfers to a broker that is not recognized, or towards another category for a payment wrongly taken for an investment (e.g. car insurance from the insurer holding your life insurance). A **card refund** is deducted from its category; for a refund by bank transfer, choose its category by hand. A joint account counts for its full amount.
 
 ## 6. Consent expiry (PSD2)

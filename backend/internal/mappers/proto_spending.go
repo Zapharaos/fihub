@@ -8,12 +8,12 @@ import (
 
 // SpendingCategoryToProto converts a models.SpendingCategory to a transactionpb.SpendingCategory
 func SpendingCategoryToProto(c models.SpendingCategory) *transactionpb.SpendingCategory {
-	return &transactionpb.SpendingCategory{Id: c.ID.String(), Key: c.Key, Name: c.Name, Icon: c.Icon}
+	return &transactionpb.SpendingCategory{Id: c.ID.String(), Key: c.Key, Name: c.Name, Icon: c.Icon, Budget: c.Budget}
 }
 
 // SpendingCategoryFromProto converts a transactionpb.SpendingCategory to a models.SpendingCategory
 func SpendingCategoryFromProto(c *transactionpb.SpendingCategory) models.SpendingCategory {
-	return models.SpendingCategory{ID: parseUUIDOrNil(c.GetId()), Key: c.GetKey(), Name: c.GetName(), Icon: c.GetIcon()}
+	return models.SpendingCategory{ID: parseUUIDOrNil(c.GetId()), Key: c.GetKey(), Name: c.GetName(), Icon: c.GetIcon(), Budget: c.GetBudget()}
 }
 
 // SpendingRuleToProto converts a models.SpendingRule to a transactionpb.SpendingRule

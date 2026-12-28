@@ -382,6 +382,7 @@ func (s *Service) UpdateUserPreferences(ctx context.Context, req *userpb.UpdateU
 	prefs.AlertSyncBroken = req.AlertSyncBroken
 	prefs.AlertMissingPrice = req.AlertMissingPrice
 	prefs.AlertConsentExpiring = req.AlertConsentExpiring
+	prefs.AlertBudget = req.AlertBudget
 	prefs.RecapDaily, prefs.RecapWeekly, prefs.RecapMonthly = req.RecapDaily, req.RecapWeekly, req.RecapMonthly
 	prefs.RecapYearly = req.RecapYearly
 	if req.DateFormat != nil {

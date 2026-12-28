@@ -1,12 +1,14 @@
 package repositories
 
 import (
+	"fmt"
 	"sync"
 	"time"
 
 	"github.com/Zapharaos/fihub-backend/internal/models"
 	"github.com/google/uuid"
 	"github.com/jmoiron/sqlx"
+	"github.com/shopspring/decimal"
 )
 
 // SpendingRepository is a storage interface for the spending categories. Every method is scoped by the user id.
@@ -23,6 +25,12 @@ type SpendingRepository interface {
 	// UpdateCategory changes the name (empty: back to the one of a default category) and the icon (empty: default)
 	UpdateCategory(userID, categoryID uuid.UUID, name, icon string) (models.SpendingCategory, error)
 	DeleteCategory(userID, categoryID uuid.UUID) error
+	// SetBudget stores the monthly budget of a category (invalid: none)
+	SetBudget(userID, categoryID uuid.UUID, amount decimal.NullDecimal) (models.SpendingCategory, error)
+	// BudgetUsers returns the users with a budget and the budget alert turned on (only: this user)
+	BudgetUsers(only uuid.NullUUID) ([]models.BudgetUser, error)
+	// MarkBudgetAlert records an alert and tells whether it is the first one for this budget, threshold and month
+	MarkBudgetAlert(userID, categoryID uuid.UUID, budget string, threshold int64, month time.Time) (bool, error)
 	ListRules(userID uuid.UUID) ([]models.SpendingRule, error)
 	CreateRule(userID uuid.UUID, pattern string, categoryID uuid.UUID) (models.SpendingRule, error)
 	UpdateRule(userID, ruleID uuid.UUID, pattern string, categoryID uuid.UUID) (models.SpendingRule, error)
@@ -63,7 +71,8 @@ func NewPostgresSpendingRepository(dbClient *sqlx.DB) SpendingRepository {
 	return &PostgresSpendingRepository{conn: dbClient}
 }
 
-const spendingCategoryColumns = `id, COALESCE(key, '') AS key, COALESCE(name, '') AS name, COALESCE(icon, '') AS icon`
+const spendingCategoryColumns = `id, COALESCE(key, '') AS key, COALESCE(name, '') AS name, COALESCE(icon, '') AS icon,
+	COALESCE(trim_scale(budget)::text, '') AS budget`
 
 // Rows implements SpendingRepository
 func (r *PostgresSpendingRepository) Rows(userID uuid.UUID, from, to time.Time) ([]models.TransactionStatsRow, int64, error) {
@@ -141,6 +150,35 @@ func (r *PostgresSpendingRepository) UpdateCategory(userID, categoryID uuid.UUID
 func (r *PostgresSpendingRepository) DeleteCategory(userID, categoryID uuid.UUID) error {
 	result, err := r.conn.Exec(`DELETE FROM spending_categories WHERE id = $1 AND user_id = $2`, categoryID, userID)
 	return affectedOr(result, err, models.ErrSpendingCategoryNotFound)
+}
+
+// SetBudget implements SpendingRepository
+func (r *PostgresSpendingRepository) SetBudget(userID, categoryID uuid.UUID, amount decimal.NullDecimal) (models.SpendingCategory, error) {
+	var category models.SpendingCategory
+	err := r.conn.Get(&category, `UPDATE spending_categories SET budget = $3 WHERE id = $1 AND user_id = $2
+		RETURNING `+spendingCategoryColumns, categoryID, userID, amount)
+	return category, mapSpendingError(err, models.ErrSpendingCategoryNotFound, nil)
+}
+
+// BudgetUsers implements SpendingRepository
+func (r *PostgresSpendingRepository) BudgetUsers(only uuid.NullUUID) ([]models.BudgetUser, error) {
+	users := []models.BudgetUser{}
+	err := r.conn.Select(&users, `SELECT u.id, u.analysis_currency FROM users u
+		WHERE u.alert_budget AND u.blocked_at IS NULL AND ($1::uuid IS NULL OR u.id = $1)
+			AND EXISTS (SELECT 1 FROM spending_categories c WHERE c.user_id = u.id AND c.budget IS NOT NULL)`, only)
+	return users, err
+}
+
+// MarkBudgetAlert implements SpendingRepository. The budget is part of the target: a changed budget starts again.
+func (r *PostgresSpendingRepository) MarkBudgetAlert(userID, categoryID uuid.UUID, budget string, threshold int64, month time.Time) (bool, error) {
+	result, err := r.conn.Exec(`INSERT INTO alerts_sent (user_id, kind, target, alert_date)
+		VALUES ($1, 'budget', $2, $3) ON CONFLICT DO NOTHING`,
+		userID, fmt.Sprintf("%s:%s:%d", categoryID, budget, threshold), month.Format(time.DateOnly))
+	if err != nil {
+		return false, err
+	}
+	n, err := result.RowsAffected()
+	return n > 0, err
 }
 
 // ListRules implements SpendingRepository

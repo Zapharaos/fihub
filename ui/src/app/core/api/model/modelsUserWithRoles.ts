@@ -12,6 +12,7 @@ import { ModelsRole } from './modelsRole';
 
 export interface ModelsUserWithRoles { 
     ID?: string;
+    alert_budget?: boolean;
     alert_consent_expiring?: boolean;
     alert_missing_price?: boolean;
     /**

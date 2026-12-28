@@ -86,6 +86,17 @@ test('a rule and a manual choice categorize the payments of the month', async ({
   await expect(categories.getByRole('row', {name: 'Total'})).toContainText('€65.00');
   await expect(page.getByTestId('spending-payments')).toContainText('CORNER SHOP');
 
+  // a budget, exceeded this month
+  await page.goto('/dashboard/spending/categories');
+  await page.getByRole('button', {name: 'Edit Pets'}).click();
+  await page.getByRole('spinbutton', {name: 'Monthly budget'}).fill('32.5');
+  await page.getByRole('button', {name: 'Save'}).click();
+  await expect(page.getByTestId('categories').getByRole('listitem').filter({hasText: 'Pets'})).toContainText('€32.50 per month');
+  await page.goto('/dashboard/spending');
+  const budgets = page.getByTestId('spending-budgets');
+  await expect(budgets).toContainText('Over by €7.50');
+  await expect(budgets.getByRole('progressbar', {name: 'Pets'})).toHaveAttribute('aria-valuenow', '123');
+
   // the category on the page of the transaction
   await page.getByRole('link', {name: 'CORNER SHOP'}).click();
   const category = page.getByTestId('transaction-category');

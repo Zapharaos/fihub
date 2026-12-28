@@ -88,4 +88,12 @@ describe('toNotificationView', () => {
       from: '2027-01-25', to: '2027-01-31', best: 'AAA (10 %)', worst: '-'});    expect(recap.link).toEqual({path: '/dashboard', query: {period: '7D'}});
     expect(toNotificationView({type: 'portfolio_recap_yearly', data: {}}).link?.query).toEqual({period: '1Y'});
   });
+
+  it('names the category of a budget alert', () => {
+    const data = {category: 'Groceries', category_key: 'groceries', month: '2026-02', spent: '80.5', budget: '100', currency: 'EUR', percent: 80};
+    const v = toNotificationView({type: 'alert_budget', data}, 'en', key => `<${key}>`);
+    expect(v.params).toEqual({category: '<spending.category.groceries>', spent: '€80.50', budget: '€100.00', percent: '80', month: 'February 2026'});
+    expect(v.link?.path).toBe('/dashboard/spending');
+    expect(toNotificationView({type: 'alert_budget', data: {...data, category: 'Pets', category_key: undefined}}).params['category']).toBe('Pets');
+  });
 });

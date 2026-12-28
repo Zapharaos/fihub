@@ -3,12 +3,15 @@ import {toSignal} from '@angular/core/rxjs-interop';
 import {NgTemplateOutlet} from '@angular/common';
 import {FormsModule} from '@angular/forms';
 import {TranslatePipe, TranslateService} from '@ngx-translate/core';
-import {finalize, forkJoin, Observable} from 'rxjs';
+import {concatMap, finalize, forkJoin, Observable, of} from 'rxjs';
 import {Button} from 'primeng/button';
+import {InputNumber} from 'primeng/inputnumber';
 import {InputText} from 'primeng/inputtext';
 import {Select} from 'primeng/select';
 import {ModelsSpendingCategory, ModelsSpendingRule, SpendingService} from '@core/api';
 import {ListSkeletonComponent} from '@shared/components/list-skeleton/list-skeleton.component';
+import {AuthService} from '@core/services/auth.service';
+import {MoneyPipe} from '@shared/pipes/money.pipe';
 import {BackLinkDirective} from '@shared/directives/back-link.directive';
 import {ConfirmService} from '@shared/services/confirm.service';
 import {NotificationService} from '@shared/services/notification.service';
@@ -19,14 +22,15 @@ import {CategoryIconComponent} from '../components/category-icon.component';
 /** Refusals explained by a message of their own (spending.errors.*). */
 const REFUSALS = ['spending-category-exists', 'spending-rule-exists', 'spending-limit-exceeded'];
 
-/** Spending categories (add, rename, icon, delete) and the rules assigning them. */
+/** Spending categories (add, rename, icon, budget, delete) and the rules assigning them. */
 @Component({
   selector: 'app-spending-categories',
-  imports: [NgTemplateOutlet, FormsModule, TranslatePipe, BackLinkDirective, Button, InputText, Select, ListSkeletonComponent, CategoryIconComponent],
+  imports: [NgTemplateOutlet, FormsModule, TranslatePipe, BackLinkDirective, Button, InputNumber, InputText, Select, ListSkeletonComponent, CategoryIconComponent, MoneyPipe],
   templateUrl: './spending-categories.component.html',
 })
 export class SpendingCategoriesComponent implements OnInit {
   private readonly spendingService = inject(SpendingService);
+  private readonly auth = inject(AuthService);
   private readonly confirmService = inject(ConfirmService);
   private readonly notificationService = inject(NotificationService);
   private readonly translate = inject(TranslateService);
@@ -52,6 +56,9 @@ export class SpendingCategoriesComponent implements OnInit {
   protected readonly editing = signal<string | undefined>(undefined);
   protected editedName = '';
   protected editedIcon = '';
+  protected editedBudget: number | null = null;
+  /** Currency of the budgets. */
+  protected readonly currency = computed(() => this.auth.user()?.analysis_currency ?? 'EUR');
   protected pattern = '';
   protected ruleCategory: string | null = null;
   /** Rule being edited. */
@@ -82,6 +89,10 @@ export class SpendingCategoriesComponent implements OnInit {
     return this.options().find(o => o.id === id);
   }
 
+  protected locale(): string {
+    return this.translate.getCurrentLang() ?? 'en';
+  }
+
   protected isInvestments(id: string): boolean {
     return id === this.investmentsId();
   }
@@ -99,6 +110,7 @@ export class SpendingCategoriesComponent implements OnInit {
   protected edit(category: CategoryOption): void {
     this.editedName = category.label;
     this.editedIcon = category.icon;
+    this.editedBudget = category.budget ? Number(category.budget) : null;
     this.picking.set(undefined);
     this.editing.set(category.id);
   }
@@ -139,7 +151,10 @@ export class SpendingCategoriesComponent implements OnInit {
       const stored = this.categories().find(c => c.id === category.id);
       const name = this.editedName.trim() === category.label ? stored?.name : this.editedName;
       const icon = this.editedIcon === category.icon ? stored?.icon : this.editedIcon;
-      this.save(this.spendingService.updateSpendingCategory(category.id, {name, icon}), () => {
+      const amount = this.editedBudget ? String(this.editedBudget) : '';
+      const request = this.spendingService.updateSpendingCategory(category.id, {name, icon}).pipe(
+        concatMap(() => amount === (category.budget ?? '') ? of(null) : this.spendingService.setSpendingBudget(category.id, {amount})));
+      this.save(request, () => {
         this.editing.set(undefined);
         this.picking.set(undefined);
       });

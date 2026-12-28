@@ -10,6 +10,7 @@ import (
 	"unicode"
 
 	"github.com/google/uuid"
+	"github.com/shopspring/decimal"
 )
 
 const (
@@ -24,6 +25,8 @@ const (
 	// SpendingMaxCategories and SpendingMaxRules bound what a user can create
 	SpendingMaxCategories = 100
 	SpendingMaxRules      = 500
+	// SpendingMaxBudget is the highest monthly budget
+	SpendingMaxBudget = 1_000_000_000
 	// SpendingMaxMonths is the longest period of the spending view
 	SpendingMaxMonths = 24
 	// SpendingInvestmentsKey is the default category left out of the spending
@@ -36,6 +39,7 @@ var (
 	ErrUserIDInvalid            = errors.New("user-id-invalid")
 	ErrSpendingNameInvalid      = errors.New("spending-name-invalid")
 	ErrSpendingIconInvalid      = errors.New("spending-icon-invalid")
+	ErrSpendingBudgetInvalid    = errors.New("spending-budget-invalid")
 	ErrSpendingPatternInvalid   = errors.New("spending-pattern-invalid")
 	ErrSpendingCategoryInvalid  = errors.New("spending-category-invalid")
 	ErrSpendingCategoryExists   = errors.New("spending-category-exists")
@@ -55,6 +59,14 @@ type SpendingCategory struct {
 	Name string `json:"name" db:"name"`
 	// Icon is the emoji or the small image (data URL) chosen by the user (empty: the default one)
 	Icon string `json:"icon" db:"icon" example:"🐾"`
+	// Budget is the monthly budget in the analysis currency of the user (empty: none)
+	Budget string `json:"budget" db:"budget" example:"250"`
+}
+
+// BudgetUser is a user with budgets and their alert turned on
+type BudgetUser struct {
+	ID       uuid.UUID `db:"id"`
+	Currency string    `db:"analysis_currency"`
 }
 
 // SpendingRule assigns a category to the payments whose counterparty contains the pattern
@@ -144,6 +156,24 @@ func NormalizeSpendingIcon(icon string) (string, error) {
 		return "", ErrSpendingIconInvalid
 	}
 	return icon, nil
+}
+
+// ParseSpendingBudget parses a monthly budget, rounded to 2 decimals (empty: none, invalid result)
+func ParseSpendingBudget(value string) (decimal.NullDecimal, error) {
+	value = strings.TrimSpace(value)
+	if value == "" {
+		return decimal.NullDecimal{}, nil
+	}
+	amount, err := decimal.NewFromString(value)
+	// no exponent: "1e999999999" would be expanded
+	if err != nil || len(value) > 20 || strings.ContainsAny(value, "eE") {
+		return decimal.NullDecimal{}, ErrSpendingBudgetInvalid
+	}
+	amount = amount.Round(2)
+	if !amount.IsPositive() || amount.GreaterThan(decimal.NewFromInt(SpendingMaxBudget)) {
+		return decimal.NullDecimal{}, ErrSpendingBudgetInvalid
+	}
+	return decimal.NewNullDecimal(amount), nil
 }
 
 // NormalizeSpendingPattern validates the pattern of a rule

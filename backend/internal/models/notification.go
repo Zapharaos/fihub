@@ -28,6 +28,7 @@ const (
 	NotificationAlertMissingPrice    = "alert_missing_price"    // data: asset_id, symbol, name, price_source, last_close
 	NotificationAlertConsentExpiring = "alert_consent_expiring" // data: account_id, account_name, expires_at (phase 4)
 	NotificationAlertSplit           = "alert_split"            // data: account_id, account_name, asset_id, symbol, name, ratio (new:old), held, quantity (to add)
+	NotificationAlertBudget          = "alert_budget"           // data: category_id, category, category_key, month, spent, budget, currency, percent (at 80 and 100)
 	// Bank connections (Enable Banking consent): data: connectionId, bankName, validUntil (RFC 3339)
 	NotificationBankConsentExpiring = "bank_consent_expiring" // also data.daysLeft and data.threshold (14, 7, 1)
 	NotificationBankConsentExpired  = "bank_consent_expired"
@@ -76,7 +77,7 @@ var NotificationCategories = map[string][]string{
 	NotificationCategorySync: {NotificationSyncCompleted, NotificationSyncFailed, NotificationBrokerLinked, NotificationAlertSyncBroken, NotificationPriceProviderDown},
 	NotificationCategoryAlerts: {NotificationAlertStrongMove, NotificationAlertMissingPrice, NotificationAlertSplit,
 		NotificationAlertConsentExpiring},
-	NotificationCategoryBank:     {NotificationBankConsentExpiring, NotificationBankConsentExpired},
+	NotificationCategoryBank:     {NotificationBankConsentExpiring, NotificationBankConsentExpired, NotificationAlertBudget},
 	NotificationCategoryAnalysis: {NotificationAnalysisCritical},
 	NotificationCategoryRecaps:   {NotificationRecapDaily, NotificationRecapWeekly, NotificationRecapMonthly, NotificationRecapYearly},
 }

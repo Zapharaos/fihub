@@ -66,6 +66,38 @@ func TestPostgresIntegrationSpending(t *testing.T) {
 	_, err = repo.UpdateCategory(owner, pets.ID, "", "🐾")
 	assert.ErrorIs(t, err, models.ErrSpendingNameInvalid)
 
+	// budgets, and their alerts sent once
+	amount := decimal.NewNullDecimal(decimal.RequireFromString("250.50"))
+	_, err = repo.SetBudget(intruder, pets.ID, amount)
+	assert.ErrorIs(t, err, models.ErrSpendingCategoryNotFound)
+	budgetUsers := func() int {
+		users, err := repo.BudgetUsers(uuid.NullUUID{UUID: owner, Valid: true})
+		require.NoError(t, err)
+		return len(users)
+	}
+	assert.Zero(t, budgetUsers())
+	budgeted, err := repo.SetBudget(owner, pets.ID, amount)
+	require.NoError(t, err)
+	assert.Equal(t, "250.5", budgeted.Budget)
+	users, err := repo.BudgetUsers(uuid.NullUUID{})
+	require.NoError(t, err)
+	assert.Contains(t, users, models.BudgetUser{ID: owner, Currency: "EUR"})
+	_, err = db.Exec(`UPDATE users SET alert_budget = false WHERE id = $1`, owner)
+	require.NoError(t, err)
+	assert.Zero(t, budgetUsers())
+	month := time.Date(2026, 2, 1, 0, 0, 0, 0, time.UTC)
+	for _, want := range []bool{true, false} {
+		first, err := repo.MarkBudgetAlert(owner, pets.ID, "250.5", 80, month)
+		require.NoError(t, err)
+		assert.Equal(t, want, first)
+	}
+	first, err := repo.MarkBudgetAlert(owner, pets.ID, "250.5", 80, month.AddDate(0, 1, 0))
+	require.NoError(t, err)
+	assert.True(t, first)
+	budgeted, err = repo.SetBudget(owner, pets.ID, decimal.NullDecimal{})
+	require.NoError(t, err)
+	assert.Equal(t, pets, budgeted)
+
 	rule, err := repo.CreateRule(owner, "vet", pets.ID)
 	require.NoError(t, err)
 	_, err = repo.CreateRule(owner, "VET", pets.ID)

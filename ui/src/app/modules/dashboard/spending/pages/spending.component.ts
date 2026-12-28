@@ -21,7 +21,7 @@ import {handleErrors} from '@shared/utils/errors';
 import {SERIES_COLORS} from '@shared/utils/portfolio-charts';
 import {CategoryIconComponent} from '../components/category-icon.component';
 import {PaymentCategoryComponent} from '../components/payment-category.component';
-import {categoryOptions, chartSeries, compareYears, elapsedMonths, previousAverage} from '../spending-utils';
+import {budgetProgress, categoryOptions, chartSeries, compareYears, elapsedMonths, previousAverage} from '../spending-utils';
 
 /** Value of the "automatic" choice of a payment, and key of the payments without category. */
 const NONE = '';
@@ -145,6 +145,14 @@ export class SpendingComponent implements OnInit {
       colors: series.map(x => x.color),
       hidden: selected === undefined ? series.map(x => x.hidden) : undefined,
     };
+  });
+  /** Budgets of the picked month, the most used first. */
+  protected readonly budgets = computed(() => {
+    const investments = this.categories().find(c => c.key === 'investments')?.id; // never counted as spending
+    const amounts = new Map((this.spending()?.categories ?? []).map(c => [c.category_id, c.amounts?.[this.monthIndex()]]));
+    return this.options().filter(o => o.budget && o.id !== investments)
+      .map(o => ({...o, ...budgetProgress(o.budget!, amounts.get(o.id))}))
+      .sort((a, b) => b.percent - a.percent);
   });
   protected readonly shownPayments = computed(() => {
     const id = this.selected();

@@ -11,6 +11,10 @@
 
 export interface ModelsSpendingCategory { 
     /**
+     * Budget is the monthly budget in the analysis currency of the user (empty: none)
+     */
+    budget?: string;
+    /**
      * Icon is the emoji or the small image (data URL) chosen by the user (empty: the default one)
      */
     icon?: string;

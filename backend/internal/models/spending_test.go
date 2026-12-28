@@ -25,3 +25,18 @@ func TestNormalizeSpendingIcon(t *testing.T) {
 		assert.ErrorIs(t, err, ErrSpendingIconInvalid, icon)
 	}
 }
+
+func TestParseSpendingBudget(t *testing.T) {
+	for value, want := range map[string]string{"250": "250", " 99.999 ": "100", "0.01": "0.01"} {
+		got, err := ParseSpendingBudget(value)
+		assert.NoError(t, err, value)
+		assert.Equal(t, want, got.Decimal.String())
+	}
+	got, err := ParseSpendingBudget("")
+	assert.NoError(t, err)
+	assert.False(t, got.Valid)
+	for _, value := range []string{"0", "0.001", "-5", "abc", "1e9", "1e999999999", "1000000001"} {
+		_, err = ParseSpendingBudget(value)
+		assert.ErrorIs(t, err, ErrSpendingBudgetInvalid, value)
+	}
+}

@@ -24,6 +24,7 @@ service TransactionService {
   rpc ListSpendingCategories(ListSpendingCategoriesRequest) returns (ListSpendingCategoriesResponse);
   rpc CreateSpendingCategory(CreateSpendingCategoryRequest) returns (SpendingCategory);
   rpc UpdateSpendingCategory(UpdateSpendingCategoryRequest) returns (SpendingCategory);
+  rpc SetSpendingBudget(SetSpendingBudgetRequest) returns (SpendingCategory);
   rpc DeleteSpendingCategory(DeleteSpendingCategoryRequest) returns (DeleteSpendingCategoryResponse);
   rpc ListSpendingRules(ListSpendingRulesRequest) returns (ListSpendingRulesResponse);
   rpc CreateSpendingRule(CreateSpendingRuleRequest) returns (SpendingRule);
@@ -347,6 +348,7 @@ message SpendingCategory {
   string key = 2;
   string name = 3;
   string icon = 4;
+  string budget = 5;  // monthly amount, decimal string (empty: none)
 }
 
 // SpendingRule assigns a category to the payments whose counterparty contains the pattern
@@ -435,6 +437,13 @@ message UpdateSpendingCategoryRequest {
   string id = 2;
   string name = 3;
   string icon = 4;
+}
+
+// Request message for the monthly budget of a category (decimal string, empty: none)
+message SetSpendingBudgetRequest {
+  string user_id = 1;
+  string id = 2;
+  string amount = 3;
 }
 
 message DeleteSpendingCategoryRequest {

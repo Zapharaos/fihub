@@ -43,10 +43,14 @@
           @for (c of options(); track c.id) {
             <li class="flex flex-wrap items-center gap-1 py-1.5">
               @if (editing() === c.id) {
-                <form class="flex flex-1 min-w-0 gap-1" (ngSubmit)="update(c)">
+                <form class="flex flex-1 flex-wrap min-w-0 gap-1" (ngSubmit)="update(c)">
                   <button type="button" class="w-10 shrink-0 rounded-md border border-surface-300 dark:border-surface-700 bg-transparent text-lg cursor-pointer hover:border-primary-500"
                           [attr.aria-label]="iconLabel(editedIcon)" [attr.aria-expanded]="picking() === 'edit'" (click)="togglePicker('edit')"><app-category-icon [icon]="editedIcon" /></button>
-                  <input pInputText name="edited" class="flex-1 min-w-0" maxlength="60" [(ngModel)]="editedName" [attr.aria-label]="'spending.rename' | translate" />
+                  <input pInputText name="edited" class="flex-1 min-w-32" maxlength="60" [(ngModel)]="editedName" [attr.aria-label]="'spending.rename' | translate" />
+                  @if (!isInvestments(c.id)) {
+                    <p-inputnumber name="budget" class="w-44" inputStyleClass="w-full" [(ngModel)]="editedBudget" [min]="0" [max]="1000000000" [maxFractionDigits]="2" [locale]="locale()"
+                                   [suffix]="' ' + currency()" [placeholder]="'spending.monthly-budget' | translate" [ariaLabel]="'spending.monthly-budget' | translate" />
+                  }
                   <p-button type="submit" icon="pi pi-check" [text]="true" [ariaLabel]="'actions.save' | translate" [disabled]="saving() || !editedName.trim()" />
                   <p-button type="button" icon="pi pi-times" severity="secondary" [text]="true" [ariaLabel]="'spending.cancel' | translate" (click)="editing.set(undefined)" />
                 </form>
@@ -55,6 +59,7 @@
                 <app-category-icon class="text-lg mr-1" [icon]="c.icon" />
                 <span class="flex flex-col flex-1 min-w-0">
                   <span class="text-sm break-words">{{ c.label }}</span>
+                  @if (c.budget && !isInvestments(c.id)) { <span class="text-xs text-surface-500 amount ![font-family:inherit]">{{ 'spending.budget-month' | translate: {amount: c.budget | money: currency()} }}</span> }
                   @if (isInvestments(c.id)) { <span class="text-xs text-surface-500">{{ 'spending.investments-hint' | translate }}</span> }
                 </span>
                 <p-button icon="pi pi-pencil" severity="secondary" [text]="true" [ariaLabel]="('spending.edit' | translate) + ' ' + c.label" (click)="edit(c)" />

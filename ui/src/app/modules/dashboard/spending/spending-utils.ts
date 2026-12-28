@@ -5,6 +5,8 @@ export interface CategoryOption {
   id: string;
   label: string;
   icon: string;
+  /** Monthly budget (absent: none). */
+  budget?: string;
 }
 
 /** Icons of the default categories, until the user picks another one. */
@@ -26,7 +28,7 @@ export const CATEGORY_ICONS = [...new Set([
 export function categoryOptions(categories: ModelsSpendingCategory[], translate: TranslateService): CategoryOption[] {
   return categories
     .map(c => ({id: c.id ?? '', label: c.name || translate.instant(`spending.category.${c.key}`) as string,
-      icon: c.icon || DEFAULT_ICONS[c.key ?? ''] || CUSTOM_ICON}))
+      icon: c.icon || DEFAULT_ICONS[c.key ?? ''] || CUSTOM_ICON, budget: c.budget || undefined}))
     .sort((a, b) => a.label.localeCompare(b.label));
 }
 
@@ -82,6 +84,15 @@ export function previousAverage(amounts: string[], totals: string[]): number | u
   const first = totals.findIndex(t => Number(t) !== 0);
   const previous = first < 0 ? [] : amounts.slice(first, -1);
   return previous.length ? previous.reduce((sum, a) => sum + Number(a), 0) / previous.length : undefined;
+}
+
+/** Progress of a budget: `percent` is rounded down (80: close, over 100 or not), `left` is negative once exceeded. */
+export function budgetProgress(budget: string, spent: string | undefined) {
+  const amount = Math.max(0, Number(spent ?? 0)); // refunds may exceed the payments
+  const cents = Math.round(Number(budget) * 100) - Math.round(amount * 100);
+  // same rounding as the alerts of the backend
+  const percent = Math.floor(Math.round(amount * 100) * 100 / Math.round(Number(budget) * 100));
+  return {spent: amount.toFixed(2), left: (cents / 100).toFixed(2), percent, state: cents < 0 ? 'over' : percent >= 80 ? 'close' : 'ok'};
 }
 
 /** Whether an icon is an image of the user (data URL), not an emoji. */

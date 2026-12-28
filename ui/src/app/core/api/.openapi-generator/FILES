@@ -68,6 +68,7 @@ model/handlersProfileImportResult.ts
 model/handlersRebalanceInput.ts
 model/handlersRefreshPricesResponse.ts
 model/handlersSimulateSaleInput.ts
+model/handlersSpendingBudgetInput.ts
 model/handlersSpendingCategoryInput.ts
 model/handlersSpendingRuleInput.ts
 model/handlersUnreadCountResponse.ts

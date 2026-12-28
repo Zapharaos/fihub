@@ -1,5 +1,5 @@
 import {TranslateService} from '@ngx-translate/core';
-import {categoryOptions, chartSeries, compareYears, elapsedMonths, previousAverage} from './spending-utils';
+import {budgetProgress, categoryOptions, chartSeries, compareYears, elapsedMonths, previousAverage} from './spending-utils';
 
 describe('spending utils', () => {
   it('names the default categories until they are renamed, and sorts them', () => {
@@ -40,5 +40,14 @@ describe('spending utils', () => {
     expect(previousAverage(['0', '10', '0', '99'], ['0', '50', '20', '120'])).toBe(5);
     expect(previousAverage(['0', '99'], ['0', '99'])).toBeUndefined();
     expect(previousAverage(['0', '0'], ['0', '0'])).toBeUndefined();
+  });
+
+  it('computes the progress of a budget', () => {
+    expect(budgetProgress('100', '79.99')).toEqual({spent: '79.99', left: '20.01', percent: 79, state: 'ok'});
+    expect(budgetProgress('100', '80')).toEqual({spent: '80.00', left: '20.00', percent: 80, state: 'close'});
+    expect(budgetProgress('0.3', '0.3')).toEqual({spent: '0.30', left: '0.00', percent: 100, state: 'close'});
+    expect(budgetProgress('100', '120.5')).toEqual({spent: '120.50', left: '-20.50', percent: 120, state: 'over'});
+    expect(budgetProgress('100', '-5')).toEqual({spent: '0.00', left: '100.00', percent: 0, state: 'ok'});
+    expect(budgetProgress('100', undefined).percent).toBe(0);
   });
 });

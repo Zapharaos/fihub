@@ -131,6 +131,7 @@ error.price-refresh-busy: "Too many price refreshes are pending, try again later
 
 # Spending
 error.spending-icon-invalid: "The icon must be an emoji or a small PNG, JPEG or WebP image."
+error.spending-budget-invalid: "The budget must be an amount greater than 0."
 error.spending-name-invalid: "The name is required (60 characters maximum)."
 error.spending-pattern-invalid: "The text to look for is required (100 characters maximum)."
 error.spending-category-invalid: "The category is invalid."
@@ -156,6 +157,7 @@ notification.alert_sync_broken: "The synchronisation of {{.account_name}} is fai
 notification.alert_missing_price: "No recent price for {{.name}} ({{.symbol}}) since {{.last_close}}."
 notification.alert_split: "{{.name}} ({{.symbol}}) split {{.ratio}} on {{.date}} and {{.account_name}} held {{.held}}. If your broker applied it, add a Split transaction of {{.quantity}} shares."
 notification.alert_consent_expiring: "The bank consent of {{.account_name}} expires on {{.expires_at}}."
+notification.alert_budget: "{{.category}}: {{.spent}} {{.currency}} spent out of a budget of {{.budget}} {{.currency}} in {{.month}} ({{.percent}} %)."
 error.source-invalid: "The source is invalid."
 error.amount-invalid: "The amount is invalid."
 error.import-invalid: "The import is invalid."
