@@ -7,10 +7,11 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
+import { HandlersProfileSpendingCategory } from './handlersProfileSpendingCategory';
+import { HandlersProfileTransaction } from './handlersProfileTransaction';
 import { HandlersProfileAccount } from './handlersProfileAccount';
 import { HandlersProfileBroker } from './handlersProfileBroker';
 import { HandlersProfileAsset } from './handlersProfileAsset';
-import { ModelsTransactionInput } from './modelsTransactionInput';
 
 
 export interface HandlersProfileExport { 
@@ -18,7 +19,8 @@ export interface HandlersProfileExport {
     assets?: Array<HandlersProfileAsset>;
     brokers?: Array<HandlersProfileBroker>;
     exported_at?: string;
-    transactions?: Array<ModelsTransactionInput>;
+    spending?: Array<HandlersProfileSpendingCategory>;
+    transactions?: Array<HandlersProfileTransaction>;
     version?: number;
 }
 

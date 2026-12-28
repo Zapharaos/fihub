@@ -65,6 +65,8 @@ model/handlersProfileAsset.ts
 model/handlersProfileBroker.ts
 model/handlersProfileExport.ts
 model/handlersProfileImportResult.ts
+model/handlersProfileSpendingCategory.ts
+model/handlersProfileTransaction.ts
 model/handlersRebalanceInput.ts
 model/handlersRefreshPricesResponse.ts
 model/handlersSimulateSaleInput.ts

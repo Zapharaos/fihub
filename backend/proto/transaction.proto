@@ -21,6 +21,7 @@ service TransactionService {
   rpc GetSpending(GetSpendingRequest) returns (GetSpendingResponse);
   rpc ListSpendingPayments(ListSpendingPaymentsRequest) returns (ListSpendingPaymentsResponse);
   rpc SetPaymentCategory(SetPaymentCategoryRequest) returns (SetPaymentCategoryResponse);
+  rpc ListPaymentCategories(ListPaymentCategoriesRequest) returns (ListPaymentCategoriesResponse);
   rpc ListSpendingCategories(ListSpendingCategoriesRequest) returns (ListSpendingCategoriesResponse);
   rpc CreateSpendingCategory(CreateSpendingCategoryRequest) returns (SpendingCategory);
   rpc UpdateSpendingCategory(UpdateSpendingCategoryRequest) returns (SpendingCategory);
@@ -416,6 +417,15 @@ message SetPaymentCategoryRequest {
 }
 
 message SetPaymentCategoryResponse {}
+
+// Request message for the categories chosen by hand
+message ListPaymentCategoriesRequest {
+  string user_id = 1;
+}
+
+message ListPaymentCategoriesResponse {
+  map<string, string> categories = 1;  // transaction id -> category id
+}
 
 message ListSpendingCategoriesRequest {
   string user_id = 1;

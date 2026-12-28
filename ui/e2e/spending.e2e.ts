@@ -1,7 +1,7 @@
 import {expect, test} from '@playwright/test';
 import {createUser, login, post} from './helpers';
 
-test('a rule and a manual choice categorize the payments of the month', async ({page}) => {
+test('a rule and a manual choice categorize the payments of the month', async ({page, browser}) => {
   const user = createUser();
   await login(page, user);
   const account = await post<{id: string}>(page, '/account', {broker_id: user.brokerId, name: 'Current account', type: 'bank', currency: 'EUR'});
@@ -95,6 +95,26 @@ test('a rule and a manual choice categorize the payments of the month', async ({
   await page.goto('/dashboard/spending');
   await expect(categories.getByRole('row', {name: 'Pets'})).toContainText('€7.50 over €32.50');
   await expect(categories.getByRole('progressbar', {name: 'Budget of Pets'})).toHaveAttribute('aria-valuenow', '123');
+
+  // the backup, restored by another user
+  const backup = await page.request.get('/api/v1/export/profile');
+  expect(backup.ok()).toBe(true);
+  const context = await browser.newContext();
+  const other = await context.newPage();
+  await login(other, createUser());
+  const ready = other.waitForResponse('**/api/v1/export/tree'); // sent once Angular runs the page
+  await other.goto('/profile/data');
+  await ready;
+  await other.locator('input[type=file]').setInputFiles({name: 'backup.json', mimeType: 'application/json', buffer: await backup.body()});
+  await other.getByRole('button', {name: /Import$/}).click();
+  await expect(other.getByText('Import result')).toBeVisible();
+  await expect(other.getByText(/error\(s\)/)).toHaveCount(0);
+  await other.goto('/dashboard/spending');
+  const restored = other.getByTestId('spending-categories');
+  await expect(restored.getByRole('row', {name: 'Pets'})).toContainText('€7.50 over €32.50');
+  await expect(restored.getByRole('row', {name: 'Groceries'})).toContainText('€25.00');
+  await expect(other.getByTestId('spending-payments')).toContainText('Chosen by you');
+  await context.close();
 
   // the category on the page of the transaction
   await page.getByRole('link', {name: 'CORNER SHOP'}).click();

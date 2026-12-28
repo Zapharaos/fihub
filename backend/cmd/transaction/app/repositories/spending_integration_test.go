@@ -140,6 +140,12 @@ func TestPostgresIntegrationSpending(t *testing.T) {
 	require.NoError(t, repo.SetPaymentCategory(owner, paymentID, pets.ID))
 	require.NoError(t, repo.SetPaymentCategory(intruder, paymentID, uuid.Nil))
 	assert.Equal(t, pets.ID, chosen().UUID)
+	byPayment, err := repo.PaymentCategories(owner)
+	require.NoError(t, err)
+	assert.Equal(t, map[uuid.UUID]uuid.UUID{paymentID: pets.ID}, byPayment)
+	byPayment, err = repo.PaymentCategories(intruder)
+	require.NoError(t, err)
+	assert.Empty(t, byPayment)
 	require.NoError(t, repo.SetPaymentCategory(owner, paymentID, uuid.Nil))
 	assert.False(t, chosen().Valid)
 

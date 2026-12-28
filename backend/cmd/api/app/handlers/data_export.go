@@ -39,7 +39,7 @@ var (
 )
 
 // profileSections are the sections of a profile bundle, in order
-var profileSections = []string{"brokers", "accounts", "assets", "transactions"}
+var profileSections = []string{"brokers", "accounts", "assets", "spending", "transactions"}
 
 // positionExportPresets are the columns of the positions export (amounts in the base currency unless stated)
 var positionExportPresets = map[string][]string{
@@ -415,14 +415,15 @@ type ProfileAsset struct {
 	models.AssetInput
 }
 
-// ProfileExport is a profile bundle: the brokers, accounts, assets and transactions of a user
+// ProfileExport is a profile bundle: the brokers, accounts, assets, spending categories and transactions of a user
 type ProfileExport struct {
 	Version      int                       `json:"version"`
 	ExportedAt   time.Time                 `json:"exported_at"`
 	Brokers      []ProfileBroker           `json:"brokers,omitempty"`
 	Accounts     []ProfileAccount          `json:"accounts,omitempty"`
 	Assets       []ProfileAsset            `json:"assets,omitempty"`
-	Transactions []models.TransactionInput `json:"transactions,omitempty"`
+	Spending     []ProfileSpendingCategory `json:"spending,omitempty"`
+	Transactions []ProfileTransaction      `json:"transactions,omitempty"`
 }
 
 // parseInclude parses the include parameter (default: every section)
@@ -447,14 +448,15 @@ func parseInclude(values []string) (map[string]bool, error) {
 // @Id 				ExportProfile
 //
 // @Summary 		Export the profile
-// @Description 	Exports the user's profile as a JSON bundle (brokers, accounts, assets, transactions) that ImportProfile reads
-// @Description 	back: a backup, or a move to another server. include selects the sections; broker_id, account_id and asset_id
+// @Description 	Exports the user's profile as a JSON bundle (brokers, accounts, assets, spending categories with their
+// @Description 	budgets and rules, transactions) that ImportProfile reads back: a backup, or a move to another server. include selects the sections; broker_id, account_id and asset_id
 // @Description 	restrict each level (see GetExportTree): the accounts of the selected brokers and accounts, the transactions of
 // @Description 	these accounts on the selected assets, the assets of these transactions. Without account_id but with broker_id,
 // @Description 	the brokers are the selected ones; without both, the brokers of the exported accounts. At most 50 000 transactions.
+// @Description 	The spending categories are never restricted.
 // @Tags 			Export
 // @Produce 		json
-// @Param 			include 	query 	[]string 	false 	"sections: brokers, accounts, assets, transactions (default: all)" collectionFormat(multi)
+// @Param 			include 	query 	[]string 	false 	"sections: brokers, accounts, assets, spending, transactions (default: all)" collectionFormat(multi)
 // @Param 			broker_id 	query 	[]string 	false 	"broker ids (repeatable or comma separated; default: all)" collectionFormat(multi)
 // @Param 			account_id 	query 	[]string 	false 	"account ids (repeatable or comma separated; default: all)" collectionFormat(multi)
 // @Param 			asset_id 	query 	[]string 	false 	"asset ids (repeatable or comma separated; default: all)" collectionFormat(multi)
@@ -484,7 +486,7 @@ func ExportProfile(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	bundle, err := buildProfileExport(r.Context(), userID, filters[0], filters[1], filters[2])
+	bundle, err := buildProfileExport(r.Context(), userID, analysisCurrency(r, userID), filters[0], filters[1], filters[2])
 	if err != nil {
 		zap.L().Error("Export profile", zap.Error(err))
 		render.ErrorCodesCodeToHttpCode(w, r, err)
@@ -513,11 +515,17 @@ func (p ProfileExport) only(include map[string]bool) ProfileExport {
 	if !include["transactions"] {
 		p.Transactions = nil
 	}
+	if !include["spending"] {
+		p.Spending = nil
+		for i := range p.Transactions {
+			p.Transactions[i].SpendingCategoryID = nil
+		}
+	}
 	return p
 }
 
 // buildProfileExport builds the full bundle of the selection
-func buildProfileExport(ctx context.Context, userID string, brokerIDs, accountIDs, assetIDs map[uuid.UUID]bool) (ProfileExport, error) {
+func buildProfileExport(ctx context.Context, userID, currency string, brokerIDs, accountIDs, assetIDs map[uuid.UUID]bool) (ProfileExport, error) {
 	bundle := ProfileExport{Version: profileExportVersion, ExportedAt: time.Now().UTC()}
 
 	accounts, err := listAccounts(ctx, userID)
@@ -566,6 +574,11 @@ func buildProfileExport(ctx context.Context, userID string, brokerIDs, accountID
 		}
 	}
 
+	var chosen map[string]string
+	if bundle.Spending, chosen, err = exportSpending(ctx, userID, currency); err != nil {
+		return bundle, err
+	}
+
 	if len(selectedIDs) == 0 {
 		return bundle, nil
 	}
@@ -580,11 +593,15 @@ func buildProfileExport(ctx context.Context, userID string, brokerIDs, accountID
 		}
 	}
 	for _, t := range kept {
-		bundle.Transactions = append(bundle.Transactions, models.TransactionInput{
+		transaction := ProfileTransaction{TransactionInput: models.TransactionInput{
 			AccountID: t.AccountID, AssetID: t.AssetID, Date: t.Date, Type: t.Type, Quantity: t.Quantity, Price: t.Price,
 			PriceUnit: decimal.NewNullDecimal(t.PriceUnit), Currency: t.Currency, Fee: t.Fee, FeeCurrency: t.FeeCurrency,
 			Notes: t.Notes, ExcludeFromBalance: t.ExcludeFromBalance,
-		})
+		}}
+		if id, err := uuid.Parse(chosen[t.ID.String()]); err == nil {
+			transaction.SpendingCategoryID = &id
+		}
+		bundle.Transactions = append(bundle.Transactions, transaction)
 	}
 	assets, err := getAssets(ctx, transactionAssetIDs(kept))
 	if err != nil {
@@ -726,6 +743,8 @@ type ProfileImportResult struct {
 	AccountsExisting    int      `json:"accounts_existing"`
 	AssetsCreated       int      `json:"assets_created"`
 	AssetsExisting      int      `json:"assets_existing"`
+	SpendingCreated     int      `json:"spending_created"`
+	SpendingExisting    int      `json:"spending_existing"`
 	TransactionsCreated int      `json:"transactions_created"`
 	TransactionsSkipped int      `json:"transactions_skipped"`
 	Errors              []string `json:"errors"`
@@ -739,12 +758,13 @@ type ProfileImportResult struct {
 // @Description 	Imports a profile bundle (from ExportProfile). include selects the imported sections. Brokers are matched by name
 // @Description 	(they must exist on this instance) and added to the user's brokers; assets are created or reused when they exist;
 // @Description 	accounts are created, or reused when the user has an account of the same name at the broker. Transactions are only
-// @Description 	created in the accounts this import created (re-importing a bundle creates no duplicate). Rows in error are skipped
+// @Description 	created in the accounts this import created (re-importing a bundle creates no duplicate). Spending categories are
+// @Description 	matched by default category, then by name: what the user already set is kept, only what is missing is filled. Rows in error are skipped
 // @Description 	and listed in errors.
 // @Tags 			Import
 // @Accept 			json
 // @Produce 		json
-// @Param 			include 	query 	[]string 				false 	"sections: brokers, accounts, assets, transactions (default: all)" collectionFormat(multi)
+// @Param 			include 	query 	[]string 				false 	"sections: brokers, accounts, assets, spending, transactions (default: all)" collectionFormat(multi)
 // @Param 			profile 	body 	handlers.ProfileExport 	true 	"profile bundle"
 // @Security 		Bearer
 // @Success 		200 {object} 	handlers.ProfileImportResult 	"result"
@@ -765,12 +785,12 @@ func ImportProfile(w http.ResponseWriter, r *http.Request) {
 	}
 	var bundle ProfileExport
 	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxProfileImportBytes)).Decode(&bundle); err != nil ||
-		bundle.Version != profileExportVersion || len(bundle.Transactions) > models.MaxExportRows {
+		bundle.Version != profileExportVersion || len(bundle.Transactions) > models.MaxExportRows || spendingTooLarge(bundle.Spending) {
 		render.BadRequest(w, r, errProfileInvalid)
 		return
 	}
 
-	result, err := importProfile(r.Context(), userID, bundle, include)
+	result, err := importProfile(r.Context(), userID, analysisCurrency(r, userID), bundle, include)
 	if err != nil {
 		zap.L().Error("Import profile", zap.Error(err))
 		render.ErrorCodesCodeToHttpCode(w, r, err)
@@ -780,7 +800,7 @@ func ImportProfile(w http.ResponseWriter, r *http.Request) {
 }
 
 // importProfile imports a bundle: returns an error only when nothing can be imported (the rows in error are skipped)
-func importProfile(ctx context.Context, userID string, bundle ProfileExport, include map[string]bool) (ProfileImportResult, error) {
+func importProfile(ctx context.Context, userID, currency string, bundle ProfileExport, include map[string]bool) (ProfileImportResult, error) {
 	result := ProfileImportResult{Errors: []string{}}
 
 	brokers, err := brokersByID(ctx)
@@ -880,6 +900,13 @@ func importProfile(ctx context.Context, userID string, bundle ProfileExport, inc
 		}
 	}
 
+	categoryIDs := map[uuid.UUID]uuid.UUID{}
+	if include["spending"] && len(bundle.Spending) > 0 {
+		if categoryIDs, err = importSpending(ctx, userID, currency, bundle.Spending, &result); err != nil {
+			return result, err
+		}
+	}
+
 	if include["transactions"] {
 		for _, t := range bundle.Transactions {
 			accountID, assetID := accountIDs[t.AccountID], assetIDs[t.AssetID]
@@ -893,12 +920,20 @@ func importProfile(ctx context.Context, userID string, bundle ProfileExport, inc
 				continue
 			}
 			t.AccountID, t.AssetID, t.Source, t.ExternalID = accountID, assetID, models.SourceManual, nil
-			if _, err := clients.C().Transaction().CreateTransaction(ctx, &transactionpb.CreateTransactionRequest{UserId: userID, Input: mappers.TransactionInputToProto(t)}); err != nil {
+			response, err := clients.C().Transaction().CreateTransaction(ctx, &transactionpb.CreateTransactionRequest{UserId: userID, Input: mappers.TransactionInputToProto(t.TransactionInput)})
+			if err != nil {
 				result.Errors = append(result.Errors, "transaction "+t.Date.Format(time.DateOnly)+": "+err.Error())
 				result.TransactionsSkipped++
 				continue
 			}
 			result.TransactionsCreated++
+			if t.SpendingCategoryID == nil || categoryIDs[*t.SpendingCategoryID] == uuid.Nil {
+				continue
+			}
+			if _, err := clients.C().Transaction().SetPaymentCategory(ctx, &transactionpb.SetPaymentCategoryRequest{UserId: userID,
+				TransactionId: response.GetTransaction().GetId(), CategoryId: categoryIDs[*t.SpendingCategoryID].String()}); err != nil {
+				result.Errors = append(result.Errors, "category of the transaction "+t.Date.Format(time.DateOnly)+": "+err.Error())
+			}
 		}
 	}
 	return result, nil

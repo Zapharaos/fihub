@@ -1590,6 +1590,7 @@
                 "brokers": "Brokers",
                 "accounts": "Accounts",
                 "assets": "Assets",
+                "spending": "Spending",
                 "transactions": "Transactions"
             },
             "export": {
@@ -1600,7 +1601,7 @@
             },
             "import": {
                 "title": "Import data",
-                "description": "Import a JSON file exported from Fihub. Existing brokers, accounts and assets are reused; duplicate transactions are skipped.",
+                "description": "Import a JSON file exported from Fihub. Existing brokers, accounts and assets are reused; duplicate transactions are skipped. The spending settings you already have are kept.",
                 "dropzone": "Drop the exported JSON file here or click to choose it",
                 "file": "JSON file",
                 "button": "Import",
@@ -1618,7 +1619,7 @@
                 "reused": "{{count}} reused",
                 "skipped": "{{count}} skipped"
             },
-            "intro": "Download your brokers, accounts, assets and transactions, or restore them from a Fihub JSON file.",
+            "intro": "Download your brokers, accounts, assets, spending categories (with their budgets and rules) and transactions, or restore them from a Fihub JSON file.",
             "images-note": "Logos and images are not exported: they stay on the server and are matched on import."
         }
     },

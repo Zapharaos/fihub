@@ -77,6 +77,8 @@ Otherwise the payment is "Uncategorized".
 
 **Budgets**: edit a category to give it a monthly budget, in your analysis currency. The table by category then shows, for the month you pick, how much of it is spent and what is left. You are notified once per month when 80% then 100% of a budget is spent, after a bank synchronization or at the latest within a day; turn this off in Settings > Notifications > Alerts. An unspent amount is not carried over, and the past months are compared with the current budget.
 
+**Backup**: the categories, their budgets and rules, and the categories you chose by hand are part of the backup of Profile > Data. Restoring it keeps the settings you already have and only fills what is missing. A budget is skipped when your analysis currency differs from the one of the backup. The counterparty and the merchant code given by the bank are not part of the backup: the restored payments may lose their automatic category.
+
 **What is counted**: withdrawals and fees. Internal transfers, income and the "Investments" category are left out: add a rule towards "Investments" for the transfers to a broker that is not recognized, or towards another category for a payment wrongly taken for an investment (e.g. car insurance from the insurer holding your life insurance). A **card refund** is deducted from its category; for a refund by bank transfer, choose its category by hand. A joint account counts for its full amount.
 
 ## 6. Consent expiry (PSD2)

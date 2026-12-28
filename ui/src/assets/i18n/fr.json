@@ -1533,6 +1533,7 @@
                 "brokers": "Courtiers",
                 "accounts": "Comptes",
                 "assets": "Actifs",
+                "spending": "Dépenses",
                 "transactions": "Transactions"
             },
             "export": {
@@ -1543,7 +1544,7 @@
             },
             "import": {
                 "title": "Importer des données",
-                "description": "Importez un fichier JSON exporté depuis Fihub. Les courtiers, comptes et actifs existants sont réutilisés ; les transactions en double sont ignorées.",
+                "description": "Importez un fichier JSON exporté depuis Fihub. Les courtiers, comptes et actifs existants sont réutilisés ; les transactions en double sont ignorées. Vos réglages de dépenses déjà en place sont conservés.",
                 "dropzone": "Déposez ici le fichier JSON exporté ou cliquez pour le choisir",
                 "file": "Fichier JSON",
                 "button": "Importer",
@@ -1561,7 +1562,7 @@
                 "reused": "{{count}} réutilisé(s)",
                 "skipped": "{{count}} ignoré(s)"
             },
-            "intro": "Téléchargez vos courtiers, comptes, actifs et transactions, ou restaurez-les depuis un fichier JSON Fihub.",
+            "intro": "Téléchargez vos courtiers, comptes, actifs, catégories de dépenses (avec leurs budgets et leurs règles) et transactions, ou restaurez-les depuis un fichier JSON Fihub.",
             "images-note": "Les logos et images ne sont pas exportés : ils restent sur le serveur et sont retrouvés à l'import."
         }
     },

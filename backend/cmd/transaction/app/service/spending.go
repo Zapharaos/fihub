@@ -270,6 +270,23 @@ func (s *Service) SetPaymentCategory(_ context.Context, req *transactionpb.SetPa
 	return &transactionpb.SetPaymentCategoryResponse{}, nil
 }
 
+// ListPaymentCategories implements the ListPaymentCategories RPC method.
+func (s *Service) ListPaymentCategories(_ context.Context, req *transactionpb.ListPaymentCategoriesRequest) (*transactionpb.ListPaymentCategoriesResponse, error) {
+	userID, err := uuid.Parse(req.GetUserId())
+	if err != nil {
+		return nil, spendingError(models.ErrUserIDInvalid)
+	}
+	categories, err := repositories.Spending().PaymentCategories(userID)
+	if err != nil {
+		return nil, spendingError(err)
+	}
+	response := &transactionpb.ListPaymentCategoriesResponse{Categories: make(map[string]string, len(categories))}
+	for transactionID, categoryID := range categories {
+		response.Categories[transactionID.String()] = categoryID.String()
+	}
+	return response, nil
+}
+
 // ListSpendingCategories implements the ListSpendingCategories RPC method.
 func (s *Service) ListSpendingCategories(_ context.Context, req *transactionpb.ListSpendingCategoriesRequest) (*transactionpb.ListSpendingCategoriesResponse, error) {
 	userID, err := uuid.Parse(req.GetUserId())

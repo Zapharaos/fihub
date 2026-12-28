@@ -33,6 +33,8 @@ export * from './handlersProfileAsset';
 export * from './handlersProfileBroker';
 export * from './handlersProfileExport';
 export * from './handlersProfileImportResult';
+export * from './handlersProfileSpendingCategory';
+export * from './handlersProfileTransaction';
 export * from './handlersRebalanceInput';
 export * from './handlersRefreshPricesResponse';
 export * from './handlersSimulateSaleInput';

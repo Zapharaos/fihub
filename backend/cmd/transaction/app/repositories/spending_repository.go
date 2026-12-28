@@ -20,6 +20,8 @@ type SpendingRepository interface {
 	FirstYear(userID uuid.UUID) (int32, error)
 	// SetPaymentCategory stores the choice of the user (uuid.Nil: back to the automatic category)
 	SetPaymentCategory(userID, transactionID, categoryID uuid.UUID) error
+	// PaymentCategories returns the categories chosen by hand, by transaction
+	PaymentCategories(userID uuid.UUID) (map[uuid.UUID]uuid.UUID, error)
 	ListCategories(userID uuid.UUID) ([]models.SpendingCategory, error)
 	CreateCategory(userID uuid.UUID, name, icon string) (models.SpendingCategory, error)
 	// UpdateCategory changes the name (empty: back to the one of a default category) and the icon (empty: default)
@@ -115,6 +117,21 @@ func (r *PostgresSpendingRepository) SetPaymentCategory(userID, transactionID, c
 		WHERE t.id = $1 AND t.user_id = $2 AND c.id = $3
 		ON CONFLICT (transaction_id) DO UPDATE SET category_id = EXCLUDED.category_id`, transactionID, userID, categoryID)
 	return affectedOr(result, err, models.ErrSpendingCategoryNotFound)
+}
+
+// PaymentCategories implements SpendingRepository
+func (r *PostgresSpendingRepository) PaymentCategories(userID uuid.UUID) (map[uuid.UUID]uuid.UUID, error) {
+	var rows []struct {
+		TransactionID uuid.UUID `db:"transaction_id"`
+		CategoryID    uuid.UUID `db:"category_id"`
+	}
+	err := r.conn.Select(&rows, `SELECT tc.transaction_id, tc.category_id FROM transaction_categories tc
+		JOIN transactions t ON t.id = tc.transaction_id WHERE t.user_id = $1`, userID)
+	categories := make(map[uuid.UUID]uuid.UUID, len(rows))
+	for _, row := range rows {
+		categories[row.TransactionID] = row.CategoryID
+	}
+	return categories, err
 }
 
 // ListCategories implements SpendingRepository

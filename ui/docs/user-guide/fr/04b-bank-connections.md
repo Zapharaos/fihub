@@ -77,6 +77,8 @@ Sinon, le paiement est « Sans catégorie ».
 
 **Budgets** : modifiez une catégorie pour lui donner un budget mensuel, dans votre devise d'analyse. Le tableau par catégorie affiche alors, pour le mois choisi, la part dépensée et ce qui reste. Vous êtes prévenu une fois par mois quand 80 % puis 100 % d'un budget est dépensé, après une synchronisation bancaire ou au plus tard dans la journée ; désactivez-le dans Paramètres > Notifications > Alertes. Un montant non dépensé n'est pas reporté, et les mois passés sont comparés au budget actuel.
 
+**Sauvegarde** : les catégories, leurs budgets et leurs règles, ainsi que les catégories choisies à la main, font partie de la sauvegarde de Profil > Données. La restauration conserve les réglages déjà en place et ne complète que ce qui manque. Un budget est ignoré si votre devise d'analyse diffère de celle de la sauvegarde. La contrepartie et le code marchand fournis par la banque ne font pas partie de la sauvegarde : les paiements restaurés peuvent perdre leur catégorie automatique.
+
 **Ce qui est compté** : les retraits et les frais. Les virements internes, les revenus et la catégorie « Investissements » ne sont pas comptés : ajoutez une règle vers « Investissements » pour les virements vers un courtier non reconnu, ou vers une autre catégorie pour un paiement pris à tort pour un investissement (par exemple l'assurance auto de l'assureur qui détient votre assurance vie). Un **remboursement par carte** est déduit de sa catégorie ; pour un remboursement par virement, choisissez sa catégorie à la main. Un compte joint compte pour son montant total.
 
 ## 6. Expiration du consentement (DSP2)

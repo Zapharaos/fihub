@@ -662,6 +662,26 @@ func (mr *MockTransactionServiceClientMockRecorder) ListImports(ctx, in any, opt
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListImports", reflect.TypeOf((*MockTransactionServiceClient)(nil).ListImports), varargs...)
 }
 
+// ListPaymentCategories mocks base method.
+func (m *MockTransactionServiceClient) ListPaymentCategories(ctx context.Context, in *transactionpb.ListPaymentCategoriesRequest, opts ...grpc.CallOption) (*transactionpb.ListPaymentCategoriesResponse, error) {
+	m.ctrl.T.Helper()
+	varargs := []any{ctx, in}
+	for _, a := range opts {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "ListPaymentCategories", varargs...)
+	ret0, _ := ret[0].(*transactionpb.ListPaymentCategoriesResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ListPaymentCategories indicates an expected call of ListPaymentCategories.
+func (mr *MockTransactionServiceClientMockRecorder) ListPaymentCategories(ctx, in any, opts ...any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]any{ctx, in}, opts...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListPaymentCategories", reflect.TypeOf((*MockTransactionServiceClient)(nil).ListPaymentCategories), varargs...)
+}
+
 // ListSpendingCategories mocks base method.
 func (m *MockTransactionServiceClient) ListSpendingCategories(ctx context.Context, in *transactionpb.ListSpendingCategoriesRequest, opts ...grpc.CallOption) (*transactionpb.ListSpendingCategoriesResponse, error) {
 	m.ctrl.T.Helper()
@@ -1509,6 +1529,21 @@ func (m *MockTransactionServiceServer) ListImports(arg0 context.Context, arg1 *t
 func (mr *MockTransactionServiceServerMockRecorder) ListImports(arg0, arg1 any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListImports", reflect.TypeOf((*MockTransactionServiceServer)(nil).ListImports), arg0, arg1)
+}
+
+// ListPaymentCategories mocks base method.
+func (m *MockTransactionServiceServer) ListPaymentCategories(arg0 context.Context, arg1 *transactionpb.ListPaymentCategoriesRequest) (*transactionpb.ListPaymentCategoriesResponse, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ListPaymentCategories", arg0, arg1)
+	ret0, _ := ret[0].(*transactionpb.ListPaymentCategoriesResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ListPaymentCategories indicates an expected call of ListPaymentCategories.
+func (mr *MockTransactionServiceServerMockRecorder) ListPaymentCategories(arg0, arg1 any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListPaymentCategories", reflect.TypeOf((*MockTransactionServiceServer)(nil).ListPaymentCategories), arg0, arg1)
 }
 
 // ListSpendingCategories mocks base method.
