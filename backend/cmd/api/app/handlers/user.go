@@ -2,8 +2,11 @@ package handlers
 
 import (
 	"encoding/json"
+	"errors"
+	"github.com/Zapharaos/fihub-backend/cmd/api/app/audit"
 	"github.com/Zapharaos/fihub-backend/cmd/api/app/clients"
 	"github.com/Zapharaos/fihub-backend/cmd/api/app/handlers/render"
+	"github.com/Zapharaos/fihub-backend/gen/go/authpb"
 	"github.com/Zapharaos/fihub-backend/gen/go/userpb"
 	"github.com/Zapharaos/fihub-backend/internal/mappers"
 	"github.com/Zapharaos/fihub-backend/internal/models"
@@ -45,6 +48,49 @@ func GetUser(w http.ResponseWriter, r *http.Request) {
 
 	// Map the response to the models.User struct
 	render.JSON(w, r, mappers.UserFromProto(userResponse.User))
+}
+
+// SetUserBlocked godoc
+//
+//	@Id				SetUserBlocked
+//
+//	@Summary		Block or unblock a user
+//	@Description	A blocked user keeps the account and its data, but cannot log in: the sessions are closed and the
+//	@Description	personal access tokens stop working until the user is unblocked. (Permission: <b>admin.users.update</b>)
+//	@Tags			User
+//	@Accept			json
+//	@Param			id		path	string					true	"user ID"
+//	@Param			input	body	models.UserBlockedInput	true	"blocked or not"
+//	@Security		Bearer
+//	@Success		200	{string}	string					"status OK"
+//	@Failure		400	{object}	render.ErrorResponse	"block-self, user-more-powerful"
+//	@Failure		401	{string}	string					"Permission denied"
+//	@Failure		404	{string}	string					"Not Found"
+//	@Failure		500	{object}	render.ErrorResponse	"Internal Server Error"
+//	@Router			/api/v1/user/{id}/blocked [put]
+func SetUserBlocked(w http.ResponseWriter, r *http.Request) {
+	userID, ok := U().ParseParamUUID(w, r, "id")
+	if !ok {
+		return
+	}
+	var input models.UserBlockedInput
+	if err := json.NewDecoder(r.Body).Decode(&input); err != nil || input.Blocked == nil {
+		render.BadRequest(w, r, errors.New("blocked-required"))
+		return
+	}
+	audit.Annotate(r, "blocked", *input.Blocked)
+
+	_, err := clients.C().User().SetUserBlocked(r.Context(), &userpb.SetUserBlockedRequest{Id: userID.String(), Blocked: *input.Blocked})
+	if err == nil && *input.Blocked {
+		// Already refused while blocked: closed for good, so that unblocking does not bring them back
+		_, err = clients.C().Auth().RevokeOtherSessions(r.Context(), &authpb.RevokeOtherSessionsRequest{UserId: userID.String()})
+	}
+	if err != nil {
+		zap.L().Error("Set user blocked", zap.Error(err))
+		render.ErrorCodesCodeToHttpCode(w, r, err)
+		return
+	}
+	render.OK(w, r)
 }
 
 // DeleteUser godoc

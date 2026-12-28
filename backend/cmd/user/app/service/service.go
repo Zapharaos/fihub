@@ -2,8 +2,10 @@ package service
 
 import (
 	"context"
+	"errors"
 	"github.com/Zapharaos/fihub-backend/cmd/user/app/repositories"
 	"github.com/Zapharaos/fihub-backend/gen/go/userpb"
+	"github.com/Zapharaos/fihub-backend/internal/grpcutil"
 	"github.com/Zapharaos/fihub-backend/internal/mappers"
 	"github.com/Zapharaos/fihub-backend/internal/models"
 	"github.com/Zapharaos/fihub-backend/internal/security"
@@ -143,7 +145,7 @@ func (s *Service) UpdateUser(ctx context.Context, req *userpb.UpdateUserRequest)
 		return &userpb.UpdateUserResponse{}, status.Error(codes.InvalidArgument, "Invalid user ID")
 	}
 
-	err = security.Facade().CheckPermission(ctx, "admin.users.update", userID)
+	err = security.Facade().CheckManageUser(ctx, "admin.users.update", userID)
 	if err != nil {
 		zap.L().Error("CheckPermission", zap.Error(err))
 		return &userpb.UpdateUserResponse{}, err
@@ -196,7 +198,7 @@ func (s *Service) UpdateUserPassword(ctx context.Context, req *userpb.UpdateUser
 		return &userpb.UpdateUserPasswordResponse{}, status.Error(codes.InvalidArgument, "Invalid user ID")
 	}
 
-	err = security.Facade().CheckPermission(ctx, "admin.users.update", userID)
+	err = security.Facade().CheckManageUser(ctx, "admin.users.update", userID)
 	if err != nil {
 		zap.L().Error("CheckPermission", zap.Error(err))
 		return &userpb.UpdateUserPasswordResponse{}, err
@@ -231,6 +233,33 @@ func (s *Service) UpdateUserPassword(ctx context.Context, req *userpb.UpdateUser
 	}, nil
 }
 
+// SetUserBlocked implements the SetUserBlocked RPC method. The caller closes the sessions: the auth service has them.
+func (s *Service) SetUserBlocked(ctx context.Context, req *userpb.SetUserBlockedRequest) (*userpb.SetUserBlockedResponse, error) {
+	userID, err := uuid.Parse(req.GetId())
+	if err != nil {
+		return nil, status.Error(codes.InvalidArgument, "Invalid user ID")
+	}
+	callerID, err := grpcutil.GetUserIDFromContextMetadata(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if callerID == userID.String() {
+		return nil, status.Error(codes.InvalidArgument, models.ErrBlockSelf.Error())
+	}
+	if err = security.Facade().CheckManageUser(ctx, "admin.users.update", userID); err != nil {
+		zap.L().Error("CheckPermission", zap.Error(err))
+		return nil, err
+	}
+	if _, err = getUserOrError(userID); err != nil {
+		return nil, err
+	}
+	if err = repositories.R().SetBlocked(userID, req.GetBlocked()); err != nil {
+		zap.L().Error("SetUserBlocked", zap.Error(err))
+		return nil, status.Error(codes.Internal, err.Error())
+	}
+	return &userpb.SetUserBlockedResponse{Success: true}, nil
+}
+
 // DeleteUser implements the DeleteUser RPC method.
 func (s *Service) DeleteUser(ctx context.Context, req *userpb.DeleteUserRequest) (*userpb.DeleteUserResponse, error) {
 	// Parse the user ID from the request
@@ -241,7 +270,7 @@ func (s *Service) DeleteUser(ctx context.Context, req *userpb.DeleteUserRequest)
 		return &userpb.DeleteUserResponse{}, status.Error(codes.InvalidArgument, "Invalid user ID")
 	}
 
-	err = security.Facade().CheckPermission(ctx, "admin.users.delete", userID)
+	err = security.Facade().CheckManageUser(ctx, "admin.users.delete", userID)
 	if err != nil {
 		zap.L().Error("CheckPermission", zap.Error(err))
 		return &userpb.DeleteUserResponse{}, err
@@ -283,7 +312,10 @@ func (s *Service) ListUsers(ctx context.Context, req *userpb.ListUsersRequest) (
 func (s *Service) AuthenticateUser(ctx context.Context, req *userpb.AuthenticateUserRequest) (*userpb.AuthenticateUserResponse, error) {
 	// Try to authenticate the user
 	user, found, err := repositories.R().Authenticate(req.Email, req.Password)
-	if err != nil || !found {
+	if err == nil && !found {
+		err = errors.New("invalid credentials")
+	}
+	if err != nil {
 		zap.L().Error("AuthenticateUser", zap.Error(err))
 		return &userpb.AuthenticateUserResponse{}, status.Error(codes.InvalidArgument, err.Error())
 	}
@@ -300,7 +332,7 @@ func parseSelfUserID(ctx context.Context, id string, permission string) (uuid.UU
 		zap.L().Error("Invalid user ID", zap.String("user_id", id), zap.Error(err))
 		return uuid.Nil, status.Error(codes.InvalidArgument, "Invalid user ID")
 	}
-	if err = security.Facade().CheckPermission(ctx, permission, userID); err != nil {
+	if err = security.Facade().CheckManageUser(ctx, permission, userID); err != nil {
 		zap.L().Error("CheckPermission", zap.Error(err))
 		return uuid.Nil, err
 	}

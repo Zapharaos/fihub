@@ -105,7 +105,7 @@ func TestCreateMCPToken_Variants(t *testing.T) {
 		response, err := service.CreateMCPToken(ctx, &authpb.CreateMCPTokenRequest{UserId: userID.String(), Name: "  "})
 		assert.NoError(t, err)
 		assert.Equal(t, DefaultMCPTokenName, response.GetToken().GetName())
-		assert.WithinDuration(t, time.Now().AddDate(0, 0, DefaultMCPTokenDays), *stored.ExpiresAt, time.Minute)
+		assert.WithinDuration(t, time.Now().UTC().AddDate(0, 0, DefaultMCPTokenDays), *stored.ExpiresAt, time.Minute)
 	})
 
 	t.Run("never expires and is capped", func(t *testing.T) {

@@ -192,19 +192,19 @@ func (mr *SecurityRoleRepositoryMockRecorder) ListPermissionsByUserId(userUUID a
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListPermissionsByUserId", reflect.TypeOf((*SecurityRoleRepository)(nil).ListPermissionsByUserId), userUUID)
 }
 
-// ListUsers mocks base method.
-func (m *SecurityRoleRepository) ListUsers() ([]string, error) {
+// ListUserRoles mocks base method.
+func (m *SecurityRoleRepository) ListUserRoles() (map[uuid.UUID]models.Roles, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "ListUsers")
-	ret0, _ := ret[0].([]string)
+	ret := m.ctrl.Call(m, "ListUserRoles")
+	ret0, _ := ret[0].(map[uuid.UUID]models.Roles)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
-// ListUsers indicates an expected call of ListUsers.
-func (mr *SecurityRoleRepositoryMockRecorder) ListUsers() *gomock.Call {
+// ListUserRoles indicates an expected call of ListUserRoles.
+func (mr *SecurityRoleRepositoryMockRecorder) ListUserRoles() *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListUsers", reflect.TypeOf((*SecurityRoleRepository)(nil).ListUsers))
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListUserRoles", reflect.TypeOf((*SecurityRoleRepository)(nil).ListUserRoles))
 }
 
 // ListUsersByRoleId mocks base method.

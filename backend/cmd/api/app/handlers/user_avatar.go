@@ -133,8 +133,7 @@ func UploadUserAvatar(w http.ResponseWriter, r *http.Request) {
 }
 
 func avatarTooLarge(w http.ResponseWriter, r *http.Request) {
-	w.WriteHeader(http.StatusRequestEntityTooLarge)
-	render.JSON(w, r, render.ErrorResponse{Title: "Payload Too Large", Message: models.ErrAvatarTooLarge.Error()})
+	render.JSONStatus(w, r, http.StatusRequestEntityTooLarge, render.ErrorResponse{Title: "Payload Too Large", Message: models.ErrAvatarTooLarge.Error()})
 }
 
 // GetUserAvatar godoc

@@ -46,6 +46,10 @@ POSTGRES_DB = "fihub"
 # Default value: "5432"
 POSTGRES_PORT = "5432"
 
+# TLS mode of the PostgreSQL connection: "disable", "require", "verify-ca" or "verify-full"
+# Default value: "disable" (database on a private network)
+POSTGRES_SSLMODE = "disable"
+
 # Specify the maximum number of open connections in the PostgreSQL connection pool
 # Default value: "30"
 POSTGRES_MAX_OPEN_CONNS = "30"
@@ -133,3 +137,8 @@ SENDGRID_SENDER_EMAIL = "contact@fihub.com"
 BREVO_API_KEY = ""
 BREVO_SENDER_NAME = "Fihub"
 BREVO_SENDER_EMAIL = "contact@fihub.com"
+
+# Notification webhooks (Discord, Slack, generic): "true" lets the users target private addresses (local network, containers)
+# Keep it disabled unless you trust every user: their webhooks could otherwise reach the services next to the API
+# Default value: "false"
+NOTIFICATION_ALLOW_PRIVATE_WEBHOOKS = "false"

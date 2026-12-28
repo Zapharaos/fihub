@@ -75,6 +75,7 @@ func (s *AuthService) UpdatePassword(ctx context.Context, req *authpb.UpdatePass
 	// Delete the key from Redis
 	otp.CleanupRedisKey(ctx, otp.BuildOtpRequestKey(req.GetUserId(), purpose))
 
+	// The API closes the other sessions: only it knows the current one, which stays open
 	s.afterPasswordChange(req.GetUserId(), false)
 
 	return &authpb.UpdatePasswordResponse{

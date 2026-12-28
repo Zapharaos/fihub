@@ -140,6 +140,7 @@ func TestStartSession(t *testing.T) {
 			t.Cleanup(geoip.ReplaceGlobals(fakeGeoIP(tt.country)))
 
 			user := models.User{ID: uuid.New(), Email: "john@example.com"}
+			repository.EXPECT().IsUserBlocked(gomock.Any()).Return(false, nil)
 			repository.EXPECT().DeviceKnown(user.ID, "agent").Return(tt.hasSessions, tt.known, nil)
 			repository.EXPECT().LastSessionCountry(user.ID).Return(tt.previousCountry, nil)
 			repository.EXPECT().CreateSession(gomock.Any()).DoAndReturn(func(s models.Session) error {
@@ -227,4 +228,20 @@ func TestSessionRPCs(t *testing.T) {
 	assert.Equal(t, codes.InvalidArgument, status.Code(err))
 	_, err = service.RevokeSession(ctx, &authpb.RevokeSessionRequest{UserId: userID.String(), SessionId: "x"})
 	assert.Equal(t, codes.InvalidArgument, status.Code(err))
+}
+
+// A blocked account gets no session, whatever the way it logged in
+func TestStartSession_Blocked(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	repository, auditRepository := mocks.NewAuthRepository(ctrl), mocks.NewAuditRepository(ctrl)
+	t.Cleanup(repositories.ReplaceGlobals(repository))
+	t.Cleanup(audit.ReplaceGlobals(auditRepository))
+	user := models.User{ID: uuid.New(), Email: "john@example.com"}
+	repository.EXPECT().IsUserBlocked(user.ID).Return(true, nil)
+	auditRepository.EXPECT().Create(gomock.Any()).Return(nil)
+
+	token, err := newTestService().startSession(context.Background(), user, "agent", "1.2.3.4")
+	assert.Empty(t, token)
+	assert.Equal(t, codes.PermissionDenied, status.Code(err))
+	assert.Equal(t, models.ErrAccountBlocked.Error(), status.Convert(err).Message())
 }

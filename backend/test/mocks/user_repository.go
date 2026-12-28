@@ -192,6 +192,20 @@ func (mr *UserRepositoryMockRecorder) SetAvatar(userID, mimeType, data any) *gom
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SetAvatar", reflect.TypeOf((*UserRepository)(nil).SetAvatar), userID, mimeType, data)
 }
 
+// SetBlocked mocks base method.
+func (m *UserRepository) SetBlocked(userID uuid.UUID, blocked bool) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "SetBlocked", userID, blocked)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// SetBlocked indicates an expected call of SetBlocked.
+func (mr *UserRepositoryMockRecorder) SetBlocked(userID, blocked any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SetBlocked", reflect.TypeOf((*UserRepository)(nil).SetBlocked), userID, blocked)
+}
+
 // Update mocks base method.
 func (m *UserRepository) Update(user models.User) error {
 	m.ctrl.T.Helper()

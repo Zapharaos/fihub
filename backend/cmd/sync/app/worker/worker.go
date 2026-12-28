@@ -17,6 +17,7 @@ import (
 	"github.com/Zapharaos/fihub-backend/internal/models"
 	"github.com/Zapharaos/fihub-backend/internal/notifications"
 	"github.com/Zapharaos/fihub-backend/internal/sync/connector"
+	"github.com/Zapharaos/fihub-backend/internal/utils"
 	"github.com/google/uuid"
 	"github.com/shopspring/decimal"
 	"go.uber.org/zap"
@@ -332,7 +333,9 @@ func (e *Engine) Start(ctx context.Context) func() {
 		go func() {
 			defer wg.Done()
 			for ctx.Err() == nil {
-				if e.ClaimAndRun(ctx) {
+				found := false
+				utils.Safely("sync run", func() { found = e.ClaimAndRun(ctx) })
+				if found {
 					continue
 				}
 				select {
@@ -347,13 +350,13 @@ func (e *Engine) Start(ctx context.Context) func() {
 		defer wg.Done()
 		ticker := time.NewTicker(e.Config.ScheduleEvery)
 		defer ticker.Stop()
-		e.Schedule()
+		utils.Safely("sync scheduler", e.Schedule)
 		for {
 			select {
 			case <-ctx.Done():
 				return
 			case <-ticker.C:
-				e.Schedule()
+				utils.Safely("sync scheduler", e.Schedule)
 			}
 		}
 	}()

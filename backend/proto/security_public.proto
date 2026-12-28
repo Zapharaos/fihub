@@ -14,6 +14,8 @@ service PublicSecurityService {
 message CheckPermissionRequest {
 	string user_id = 1;
 	string permission = 2;
+	// The caller acts on the account user_id: unless it is its own, it also needs every permission of this account
+	bool manage = 3;
 }
 
 message CheckPermissionResponse {

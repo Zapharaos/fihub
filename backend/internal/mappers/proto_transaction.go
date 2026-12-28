@@ -155,6 +155,9 @@ func TransactionInputFromProto(in *transactionpb.TransactionInput) (models.Trans
 	if t.Fee, err = DecimalFromProto(in.GetFee()); err != nil {
 		return t, errFeeParse
 	}
+	if err = t.CheckAmounts(); err != nil {
+		return t, err
+	}
 	t.Currency = in.GetCurrency()
 	t.FeeCurrency = in.GetFeeCurrency()
 	t.Source = models.TransactionSource(in.GetSource())

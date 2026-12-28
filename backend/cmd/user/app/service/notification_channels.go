@@ -310,9 +310,10 @@ func (s *NotificationService) GetEmailSettings(ctx context.Context, _ *notificat
 	return emailSettingsToProto(mail.Status()), nil
 }
 
-// UpdateEmailSettings implements the UpdateEmailSettings RPC method (permission admin.settings.update).
+// UpdateEmailSettings implements the UpdateEmailSettings RPC method. Superadmin only: whoever chooses the provider
+// reads the codes resetting any password.
 func (s *NotificationService) UpdateEmailSettings(ctx context.Context, req *notificationpb.UpdateEmailSettingsRequest) (*notificationpb.EmailSettings, error) {
-	if err := checkAdmin(ctx, PermissionSettingsUpdate); err != nil {
+	if err := checkAdmin(ctx, "*"); err != nil {
 		return nil, err
 	}
 	err := mail.Update(models.EmailSettingsInput{EmailsEnabled: req.GetEmailsEnabled(), Provider: req.GetProvider(),

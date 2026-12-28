@@ -12,16 +12,44 @@ import (
 
 func TestClaimRoles(t *testing.T) {
 	claims := map[string]any{
-		"groups":       []any{"fihub_users", "lldap_admin", 3},
+		"groups":       []any{"fihub_users", "lldap_admin"},
 		"realm_access": map[string]any{"roles": []any{"admin"}},
 		"a.b":          "x, y",
+		"empty":        []any{},
+		"mixed":        []any{"admin", 3},
+		"object":       map[string]any{"admin": true},
 	}
-	assert.Equal(t, []string{"fihub_users", "lldap_admin"}, claimRoles(claims, ""))
-	assert.Equal(t, []string{"admin"}, claimRoles(claims, "realm_access.roles"))
-	assert.Equal(t, []string{"x", "y"}, claimRoles(claims, `a\.b`))
-	assert.Nil(t, claimRoles(claims, "missing.path"))
-	assert.Nil(t, claimRoles(claims, "missing"))
-	assert.NotNil(t, claimRoles(map[string]any{"groups": []any{}}, ""), "no roles, but the claim is there")
+	for path, want := range map[string][]string{
+		"": {"fihub_users", "lldap_admin"}, "realm_access.roles": {"admin"}, `a\.b`: {"x", "y"},
+		"missing": nil, "missing.path": nil, "empty": {},
+	} {
+		roles, err := claimRoles(claims, path)
+		assert.NoError(t, err, path)
+		assert.Equal(t, want, roles, path)
+	}
+	// Not the same as "no roles": the login is refused instead of removing the roles
+	for _, path := range []string{"mixed", "object", "groups.nested"} {
+		_, err := claimRoles(claims, path)
+		assert.Error(t, err, path)
+	}
+}
+
+// "verified" never applies to another email than the one it came with
+func TestMergeClaims_EmailVerified(t *testing.T) {
+	merge := func(claims, extra map[string]any) (any, any) {
+		mergeClaims(claims, extra)
+		return claims["email"], claims["email_verified"]
+	}
+	email, verified := merge(map[string]any{"email": "victim@x.io"}, map[string]any{"email": "me@x.io", "email_verified": true})
+	assert.Equal(t, "victim@x.io", email)
+	assert.Nil(t, verified)
+	_, verified = merge(map[string]any{"email": "victim@x.io"}, map[string]any{"email_verified": true})
+	assert.Nil(t, verified)
+	email, verified = merge(map[string]any{"email_verified": true}, map[string]any{"email": "victim@x.io", "groups": "a"})
+	assert.Equal(t, "victim@x.io", email)
+	assert.Nil(t, verified)
+	_, verified = merge(map[string]any{"email": "me@x.io"}, map[string]any{"email": "Me@x.io", "email_verified": true})
+	assert.Equal(t, true, verified)
 }
 
 func TestMapRoles(t *testing.T) {

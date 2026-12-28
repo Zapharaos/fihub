@@ -22,6 +22,7 @@ func UserToProto(user models.User) *userpb.User {
 		HideAmounts:      user.HideAmounts,
 		HasAvatar:        user.HasAvatar,
 		AvatarUpdatedAt:  optionalTimestamp(user.AvatarUpdatedAt),
+		Blocked:          user.Blocked,
 
 		AlertMoveThreshold:   user.AlertMoveThreshold,
 		AlertStrongMove:      user.AlertStrongMove,
@@ -65,6 +66,7 @@ func UserFromProto(user *userpb.User) models.User {
 		HideAmounts:      user.GetHideAmounts(),
 		HasAvatar:        user.GetHasAvatar(),
 		AvatarUpdatedAt:  optionalTime(user.GetAvatarUpdatedAt()),
+		Blocked:          user.GetBlocked(),
 
 		AlertMoveThreshold:   user.GetAlertMoveThreshold(),
 		AlertStrongMove:      user.GetAlertStrongMove(),

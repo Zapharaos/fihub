@@ -1,6 +1,7 @@
 package render
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"github.com/Zapharaos/fihub-backend/internal/i18n"
@@ -52,8 +53,7 @@ func Error(w http.ResponseWriter, r *http.Request, err error, message string) {
 			resp.Message = detail
 		}
 	}
-	w.WriteHeader(http.StatusInternalServerError)
-	JSON(w, r, resp)
+	JSONStatus(w, r, http.StatusInternalServerError, resp)
 }
 
 // BadRequest returns an HTTP status 400 with a specific error message
@@ -64,8 +64,7 @@ func BadRequest(w http.ResponseWriter, r *http.Request, err error) {
 		resp.Message = err.Error()
 		resp.LocalizedMessage = localize(r, resp.Message)
 	}
-	w.WriteHeader(http.StatusBadRequest)
-	JSON(w, r, resp)
+	JSONStatus(w, r, http.StatusBadRequest, resp)
 }
 
 // OK returns an HTTP status 200 with an empty body
@@ -76,19 +75,26 @@ func OK(w http.ResponseWriter, r *http.Request) {
 
 // NotImplemented returns an HTTP status 501
 func NotImplemented(w http.ResponseWriter, r *http.Request) {
-	w.WriteHeader(http.StatusNotImplemented)
-	JSON(w, r, map[string]interface{}{"message": "Not Implemented"})
+	JSONStatus(w, r, http.StatusNotImplemented, map[string]interface{}{"message": "Not Implemented"})
 }
 
-// JSON try to encode an interface and returns it in a specific ResponseWriter (or returns an internal api error)
+// JSON returns an HTTP status 200 with an encoded value (or an internal api error)
 func JSON(w http.ResponseWriter, r *http.Request, data interface{}) {
-	err := json.NewEncoder(w).Encode(data)
-	if err != nil {
+	JSONStatus(w, r, http.StatusOK, data)
+}
+
+// JSONStatus returns an HTTP status with an encoded value (or an internal api error)
+func JSONStatus(w http.ResponseWriter, _ *http.Request, code int, data interface{}) {
+	var body bytes.Buffer
+	if err := json.NewEncoder(&body).Encode(data); err != nil {
 		zap.L().Error("Render JSON encode", zap.Error(err))
 		w.WriteHeader(http.StatusInternalServerError)
 		return
 	}
-	OK(w, r)
+	// Without it, the browsers would guess the type from the content, which partly comes from the users
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(code)
+	_, _ = w.Write(body.Bytes())
 }
 
 // NotFound returns an HTTP status 404 with a specific error message
@@ -99,8 +105,7 @@ func NotFound(w http.ResponseWriter, r *http.Request, err error) {
 		resp.Message = err.Error()
 		resp.LocalizedMessage = localize(r, resp.Message)
 	}
-	w.WriteHeader(http.StatusNotFound)
-	JSON(w, r, resp)
+	JSONStatus(w, r, http.StatusNotFound, resp)
 }
 
 // Conflict returns an HTTP status 409 with a specific error message
@@ -111,8 +116,7 @@ func Conflict(w http.ResponseWriter, r *http.Request, err error) {
 		resp.Message = err.Error()
 		resp.LocalizedMessage = localize(r, resp.Message)
 	}
-	w.WriteHeader(http.StatusConflict)
-	JSON(w, r, resp)
+	JSONStatus(w, r, http.StatusConflict, resp)
 }
 
 // Count returns an HTTP status 200 with a JSON object containing the count (CountResponse)
@@ -164,8 +168,7 @@ func TooLarge(w http.ResponseWriter, r *http.Request, err error) {
 		resp.Message = err.Error()
 		resp.LocalizedMessage = localize(r, resp.Message)
 	}
-	w.WriteHeader(http.StatusRequestEntityTooLarge)
-	JSON(w, r, resp)
+	JSONStatus(w, r, http.StatusRequestEntityTooLarge, resp)
 }
 
 // UnsupportedMediaType returns an HTTP status 415 with a specific error message
@@ -176,6 +179,5 @@ func UnsupportedMediaType(w http.ResponseWriter, r *http.Request, err error) {
 		resp.Message = err.Error()
 		resp.LocalizedMessage = localize(r, resp.Message)
 	}
-	w.WriteHeader(http.StatusUnsupportedMediaType)
-	JSON(w, r, resp)
+	JSONStatus(w, r, http.StatusUnsupportedMediaType, resp)
 }

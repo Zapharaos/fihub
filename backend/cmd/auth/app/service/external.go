@@ -60,6 +60,11 @@ func (s *AuthService) GenerateExternalToken(ctx context.Context, req *authpb.Gen
 		}
 		user = mappers.UserFromProto(found.GetUser())
 
+		// Refused before touching the account: no credential dropped, no identity linked
+		if user.Blocked {
+			return nil, status.Error(codes.PermissionDenied, models.ErrAccountBlocked.Error())
+		}
+
 		if existing {
 			enabled, err := IsTwoFactorEnabled(user.ID)
 			if err != nil {

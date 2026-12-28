@@ -56,6 +56,10 @@ func VerifyTwoFactorLogin(w http.ResponseWriter, r *http.Request) {
 	})
 	if err != nil {
 		zap.L().Warn("VerifyTwoFactorLogin: failed", zap.Error(err))
+		if isAccountBlocked(err) {
+			render.BadRequest(w, r, models.ErrAccountBlocked)
+			return
+		}
 		render.ErrorCodesCodeToHttpCode(w, r, err)
 		return
 	}

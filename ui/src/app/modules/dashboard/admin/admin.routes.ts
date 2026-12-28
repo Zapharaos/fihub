@@ -42,7 +42,7 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/sso/sso.component').then(m => m.AdminSsoComponent),
         canActivate: [permissionGuard],
         data: {
-          permission: 'admin.settings.update',
+          permission: '*',
         }
       },
       {

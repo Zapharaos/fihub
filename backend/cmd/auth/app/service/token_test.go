@@ -71,6 +71,7 @@ func TestGenerateToken(t *testing.T) {
 				}, nil)
 				repository := mocks.NewAuthRepository(ctrl)
 				repository.EXPECT().GetTwoFactor(gomock.Any()).Return(models.TwoFactor{}, false, nil)
+				repository.EXPECT().IsUserBlocked(gomock.Any()).Return(false, nil)
 				repository.EXPECT().DeviceKnown(gomock.Any(), gomock.Any()).Return(false, false, nil)
 				repository.EXPECT().LastSessionCountry(gomock.Any()).Return("", nil)
 				auditRepository := mocks.NewAuditRepository(ctrl)

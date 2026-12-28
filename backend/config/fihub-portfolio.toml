@@ -41,6 +41,10 @@ POSTGRES_DB = "fihub"
 # Default value: "5432"
 POSTGRES_PORT = "5432"
 
+# TLS mode of the PostgreSQL connection: "disable", "require", "verify-ca" or "verify-full"
+# Default value: "disable" (database on a private network)
+POSTGRES_SSLMODE = "disable"
+
 # Specify the maximum number of open connections in the PostgreSQL connection pool
 # Default value: "30"
 POSTGRES_MAX_OPEN_CONNS = "30"

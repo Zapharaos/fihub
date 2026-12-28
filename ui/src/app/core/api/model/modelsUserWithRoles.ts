@@ -22,6 +22,10 @@ export interface ModelsUserWithRoles {
     alert_sync_broken?: boolean;
     analysis_currency?: string;
     avatar_updated_at?: string;
+    /**
+     * Blocked users keep their data but cannot log in
+     */
+    blocked?: boolean;
     created_at?: string;
     /**
      * DateFormat is the date display format (see DateFormats)

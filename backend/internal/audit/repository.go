@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/Zapharaos/fihub-backend/internal/models"
+	"github.com/Zapharaos/fihub-backend/internal/utils"
 	"github.com/google/uuid"
 	"go.uber.org/zap"
 )
@@ -86,11 +87,11 @@ func StartRetention(retentionDays int, interval time.Duration) func() {
 	go func() {
 		ticker := time.NewTicker(interval)
 		defer ticker.Stop()
-		purge()
+		utils.Safely("audit retention", purge)
 		for {
 			select {
 			case <-ticker.C:
-				purge()
+				utils.Safely("audit retention", purge)
 			case <-done:
 				return
 			}

@@ -8,9 +8,20 @@ export interface ResponseError extends Error {
   };
 }
 
+/** Refusals (400) explained the same way on every page. */
+const REFUSALS: Record<string, string> = {
+  'permission-not-grantable': 'admin.roles.form.error.permission-not-grantable',
+  'user-more-powerful': 'admin.users.messages.more-powerful',
+  'account-blocked': 'auth.sso.errors.account-blocked',
+};
+
 export function handleErrors(error: ResponseError, notificationService: NotificationService, handler400?: (error: ResponseError) => void) {
   switch (error.status) {
     case 400:
+      if (REFUSALS[error.error?.message ?? '']) {
+        notificationService.showToastError(REFUSALS[error.error!.message!]);
+        break;
+      }
       if (handler400) {
         handler400(error);
         break;

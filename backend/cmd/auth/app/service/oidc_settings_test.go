@@ -15,6 +15,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"go.uber.org/mock/gomock"
+	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
@@ -101,4 +102,17 @@ func TestOIDCSettings_Validation(t *testing.T) {
 	assert.Equal(t, codes.InvalidArgument, status.Code(err))
 	_, err = s.SetOIDCSettings(context.Background(), &authpb.OIDCSettings{IconUrl: "https://auth.example/logo.svg"})
 	assert.NoError(t, err)
+}
+
+// Whoever sets the provider and the role mapping can become superadmin: admin.settings.update is not enough
+func TestOIDCSettings_SuperadminOnly(t *testing.T) {
+	memorySettings(t)
+	checker := mocks.NewMockPublicSecurityServiceClient(gomock.NewController(t))
+	checker.EXPECT().CheckPermission(gomock.Any(), gomock.Any()).DoAndReturn(
+		func(_ context.Context, req *securitypb.CheckPermissionRequest, _ ...grpc.CallOption) (*securitypb.CheckPermissionResponse, error) {
+			return &securitypb.CheckPermissionResponse{HasPermission: req.GetPermission() == "admin.settings.update"}, nil
+		})
+	security.ReplaceGlobals(security.NewPublicSecurityFacadeWithGrpcClient(checker))
+	_, err := NewAuthService(nil).SetOIDCSettings(context.Background(), &authpb.OIDCSettings{AdminRoles: []string{"mine"}})
+	assert.Equal(t, codes.PermissionDenied, status.Code(err))
 }

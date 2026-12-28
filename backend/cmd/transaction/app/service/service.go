@@ -261,7 +261,7 @@ func parseTransactionFilter(req *transactionpb.ListTransactionsRequest) (models.
 		if value == "" {
 			continue
 		}
-		amount, err := decimal.NewFromString(value)
+		amount, err := models.ParseAmount(value)
 		if err != nil {
 			return filter, models.ErrAmountInvalid
 		}
@@ -274,7 +274,7 @@ func parseTransactionFilter(req *transactionpb.ListTransactionsRequest) (models.
 		if value == "" {
 			continue
 		}
-		quantity, err := decimal.NewFromString(value)
+		quantity, err := models.ParseAmount(value)
 		if err != nil {
 			return filter, models.ErrAmountInvalid
 		}

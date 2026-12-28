@@ -28,7 +28,7 @@ export type AuditView = 'history' | 'suspicious' | 'countries';
 /** Event types the backend records (see models.AuditEventTypes). */
 export const AUDIT_EVENT_TYPES = [
   'login_success', 'login_failure', 'login_suspicious', 'logout', 'password_reset', 'password_change',
-  'user_register', 'user_update', 'user_delete', 'user_preferences_update', 'avatar_update', 'avatar_delete',
+  'user_register', 'user_update', 'user_delete', 'user_block', 'user_preferences_update', 'avatar_update', 'avatar_delete',
   'session_revoke', 'mcp_token_create', 'mcp_token_revoke', 'mcp_access', 'permission_change', 'role_change', 'broker_change',
   'user_broker_change', 'account_change', 'account_sync', 'asset_change', 'transaction_create', 'transaction_update', 'transaction_delete',
   'transaction_import', 'transaction_export', 'notification_change', 'other',

@@ -15,7 +15,6 @@ import (
 	"github.com/Zapharaos/fihub-backend/internal/models"
 	"github.com/Zapharaos/fihub-backend/internal/pricing"
 	"github.com/google/uuid"
-	"github.com/shopspring/decimal"
 	"go.uber.org/zap"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -198,7 +197,7 @@ func manualAsset(ctx context.Context, userID, assetID string) (models.Asset, err
 
 // UpsertManualPrice implements the UpsertManualPrice RPC method
 func (s *Service) UpsertManualPrice(ctx context.Context, req *pricingpb.UpsertManualPriceRequest) (*pricingpb.AssetPriceResponse, error) {
-	value, err := decimal.NewFromString(strings.TrimSpace(req.GetClose()))
+	value, err := models.ParseAmount(strings.TrimSpace(req.GetClose()))
 	if err != nil {
 		return &pricingpb.AssetPriceResponse{}, status.Error(codes.InvalidArgument, models.ErrAssetPriceCloseInvalid.Error())
 	}

@@ -80,6 +80,7 @@ export class ListComponent implements OnInit {
     })).subscribe({
       next: (users: ModelsUserWithRoles[]) => {
         this.users = users;
+        this.menus.clear();
       },
       error: (error) => {
         handleErrors(error, this.notificationService);
@@ -118,7 +119,37 @@ export class ListComponent implements OnInit {
     })
   }
 
-  /** Overflow menu of a row, limited to the actions the admin is allowed to perform (never deleting themselves). */
+  // Block
+
+  setBlocked(event: Event, user: ModelsUser, blocked: boolean) {
+    const accept = () => {
+      this.loading = true;
+      this.userService.setUserBlocked(user.ID!, {blocked}).subscribe({
+        next: () => {
+          this.loadUsers();
+          this.notificationService.showToastSuccess(`admin.users.messages.${blocked ? 'block' : 'unblock'}-success`, {email: user.email});
+        },
+        error: (error) => {
+          this.loading = false;
+          handleErrors(error, this.notificationService);
+        }
+      });
+    };
+    if (!blocked) {
+      accept();
+      return;
+    }
+    this.confirmService.showDeleteConfirmation({
+      event,
+      header: 'admin.users.block.header',
+      message: 'admin.users.block.message',
+      messageParams: {email: user.email},
+      acceptLabel: 'admin.users.actions.block',
+      accept,
+    });
+  }
+
+  /** Overflow menu of a row, limited to the actions the admin is allowed to perform (never deleting or blocking themselves). */
   rowMenu(user: ModelsUser): MenuItem[] {
     const key = String(user.ID ?? '');
     let items = this.menus.get(key);
@@ -129,6 +160,9 @@ export class ListComponent implements OnInit {
       items = [
         ...(can('admin.users.update') ? [{label: t('admin.users.actions.edit-roles'), icon: 'pi pi-pencil',
           command: () => this.router.navigate([`/dashboard/admin/users/${user.ID}/update`])}] : []),
+        ...(can('admin.users.update') && !self ? [{label: t(`admin.users.actions.${user.blocked ? 'unblock' : 'block'}`),
+          icon: user.blocked ? 'pi pi-lock-open' : 'pi pi-lock',
+          command: (e: {originalEvent?: Event}) => this.setBlocked(e.originalEvent as Event, user, !user.blocked)}] : []),
         ...(can('admin.users.delete') && !self ? [{label: t('actions.delete'), icon: 'pi pi-trash', styleClass: 'text-red-500',
           command: (e: {originalEvent?: Event}) => this.onRowDelete(e.originalEvent as Event, user)}] : []),
       ];

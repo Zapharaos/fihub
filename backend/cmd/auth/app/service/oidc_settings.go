@@ -82,9 +82,9 @@ func (s *AuthService) GetOIDCSettings(_ context.Context, _ *authpb.GetOIDCSettin
 	return loadOIDCSettings()
 }
 
-// GetOIDCAdminSettings returns the settings for the admin panel, without the client secret
+// GetOIDCAdminSettings returns the settings for the admin panel, without the client secret (superadmin only)
 func (s *AuthService) GetOIDCAdminSettings(ctx context.Context, _ *authpb.GetOIDCSettingsRequest) (*authpb.OIDCSettings, error) {
-	if err := security.Facade().CheckPermission(ctx, "admin.settings.update"); err != nil {
+	if err := security.Facade().CheckPermission(ctx, "*"); err != nil {
 		return nil, err
 	}
 	settings, err := loadOIDCSettings()
@@ -96,8 +96,9 @@ func (s *AuthService) GetOIDCAdminSettings(ctx context.Context, _ *authpb.GetOID
 }
 
 // SetOIDCSettings saves the settings. An empty client secret keeps the stored one.
+// Superadmin only: whoever chooses the provider and the role mapping can become anyone.
 func (s *AuthService) SetOIDCSettings(ctx context.Context, req *authpb.OIDCSettings) (*authpb.OIDCSettings, error) {
-	if err := security.Facade().CheckPermission(ctx, "admin.settings.update"); err != nil {
+	if err := security.Facade().CheckPermission(ctx, "*"); err != nil {
 		return nil, err
 	}
 

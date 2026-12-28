@@ -7,6 +7,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/Zapharaos/fihub-backend/internal/models"
 	"github.com/shopspring/decimal"
 )
 
@@ -80,7 +81,7 @@ func ParseDecimal(value, sep string) (decimal.Decimal, error) {
 	}
 
 	d, err := decimal.NewFromString(s)
-	if err != nil || strings.ContainsAny(s, "eE") {
+	if err != nil || strings.ContainsAny(s, "eE") || !models.AmountInBounds(d) {
 		return decimal.Zero, errDecimal
 	}
 	if negative {

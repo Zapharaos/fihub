@@ -5,12 +5,14 @@ import (
 	"github.com/Zapharaos/fihub-backend/cmd/security/app/repositories"
 	"github.com/Zapharaos/fihub-backend/gen/go/securitypb"
 	"github.com/Zapharaos/fihub-backend/internal/mappers"
+	"github.com/Zapharaos/fihub-backend/internal/models"
 	"github.com/Zapharaos/fihub-backend/internal/security"
 	"github.com/Zapharaos/fihub-backend/internal/utils"
 	"github.com/google/uuid"
 	"go.uber.org/zap"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
+	"slices"
 )
 
 // AddUsersToRole implements the AddUsersToRole RPC method.
@@ -35,6 +37,10 @@ func (s *Service) AddUsersToRole(ctx context.Context, req *securitypb.AddUsersTo
 	if err != nil {
 		zap.L().Error("Invalid user UUIDs", zap.Error(err))
 		return &securitypb.AddUsersToRoleResponse{}, status.Error(codes.InvalidArgument, "Invalid user UUIDs")
+	}
+
+	if _, err = requireOwnedRole(ctx, roleID); err != nil {
+		return &securitypb.AddUsersToRoleResponse{}, err
 	}
 
 	err = repositories.R().R().AddToUsers(uuidUsers, roleID)
@@ -77,6 +83,10 @@ func (s *Service) RemoveUsersFromRole(ctx context.Context, req *securitypb.Remov
 	if err != nil {
 		zap.L().Error("Invalid user UUIDs", zap.Error(err))
 		return &securitypb.RemoveUsersFromRoleResponse{}, status.Error(codes.InvalidArgument, "Invalid user UUIDs")
+	}
+
+	if _, err = requireOwnedRole(ctx, roleID); err != nil {
+		return &securitypb.RemoveUsersFromRoleResponse{}, err
 	}
 
 	err = repositories.R().R().RemoveFromUsers(uuidUsers, roleID)
@@ -148,6 +158,29 @@ func (s *Service) SetRolesForUser(ctx context.Context, req *securitypb.SetRolesF
 	if err != nil {
 		zap.L().Error("Invalid role UUIDs", zap.Error(err))
 		return &securitypb.SetRolesForUserResponse{}, status.Error(codes.InvalidArgument, "Invalid role UUIDs")
+	}
+
+	// Only the added and removed roles are checked: the user may keep one that the caller could not give
+	current, err := repositories.R().R().ListByUserId(userID)
+	if err != nil {
+		zap.L().Error("Cannot list roles", zap.Error(err))
+		return &securitypb.SetRolesForUserResponse{}, status.Error(codes.Internal, err.Error())
+	}
+	changed := []uuid.UUID{}
+	for _, roleID := range uuidRoles {
+		if !slices.ContainsFunc(current, func(role models.Role) bool { return role.Id == roleID }) {
+			changed = append(changed, roleID)
+		}
+	}
+	for _, role := range current {
+		if !slices.Contains(uuidRoles, role.Id) {
+			changed = append(changed, role.Id)
+		}
+	}
+	for _, roleID := range changed {
+		if _, err = requireOwnedRole(ctx, roleID); err != nil {
+			return &securitypb.SetRolesForUserResponse{}, err
+		}
 	}
 
 	// Set roles on user
@@ -236,23 +269,17 @@ func (s *Service) ListUsersFull(ctx context.Context, req *securitypb.ListUsersFu
 		return &securitypb.ListUsersFullResponse{}, err
 	}
 
-	// Retrieve users from database
-	userIds, err := repositories.R().R().ListUsers()
+	// Retrieve the users and their roles in one query
+	userRoles, err := repositories.R().R().ListUserRoles()
 	if err != nil {
-		zap.L().Error("ListUsers", zap.Error(err))
+		zap.L().Error("ListUserRoles", zap.Error(err))
 		return &securitypb.ListUsersFullResponse{}, status.Error(codes.Internal, "Failed to list users")
 	}
 
-	users := make([]*securitypb.UserWithRoles, 0, len(userIds))
-	for _, userID := range userIds {
-		roles, err := repositories.R().R().ListByUserId(uuid.MustParse(userID))
-		if err != nil {
-			zap.L().Error("Cannot list roles", zap.Error(err))
-			return &securitypb.ListUsersFullResponse{}, status.Error(codes.Internal, err.Error())
-		}
-
+	users := make([]*securitypb.UserWithRoles, 0, len(userRoles))
+	for userID, roles := range userRoles {
 		users = append(users, &securitypb.UserWithRoles{
-			UserId: userID,
+			UserId: userID.String(),
 			Roles:  mappers.RolesToProto(roles),
 		})
 	}

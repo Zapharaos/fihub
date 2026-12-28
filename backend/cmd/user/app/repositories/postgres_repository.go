@@ -6,13 +6,16 @@ import (
 	"github.com/Zapharaos/fihub-backend/internal/utils"
 	"github.com/google/uuid"
 	"github.com/jmoiron/sqlx"
+	"go.uber.org/zap"
 	"golang.org/x/crypto/bcrypt"
+	"sync"
 	"time"
 )
 
 // userColumns are the columns selected to build a models.User
 const userColumns = `u.id, u.email, u.created_at, u.updated_at, u.first_name, u.last_name, u.analysis_currency, u.hide_amounts,
 			  u.alert_move_threshold, u.alert_strong_move, u.alert_sync_broken, u.alert_missing_price, u.alert_consent_expiring, u.recap_daily, u.recap_weekly, u.recap_monthly, u.recap_yearly, u.date_format,
+			  u.blocked_at IS NOT NULL AS blocked,
 			  EXISTS (SELECT 1 FROM user_avatars a WHERE a.user_id = u.id) AS has_avatar,
 			  (SELECT a.updated_at FROM user_avatars a WHERE a.user_id = u.id) AS avatar_updated_at`
 
@@ -60,7 +63,7 @@ func (r *PostgresRepository) Create(user models.UserWithPassword) (uuid.UUID, er
 	}
 
 	// Execute query
-	_, err = r.conn.NamedQuery(query, params)
+	_, err = r.conn.NamedExec(query, params)
 	if err != nil {
 		return uuid.UUID{}, err
 	}
@@ -130,6 +133,15 @@ func (r *PostgresRepository) Exists(email string) (bool, error) {
 	return rows.Next(), nil
 }
 
+// unknownUserHash is the hash compared to the password when the email has no account
+var unknownUserHash = sync.OnceValue(func() []byte {
+	hash, err := bcrypt.GenerateFromPassword([]byte(uuid.NewString()), bcrypt.DefaultCost)
+	if err != nil {
+		zap.L().Error("Cannot prepare the hash of the unknown users", zap.Error(err))
+	}
+	return hash
+})
+
 // Authenticate returns a User from the repository by its login and password
 func (r *PostgresRepository) Authenticate(email string, password string) (models.User, bool, error) {
 	// Prepare query
@@ -153,6 +165,8 @@ func (r *PostgresRepository) Authenticate(email string, password string) (models
 		return models.User{}, false, err
 	}
 	if !ok {
+		// Same work as for an existing account: the response time must not tell which emails have one
+		_ = bcrypt.CompareHashAndPassword(unknownUserHash(), []byte(password))
 		return models.User{}, false, errors.New("no User Found, invalid credentials")
 	}
 
@@ -213,6 +227,15 @@ func (r *PostgresRepository) UpdateWithPassword(user models.UserWithPassword) er
 		return err
 	}
 
+	return utils.CheckRowAffected(result, 1)
+}
+
+// SetBlocked blocks or unblocks a User
+func (r *PostgresRepository) SetBlocked(userID uuid.UUID, blocked bool) error {
+	result, err := r.conn.Exec(`UPDATE Users SET blocked_at = CASE WHEN $2 THEN NOW() END WHERE id = $1`, userID, blocked)
+	if err != nil {
+		return err
+	}
 	return utils.CheckRowAffected(result, 1)
 }
 

@@ -268,6 +268,21 @@ func (mr *AuthRepositoryMockRecorder) HasIdentity(userID any) *gomock.Call {
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "HasIdentity", reflect.TypeOf((*AuthRepository)(nil).HasIdentity), userID)
 }
 
+// IsUserBlocked mocks base method.
+func (m *AuthRepository) IsUserBlocked(userID uuid.UUID) (bool, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "IsUserBlocked", userID)
+	ret0, _ := ret[0].(bool)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// IsUserBlocked indicates an expected call of IsUserBlocked.
+func (mr *AuthRepositoryMockRecorder) IsUserBlocked(userID any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "IsUserBlocked", reflect.TypeOf((*AuthRepository)(nil).IsUserBlocked), userID)
+}
+
 // LastSessionCountry mocks base method.
 func (m *AuthRepository) LastSessionCountry(userID uuid.UUID) (string, error) {
 	m.ctrl.T.Helper()

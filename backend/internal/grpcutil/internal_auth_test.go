@@ -5,7 +5,10 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"google.golang.org/grpc"
+	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/metadata"
+	"google.golang.org/grpc/status"
 )
 
 func TestCheckInternalToken(t *testing.T) {
@@ -31,4 +34,15 @@ func TestWithInternalTokenOverridesPropagatedValue(t *testing.T) {
 func TestIsExemptMethod(t *testing.T) {
 	assert.True(t, isExemptMethod("/grpc.health.v1.Health/Check"))
 	assert.False(t, isExemptMethod("/transaction.TransactionService/GetTransaction"))
+}
+
+// The panic of a handler is an error for its caller, not the end of the process
+func TestRecoverInterceptors(t *testing.T) {
+	_, err := recoverUnary(context.Background(), nil, &grpc.UnaryServerInfo{FullMethod: "/svc/Unary"},
+		func(context.Context, any) (any, error) { panic("boom") })
+	assert.Equal(t, codes.Internal, status.Code(err))
+
+	err = recoverStream(nil, nil, &grpc.StreamServerInfo{FullMethod: "/svc/Stream"},
+		func(any, grpc.ServerStream) error { panic("boom") })
+	assert.Equal(t, codes.Internal, status.Code(err))
 }

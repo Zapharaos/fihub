@@ -30,6 +30,7 @@ func NewPostgresDB(db SqlDatabase) PostgresDB {
 	// Finish up configuration
 	dbClient.SetMaxOpenConns(viper.GetInt("POSTGRES_MAX_OPEN_CONNS"))
 	dbClient.SetMaxIdleConns(viper.GetInt("POSTGRES_MAX_IDLE_CONNS"))
+	dbClient.SetConnMaxIdleTime(viper.GetDuration("POSTGRES_MAX_IDLE_TIME"))
 
 	return PostgresDB{
 		DB: dbClient,

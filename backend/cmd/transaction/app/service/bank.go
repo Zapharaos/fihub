@@ -17,6 +17,7 @@ import (
 	"github.com/Zapharaos/fihub-backend/internal/mappers"
 	"github.com/Zapharaos/fihub-backend/internal/models"
 	"github.com/Zapharaos/fihub-backend/internal/notifications"
+	"github.com/Zapharaos/fihub-backend/internal/utils"
 	"github.com/google/uuid"
 	"go.uber.org/zap"
 	"google.golang.org/grpc/codes"
@@ -492,13 +493,14 @@ func (m *BankManager) CompleteConnection(ctx context.Context, state, code, callb
 	}
 
 	// first synchronization in the background: the user is redirected without waiting for it
-	go func(id uuid.UUID) {
+	id := rec.ID
+	go utils.Safely("first bank synchronization", func() {
 		syncCtx, cancel := context.WithTimeout(context.Background(), 10*time.Minute)
 		defer cancel()
 		if _, _, err := m.SyncConnectionWithTrigger(syncCtx, uuid.Nil, id, models.SyncTriggerInitial); err != nil {
 			zap.L().Warn("First bank synchronization", zap.String("connection_id", id.String()), zap.Error(err))
 		}
-	}(rec.ID)
+	})
 
 	updated, _, err := repositories.Banks().GetConnection(uuid.Nil, rec.ID)
 	if err != nil {

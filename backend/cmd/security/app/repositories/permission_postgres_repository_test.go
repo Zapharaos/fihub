@@ -28,7 +28,7 @@ func TestPermissionPostgresRepository_Create(t *testing.T) {
 			name:       "Fail permission creation",
 			permission: models.Permission{},
 			mockSetup: func() {
-				sqlxMock.Mock.ExpectQuery("INSERT INTO permissions").WillReturnError(errors.New("error"))
+				sqlxMock.Mock.ExpectExec("INSERT INTO permissions").WillReturnError(errors.New("error"))
 			},
 			expectErr: true,
 		},
@@ -36,7 +36,7 @@ func TestPermissionPostgresRepository_Create(t *testing.T) {
 			name:       "Create permission",
 			permission: models.Permission{},
 			mockSetup: func() {
-				sqlxMock.Mock.ExpectQuery("INSERT INTO permissions").WillReturnRows(sqlxmock.NewRows([]string{"id"}).AddRow(uuid.New()))
+				sqlxMock.Mock.ExpectExec("INSERT INTO permissions").WillReturnResult(sqlxmock.NewResult(0, 1))
 			},
 			expectErr: false,
 		},

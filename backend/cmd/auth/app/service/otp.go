@@ -2,12 +2,15 @@ package service
 
 import (
 	"context"
+	"crypto/hmac"
+	"crypto/sha256"
 	"github.com/Zapharaos/fihub-backend/cmd/auth/app/otp"
 	"github.com/Zapharaos/fihub-backend/gen/go/authpb"
 	"github.com/Zapharaos/fihub-backend/gen/go/userpb"
 	"github.com/Zapharaos/fihub-backend/internal/database"
 	"github.com/Zapharaos/fihub-backend/internal/grpcutil"
 	"github.com/Zapharaos/fihub-backend/internal/mail"
+	"github.com/Zapharaos/fihub-backend/internal/utils"
 	"github.com/google/uuid"
 	"github.com/spf13/viper"
 	"go.uber.org/zap"
@@ -16,6 +19,7 @@ import (
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/timestamppb"
+	"strings"
 	"time"
 )
 
@@ -125,37 +129,61 @@ func (s *AuthService) setupForFinalRequest(ctx context.Context, purpose authpb.O
 // It applies to the operations of an authenticated user (identifier = user ID) having two-factor authentication enabled.
 // Purposes where the user cannot prove a session (signup, forgotten password) keep the email code
 // (the forgotten password asks for the authenticator code afterwards, see VerifyPasswordResetTwoFactor).
-func (s *AuthService) usesAuthenticator(purpose authpb.OtpPurpose, identifier string) bool {
+// An unreadable status is an error: falling back to the email code would bypass the second factor.
+func (s *AuthService) usesAuthenticator(purpose authpb.OtpPurpose, identifier string) (bool, error) {
 	if purpose != authpb.OtpPurpose_PASSWORD_CHANGE && purpose != authpb.OtpPurpose_EMAIL_CHANGE {
-		return false
+		return false, nil
 	}
 	userID, err := uuid.Parse(identifier)
 	if err != nil {
-		return false
+		return false, nil
 	}
 	enabled, err := IsTwoFactorEnabled(userID)
 	if err != nil {
-		zap.L().Warn("failed to check two-factor authentication, falling back to the email code", zap.Error(err))
-		return false
+		zap.L().Error("failed to check two-factor authentication", zap.Error(err))
 	}
-	return enabled
+	return enabled, err
+}
+
+// isPublicPurpose reports whether anybody can request the code: the response must not tell which emails have an account
+func isPublicPurpose(purpose authpb.OtpPurpose) bool {
+	return purpose == authpb.OtpPurpose_PASSWORD_RESET || purpose == authpb.OtpPurpose_USER_SIGNUP
+}
+
+// decoyIdentifier is what the caller receives instead of an existing account: the email itself for a signup, as for a
+// free address, or a stable fake user ID for a forgotten password.
+func (s *AuthService) decoyIdentifier(purpose authpb.OtpPurpose, email string) string {
+	if purpose == authpb.OtpPurpose_USER_SIGNUP {
+		return email
+	}
+	mac := hmac.New(sha256.New, append([]byte("fihub-decoy-user:"), s.signingKey...))
+	mac.Write([]byte(strings.ToLower(email)))
+	id, _ := uuid.FromBytes(mac.Sum(nil)[:16])
+	id[6], id[8] = id[6]&0x0f|0x40, id[8]&0x3f|0x80 // same version and variant as the real ones
+	return id.String()
 }
 
 // GenerateOTP generates a one-time password (OTP) for the user
 func (s *AuthService) GenerateOTP(ctx context.Context, req *authpb.GenerateOTPRequest) (*authpb.GenerateOTPResponse, error) {
 	// Retrieve the user identifiers based on the request purpose
 	userEmail, identifier, err := s.findUserIdentifiers(ctx, req)
-	if err != nil {
-		st, ok := status.FromError(err)
-		if ok && (st.Code() == codes.AlreadyExists || st.Code() == codes.NotFound) {
-			// Return a generic response to avoid leaking info regarding the user existence
+	decoy := false
+	if code := status.Code(err); code == codes.AlreadyExists || code == codes.NotFound {
+		if !isPublicPurpose(req.GetPurpose()) {
 			return &authpb.GenerateOTPResponse{}, nil
 		}
+		// Go on as usual, with a code nobody receives: the response does not tell whether the account exists
+		decoy, identifier = true, s.decoyIdentifier(req.GetPurpose(), req.GetIdentifier())
+	} else if err != nil {
 		return nil, err
 	}
 
 	// Two-factor authentication replaces the email code for an authenticated user: the code comes from the authenticator app
-	if s.usesAuthenticator(req.GetPurpose(), identifier) {
+	authenticator, err := s.usesAuthenticator(req.GetPurpose(), identifier)
+	if err != nil {
+		return nil, err
+	}
+	if authenticator {
 		return &authpb.GenerateOTPResponse{Identifier: identifier, Method: OTPMethodTOTP}, nil
 	}
 
@@ -180,6 +208,10 @@ func (s *AuthService) GenerateOTP(ctx context.Context, req *authpb.GenerateOTPRe
 	otpTimeLimit := otp.GetOtpTimeLimit()
 	expiresAt := timestamppb.New(time.Now().Add(otpTimeLimit))
 	otpValue, otpHash := otp.Generate()
+	if decoy {
+		// Not the hash of a code: no input can match it
+		otpHash = []byte("decoy")
+	}
 
 	// Store OTP in Redis
 	err = otp.StoreOtp(ctx, identifier, req.GetPurpose(), otpHash, otpTimeLimit)
@@ -188,42 +220,48 @@ func (s *AuthService) GenerateOTP(ctx context.Context, req *authpb.GenerateOTPRe
 		return nil, status.Error(codes.Internal, "failed to store OTP")
 	}
 
-	// Prepare otp email content
-	userLanguage := language.MustParse(req.GetLanguage())
-	subject, plainTextContent, htmlContent, err := otp.BuildOtpEmailContents(userLanguage, otpValue, otpTimeLimit)
-	if err != nil {
-		// Delete the request since the email could not be sent
-		otp.CleanupRedisKey(ctx, otpKey)
-
-		zap.L().Error("failed to build OTP email content", zap.Error(err))
-		return nil, status.Error(codes.Internal, "failed to build OTP email content")
-	}
-
-	// If debug mode is on, log the OTP value and skip sending email
-	if viper.GetString("APP_ENV") != "production" {
-		zap.L().Info("OTP generated (debug mode)", zap.String("identifier", identifier), zap.String("otp", otpValue), zap.String("limit", otpTimeLimit.String()))
-		return &authpb.GenerateOTPResponse{
-			Identifier: identifier,
-			ExpiresAt:  expiresAt,
-			Method:     OTPMethodEmail,
-		}, nil
-	}
-
-	// Send email
-	err = mail.Send(userEmail, subject, plainTextContent, htmlContent)
-	if err != nil {
-		// Delete the request since the email could not be sent
-		otp.CleanupRedisKey(ctx, otpKey)
-
-		zap.L().Error("Failed to send OTP email", zap.Error(err))
-		return nil, status.Error(codes.Internal, "failed to send OTP email")
-	}
-
-	return &authpb.GenerateOTPResponse{
+	response := &authpb.GenerateOTPResponse{
 		Identifier: identifier,
 		ExpiresAt:  expiresAt,
 		Method:     OTPMethodEmail,
-	}, nil
+	}
+	switch {
+	case decoy:
+		return response, nil
+	case viper.GetString("APP_ENV") != "production":
+		// Debug mode: log the OTP value and skip sending email
+		zap.L().Info("OTP generated (debug mode)", zap.String("identifier", identifier), zap.String("otp", otpValue), zap.String("limit", otpTimeLimit.String()))
+		return response, nil
+	case isPublicPurpose(req.GetPurpose()):
+		// In the background: neither the time taken by the email provider nor its failure tells that the account exists
+		background := context.WithoutCancel(ctx)
+		go utils.Safely("otp email", func() {
+			_ = sendOtpEmail(background, otpKey, userEmail, req.GetLanguage(), otpValue, otpTimeLimit)
+		})
+		return response, nil
+	}
+	if err = sendOtpEmail(ctx, otpKey, userEmail, req.GetLanguage(), otpValue, otpTimeLimit); err != nil {
+		return nil, err
+	}
+	return response, nil
+}
+
+// sendOtpEmail sends a code, and deletes it when the email could not be sent so that another one can be requested
+func sendOtpEmail(ctx context.Context, otpKey, email, lang, otpValue string, lifetime time.Duration) error {
+	userLanguage, err := language.Parse(lang)
+	if err != nil {
+		userLanguage = language.English
+	}
+	subject, plainTextContent, htmlContent, err := otp.BuildOtpEmailContents(userLanguage, otpValue, lifetime)
+	if err == nil {
+		err = mail.Send(email, subject, plainTextContent, htmlContent)
+	}
+	if err != nil {
+		otp.CleanupRedisKey(ctx, otpKey)
+		zap.L().Error("Failed to send OTP email", zap.Error(err))
+		return status.Error(codes.Internal, "failed to send OTP email")
+	}
+	return nil
 }
 
 // ValidateOTP validates the one-time password (OTP) for the user
@@ -238,7 +276,11 @@ func (s *AuthService) ValidateOTP(ctx context.Context, req *authpb.ValidateOTPRe
 	}
 
 	// Validate the code: from the authenticator app when two-factor authentication replaces the email code
-	if s.usesAuthenticator(req.GetPurpose(), identifier) {
+	authenticator, err := s.usesAuthenticator(req.GetPurpose(), identifier)
+	if err != nil {
+		return nil, err
+	}
+	if authenticator {
 		userID, _ := uuid.Parse(identifier)
 		if err := verifyTOTP(userID, req.GetOtp()); err != nil {
 			if status.Code(err) == codes.InvalidArgument {

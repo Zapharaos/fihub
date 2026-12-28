@@ -70,13 +70,13 @@ func TestService_CreateRole(t *testing.T) {
 			mockSetup: func(ctrl *gomock.Controller) {
 				// Mock the public security facade
 				publicSecurityClient := mocks.NewMockPublicSecurityServiceClient(ctrl)
-				publicSecurityClient.EXPECT().CheckPermission(gomock.Any(), gomock.Any(), gomock.Any()).Return(&securitypb.CheckPermissionResponse{HasPermission: true}, nil).Times(2)
+				publicSecurityClient.EXPECT().CheckPermission(gomock.Any(), gomock.Any(), gomock.Any()).Return(&securitypb.CheckPermissionResponse{HasPermission: true}, nil).Times(3)
 				security.ReplaceGlobals(security.NewPublicSecurityFacadeWithGrpcClient(publicSecurityClient))
 				// Mock the role repository
 				rr := mocks.NewSecurityRoleRepository(ctrl)
 				rr.EXPECT().Create(gomock.Any(), gomock.Any()).Return(uuid.Nil, errors.New("some error"))
 				rr.EXPECT().GetWithPermissions(gomock.Any()).Times(0)
-				repositories.ReplaceGlobals(repositories.NewRepository(rr, nil))
+				repositories.ReplaceGlobals(repositories.NewRepository(rr, ownedPermission(ctrl)))
 			},
 			request:         validRequest,
 			expected:        &securitypb.CreateRoleResponse{},
@@ -87,13 +87,13 @@ func TestService_CreateRole(t *testing.T) {
 			mockSetup: func(ctrl *gomock.Controller) {
 				// Mock the public security facade
 				publicSecurityClient := mocks.NewMockPublicSecurityServiceClient(ctrl)
-				publicSecurityClient.EXPECT().CheckPermission(gomock.Any(), gomock.Any(), gomock.Any()).Return(&securitypb.CheckPermissionResponse{HasPermission: true}, nil).Times(2)
+				publicSecurityClient.EXPECT().CheckPermission(gomock.Any(), gomock.Any(), gomock.Any()).Return(&securitypb.CheckPermissionResponse{HasPermission: true}, nil).Times(3)
 				security.ReplaceGlobals(security.NewPublicSecurityFacadeWithGrpcClient(publicSecurityClient))
 				// Mock the role repository
 				rr := mocks.NewSecurityRoleRepository(ctrl)
 				rr.EXPECT().Create(gomock.Any(), gomock.Any()).Return(uuid.New(), nil)
 				rr.EXPECT().GetWithPermissions(gomock.Any()).Return(models.RoleWithPermissions{}, false, errors.New("some error"))
-				repositories.ReplaceGlobals(repositories.NewRepository(rr, nil))
+				repositories.ReplaceGlobals(repositories.NewRepository(rr, ownedPermission(ctrl)))
 			},
 			request:         validRequest,
 			expected:        &securitypb.CreateRoleResponse{},
@@ -104,13 +104,13 @@ func TestService_CreateRole(t *testing.T) {
 			mockSetup: func(ctrl *gomock.Controller) {
 				// Mock the public security facade
 				publicSecurityClient := mocks.NewMockPublicSecurityServiceClient(ctrl)
-				publicSecurityClient.EXPECT().CheckPermission(gomock.Any(), gomock.Any(), gomock.Any()).Return(&securitypb.CheckPermissionResponse{HasPermission: true}, nil).Times(2)
+				publicSecurityClient.EXPECT().CheckPermission(gomock.Any(), gomock.Any(), gomock.Any()).Return(&securitypb.CheckPermissionResponse{HasPermission: true}, nil).Times(3)
 				security.ReplaceGlobals(security.NewPublicSecurityFacadeWithGrpcClient(publicSecurityClient))
 				// Mock the role repository
 				rr := mocks.NewSecurityRoleRepository(ctrl)
 				rr.EXPECT().Create(gomock.Any(), gomock.Any()).Return(uuid.New(), nil)
 				rr.EXPECT().GetWithPermissions(gomock.Any()).Return(models.RoleWithPermissions{}, false, nil)
-				repositories.ReplaceGlobals(repositories.NewRepository(rr, nil))
+				repositories.ReplaceGlobals(repositories.NewRepository(rr, ownedPermission(ctrl)))
 			},
 			request:         validRequest,
 			expected:        &securitypb.CreateRoleResponse{},
@@ -121,13 +121,13 @@ func TestService_CreateRole(t *testing.T) {
 			mockSetup: func(ctrl *gomock.Controller) {
 				// Mock the public security facade
 				publicSecurityClient := mocks.NewMockPublicSecurityServiceClient(ctrl)
-				publicSecurityClient.EXPECT().CheckPermission(gomock.Any(), gomock.Any(), gomock.Any()).Return(&securitypb.CheckPermissionResponse{HasPermission: true}, nil).Times(2)
+				publicSecurityClient.EXPECT().CheckPermission(gomock.Any(), gomock.Any(), gomock.Any()).Return(&securitypb.CheckPermissionResponse{HasPermission: true}, nil).Times(3)
 				security.ReplaceGlobals(security.NewPublicSecurityFacadeWithGrpcClient(publicSecurityClient))
 				// Mock the role repository
 				rr := mocks.NewSecurityRoleRepository(ctrl)
 				rr.EXPECT().Create(gomock.Any(), gomock.Any()).Return(uuid.New(), nil)
 				rr.EXPECT().GetWithPermissions(gomock.Any()).Return(models.RoleWithPermissions{}, true, nil)
-				repositories.ReplaceGlobals(repositories.NewRepository(rr, nil))
+				repositories.ReplaceGlobals(repositories.NewRepository(rr, ownedPermission(ctrl)))
 			},
 			request: validRequest,
 			expected: &securitypb.CreateRoleResponse{
@@ -373,13 +373,14 @@ func TestService_UpdateRole(t *testing.T) {
 			mockSetup: func(ctrl *gomock.Controller) {
 				// Mock the public security facade
 				publicSecurityClient := mocks.NewMockPublicSecurityServiceClient(ctrl)
-				publicSecurityClient.EXPECT().CheckPermission(gomock.Any(), gomock.Any(), gomock.Any()).Return(&securitypb.CheckPermissionResponse{HasPermission: true}, nil).Times(2)
+				publicSecurityClient.EXPECT().CheckPermission(gomock.Any(), gomock.Any(), gomock.Any()).Return(&securitypb.CheckPermissionResponse{HasPermission: true}, nil).Times(3)
 				security.ReplaceGlobals(security.NewPublicSecurityFacadeWithGrpcClient(publicSecurityClient))
 				// Mock the role repository
 				rr := mocks.NewSecurityRoleRepository(ctrl)
+				rr.EXPECT().ListPermissionsByRoleId(gomock.Any()).Return(models.Permissions{}, nil)
 				rr.EXPECT().Update(gomock.Any(), gomock.Any()).Return(errors.New("some error"))
 				rr.EXPECT().GetWithPermissions(gomock.Any()).Times(0)
-				repositories.ReplaceGlobals(repositories.NewRepository(rr, nil))
+				repositories.ReplaceGlobals(repositories.NewRepository(rr, ownedPermission(ctrl)))
 			},
 			request:         validRequest,
 			expected:        &securitypb.UpdateRoleResponse{},
@@ -390,13 +391,14 @@ func TestService_UpdateRole(t *testing.T) {
 			mockSetup: func(ctrl *gomock.Controller) {
 				// Mock the public security facade
 				publicSecurityClient := mocks.NewMockPublicSecurityServiceClient(ctrl)
-				publicSecurityClient.EXPECT().CheckPermission(gomock.Any(), gomock.Any(), gomock.Any()).Return(&securitypb.CheckPermissionResponse{HasPermission: true}, nil).Times(2)
+				publicSecurityClient.EXPECT().CheckPermission(gomock.Any(), gomock.Any(), gomock.Any()).Return(&securitypb.CheckPermissionResponse{HasPermission: true}, nil).Times(3)
 				security.ReplaceGlobals(security.NewPublicSecurityFacadeWithGrpcClient(publicSecurityClient))
 				// Mock the role repository
 				rr := mocks.NewSecurityRoleRepository(ctrl)
+				rr.EXPECT().ListPermissionsByRoleId(gomock.Any()).Return(models.Permissions{}, nil)
 				rr.EXPECT().Update(gomock.Any(), gomock.Any()).Return(nil)
 				rr.EXPECT().GetWithPermissions(gomock.Any()).Return(models.RoleWithPermissions{}, false, errors.New("some error"))
-				repositories.ReplaceGlobals(repositories.NewRepository(rr, nil))
+				repositories.ReplaceGlobals(repositories.NewRepository(rr, ownedPermission(ctrl)))
 			},
 			request:         validRequest,
 			expected:        &securitypb.UpdateRoleResponse{},
@@ -407,13 +409,14 @@ func TestService_UpdateRole(t *testing.T) {
 			mockSetup: func(ctrl *gomock.Controller) {
 				// Mock the public security facade
 				publicSecurityClient := mocks.NewMockPublicSecurityServiceClient(ctrl)
-				publicSecurityClient.EXPECT().CheckPermission(gomock.Any(), gomock.Any(), gomock.Any()).Return(&securitypb.CheckPermissionResponse{HasPermission: true}, nil).Times(2)
+				publicSecurityClient.EXPECT().CheckPermission(gomock.Any(), gomock.Any(), gomock.Any()).Return(&securitypb.CheckPermissionResponse{HasPermission: true}, nil).Times(3)
 				security.ReplaceGlobals(security.NewPublicSecurityFacadeWithGrpcClient(publicSecurityClient))
 				// Mock the role repository
 				rr := mocks.NewSecurityRoleRepository(ctrl)
+				rr.EXPECT().ListPermissionsByRoleId(gomock.Any()).Return(models.Permissions{}, nil)
 				rr.EXPECT().Update(gomock.Any(), gomock.Any()).Return(nil)
 				rr.EXPECT().GetWithPermissions(gomock.Any()).Return(models.RoleWithPermissions{}, false, nil)
-				repositories.ReplaceGlobals(repositories.NewRepository(rr, nil))
+				repositories.ReplaceGlobals(repositories.NewRepository(rr, ownedPermission(ctrl)))
 			},
 			request:         validRequest,
 			expected:        &securitypb.UpdateRoleResponse{},
@@ -424,13 +427,14 @@ func TestService_UpdateRole(t *testing.T) {
 			mockSetup: func(ctrl *gomock.Controller) {
 				// Mock the public security facade
 				publicSecurityClient := mocks.NewMockPublicSecurityServiceClient(ctrl)
-				publicSecurityClient.EXPECT().CheckPermission(gomock.Any(), gomock.Any(), gomock.Any()).Return(&securitypb.CheckPermissionResponse{HasPermission: true}, nil).Times(2)
+				publicSecurityClient.EXPECT().CheckPermission(gomock.Any(), gomock.Any(), gomock.Any()).Return(&securitypb.CheckPermissionResponse{HasPermission: true}, nil).Times(3)
 				security.ReplaceGlobals(security.NewPublicSecurityFacadeWithGrpcClient(publicSecurityClient))
 				// Mock the role repository
 				rr := mocks.NewSecurityRoleRepository(ctrl)
+				rr.EXPECT().ListPermissionsByRoleId(gomock.Any()).Return(models.Permissions{}, nil)
 				rr.EXPECT().Update(gomock.Any(), gomock.Any()).Return(nil)
 				rr.EXPECT().GetWithPermissions(gomock.Any()).Return(models.RoleWithPermissions{}, true, nil)
-				repositories.ReplaceGlobals(repositories.NewRepository(rr, nil))
+				repositories.ReplaceGlobals(repositories.NewRepository(rr, ownedPermission(ctrl)))
 			},
 			request: validRequest,
 			expected: &securitypb.UpdateRoleResponse{
@@ -529,6 +533,7 @@ func TestService_DeleteRole(t *testing.T) {
 				security.ReplaceGlobals(security.NewPublicSecurityFacadeWithGrpcClient(publicSecurityClient))
 				// Mock the role repository
 				rr := mocks.NewSecurityRoleRepository(ctrl)
+				rr.EXPECT().ListPermissionsByRoleId(gomock.Any()).Return(nil, nil)
 				rr.EXPECT().Delete(gomock.Any()).Return(errors.New("some error"))
 				repositories.ReplaceGlobals(repositories.NewRepository(rr, nil))
 			},
@@ -545,6 +550,7 @@ func TestService_DeleteRole(t *testing.T) {
 				security.ReplaceGlobals(security.NewPublicSecurityFacadeWithGrpcClient(publicSecurityClient))
 				// Mock the role repository
 				rr := mocks.NewSecurityRoleRepository(ctrl)
+				rr.EXPECT().ListPermissionsByRoleId(gomock.Any()).Return(nil, nil)
 				rr.EXPECT().Delete(gomock.Any()).Return(nil)
 				repositories.ReplaceGlobals(repositories.NewRepository(rr, nil))
 			},
@@ -855,6 +861,7 @@ func TestService_SetRolePermissions(t *testing.T) {
 				security.ReplaceGlobals(security.NewPublicSecurityFacadeWithGrpcClient(publicSecurityClient))
 				// Mock the role repository
 				rr := mocks.NewSecurityRoleRepository(ctrl)
+				rr.EXPECT().ListPermissionsByRoleId(gomock.Any()).Return(models.Permissions{}, nil)
 				rr.EXPECT().SetPermissionsByRoleId(gomock.Any(), gomock.Any()).Return(errors.New("some error"))
 				repositories.ReplaceGlobals(repositories.NewRepository(rr, nil))
 			},
@@ -870,13 +877,13 @@ func TestService_SetRolePermissions(t *testing.T) {
 			mockSetup: func(ctrl *gomock.Controller) {
 				// Mock the public security facade
 				publicSecurityClient := mocks.NewMockPublicSecurityServiceClient(ctrl)
-				publicSecurityClient.EXPECT().CheckPermission(gomock.Any(), gomock.Any(), gomock.Any()).Return(&securitypb.CheckPermissionResponse{HasPermission: true}, nil)
+				publicSecurityClient.EXPECT().CheckPermission(gomock.Any(), gomock.Any(), gomock.Any()).Return(&securitypb.CheckPermissionResponse{HasPermission: true}, nil).Times(2)
 				security.ReplaceGlobals(security.NewPublicSecurityFacadeWithGrpcClient(publicSecurityClient))
 				// Mock the role repository
 				rr := mocks.NewSecurityRoleRepository(ctrl)
+				rr.EXPECT().ListPermissionsByRoleId(gomock.Any()).Return(models.Permissions{}, nil)
 				rr.EXPECT().SetPermissionsByRoleId(gomock.Any(), gomock.Any()).Return(errors.New("some error"))
-				rr.EXPECT().ListPermissionsByRoleId(gomock.Any()).Times(0)
-				repositories.ReplaceGlobals(repositories.NewRepository(rr, nil))
+				repositories.ReplaceGlobals(repositories.NewRepository(rr, ownedPermission(ctrl)))
 			},
 			request:         validRequest,
 			expected:        &securitypb.SetRolePermissionsResponse{},
@@ -887,13 +894,14 @@ func TestService_SetRolePermissions(t *testing.T) {
 			mockSetup: func(ctrl *gomock.Controller) {
 				// Mock the public security facade
 				publicSecurityClient := mocks.NewMockPublicSecurityServiceClient(ctrl)
-				publicSecurityClient.EXPECT().CheckPermission(gomock.Any(), gomock.Any(), gomock.Any()).Return(&securitypb.CheckPermissionResponse{HasPermission: true}, nil)
+				publicSecurityClient.EXPECT().CheckPermission(gomock.Any(), gomock.Any(), gomock.Any()).Return(&securitypb.CheckPermissionResponse{HasPermission: true}, nil).Times(2)
 				security.ReplaceGlobals(security.NewPublicSecurityFacadeWithGrpcClient(publicSecurityClient))
 				// Mock the role repository
 				rr := mocks.NewSecurityRoleRepository(ctrl)
+				rr.EXPECT().ListPermissionsByRoleId(gomock.Any()).Return(models.Permissions{}, nil)
 				rr.EXPECT().SetPermissionsByRoleId(gomock.Any(), gomock.Any()).Return(nil)
 				rr.EXPECT().ListPermissionsByRoleId(gomock.Any()).Return(models.Permissions{}, errors.New("some error"))
-				repositories.ReplaceGlobals(repositories.NewRepository(rr, nil))
+				repositories.ReplaceGlobals(repositories.NewRepository(rr, ownedPermission(ctrl)))
 			},
 			request:         validRequest,
 			expected:        &securitypb.SetRolePermissionsResponse{},
@@ -904,13 +912,14 @@ func TestService_SetRolePermissions(t *testing.T) {
 			mockSetup: func(ctrl *gomock.Controller) {
 				// Mock the public security facade
 				publicSecurityClient := mocks.NewMockPublicSecurityServiceClient(ctrl)
-				publicSecurityClient.EXPECT().CheckPermission(gomock.Any(), gomock.Any(), gomock.Any()).Return(&securitypb.CheckPermissionResponse{HasPermission: true}, nil)
+				publicSecurityClient.EXPECT().CheckPermission(gomock.Any(), gomock.Any(), gomock.Any()).Return(&securitypb.CheckPermissionResponse{HasPermission: true}, nil).Times(2)
 				security.ReplaceGlobals(security.NewPublicSecurityFacadeWithGrpcClient(publicSecurityClient))
 				// Mock the role repository
 				rr := mocks.NewSecurityRoleRepository(ctrl)
+				rr.EXPECT().ListPermissionsByRoleId(gomock.Any()).Return(models.Permissions{}, nil)
 				rr.EXPECT().SetPermissionsByRoleId(gomock.Any(), gomock.Any()).Return(nil)
 				rr.EXPECT().ListPermissionsByRoleId(gomock.Any()).Return(models.Permissions{}, nil)
-				repositories.ReplaceGlobals(repositories.NewRepository(rr, nil))
+				repositories.ReplaceGlobals(repositories.NewRepository(rr, ownedPermission(ctrl)))
 			},
 			request: validRequest,
 			expected: &securitypb.SetRolePermissionsResponse{

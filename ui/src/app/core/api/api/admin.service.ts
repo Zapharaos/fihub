@@ -306,7 +306,7 @@ export class AdminService {
 
     /**
      * Update the single sign-on settings
-     * Replaces the settings. An empty client_secret keeps the stored one.
+     * Replaces the settings. An empty client_secret keeps the stored one. Superadmin only: these settings can give any role to any account.
      * @param settings single sign-on settings
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.

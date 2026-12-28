@@ -93,6 +93,7 @@ func TestService_AddUsersToRole(t *testing.T) {
 				security.ReplaceGlobals(security.NewPublicSecurityFacadeWithGrpcClient(publicSecurityClient))
 				// Mock the role repository
 				rr := mocks.NewSecurityRoleRepository(ctrl)
+				rr.EXPECT().ListPermissionsByRoleId(gomock.Any()).Return(models.Permissions{}, nil)
 				rr.EXPECT().AddToUsers(gomock.Any(), gomock.Any()).Return(errors.New("some error"))
 				rr.EXPECT().ListUsersByRoleId(gomock.Any()).Times(0)
 				repositories.ReplaceGlobals(repositories.NewRepository(rr, nil))
@@ -110,6 +111,7 @@ func TestService_AddUsersToRole(t *testing.T) {
 				security.ReplaceGlobals(security.NewPublicSecurityFacadeWithGrpcClient(publicSecurityClient))
 				// Mock the role repository
 				rr := mocks.NewSecurityRoleRepository(ctrl)
+				rr.EXPECT().ListPermissionsByRoleId(gomock.Any()).Return(models.Permissions{}, nil)
 				rr.EXPECT().AddToUsers(gomock.Any(), gomock.Any()).Return(nil)
 				rr.EXPECT().ListUsersByRoleId(gomock.Any()).Return(nil, errors.New("some error"))
 				repositories.ReplaceGlobals(repositories.NewRepository(rr, nil))
@@ -127,6 +129,7 @@ func TestService_AddUsersToRole(t *testing.T) {
 				security.ReplaceGlobals(security.NewPublicSecurityFacadeWithGrpcClient(publicSecurityClient))
 				// Mock the role repository
 				rr := mocks.NewSecurityRoleRepository(ctrl)
+				rr.EXPECT().ListPermissionsByRoleId(gomock.Any()).Return(models.Permissions{}, nil)
 				rr.EXPECT().AddToUsers(gomock.Any(), gomock.Any()).Return(nil)
 				rr.EXPECT().ListUsersByRoleId(gomock.Any()).Return([]string{}, nil)
 				repositories.ReplaceGlobals(repositories.NewRepository(rr, nil))
@@ -246,6 +249,7 @@ func TestService_RemoveUsersFromRole(t *testing.T) {
 				security.ReplaceGlobals(security.NewPublicSecurityFacadeWithGrpcClient(publicSecurityClient))
 				// Mock the role repository
 				rr := mocks.NewSecurityRoleRepository(ctrl)
+				rr.EXPECT().ListPermissionsByRoleId(gomock.Any()).Return(nil, nil)
 				rr.EXPECT().RemoveFromUsers(gomock.Any(), gomock.Any()).Return(errors.New("some error"))
 				rr.EXPECT().ListUsersByRoleId(gomock.Any()).Times(0)
 				repositories.ReplaceGlobals(repositories.NewRepository(rr, nil))
@@ -263,6 +267,7 @@ func TestService_RemoveUsersFromRole(t *testing.T) {
 				security.ReplaceGlobals(security.NewPublicSecurityFacadeWithGrpcClient(publicSecurityClient))
 				// Mock the role repository
 				rr := mocks.NewSecurityRoleRepository(ctrl)
+				rr.EXPECT().ListPermissionsByRoleId(gomock.Any()).Return(nil, nil)
 				rr.EXPECT().RemoveFromUsers(gomock.Any(), gomock.Any()).Return(nil)
 				rr.EXPECT().ListUsersByRoleId(gomock.Any()).Return(nil, errors.New("some error"))
 				repositories.ReplaceGlobals(repositories.NewRepository(rr, nil))
@@ -280,6 +285,7 @@ func TestService_RemoveUsersFromRole(t *testing.T) {
 				security.ReplaceGlobals(security.NewPublicSecurityFacadeWithGrpcClient(publicSecurityClient))
 				// Mock the role repository
 				rr := mocks.NewSecurityRoleRepository(ctrl)
+				rr.EXPECT().ListPermissionsByRoleId(gomock.Any()).Return(nil, nil)
 				rr.EXPECT().RemoveFromUsers(gomock.Any(), gomock.Any()).Return(nil)
 				rr.EXPECT().ListUsersByRoleId(gomock.Any()).Return([]string{}, nil)
 				repositories.ReplaceGlobals(repositories.NewRepository(rr, nil))
@@ -513,6 +519,8 @@ func TestService_SetRolesForUser(t *testing.T) {
 				security.ReplaceGlobals(security.NewPublicSecurityFacadeWithGrpcClient(publicSecurityClient))
 				// Mock the role repository
 				rr := mocks.NewSecurityRoleRepository(ctrl)
+				rr.EXPECT().ListByUserId(gomock.Any()).Return(models.Roles{}, nil)
+				rr.EXPECT().ListPermissionsByRoleId(gomock.Any()).Return(models.Permissions{}, nil)
 				rr.EXPECT().SetForUser(gomock.Any(), gomock.Any()).Return(errors.New("some error"))
 				rr.EXPECT().ListWithPermissionsByUserId(gomock.Any()).Times(0)
 				repositories.ReplaceGlobals(repositories.NewRepository(rr, nil))
@@ -530,6 +538,8 @@ func TestService_SetRolesForUser(t *testing.T) {
 				security.ReplaceGlobals(security.NewPublicSecurityFacadeWithGrpcClient(publicSecurityClient))
 				// Mock the role repository
 				rr := mocks.NewSecurityRoleRepository(ctrl)
+				rr.EXPECT().ListByUserId(gomock.Any()).Return(models.Roles{}, nil)
+				rr.EXPECT().ListPermissionsByRoleId(gomock.Any()).Return(models.Permissions{}, nil)
 				rr.EXPECT().SetForUser(gomock.Any(), gomock.Any()).Return(nil)
 				rr.EXPECT().ListWithPermissionsByUserId(gomock.Any()).Return(nil, errors.New("some error"))
 				repositories.ReplaceGlobals(repositories.NewRepository(rr, nil))
@@ -547,6 +557,8 @@ func TestService_SetRolesForUser(t *testing.T) {
 				security.ReplaceGlobals(security.NewPublicSecurityFacadeWithGrpcClient(publicSecurityClient))
 				// Mock the role repository
 				rr := mocks.NewSecurityRoleRepository(ctrl)
+				rr.EXPECT().ListByUserId(gomock.Any()).Return(models.Roles{}, nil)
+				rr.EXPECT().ListPermissionsByRoleId(gomock.Any()).Return(models.Permissions{}, nil)
 				rr.EXPECT().SetForUser(gomock.Any(), gomock.Any()).Return(nil)
 				rr.EXPECT().ListWithPermissionsByUserId(gomock.Any()).Return(models.RolesWithPermissions{}, nil)
 				repositories.ReplaceGlobals(repositories.NewRepository(rr, nil))
@@ -839,7 +851,7 @@ func TestService_ListUsersFull(t *testing.T) {
 				security.ReplaceGlobals(security.NewPublicSecurityFacadeWithGrpcClient(publicSecurityClient))
 				// Mock the role repository
 				rr := mocks.NewSecurityRoleRepository(ctrl)
-				rr.EXPECT().ListUsers().Times(0)
+				rr.EXPECT().ListUserRoles().Times(0)
 				repositories.ReplaceGlobals(repositories.NewRepository(rr, nil))
 			},
 			request:         &securitypb.ListUsersFullRequest{},
@@ -855,25 +867,7 @@ func TestService_ListUsersFull(t *testing.T) {
 				security.ReplaceGlobals(security.NewPublicSecurityFacadeWithGrpcClient(publicSecurityClient))
 				// Mock the role repository
 				rr := mocks.NewSecurityRoleRepository(ctrl)
-				rr.EXPECT().ListUsers().Return(nil, errors.New("some error"))
-				rr.EXPECT().ListByUserId(gomock.Any()).Times(0)
-				repositories.ReplaceGlobals(repositories.NewRepository(rr, nil))
-			},
-			request:         &securitypb.ListUsersFullRequest{},
-			expected:        &securitypb.ListUsersFullResponse{},
-			expectedErrCode: codes.Internal,
-		},
-		{
-			name: "fails to list user details",
-			mockSetup: func(ctrl *gomock.Controller) {
-				// Mock the public security facade
-				publicSecurityClient := mocks.NewMockPublicSecurityServiceClient(ctrl)
-				publicSecurityClient.EXPECT().CheckPermission(gomock.Any(), gomock.Any(), gomock.Any()).Return(&securitypb.CheckPermissionResponse{HasPermission: true}, nil)
-				security.ReplaceGlobals(security.NewPublicSecurityFacadeWithGrpcClient(publicSecurityClient))
-				// Mock the role repository
-				rr := mocks.NewSecurityRoleRepository(ctrl)
-				rr.EXPECT().ListUsers().Return([]string{uuid.New().String()}, nil)
-				rr.EXPECT().ListByUserId(gomock.Any()).Return(models.Roles{}, errors.New("some error"))
+				rr.EXPECT().ListUserRoles().Return(nil, errors.New("some error"))
 				repositories.ReplaceGlobals(repositories.NewRepository(rr, nil))
 			},
 			request:         &securitypb.ListUsersFullRequest{},
@@ -889,8 +883,7 @@ func TestService_ListUsersFull(t *testing.T) {
 				security.ReplaceGlobals(security.NewPublicSecurityFacadeWithGrpcClient(publicSecurityClient))
 				// Mock the role repository
 				rr := mocks.NewSecurityRoleRepository(ctrl)
-				rr.EXPECT().ListUsers().Return([]string{uuid.New().String()}, nil)
-				rr.EXPECT().ListByUserId(gomock.Any()).Return(models.Roles{}, nil)
+				rr.EXPECT().ListUserRoles().Return(map[uuid.UUID]models.Roles{uuid.New(): {}}, nil)
 				repositories.ReplaceGlobals(repositories.NewRepository(rr, nil))
 			},
 			request: &securitypb.ListUsersFullRequest{},

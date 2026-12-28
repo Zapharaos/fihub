@@ -77,6 +77,9 @@
           <div class="flex items-center gap-3 min-w-0">
             <app-user-avatar [name]="user.email" sizeClass="w-8 h-8 text-[11px]" />
             <span class="font-medium truncate">{{ user.email }}</span>
+            @if (user.blocked) {
+              <p-tag severity="danger" [value]="'admin.users.blocked' | translate" />
+            }
           </div>
         </td>
         <td>

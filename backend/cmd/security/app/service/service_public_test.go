@@ -155,3 +155,37 @@ func TestPublicService_CheckPermission(t *testing.T) {
 		})
 	}
 }
+
+// An administrator cannot act on an account having a permission it does not have
+func TestPublicService_CheckPermission_Manage(t *testing.T) {
+	callerID, targetID := uuid.New(), uuid.New()
+	roles := func(values ...string) models.RolesWithPermissions {
+		role := models.RoleWithPermissions{}
+		for _, value := range values {
+			role.Permissions = append(role.Permissions, models.Permission{Value: value})
+		}
+		return models.RolesWithPermissions{role}
+	}
+	ctx := metadata.NewIncomingContext(context.Background(), metadata.MD{string(app.ContextKeyUserID): {callerID.String()}})
+	for name, tt := range map[string]struct {
+		caller, target models.RolesWithPermissions
+		want           codes.Code
+	}{
+		"plain user":             {roles("admin.users.*"), nil, codes.OK},
+		"same rights":            {roles("admin.users.*"), roles("admin.users.*"), codes.OK},
+		"superadmin":             {roles("*"), roles("*"), codes.OK},
+		"target more powerful":   {roles("admin.users.*"), roles("*"), codes.FailedPrecondition},
+		"without the permission": {roles("a"), nil, codes.PermissionDenied},
+	} {
+		t.Run(name, func(t *testing.T) {
+			r := mocks.NewSecurityRoleRepository(gomock.NewController(t))
+			r.EXPECT().ListWithPermissionsByUserId(callerID).Return(tt.caller, nil)
+			r.EXPECT().ListWithPermissionsByUserId(targetID).Return(tt.target, nil).MaxTimes(1)
+			repositories.ReplaceGlobals(repositories.NewRepository(r, nil))
+			_, err := (&PublicService{}).CheckPermission(ctx, &securitypb.CheckPermissionRequest{
+				UserId: targetID.String(), Permission: "admin.users.delete", Manage: true,
+			})
+			assert.Equal(t, tt.want, status.Code(err))
+		})
+	}
+}
