@@ -1,3 +1,4 @@
+import {isCashMovement} from '@shared/utils/transaction-types';
 import {utcIsoToTime} from "@shared/utils/date";
 import {BackLinkDirective} from "@shared/directives/back-link.directive";
 import {Component, OnInit, signal} from '@angular/core';
@@ -36,6 +37,7 @@ import {TransactionTypeComponent} from "@shared/components/transaction-type/tran
   templateUrl: './transaction.component.html',
 })
 export class TransactionComponent implements OnInit {
+  protected readonly isCashMovement = isCashMovement;
 
   /** Whether a transaction date has a time (not midnight). */
   protected hasTime(date: string | null | undefined): boolean {

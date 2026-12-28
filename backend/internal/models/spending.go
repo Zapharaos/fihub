@@ -31,6 +31,8 @@ const (
 	SpendingMaxMonths = 24
 	// SpendingInvestmentsKey is the default category left out of the spending
 	SpendingInvestmentsKey = "investments"
+	// SpendingUncategorized filters the payments without category
+	SpendingUncategorized = "none"
 	// SpendingFeesKey is the default category of the bank fees
 	SpendingFeesKey = "fees"
 )

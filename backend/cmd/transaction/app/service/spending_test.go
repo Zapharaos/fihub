@@ -128,38 +128,75 @@ func TestListSpendingPayments(t *testing.T) {
 	assert.Equal(t, codes.InvalidArgument, status.Code(err))
 }
 
-// fakeTransactions records the filter of the list
+// fakeTransactions records the filter of the list, and serves items
 type fakeTransactions struct {
 	repositories.Repository
 	filter models.TransactionFilter
+	items  []models.Transaction
 }
 
 func (f *fakeTransactions) List(filter models.TransactionFilter) ([]models.Transaction, int64, error) {
 	f.filter = filter
-	return nil, 0, nil
+	return f.items, int64(len(f.items)), nil
 }
 
-func TestListTransactionsUncategorized(t *testing.T) {
+func TestListTransactionsByCategory(t *testing.T) {
 	rows := spendingFixture()
 	defer repositories.ReplaceSpendingGlobals(&fakeSpending{rows: rows})()
 	list := &fakeTransactions{}
 	defer repositories.ReplaceGlobals(list)()
-	request := &transactionpb.ListTransactionsRequest{UserId: uuid.NewString()}
 
-	_, err := (&Service{}).ListTransactions(context.Background(), request)
-	require.NoError(t, err)
-	assert.Nil(t, list.filter.IDs)
+	tests := []struct {
+		name       string
+		categories []string
+		want       []uuid.UUID
+	}{
+		{"no filter", nil, nil},
+		{"without category: neither the income, nor the transfers and investments", []string{"none"}, []uuid.UUID{rows[4].ID}},
+		{"a category, its refund included", []string{groceriesID.String()}, []uuid.UUID{rows[0].ID, rows[1].ID, rows[2].ID}},
+		{"several", []string{"none", feesID.String()}, []uuid.UUID{rows[4].ID, rows[8].ID}},
+		{"nothing matches: an empty list, not every transaction", []string{uuid.NewString()}, []uuid.UUID{}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			_, err := (&Service{}).ListTransactions(context.Background(), &transactionpb.ListTransactionsRequest{UserId: uuid.NewString(), SpendingCategoryIds: tt.categories})
+			require.NoError(t, err)
+			assert.Equal(t, tt.want, list.filter.IDs)
+		})
+	}
 
-	// neither the income, nor the transfers and investments
-	request.Uncategorized = true
-	_, err = (&Service{}).ListTransactions(context.Background(), request)
-	require.NoError(t, err)
-	assert.Equal(t, []uuid.UUID{rows[4].ID}, list.filter.IDs)
+	_, err := (&Service{}).ListTransactions(context.Background(), &transactionpb.ListTransactionsRequest{UserId: uuid.NewString(), SpendingCategoryIds: []string{"x"}})
+	assert.Equal(t, codes.InvalidArgument, status.Code(err))
+}
 
-	// everything has a category: an empty list, not every transaction
-	defer repositories.ReplaceSpendingGlobals(&fakeSpending{rows: rows[:2]})()
-	_, err = (&Service{}).ListTransactions(context.Background(), request)
-	require.NoError(t, err)
-	assert.NotNil(t, list.filter.IDs)
-	assert.Empty(t, list.filter.IDs)
+func TestListTransactionsCategories(t *testing.T) {
+	rows := spendingFixture()
+	spending := &fakeSpending{rows: rows}
+	defer repositories.ReplaceSpendingGlobals(spending)()
+	list := &fakeTransactions{}
+	defer repositories.ReplaceGlobals(list)()
+	bank := models.AccountSummary{Type: models.AccountTypeBank}
+	categories := func() []string {
+		response, err := (&Service{}).ListTransactions(context.Background(), &transactionpb.ListTransactionsRequest{UserId: uuid.NewString()})
+		require.NoError(t, err)
+		var got []string
+		for _, item := range response.GetTransactions() {
+			got = append(got, item.GetSpendingCategoryId())
+		}
+		return got
+	}
+
+	// no bank account: nothing more is loaded
+	list.items = []models.Transaction{{ID: rows[1].ID, Date: rows[1].Date}}
+	assert.Equal(t, []string{""}, categories())
+	assert.True(t, spending.to.IsZero())
+
+	// a payment, one without category, an income and a transfer
+	list.items = nil
+	for _, i := range []int{6, 4, 3, 1} {
+		list.items = append(list.items, models.Transaction{ID: rows[i].ID, Date: rows[i].Date, Account: bank})
+	}
+	assert.Equal(t, []string{"", "", "", groceriesID.String()}, categories())
+	assert.Equal(t, rows[1].Date, spending.from)
+	assert.True(t, spending.to.After(rows[6].Date))
 }

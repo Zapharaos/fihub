@@ -899,6 +899,8 @@
             "date": "Date",
             "broker": "Broker",
             "type": "Type",
+            "title": "Description",
+            "details": "Details",
             "asset": "Asset",
             "quantity": "Quantity",
             "price": "Total",
@@ -1048,7 +1050,7 @@
             "api": "Synchronization"
         },
         "filters": {
-            "search": "Search (asset, notes)",
+            "search": "Search (asset, payee, notes)",
             "broker": "Broker",
             "asset": "Asset",
             "types": "Types",
@@ -1085,6 +1087,7 @@
             "amount-chip": "{{min}} – {{max}}",
             "sync-run": "Synchronization",
             "category": "Category",
+            "categories": "Categories",
             "import": "File import",
             "quantity": "Quantity",
             "quantity-chip": "Qty {{min}} – {{max}}"

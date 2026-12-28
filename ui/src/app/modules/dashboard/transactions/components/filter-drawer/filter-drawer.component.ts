@@ -9,6 +9,8 @@ import {DatePicker} from 'primeng/datepicker';
 import {InputText} from 'primeng/inputtext';
 import {Button} from 'primeng/button';
 import {AssetsService, ModelsAsset} from '@core/api';
+import {CategoryIconComponent} from '@modules/dashboard/spending/components/category-icon.component';
+import {CategoryOption} from '@modules/dashboard/spending/spending-utils';
 import {EntityAvatarComponent} from '@shared/components/entity-avatar/entity-avatar.component';
 import {AccountWithImage, BrokerWithImage} from '@shared/services/broker-image.service';
 import {COMMON_CURRENCIES} from '@shared/utils/currency';
@@ -28,7 +30,7 @@ import {
 /** Right-side drawer of the transactions filters; every change is applied at once (and lands in the URL). */
 @Component({
   selector: 'app-transaction-filter-drawer',
-  imports: [FormsModule, TranslatePipe, Drawer, MultiSelect, DatePicker, InputText, Button, EntityAvatarComponent],
+  imports: [FormsModule, TranslatePipe, Drawer, MultiSelect, DatePicker, InputText, Button, EntityAvatarComponent, CategoryIconComponent],
   templateUrl: './filter-drawer.component.html',
 })
 export class TransactionFilterDrawerComponent implements OnInit {
@@ -39,6 +41,8 @@ export class TransactionFilterDrawerComponent implements OnInit {
   readonly filters = input.required<TransactionFilters>();
   readonly accounts = input<AccountWithImage[]>([]);
   readonly brokers = input<BrokerWithImage[]>([]);
+  /** Spending categories (none: no filter on them). */
+  readonly categories = input<CategoryOption[]>([]);
   /** Assets already known (selected ones), merged into the options. */
   readonly knownAssets = input<ModelsAsset[]>([]);
   readonly filtersChange = output<TransactionFilters>();
@@ -95,7 +99,7 @@ export class TransactionFilterDrawerComponent implements OnInit {
     this.filtersChange.emit({...this.filters(), [key]: value, page: 1});
   }
 
-  protected setList(key: 'accountIds' | 'brokerIds' | 'assetIds' | 'types' | 'sources' | 'currencies', value: string[] | null): void {
+  protected setList(key: 'accountIds' | 'brokerIds' | 'assetIds' | 'types' | 'sources' | 'currencies' | 'categoryIds', value: string[] | null): void {
     this.set(key, (value ?? []) as never);
   }
 

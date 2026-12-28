@@ -51,7 +51,7 @@
       </div>
       <div class="flex flex-col items-end gap-2 ml-auto">
         <span class="text-2xl font-semibold amount">{{ t.price | decimalAmount: t.currency }}</span>
-        <span class="text-xs text-surface-500 amount">{{ t.quantity | decimalAmount }} × {{ t.price_unit | decimalAmount: t.currency : displayDigits }}</span>
+        @if (!isCashMovement(t)) { <span class="text-xs text-surface-500 amount">{{ t.quantity | decimalAmount }} × {{ t.price_unit | decimalAmount: t.currency : displayDigits }}</span> }
         <div class="flex items-center gap-2">
           <p-button size="small" severity="secondary" [outlined]="true" icon="pi pi-pencil" [label]="'actions.edit' | translate" (click)="routeToUpdate()" />
           <p-button size="small" severity="danger" [text]="true" icon="pi pi-trash" [loading]="deleting()"
@@ -66,8 +66,10 @@
         <section class="section-card">
           <h2 class="section-title px-5 pt-4 pb-3 border-b border-surface-200 dark:border-surface-800">{{ 'transactions.transaction.overview.title' | translate }}</h2>
           <dl class="grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-4 p-5 m-0">
+            @if (!isCashMovement(t)) {
             <div class="detail-item"><dt>{{ 'transactions.transaction.overview.quantity' | translate }}</dt><dd class="amount">{{ t.quantity | decimalAmount }}</dd></div>
             <div class="detail-item"><dt>{{ 'transactions.transaction.overview.priceUnit' | translate }}</dt><dd class="amount">{{ t.price_unit | decimalAmount: t.currency }}</dd></div>
+            }
             <div class="detail-item"><dt>{{ 'transactions.transaction.overview.price' | translate }}</dt><dd class="amount font-semibold">{{ t.price | decimalAmount: t.currency }}</dd></div>
             <div class="detail-item"><dt>{{ 'transactions.transaction.overview.fee' | translate }}</dt><dd class="amount">{{ t.fee | decimalAmount: (t.fee_currency || t.currency) }}</dd></div>
             <div class="detail-item"><dt>{{ 'transactions.transaction.overview.currency' | translate }}</dt><dd>{{ t.currency }}</dd></div>

@@ -334,9 +334,9 @@ func DeleteTransaction(w http.ResponseWriter, r *http.Request) {
 // @Param 			import_id 	query 	string 		false 	"only the transactions created by this file import"
 // @Param 			from 		query 	string 		false 	"min date (RFC3339, inclusive)"
 // @Param 			to 			query 	string 		false 	"max date (RFC3339, inclusive)"
-// @Param 			search 		query 	string 		false 	"search on asset symbol/name/isin, notes and external id"
+// @Param 			search 		query 	string 		false 	"search on asset symbol/name/isin, counterparty, notes and external id"
 // @Param 			sort 		query 	string 		false 	"date | -date (default) | price | -price | quantity | -quantity | asset | -asset"
-// @Param 			uncategorized query 	bool 		false 	"only the payments of the bank accounts without spending category"
+// @Param 			category_id query 	[]string 	false 	"payments of the bank accounts with these spending categories (none: without category; repeatable or comma separated)" collectionFormat(multi)
 // @Security 		Bearer
 // @Success 		200 {object} 	models.TransactionPage 	"Page of transactions"
 // @Failure 		400 {object} 	render.ErrorResponse 		"Bad Request (page-invalid, sort-invalid, type-invalid, date-invalid, currency-invalid, account-invalid, source-invalid, amount-invalid, sync-run-invalid, import-invalid)"
@@ -429,7 +429,7 @@ func parseTransactionsQuery(r *http.Request, userID string) (*transactionpb.List
 		SyncRunId:   query.Get("sync_run_id"),
 		ImportId:    query.Get("import_id"),
 
-		Uncategorized: query.Get("uncategorized") == "true",
+		SpendingCategoryIds: splitList(query["category_id"]),
 	}
 	// currency: a single value keeps the historical behaviour, several values (repeatable or comma separated) filter on any
 	if currencies := splitList(query["currency"]); len(currencies) == 1 {

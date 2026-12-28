@@ -56,6 +56,10 @@ export interface ModelsTransaction {
     remittance_info?: string;
     source?: ModelsTransactionSource;
     /**
+     * SpendingCategoryID is the spending category of a payment of a bank account, chosen or automatic (lists only)
+     */
+    spending_category_id?: string;
+    /**
      * SyncRunID is the synchronization run which created the transaction (null otherwise)
      */
     sync_run_id?: string;

@@ -763,11 +763,11 @@ type ListTransactionsRequest struct {
 	SyncRunId string `protobuf:"bytes,17,opt,name=sync_run_id,json=syncRunId,proto3" json:"sync_run_id,omitempty"`
 	ImportId  string `protobuf:"bytes,18,opt,name=import_id,json=importId,proto3" json:"import_id,omitempty"`
 	// Bounds of the quantity, decimal strings (empty: none)
-	MinQuantity   string `protobuf:"bytes,19,opt,name=min_quantity,json=minQuantity,proto3" json:"min_quantity,omitempty"`
-	MaxQuantity   string `protobuf:"bytes,20,opt,name=max_quantity,json=maxQuantity,proto3" json:"max_quantity,omitempty"`
-	Uncategorized bool   `protobuf:"varint,21,opt,name=uncategorized,proto3" json:"uncategorized,omitempty"` // only the payments of the bank accounts without spending category
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	MinQuantity         string   `protobuf:"bytes,19,opt,name=min_quantity,json=minQuantity,proto3" json:"min_quantity,omitempty"`
+	MaxQuantity         string   `protobuf:"bytes,20,opt,name=max_quantity,json=maxQuantity,proto3" json:"max_quantity,omitempty"`
+	SpendingCategoryIds []string `protobuf:"bytes,21,rep,name=spending_category_ids,json=spendingCategoryIds,proto3" json:"spending_category_ids,omitempty"` // payments of the bank accounts only ("none": without category)
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
 }
 
 func (x *ListTransactionsRequest) Reset() {
@@ -940,11 +940,11 @@ func (x *ListTransactionsRequest) GetMaxQuantity() string {
 	return ""
 }
 
-func (x *ListTransactionsRequest) GetUncategorized() bool {
+func (x *ListTransactionsRequest) GetSpendingCategoryIds() []string {
 	if x != nil {
-		return x.Uncategorized
+		return x.SpendingCategoryIds
 	}
-	return false
+	return nil
 }
 
 // Response message for listing transactions
@@ -1649,6 +1649,7 @@ type Transaction struct {
 	TypeSource           string                 `protobuf:"bytes,35,opt,name=type_source,json=typeSource,proto3" json:"type_source,omitempty"` // auto | manual
 	PairedTransactionId  *string                `protobuf:"bytes,36,opt,name=paired_transaction_id,json=pairedTransactionId,proto3,oneof" json:"paired_transaction_id,omitempty"`
 	ExcludeFromBalance   bool                   `protobuf:"varint,37,opt,name=exclude_from_balance,json=excludeFromBalance,proto3" json:"exclude_from_balance,omitempty"`
+	SpendingCategoryId   *string                `protobuf:"bytes,38,opt,name=spending_category_id,json=spendingCategoryId,proto3,oneof" json:"spending_category_id,omitempty"` // payments of the bank accounts, only set by ListTransactions
 	unknownFields        protoimpl.UnknownFields
 	sizeCache            protoimpl.SizeCache
 }
@@ -1905,6 +1906,13 @@ func (x *Transaction) GetExcludeFromBalance() bool {
 		return x.ExcludeFromBalance
 	}
 	return false
+}
+
+func (x *Transaction) GetSpendingCategoryId() string {
+	if x != nil && x.SpendingCategoryId != nil {
+		return *x.SpendingCategoryId
+	}
+	return ""
 }
 
 // Request message for the monthly cash flow of the bank accounts (currency empty: the most used one)
@@ -7654,7 +7662,7 @@ const file_transaction_proto_rawDesc = "" +
 	" DeleteTransactionByBrokerRequest\x12\x1b\n" +
 	"\tbroker_id\x18\x01 \x01(\tR\bbrokerId\x12\x17\n" +
 	"\auser_id\x18\x02 \x01(\tR\x06userId\"#\n" +
-	"!DeleteTransactionByBrokerResponse\"\xb9\x05\n" +
+	"!DeleteTransactionByBrokerResponse\"\xc7\x05\n" +
 	"\x17ListTransactionsRequest\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x12\n" +
 	"\x04page\x18\x02 \x01(\x05R\x04page\x12\x1b\n" +
@@ -7682,8 +7690,8 @@ const file_transaction_proto_rawDesc = "" +
 	"\vsync_run_id\x18\x11 \x01(\tR\tsyncRunId\x12\x1b\n" +
 	"\timport_id\x18\x12 \x01(\tR\bimportId\x12!\n" +
 	"\fmin_quantity\x18\x13 \x01(\tR\vminQuantity\x12!\n" +
-	"\fmax_quantity\x18\x14 \x01(\tR\vmaxQuantity\x12$\n" +
-	"\runcategorized\x18\x15 \x01(\bR\runcategorized\"\x9f\x01\n" +
+	"\fmax_quantity\x18\x14 \x01(\tR\vmaxQuantity\x122\n" +
+	"\x15spending_category_ids\x18\x15 \x03(\tR\x13spendingCategoryIds\"\x9f\x01\n" +
 	"\x18ListTransactionsResponse\x12<\n" +
 	"\ftransactions\x18\x01 \x03(\v2\x18.transaction.TransactionR\ftransactions\x12\x14\n" +
 	"\x05total\x18\x02 \x01(\x03R\x05total\x12\x12\n" +
@@ -7751,7 +7759,7 @@ const file_transaction_proto_rawDesc = "" +
 	"\x06series\x18\t \x03(\v2\".transaction.TransactionStatsPointR\x06series\x12\x1c\n" +
 	"\tconverted\x18\n" +
 	" \x01(\bR\tconverted\x12,\n" +
-	"\x12missing_rate_count\x18\v \x01(\x03R\x10missingRateCount\"\x8a\f\n" +
+	"\x12missing_rate_count\x18\v \x01(\x03R\x10missingRateCount\"\xda\f\n" +
 	"\vTransaction\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x17\n" +
 	"\auser_id\x18\x02 \x01(\tR\x06userId\x12\x1b\n" +
@@ -7792,7 +7800,8 @@ const file_transaction_proto_rawDesc = "" +
 	"\vtype_source\x18# \x01(\tR\n" +
 	"typeSource\x127\n" +
 	"\x15paired_transaction_id\x18$ \x01(\tH\vR\x13pairedTransactionId\x88\x01\x01\x120\n" +
-	"\x14exclude_from_balance\x18% \x01(\bR\x12excludeFromBalanceB\x0e\n" +
+	"\x14exclude_from_balance\x18% \x01(\bR\x12excludeFromBalance\x125\n" +
+	"\x14spending_category_id\x18& \x01(\tH\fR\x12spendingCategoryId\x88\x01\x01B\x0e\n" +
 	"\f_external_idB\b\n" +
 	"\x06_notesB\f\n" +
 	"\n" +
@@ -7805,7 +7814,8 @@ const file_transaction_proto_rawDesc = "" +
 	"\x14_bank_tx_descriptionB\x19\n" +
 	"\x17_merchant_category_codeB\x12\n" +
 	"\x10_remittance_infoB\x18\n" +
-	"\x16_paired_transaction_idJ\x04\b\x06\x10\aJ\x04\b\a\x10\bJ\x04\b\b\x10\tJ\x04\b\t\x10\n" +
+	"\x16_paired_transaction_idB\x17\n" +
+	"\x15_spending_category_idJ\x04\b\x06\x10\aJ\x04\b\a\x10\bJ\x04\b\b\x10\tJ\x04\b\t\x10\n" +
 	"J\x04\b\n" +
 	"\x10\v\"\xd8\x01\n" +
 	"\x12GetCashFlowRequest\x12\x17\n" +

@@ -1012,7 +1012,7 @@
             "api": "Synchronisation"
         },
         "filters": {
-            "search": "Rechercher (actif, notes)",
+            "search": "Rechercher (actif, bénéficiaire, notes)",
             "broker": "Courtier",
             "asset": "Actif",
             "types": "Types",
@@ -1049,6 +1049,7 @@
             "amount-chip": "{{min}} – {{max}}",
             "sync-run": "Synchronisation",
             "category": "Catégorie",
+            "categories": "Catégories",
             "import": "Import de fichier",
             "quantity": "Quantité",
             "quantity-chip": "Qté {{min}} – {{max}}"
@@ -1138,6 +1139,8 @@
             "date": "Date",
             "broker": "Courtier",
             "type": "Type",
+            "title": "Libellé",
+            "details": "Détails",
             "asset": "Actif",
             "quantity": "Quantité",
             "price": "Total",

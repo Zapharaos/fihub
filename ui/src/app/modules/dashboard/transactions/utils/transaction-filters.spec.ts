@@ -24,13 +24,13 @@ describe('transaction filters', () => {
   it('should write and read back the full state', () => {
     const filters: TransactionFilters = {
       page: 3, pageSize: 50, brokerIds: ['b1'], accountIds: ['acc1', 'acc2'], assetIds: ['a1'], types: ['BUY', 'SELL'],
-      sources: ['csv'], currencies: ['EUR', 'USD'], minAmount: '10', maxAmount: '99.5', syncRunId: 'r1', importId: 'i1', uncategorized: true,
+      sources: ['csv'], currencies: ['EUR', 'USD'], minAmount: '10', maxAmount: '99.5', syncRunId: 'r1', importId: 'i1', categoryIds: ['none', 'c1'],
       from: '2026-01-01', to: '2026-12-31', search: 'apple', sort: 'price',
     };
     const params = filtersToQueryParams(filters);
     expect(params).toEqual({
       page: '3', page_size: '50', broker_id: ['b1'], account_id: ['acc1', 'acc2'], asset_id: ['a1'], type: ['BUY', 'SELL'],
-      source: ['csv'], currency: ['EUR', 'USD'], min_amount: '10', max_amount: '99.5', sync_run_id: 'r1', import_id: 'i1', uncategorized: 'true',
+      source: ['csv'], currency: ['EUR', 'USD'], min_amount: '10', max_amount: '99.5', sync_run_id: 'r1', import_id: 'i1', category_id: ['none', 'c1'],
       from: '2026-01-01', to: '2026-12-31', search: 'apple', sort: 'price',
     });
     expect(queryParamsToFilters(params)).toEqual(filters);

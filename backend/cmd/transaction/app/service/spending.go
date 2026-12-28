@@ -125,18 +125,61 @@ func spendingCounted(row models.TransactionStatsRow, category uuid.NullUUID, c b
 	return !c.IsInvestment(category) && (row.Type != models.DEPOSIT || category.Valid)
 }
 
-// uncategorizedPayments returns the payments of any date counted as spending without category (never nil). The categories
-// are computed (rules, merchant codes...), not stored: the database alone cannot tell.
-func uncategorizedPayments(userID uuid.UUID) ([]uuid.UUID, error) {
+// paymentsByCategory returns the payments of any date in one of the categories (never nil). models.SpendingUncategorized
+// stands for those counted as spending without category. The categories are computed (rules, merchant codes...), not
+// stored: the database alone cannot tell.
+func paymentsByCategory(userID uuid.UUID, categories []string) ([]uuid.UUID, error) {
+	wanted := map[uuid.NullUUID]bool{}
+	for _, value := range categories {
+		if value == models.SpendingUncategorized {
+			wanted[uuid.NullUUID{}] = true
+			continue
+		}
+		id, err := uuid.Parse(value)
+		if err != nil {
+			return nil, models.ErrSpendingCategoryInvalid
+		}
+		wanted[uuid.NullUUID{UUID: id, Valid: true}] = true
+	}
 	rows, _, categorizer, err := spendingRows(userID, time.Time{}, time.Date(9999, 1, 1, 0, 0, 0, 0, time.UTC))
 	ids := []uuid.UUID{}
 	for _, row := range rows {
 		category := categorizer.Category(row)
-		if _, ok := spendingAmount(row); ok && !category.Valid && spendingCounted(row, category, categorizer) {
+		if _, ok := spendingAmount(row); ok && wanted[category] && (category.Valid || spendingCounted(row, category, categorizer)) {
 			ids = append(ids, row.ID)
 		}
 	}
 	return ids, err
+}
+
+// setSpendingCategories fills the category of the payments of the bank accounts
+func setSpendingCategories(userID uuid.UUID, transactions []models.Transaction) error {
+	var from, to time.Time
+	payments := map[uuid.UUID]*models.Transaction{}
+	for i := range transactions {
+		t := &transactions[i]
+		if t.Account.Type != models.AccountTypeBank {
+			continue
+		}
+		if len(payments) == 0 || t.Date.Before(from) {
+			from = t.Date
+		}
+		if t.Date.After(to) {
+			to = t.Date
+		}
+		payments[t.ID] = t
+	}
+	if len(payments) == 0 {
+		return nil
+	}
+	rows, _, categorizer, err := spendingRows(userID, from, to.Add(time.Second))
+	for _, row := range rows {
+		category := categorizer.Category(row)
+		if _, ok := spendingAmount(row); ok && category.Valid && payments[row.ID] != nil {
+			payments[row.ID].SpendingCategoryID = &category.UUID
+		}
+	}
+	return err
 }
 
 // GetSpending implements the GetSpending RPC method: monthly spending per category of the bank accounts

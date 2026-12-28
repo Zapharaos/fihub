@@ -170,9 +170,9 @@
               <ng-template #header>
                 <tr>
                   <th>{{ 'transactions.table-column.date' | translate }}</th>
-                  <th>{{ 'transactions.table-column.asset' | translate }}</th>
+                  <th>{{ 'transactions.table-column.title' | translate }}</th>
                   <th>{{ 'transactions.table-column.type' | translate }}</th>
-                  <th class="num">{{ 'transactions.table-column.quantity' | translate }}</th>
+                  @if (!allCash(transactions())) { <th class="num">{{ 'transactions.table-column.quantity' | translate }}</th> }
                   <th class="num">{{ 'transactions.table-column.price' | translate }}</th>
                   @if (kind === 'broker') { <th>{{ 'transactions.table-column.account' | translate }}</th> }
                 </tr>
@@ -182,12 +182,12 @@
                   <td class="whitespace-nowrap text-surface-600 dark:text-surface-300">{{ t.date | utcDate }}</td>
                   <td>
                     <div class="flex items-center gap-2">
-                      <app-entity-avatar [src]="t.asset?.logo_url" [name]="t.asset?.symbol" size="sm" />
-                      <span class="font-medium text-sm">{{ t.asset?.symbol }}</span>
+                      <app-entity-avatar [src]="t.asset?.logo_url" [name]="transactionTitle(t)" size="sm" />
+                      <span class="font-medium text-sm truncate max-w-[18rem]">{{ transactionTitle(t) }}</span>
                     </div>
                   </td>
                   <td><app-transaction-type [type]="t.transaction_type" /></td>
-                  <td class="num">{{ t.quantity | decimalAmount }}</td>
+                  @if (!allCash(transactions())) { <td class="num">{{ isCashMovement(t) ? '' : (t.quantity | decimalAmount) }}</td> }
                   <td class="num">{{ t.price | decimalAmount: t.currency }}</td>
                   @if (kind === 'broker') { <td class="text-sm">{{ t.account?.name }}</td> }
                 </tr>

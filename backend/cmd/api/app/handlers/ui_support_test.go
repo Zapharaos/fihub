@@ -311,16 +311,16 @@ func TestListTransactionsMultiFilters(t *testing.T) {
 		req := x.(*transactionpb.ListTransactionsRequest)
 		return len(req.GetAccountIds()) == 2 && len(req.GetCurrencies()) == 2 && req.GetCurrency() == "" &&
 			len(req.GetSources()) == 2 && req.GetMinAmount() == "10" && req.GetMaxAmount() == "20.5" &&
-			req.GetSyncRunId() == syncRun && len(req.GetTypes()) == 2 && req.GetUncategorized()
+			req.GetSyncRunId() == syncRun && len(req.GetTypes()) == 2 && len(req.GetSpendingCategoryIds()) == 2
 	}}).Return(&transactionpb.ListTransactionsResponse{}, nil)
 	resp := serve(handlers.ListTransactions, "GET", "/transaction?account_id="+uuid.NewString()+","+uuid.NewString()+
-		"&currency=EUR,USD&source=csv&source=api&min_amount=10&max_amount=20.5&sync_run_id="+syncRun+"&type=buy,sell&uncategorized=true", nil, "")
+		"&currency=EUR,USD&source=csv&source=api&min_amount=10&max_amount=20.5&sync_run_id="+syncRun+"&type=buy,sell&category_id=none,"+uuid.NewString()+"", nil, "")
 	assert.Equal(t, http.StatusOK, resp.StatusCode)
 
 	// a single currency keeps the historical field
 	c.transaction.EXPECT().ListTransactions(gomock.Any(), &matcher{func(x any) bool {
 		req := x.(*transactionpb.ListTransactionsRequest)
-		return req.GetCurrency() == "EUR" && len(req.GetCurrencies()) == 0 && !req.GetUncategorized()
+		return req.GetCurrency() == "EUR" && len(req.GetCurrencies()) == 0 && len(req.GetSpendingCategoryIds()) == 0
 	}}).Return(&transactionpb.ListTransactionsResponse{}, nil)
 	resp = serve(handlers.ListTransactions, "GET", "/transaction?currency=EUR", nil, "")
 	assert.Equal(t, http.StatusOK, resp.StatusCode)

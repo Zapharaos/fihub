@@ -161,7 +161,7 @@ func TestPostgresRepository_List(t *testing.T) {
 			name:   "full filter",
 			filter: fullFilter,
 			mockSetup: func(m sqlxmock.Sqlmock) {
-				where := `WHERE t.user_id = \$1 AND t.broker_id = ANY\(\$2::uuid\[\]\) AND t.asset_id = ANY\(\$3::uuid\[\]\) AND t.transaction_type = ANY\(\$4::text\[\]\) AND t.currency = \$5 AND t.date >= \$6 AND t.date <= \$7 AND \(a.symbol ILIKE \$8 OR a.name ILIKE \$8 OR a.isin ILIKE \$8 OR t.notes ILIKE \$8 OR t.external_id ILIKE \$8\)`
+				where := `WHERE t.user_id = \$1 AND t.broker_id = ANY\(\$2::uuid\[\]\) AND t.asset_id = ANY\(\$3::uuid\[\]\) AND t.transaction_type = ANY\(\$4::text\[\]\) AND t.currency = \$5 AND t.date >= \$6 AND t.date <= \$7 AND \(a.symbol ILIKE \$8 OR a.name ILIKE \$8 OR a.isin ILIKE \$8 OR t.notes ILIKE \$8 OR t.external_id ILIKE \$8 OR t.counterparty_name ILIKE \$8 OR t.remittance_info ILIKE \$8\)`
 				m.ExpectQuery("SELECT COUNT.*"+where).
 					WithArgs(fullFilter.UserID, sqlxmock.AnyArg(), sqlxmock.AnyArg(), sqlxmock.AnyArg(), "EUR", sqlxmock.AnyArg(), sqlxmock.AnyArg(), `%50\%\_off%`).
 					WillReturnRows(sqlxmock.NewRows([]string{"count"}).AddRow(12))

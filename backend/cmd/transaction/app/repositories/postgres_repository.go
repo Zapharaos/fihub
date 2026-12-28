@@ -36,8 +36,8 @@ var transactionSortSQL = map[string]string{
 	"-price":    "t.price DESC, t.date DESC, t.created_at DESC, t.id DESC",
 	"quantity":  "t.quantity ASC, t.date DESC, t.created_at DESC, t.id DESC",
 	"-quantity": "t.quantity DESC, t.date DESC, t.created_at DESC, t.id DESC",
-	"asset":     "a.symbol ASC, t.date DESC, t.created_at DESC, t.id DESC",
-	"-asset":    "a.symbol DESC, t.date DESC, t.created_at DESC, t.id DESC",
+	"asset":     "a.symbol ASC, t.counterparty_name ASC, t.date DESC, t.created_at DESC, t.id DESC",
+	"-asset":    "a.symbol DESC, t.counterparty_name DESC NULLS LAST, t.date DESC, t.created_at DESC, t.id DESC",
 }
 
 // PostgresRepository is a postgres interface for Repository
@@ -243,7 +243,8 @@ func buildTransactionWhere(filter models.TransactionFilter, args *queryArgs) str
 	if search := strings.TrimSpace(filter.Search); search != "" {
 		p := args.add(likePattern(search))
 		conditions = append(conditions, "(a.symbol ILIKE "+p+" OR a.name ILIKE "+p+" OR a.isin ILIKE "+p+
-			" OR t.notes ILIKE "+p+" OR t.external_id ILIKE "+p+")")
+			" OR t.notes ILIKE "+p+" OR t.external_id ILIKE "+p+
+			" OR t.counterparty_name ILIKE "+p+" OR t.remittance_info ILIKE "+p+")")
 	}
 
 	return " WHERE " + strings.Join(conditions, " AND ")

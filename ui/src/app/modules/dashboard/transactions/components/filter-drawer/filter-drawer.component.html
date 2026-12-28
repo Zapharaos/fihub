@@ -97,6 +97,19 @@
       </p-multiselect>
     </section>
 
+    <!-- Spending categories -->
+    @if (categories().length) {
+      <section class="flex flex-col gap-1.5">
+        <label for="f-categories" class="text-xs font-medium uppercase tracking-wide text-surface-500">{{ 'transactions.filters.categories' | translate }}</label>
+        <p-multiselect inputId="f-categories" size="small" appendTo="body" [options]="categories()" optionLabel="label" optionValue="id"
+                       [filter]="true" [showToggleAll]="false" display="chip"
+                       [ngModel]="filters().categoryIds" (ngModelChange)="setList('categoryIds', $event)"
+                       [placeholder]="'transactions.filters.all' | translate" styleClass="w-full">
+          <ng-template #item let-o><app-category-icon class="mr-2" [icon]="o.icon" />{{ o.label }}</ng-template>
+        </p-multiselect>
+      </section>
+    }
+
     <div class="grid grid-cols-2 gap-3">
       <!-- Sources -->
       <section class="flex flex-col gap-1.5">

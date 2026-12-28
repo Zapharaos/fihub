@@ -1,5 +1,5 @@
 import {TranslateService} from '@ngx-translate/core';
-import {ModelsSpendingCategory} from '@core/api';
+import {ModelsSpendingCategory, ModelsTransaction} from '@core/api';
 
 export interface CategoryOption {
   id: string;
@@ -23,6 +23,14 @@ export const CATEGORY_ICONS = [...new Set([
   '☕', '🍺', '🍕', '🥐', '🚗', '⛽', '🚲', '🚌', '🅿️', '🏨', '🏖️', '👕', '💄', '💇', '💊', '🦷', '🏋️', '⚽', '🎮', '🎵', '📚', '📺', '📱',
   '💻', '🌐', '🔧', '🛋️', '🧹', '🌱', '👶', '🧸', '🐾', '🎁', '❤️', '👪', '💍', '💼', '🏦', '💳', '🐷', '🔥', '💧', '📦', '⭐',
 ])];
+
+/** Filter of the transactions on the payments without category. */
+export const UNCATEGORIZED = 'none';
+
+/** Whether a listed transaction is spending without category: money in needs none, and other accounts have none. */
+export function needsCategory(t: ModelsTransaction): boolean {
+  return t.account?.type === 'bank' && !t.spending_category_id && (t.transaction_type === 'WITHDRAWAL' || t.transaction_type === 'FEE');
+}
 
 /** Categories with their displayed name (the one of the user, else the translation of the default one), sorted by it. */
 export function categoryOptions(categories: ModelsSpendingCategory[], translate: TranslateService): CategoryOption[] {

@@ -18,12 +18,22 @@ test('a rule and a manual choice categorize the payments of the month', async ({
   // every payment without category, also from the page of the account
   await page.goto(`/dashboard/accounts/${account.id}`);
   await page.getByRole('button', {name: 'To categorize (2)'}).click();
-  await expect(page).toHaveURL(/uncategorized=true/);
+  await expect(page).toHaveURL(/category_id=none/);
   await expect(page.getByRole('combobox', {name: /^Category of/})).toHaveCount(2);
   await page.getByRole('combobox', {name: 'Category of CORNER SHOP'}).click();
   await page.getByRole('option', {name: 'Travel'}).click();
   await expect(page.getByRole('combobox', {name: /^Category of/})).toHaveCount(1);
   await expect(page.getByRole('combobox', {name: 'Category of VETERINARY CLINIC'})).toBeVisible();
+  // without the filter: a category, or the list to pick one, instead of the quantity and the unit price
+  await page.getByRole('button', {name: 'Clear all'}).click();
+  await expect(page.getByRole('row', {name: /CORNER SHOP/})).toContainText('Travel');
+  await expect(page.getByRole('combobox', {name: /^Category of/})).toHaveCount(1);
+  // the filter of the side panel
+  await page.getByRole('button', {name: 'Filters'}).click();
+  await page.locator('p-multiselect').filter({has: page.locator('#f-categories')}).click();
+  await page.getByRole('option', {name: 'Travel'}).click();
+  await expect(page).toHaveURL(/category_id=[0-9a-f-]{36}/);
+  await expect(page.locator('tbody').getByRole('row', {name: /VETERINARY CLINIC/})).toHaveCount(0);
   await page.goto('/dashboard/spending');
   await expect(page.getByRole('button', {name: 'To categorize (1)'})).toBeVisible();
 

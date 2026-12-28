@@ -26,7 +26,7 @@ export function savePageSize(size: number): void {
     // storage unavailable: the choice only lasts for the session
   }
 }
-export const PAGE_SIZES = [10, 25, 50, 100, 200];
+export const PAGE_SIZES = [25, 50, 100, 200];
 export const DEFAULT_SORT: TransactionSort = '-date';
 export const SORT_FIELDS = ['date', 'price', 'quantity', 'asset'] as const;
 export const TRANSACTION_SOURCES: ModelsTransactionSource[] = Object.values(ModelsTransactionSource);
@@ -44,14 +44,14 @@ export interface TransactionFilters {
   types: ModelsTransactionType[];
   sources: ModelsTransactionSource[];
   currencies: string[];
+  /** Spending categories of the bank payments (UNCATEGORIZED: without category). */
+  categoryIds: string[];
   minAmount?: string;
   maxAmount?: string;
   minQuantity?: string;
   maxQuantity?: string;
   syncRunId?: string;
   importId?: string;
-  /** Only the bank payments without spending category. */
-  uncategorized?: boolean;
   from?: string;
   to?: string;
   search?: string;
@@ -63,7 +63,7 @@ export type TransactionFilterKey = Exclude<keyof TransactionFilters, 'page' | 'p
 
 export function defaultFilters(): TransactionFilters {
   return {
-    page: 1, pageSize: DEFAULT_PAGE_SIZE, accountIds: [], brokerIds: [], assetIds: [], types: [], sources: [], currencies: [],
+    page: 1, pageSize: DEFAULT_PAGE_SIZE, accountIds: [], brokerIds: [], assetIds: [], types: [], sources: [], currencies: [], categoryIds: [],
     sort: DEFAULT_SORT,
   };
 }
@@ -121,7 +121,7 @@ export function queryParamsToFilters(params: Params): TransactionFilters {
   filters.maxQuantity = parseAmount(params['max_quantity']);
   filters.syncRunId = single(params['sync_run_id']);
   filters.importId = single(params['import_id']);
-  filters.uncategorized = single(params['uncategorized']) === 'true' || undefined;
+  filters.categoryIds = multi(params['category_id']);
   filters.from = day(params['from']);
   filters.to = day(params['to']);
   filters.search = single(params['search']);
@@ -147,7 +147,7 @@ export function filtersToQueryParams(filters: TransactionFilters): Params {
   if (filters.maxQuantity) params['max_quantity'] = filters.maxQuantity;
   if (filters.syncRunId) params['sync_run_id'] = filters.syncRunId;
   if (filters.importId) params['import_id'] = filters.importId;
-  if (filters.uncategorized) params['uncategorized'] = 'true';
+  if (filters.categoryIds.length) params['category_id'] = [...filters.categoryIds];
   if (filters.from) params['from'] = filters.from;
   if (filters.to) params['to'] = filters.to;
   if (filters.search) params['search'] = filters.search;
@@ -176,7 +176,7 @@ export function filtersToQuery(filters: TransactionFilters, withPagination = tru
     maxQuantity: filters.maxQuantity,
     syncRunId: filters.syncRunId,
     importId: filters.importId,
-    uncategorized: filters.uncategorized,
+    categoryId: orUndefined(filters.categoryIds),
     from: from ? toUtcMidnightIso(from) : undefined,
     to: to ? toUtcEndOfDayIso(to) : undefined,
     search: filters.search,
@@ -187,11 +187,11 @@ export function filtersToQuery(filters: TransactionFilters, withPagination = tru
 /** Number of active filters (the search included), for the filter button badge. */
 export function activeFilterCount(filters: TransactionFilters): number {
   return filters.accountIds.length + filters.brokerIds.length + filters.assetIds.length + filters.types.length
-    + filters.sources.length + filters.currencies.length
+    + filters.sources.length + filters.currencies.length + filters.categoryIds.length
     + (filters.minAmount || filters.maxAmount ? 1 : 0)
     + (filters.minQuantity || filters.maxQuantity ? 1 : 0)
     + (filters.from || filters.to ? 1 : 0)
-    + (filters.syncRunId ? 1 : 0) + (filters.importId ? 1 : 0) + (filters.uncategorized ? 1 : 0)
+    + (filters.syncRunId ? 1 : 0) + (filters.importId ? 1 : 0)
     + (filters.search ? 1 : 0);
 }
 
@@ -209,7 +209,7 @@ export interface FilterChip {
 
 export function filterChips(filters: TransactionFilters): FilterChip[] {
   const chips: FilterChip[] = [];
-  const lists: TransactionFilterKey[] = ['accountIds', 'brokerIds', 'assetIds', 'types', 'sources', 'currencies'];
+  const lists: TransactionFilterKey[] = ['accountIds', 'brokerIds', 'assetIds', 'types', 'categoryIds', 'sources', 'currencies'];
   for (const key of lists) {
     (filters[key] as string[]).forEach(value => chips.push({key, value}));
   }
@@ -218,7 +218,6 @@ export function filterChips(filters: TransactionFilters): FilterChip[] {
   if (filters.from || filters.to) chips.push({key: 'from'});
   if (filters.syncRunId) chips.push({key: 'syncRunId'});
   if (filters.importId) chips.push({key: 'importId'});
-  if (filters.uncategorized) chips.push({key: 'uncategorized'});
   if (filters.search) chips.push({key: 'search'});
   return chips;
 }
@@ -248,6 +247,7 @@ export function removeChip(filters: TransactionFilters, chip: FilterChip): Trans
     case 'types':
     case 'sources':
     case 'currencies':
+    case 'categoryIds':
       (next[chip.key] as string[]) = (filters[chip.key] as string[]).filter(v => v !== chip.value);
       break;
     default:

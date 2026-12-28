@@ -15,7 +15,7 @@ describe('Transactions ListComponent', () => {
     router = {navigate: jest.fn().mockResolvedValue(true)};
     brokerImageService = {
       getAccountsWithImages: jest.fn().mockReturnValue(of([
-        {id: 'acc1', name: 'PEA', broker: {id: 'b1', name: 'Broker 1'}},
+        {id: 'acc1', name: 'PEA', type: 'bank', broker: {id: 'b1', name: 'Broker 1'}},
         {id: 'acc2', name: 'CTO', broker: {id: 'b1', name: 'Broker 1'}},
       ])),
       cacheImagesAndGetTransactionsWithImages: jest.fn().mockReturnValue(of({
@@ -76,26 +76,26 @@ describe('Transactions ListComponent', () => {
   });
 
   it('should categorize a payment without category, then refresh the page in place', () => {
-    createComponent();
-    expect(spendingService.listSpendingCategories).not.toHaveBeenCalled();
-    queryParams$.next({uncategorized: 'true', page: '2'});
-    expect(component.categories.map(c => c.label)).toEqual(['Pets']);
+    createComponent({category_id: ['none', 'c1'], page: '2'});
+    expect(component.categoryFilters.map(c => c.id)).toEqual(['none', 'c1']);
+    expect(component.chips.map(c => component.chipLabel(c))).toEqual(['spending.uncategorized', 'Pets']);
     // it was the only one of the last page
     brokerImageService.cacheImagesAndGetTransactionsWithImages.mockReturnValue(of({items: [], total: 25, page: 2, pageSize: 25}));
     component.setCategory({id: 't1'} as never, 'c1');
     expect(spendingService.setPaymentCategory).toHaveBeenCalledWith('t1', {category_id: 'c1'});
-    expect(router.navigate).toHaveBeenLastCalledWith([], expect.objectContaining({queryParams: {uncategorized: 'true'}}));
+    expect(router.navigate).toHaveBeenLastCalledWith([], expect.objectContaining({queryParams: {category_id: ['none', 'c1']}}));
   });
 
   it('should offer a rule only when the counterparty has other payments', () => {
-    createComponent({uncategorized: 'true'});
-    const [rent, rent2, vet] = [{id: 't1', counterparty_name: 'Landlord'}, {id: 't2', counterparty_name: 'Landlord'}, {id: 't3', counterparty_name: 'Vet'}];
-    component.transactions = [rent, rent2, vet] as never;
+    createComponent();
+    const payment = (id: string, counterparty_name: string, spending_category_id?: string) => ({id, counterparty_name, spending_category_id, account: {type: 'bank'}, transaction_type: 'WITHDRAWAL'});
+    const [rent, rent2, vet, vet2] = [payment('t1', 'Landlord'), payment('t2', 'Landlord'), payment('t3', 'Vet'), payment('t4', 'Vet', 'c1')];
+    component.transactions = [rent, rent2, vet, vet2] as never;
     component.setCategory(rent as never, 'c1');
     expect(component.ruleOffer).toEqual({name: 'Landlord', categoryId: 'c1', category: 'Pets'});
     component.createRule(component.ruleOffer!);
     expect(spendingService.createSpendingRule).toHaveBeenCalledWith({pattern: 'Landlord', category_id: 'c1'});
-    component.transactions = [rent, rent2, vet] as never;
+    component.transactions = [rent, rent2, vet, vet2] as never;
     component.setCategory(vet as never, 'c1');
     expect(component.ruleOffer).toBeUndefined();
   });

@@ -1,3 +1,4 @@
+import {isCashMovement, transactionTitle} from '@shared/utils/transaction-types';
 import {BackLinkDirective} from "@shared/directives/back-link.directive";
 import {Component, inject, OnInit, signal} from '@angular/core';
 import {ActivatedRoute, Router, RouterLink} from '@angular/router';
@@ -25,6 +26,10 @@ import {TransactionTypeComponent} from "@shared/components/transaction-type/tran
   templateUrl: './run-detail.component.html',
 })
 export class SyncRunDetailComponent implements OnInit {
+  protected readonly isCashMovement = isCashMovement;
+  /** Nothing with a quantity to show: no column for it. */
+  protected readonly allCash = (transactions?: ModelsTransaction[]) => !!transactions?.every(isCashMovement);
+  protected readonly transactionTitle = transactionTitle;
   private readonly syncService = inject(SyncService);
   private readonly notificationService = inject(NotificationService);
   private readonly route = inject(ActivatedRoute);
