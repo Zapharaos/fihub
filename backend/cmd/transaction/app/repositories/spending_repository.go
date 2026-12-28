@@ -1,0 +1,181 @@
+package repositories
+
+import (
+	"sync"
+	"time"
+
+	"github.com/Zapharaos/fihub-backend/internal/models"
+	"github.com/google/uuid"
+	"github.com/jmoiron/sqlx"
+)
+
+// SpendingRepository is a storage interface for the spending categories. Every method is scoped by the user id.
+type SpendingRepository interface {
+	// Rows returns the transactions of the bank accounts in [from, to), chronologically, with the category chosen by
+	// the user, and the number of bank accounts of the user
+	Rows(userID uuid.UUID, from, to time.Time) ([]models.TransactionStatsRow, int64, error)
+	// FirstYear returns the year of the first transaction of the bank accounts (0: none)
+	FirstYear(userID uuid.UUID) (int32, error)
+	// SetPaymentCategory stores the choice of the user (uuid.Nil: back to the automatic category)
+	SetPaymentCategory(userID, transactionID, categoryID uuid.UUID) error
+	ListCategories(userID uuid.UUID) ([]models.SpendingCategory, error)
+	CreateCategory(userID uuid.UUID, name, icon string) (models.SpendingCategory, error)
+	// UpdateCategory changes the name (empty: back to the one of a default category) and the icon (empty: default)
+	UpdateCategory(userID, categoryID uuid.UUID, name, icon string) (models.SpendingCategory, error)
+	DeleteCategory(userID, categoryID uuid.UUID) error
+	ListRules(userID uuid.UUID) ([]models.SpendingRule, error)
+	CreateRule(userID uuid.UUID, pattern string, categoryID uuid.UUID) (models.SpendingRule, error)
+	DeleteRule(userID, ruleID uuid.UUID) error
+	// InvestmentBrokers returns the names of the brokers of the user, without those where they also have a bank
+	// account: a payment to such a bank is not always an investment
+	InvestmentBrokers(userID uuid.UUID) ([]string, error)
+}
+
+var (
+	_globalSpendingRepositoryMu sync.RWMutex
+	_globalSpendingRepository   SpendingRepository
+)
+
+// Spending is used to access the global spending repository singleton
+func Spending() SpendingRepository {
+	_globalSpendingRepositoryMu.RLock()
+	defer _globalSpendingRepositoryMu.RUnlock()
+	return _globalSpendingRepository
+}
+
+// ReplaceSpendingGlobals affect a new repository to the global spending repository singleton
+func ReplaceSpendingGlobals(repository SpendingRepository) func() {
+	_globalSpendingRepositoryMu.Lock()
+	defer _globalSpendingRepositoryMu.Unlock()
+	prev := _globalSpendingRepository
+	_globalSpendingRepository = repository
+	return func() { ReplaceSpendingGlobals(prev) }
+}
+
+// PostgresSpendingRepository is a postgres interface for SpendingRepository
+type PostgresSpendingRepository struct {
+	conn *sqlx.DB
+}
+
+// NewPostgresSpendingRepository returns a new instance of PostgresSpendingRepository
+func NewPostgresSpendingRepository(dbClient *sqlx.DB) SpendingRepository {
+	return &PostgresSpendingRepository{conn: dbClient}
+}
+
+const spendingCategoryColumns = `id, COALESCE(key, '') AS key, COALESCE(name, '') AS name, COALESCE(icon, '') AS icon`
+
+// Rows implements SpendingRepository
+func (r *PostgresSpendingRepository) Rows(userID uuid.UUID, from, to time.Time) ([]models.TransactionStatsRow, int64, error) {
+	var accounts int64
+	if err := r.conn.Get(&accounts, `SELECT COUNT(*) FROM accounts WHERE user_id = $1 AND type = 'bank'`, userID); err != nil {
+		return nil, 0, err
+	}
+	rows := []models.TransactionStatsRow{}
+	err := r.conn.Select(&rows, `SELECT t.id, t.date, t.transaction_type, t.price, t.fee, t.currency, t.fee_currency,
+       ac.id AS account_id, ac.name AS account_name, COALESCE(t.counterparty_name, '') AS counterparty,
+       COALESCE(NULLIF(t.remittance_info, ''), t.notes, '') AS description,
+       COALESCE(t.merchant_category_code, '') AS merchant_category_code, tc.category_id
+FROM transactions AS t
+JOIN accounts AS ac ON t.account_id = ac.id
+LEFT JOIN transaction_categories AS tc ON tc.transaction_id = t.id
+WHERE t.user_id = $1 AND ac.type = 'bank' AND t.date >= $2 AND t.date < $3
+ORDER BY t.date ASC, t.created_at ASC, t.id ASC`, userID, from.UTC(), to.UTC())
+	return rows, accounts, err
+}
+
+// FirstYear implements SpendingRepository
+func (r *PostgresSpendingRepository) FirstYear(userID uuid.UUID) (int32, error) {
+	var year int32
+	err := r.conn.Get(&year, `SELECT COALESCE(EXTRACT(YEAR FROM MIN(t.date) AT TIME ZONE 'UTC'), 0)::int FROM transactions t
+		JOIN accounts ac ON ac.id = t.account_id WHERE t.user_id = $1 AND ac.type = 'bank'`, userID)
+	return year, err
+}
+
+// SetPaymentCategory implements SpendingRepository
+func (r *PostgresSpendingRepository) SetPaymentCategory(userID, transactionID, categoryID uuid.UUID) error {
+	if categoryID == uuid.Nil {
+		_, err := r.conn.Exec(`DELETE FROM transaction_categories tc USING transactions t
+			WHERE t.id = tc.transaction_id AND t.id = $1 AND t.user_id = $2`, transactionID, userID)
+		return err
+	}
+	result, err := r.conn.Exec(`INSERT INTO transaction_categories (transaction_id, category_id)
+		SELECT t.id, c.id FROM transactions t
+		JOIN accounts ac ON ac.id = t.account_id AND ac.type = 'bank'
+		JOIN spending_categories c ON c.user_id = t.user_id
+		WHERE t.id = $1 AND t.user_id = $2 AND c.id = $3
+		ON CONFLICT (transaction_id) DO UPDATE SET category_id = EXCLUDED.category_id`, transactionID, userID, categoryID)
+	return affectedOr(result, err, models.ErrSpendingCategoryNotFound)
+}
+
+// ListCategories implements SpendingRepository
+func (r *PostgresSpendingRepository) ListCategories(userID uuid.UUID) ([]models.SpendingCategory, error) {
+	categories := []models.SpendingCategory{}
+	err := r.conn.Select(&categories, `SELECT `+spendingCategoryColumns+` FROM spending_categories
+		WHERE user_id = $1 ORDER BY created_at, key, id`, userID)
+	return categories, err
+}
+
+// CreateCategory implements SpendingRepository
+func (r *PostgresSpendingRepository) CreateCategory(userID uuid.UUID, name, icon string) (models.SpendingCategory, error) {
+	var category models.SpendingCategory
+	err := r.conn.Get(&category, `INSERT INTO spending_categories (user_id, name, icon)
+		SELECT $1, $2, NULLIF($4, '') WHERE (SELECT COUNT(*) FROM spending_categories WHERE user_id = $1) < $3
+		RETURNING `+spendingCategoryColumns, userID, name, models.SpendingMaxCategories, icon)
+	return category, mapSpendingError(err, models.ErrSpendingLimitExceeded, models.ErrSpendingCategoryExists)
+}
+
+// UpdateCategory implements SpendingRepository
+func (r *PostgresSpendingRepository) UpdateCategory(userID, categoryID uuid.UUID, name, icon string) (models.SpendingCategory, error) {
+	var category models.SpendingCategory
+	err := r.conn.Get(&category, `UPDATE spending_categories SET name = NULLIF($3, ''), icon = NULLIF($4, '')
+		WHERE id = $1 AND user_id = $2
+		RETURNING `+spendingCategoryColumns, categoryID, userID, name, icon)
+	if isPgError(err, pgCheckViolation) { // no name left: not a default category
+		return category, models.ErrSpendingNameInvalid
+	}
+	return category, mapSpendingError(err, models.ErrSpendingCategoryNotFound, models.ErrSpendingCategoryExists)
+}
+
+// DeleteCategory implements SpendingRepository (its rules and the choices made with it go with it)
+func (r *PostgresSpendingRepository) DeleteCategory(userID, categoryID uuid.UUID) error {
+	result, err := r.conn.Exec(`DELETE FROM spending_categories WHERE id = $1 AND user_id = $2`, categoryID, userID)
+	return affectedOr(result, err, models.ErrSpendingCategoryNotFound)
+}
+
+// ListRules implements SpendingRepository
+func (r *PostgresSpendingRepository) ListRules(userID uuid.UUID) ([]models.SpendingRule, error) {
+	rules := []models.SpendingRule{}
+	err := r.conn.Select(&rules, `SELECT id, pattern, category_id FROM spending_rules WHERE user_id = $1
+		ORDER BY lower(pattern)`, userID)
+	return rules, err
+}
+
+// CreateRule implements SpendingRepository
+func (r *PostgresSpendingRepository) CreateRule(userID uuid.UUID, pattern string, categoryID uuid.UUID) (models.SpendingRule, error) {
+	var count int
+	if err := r.conn.Get(&count, `SELECT COUNT(*) FROM spending_rules WHERE user_id = $1`, userID); err != nil {
+		return models.SpendingRule{}, err
+	}
+	if count >= models.SpendingMaxRules {
+		return models.SpendingRule{}, models.ErrSpendingLimitExceeded
+	}
+	var rule models.SpendingRule
+	err := r.conn.Get(&rule, `INSERT INTO spending_rules (user_id, pattern, category_id)
+		SELECT user_id, $3, id FROM spending_categories WHERE id = $1 AND user_id = $2
+		RETURNING id, pattern, category_id`, categoryID, userID, pattern)
+	return rule, mapSpendingError(err, models.ErrSpendingCategoryNotFound, models.ErrSpendingRuleExists)
+}
+
+// DeleteRule implements SpendingRepository
+func (r *PostgresSpendingRepository) DeleteRule(userID, ruleID uuid.UUID) error {
+	result, err := r.conn.Exec(`DELETE FROM spending_rules WHERE id = $1 AND user_id = $2`, ruleID, userID)
+	return affectedOr(result, err, models.ErrSpendingRuleNotFound)
+}
+
+// InvestmentBrokers implements SpendingRepository
+func (r *PostgresSpendingRepository) InvestmentBrokers(userID uuid.UUID) ([]string, error) {
+	names := []string{}
+	err := r.conn.Select(&names, `SELECT b.name FROM accounts ac JOIN brokers b ON b.id = ac.broker_id
+		WHERE ac.user_id = $1 GROUP BY b.id, b.name HAVING bool_and(ac.type <> 'bank') ORDER BY b.name`, userID)
+	return names, err
+}

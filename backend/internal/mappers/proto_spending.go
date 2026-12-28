@@ -1,0 +1,65 @@
+package mappers
+
+import (
+	"github.com/Zapharaos/fihub-backend/gen/go/transactionpb"
+	"github.com/Zapharaos/fihub-backend/internal/models"
+	"google.golang.org/protobuf/types/known/timestamppb"
+)
+
+// SpendingCategoryToProto converts a models.SpendingCategory to a transactionpb.SpendingCategory
+func SpendingCategoryToProto(c models.SpendingCategory) *transactionpb.SpendingCategory {
+	return &transactionpb.SpendingCategory{Id: c.ID.String(), Key: c.Key, Name: c.Name, Icon: c.Icon}
+}
+
+// SpendingCategoryFromProto converts a transactionpb.SpendingCategory to a models.SpendingCategory
+func SpendingCategoryFromProto(c *transactionpb.SpendingCategory) models.SpendingCategory {
+	return models.SpendingCategory{ID: parseUUIDOrNil(c.GetId()), Key: c.GetKey(), Name: c.GetName(), Icon: c.GetIcon()}
+}
+
+// SpendingRuleToProto converts a models.SpendingRule to a transactionpb.SpendingRule
+func SpendingRuleToProto(r models.SpendingRule) *transactionpb.SpendingRule {
+	return &transactionpb.SpendingRule{Id: r.ID.String(), Pattern: r.Pattern, CategoryId: r.CategoryID.String()}
+}
+
+// SpendingRuleFromProto converts a transactionpb.SpendingRule to a models.SpendingRule
+func SpendingRuleFromProto(r *transactionpb.SpendingRule) models.SpendingRule {
+	return models.SpendingRule{ID: parseUUIDOrNil(r.GetId()), Pattern: r.GetPattern(), CategoryID: parseUUIDOrNil(r.GetCategoryId())}
+}
+
+// SpendingToProto converts a models.Spending to a GetSpendingResponse
+func SpendingToProto(s models.Spending) *transactionpb.GetSpendingResponse {
+	response := &transactionpb.GetSpendingResponse{Currency: s.Currency, Months: s.Months, Totals: s.Totals,
+		AccountCount: s.AccountCount, Converted: s.Converted, MissingRateCount: s.MissingRateCount, FirstYear: s.FirstYear}
+	for _, c := range s.Categories {
+		response.Categories = append(response.Categories, &transactionpb.SpendingCategoryTotal{
+			CategoryId: uuidPtrToString(c.CategoryID), Amounts: c.Amounts})
+	}
+	return response
+}
+
+// SpendingFromProto converts a GetSpendingResponse to a models.Spending
+func SpendingFromProto(s *transactionpb.GetSpendingResponse) models.Spending {
+	spending := models.Spending{Currency: s.GetCurrency(), Months: s.GetMonths(), Totals: s.GetTotals(),
+		Categories:   make([]models.SpendingCategoryTotal, 0, len(s.GetCategories())),
+		AccountCount: s.GetAccountCount(), Converted: s.GetConverted(), MissingRateCount: s.GetMissingRateCount(), FirstYear: s.GetFirstYear()}
+	for _, c := range s.GetCategories() {
+		spending.Categories = append(spending.Categories, models.SpendingCategoryTotal{
+			CategoryID: uuidPtrFromString(c.CategoryId), Amounts: c.GetAmounts()})
+	}
+	return spending
+}
+
+// SpendingPaymentToProto converts a models.SpendingPayment to a transactionpb.SpendingPayment
+func SpendingPaymentToProto(p models.SpendingPayment) *transactionpb.SpendingPayment {
+	return &transactionpb.SpendingPayment{Id: p.ID.String(), Date: timestamppb.New(p.Date), AccountId: p.AccountID.String(), AccountName: p.AccountName,
+		Counterparty: p.Counterparty, Description: p.Description, Amount: p.Amount, Currency: p.Currency,
+		CategoryId: uuidPtrToString(p.CategoryID), Manual: p.Manual, Counted: p.Counted}
+}
+
+// SpendingPaymentFromProto converts a transactionpb.SpendingPayment to a models.SpendingPayment
+func SpendingPaymentFromProto(p *transactionpb.SpendingPayment) models.SpendingPayment {
+	return models.SpendingPayment{ID: parseUUIDOrNil(p.GetId()), Date: timeFromProto(p.GetDate()),
+		AccountID: parseUUIDOrNil(p.GetAccountId()), AccountName: p.GetAccountName(),
+		Counterparty: p.GetCounterparty(), Description: p.GetDescription(), Amount: p.GetAmount(), Currency: p.GetCurrency(),
+		CategoryID: uuidPtrFromString(p.CategoryId), Manual: p.GetManual(), Counted: p.GetCounted()}
+}

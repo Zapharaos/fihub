@@ -60,6 +60,23 @@ The page of a bank transaction also shows the counterparty, its IBAN, the bank t
 
 **Dashboard**: the "Bank cash flow" card of the overview shows, over 12 months, the monthly income, expenses and net of your bank accounts, converted into your analysis currency. Internal transfers are excluded, interest counts as income (and also appears in "Dividends & interest"), fees as expenses. Without a bank account, the card offers to connect a bank.
 
+## 5b. Spending categories
+
+The [Spending](/dashboard/spending) page shows, for the month you pick, the spending of your bank accounts per category, next to the month before and the average of the 12 months before. Choose "All" instead of a month to see the whole year, compared with the same months of the year before. The chart shows the whole year month by month, with the month you picked marked. Your seven biggest categories of the year have their own color and the smaller ones are added up in "Others", named below the chart. Click a category in the legend to hide it (e.g. the rent, to see the others better) and again to show it, or tick the categories to show in the list above the chart: both always match, and the table is not affected. Click a category to see it alone in the chart and list its payments. Amounts are converted into your analysis currency.
+
+**How a payment gets its category**, the first that applies:
+
+1. the category **you chose** on the payment, in the list of the page. It is never changed by a rule or a synchronization; pick "Automatic" to undo it;
+2. your **rules**: "counterparty contains *text*". Case and accents are ignored, and the longest text wins. When the bank gives no counterparty, the text is looked for in the remittance information;
+3. **"Investments"** when the payment names one of your brokers (a broker of one of your accounts). Brokers where you also have a bank account are skipped, since a payment to them is not always an investment;
+4. the **merchant category code** given by the bank, for card payments. Bank fees go to "Bank fees".
+
+Otherwise the payment is "Uncategorized".
+
+**Categories and rules** (button at the top of the page): add, rename or delete categories, pick an icon or your own image for each (it is reduced to a small thumbnail before being sent), and manage the rules. A new rule applies to past payments too. Deleting a category deletes its rules, and its payments go back to their automatic category.
+
+**What is counted**: withdrawals and fees. Internal transfers, income and the "Investments" category are left out: add a rule towards "Investments" for the transfers to a broker that is not recognized, or towards another category for a payment wrongly taken for an investment (e.g. car insurance from the insurer holding your life insurance). A **card refund** is deducted from its category; for a refund by bank transfer, choose its category by hand. A joint account counts for its full amount.
+
 ## 6. Consent expiry (PSD2)
 
 PSD2 limits how long an account access consent lasts: **between 90 and 180 days** depending on the bank. The expiry date of each connection is shown ("expires in N d").

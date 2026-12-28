@@ -1,0 +1,98 @@
+<ng-template #iconGrid let-form="form" let-current="current">
+  <div class="w-full grid grid-cols-[repeat(auto-fill,minmax(2.5rem,1fr))] gap-1" role="group" [attr.aria-label]="'spending.icon' | translate">
+    @for (icon of icons; track icon) {
+      <button type="button" class="h-10 rounded-md border bg-transparent text-lg cursor-pointer hover:border-primary-500"
+              [class]="icon === current ? 'border-primary-500' : 'border-transparent'" [attr.aria-pressed]="icon === current" (click)="pickIcon(form, icon)">{{ icon }}</button>
+    }
+  </div>
+  <div class="w-full pt-1">
+    <input #file type="file" accept="image/*" class="hidden" [attr.aria-label]="'spending.upload' | translate" (change)="pickImage(form, file)" />
+    <p-button type="button" size="small" severity="secondary" [outlined]="true" icon="pi pi-image" [label]="'spending.upload' | translate" (click)="file.click()" />
+  </div>
+</ng-template>
+
+<div class="flex flex-col gap-6 max-md:gap-4">
+  <a [appBackLink]="'/dashboard/spending'" class="text-sm text-surface-500 hover:text-primary-500 inline-flex items-center gap-1 w-fit no-underline">
+    <i class="pi pi-arrow-left text-xs"></i> {{ 'spending.title' | translate }}
+  </a>
+  <header class="flex flex-col gap-1">
+    <h1 class="text-xl font-semibold tracking-tight m-0">{{ 'spending.manage' | translate }}</h1>
+    <p class="text-sm text-surface-500 m-0">{{ 'spending.manage-hint' | translate }}</p>
+  </header>
+
+  @if (loading()) {
+    <app-list-skeleton [rows]="8" />
+  } @else if (failed()) {
+    <div class="rounded-xl border border-dashed border-surface-300 dark:border-surface-700 p-10 flex flex-col items-center gap-3 text-center text-sm text-surface-500">
+      {{ 'spending.error' | translate }}
+      <p-button size="small" severity="secondary" [outlined]="true" icon="pi pi-replay" [label]="'actions.retry' | translate" (click)="load()" />
+    </div>
+  } @else {
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 max-md:gap-4 items-start">
+      <section class="section-card p-5 flex flex-col gap-4" data-testid="categories">
+        <h2 class="text-sm font-semibold m-0">{{ 'spending.categories' | translate }}</h2>
+        <form class="flex gap-2" (ngSubmit)="addCategory()">
+          <button type="button" class="w-10 shrink-0 rounded-md border border-surface-300 dark:border-surface-700 bg-transparent text-lg cursor-pointer hover:border-primary-500"
+                  [attr.aria-label]="iconLabel(newIcon)" [attr.aria-expanded]="picking() === 'new'" (click)="togglePicker('new')"><app-category-icon [icon]="newIcon" /></button>
+          <input pInputText name="name" class="flex-1 min-w-0" maxlength="60" [(ngModel)]="newName"
+                 [placeholder]="'spending.new-category' | translate" [attr.aria-label]="'spending.new-category' | translate" />
+          <p-button type="submit" icon="pi pi-plus" [label]="'spending.add' | translate" [loading]="saving()" [disabled]="!newName.trim()" />
+        </form>
+        @if (picking() === 'new') { <ng-container [ngTemplateOutlet]="iconGrid" [ngTemplateOutletContext]="{form: 'new', current: newIcon}" /> }
+        <ul class="flex flex-col m-0 p-0 list-none divide-y divide-surface-200 dark:divide-surface-800">
+          @for (c of options(); track c.id) {
+            <li class="flex flex-wrap items-center gap-1 py-1.5">
+              @if (editing() === c.id) {
+                <form class="flex flex-1 min-w-0 gap-1" (ngSubmit)="update(c)">
+                  <button type="button" class="w-10 shrink-0 rounded-md border border-surface-300 dark:border-surface-700 bg-transparent text-lg cursor-pointer hover:border-primary-500"
+                          [attr.aria-label]="iconLabel(editedIcon)" [attr.aria-expanded]="picking() === 'edit'" (click)="togglePicker('edit')"><app-category-icon [icon]="editedIcon" /></button>
+                  <input pInputText name="edited" class="flex-1 min-w-0" maxlength="60" [(ngModel)]="editedName" [attr.aria-label]="'spending.rename' | translate" />
+                  <p-button type="submit" icon="pi pi-check" [text]="true" [ariaLabel]="'actions.save' | translate" [disabled]="saving() || !editedName.trim()" />
+                  <p-button type="button" icon="pi pi-times" severity="secondary" [text]="true" [ariaLabel]="'spending.cancel' | translate" (click)="editing.set(undefined)" />
+                </form>
+                @if (picking() === 'edit') { <ng-container [ngTemplateOutlet]="iconGrid" [ngTemplateOutletContext]="{form: 'edit', current: editedIcon}" /> }
+              } @else {
+                <app-category-icon class="text-lg mr-1" [icon]="c.icon" />
+                <span class="flex flex-col flex-1 min-w-0">
+                  <span class="text-sm break-words">{{ c.label }}</span>
+                  @if (isInvestments(c.id)) { <span class="text-xs text-surface-500">{{ 'spending.investments-hint' | translate }}</span> }
+                </span>
+                <p-button icon="pi pi-pencil" severity="secondary" [text]="true" [ariaLabel]="('spending.edit' | translate) + ' ' + c.label" (click)="edit(c)" />
+                <p-button icon="pi pi-trash" severity="danger" [text]="true" [ariaLabel]="('actions.delete' | translate) + ' ' + c.label" (click)="deleteCategory($event, c)" />
+              }
+            </li>
+          }
+        </ul>
+      </section>
+
+      <section class="section-card p-5 flex flex-col gap-4" data-testid="rules">
+        <div class="flex flex-col gap-1">
+          <h2 class="text-sm font-semibold m-0">{{ 'spending.rules' | translate }}</h2>
+          <p class="text-xs text-surface-500 m-0">{{ 'spending.rules-hint' | translate }}</p>
+        </div>
+        <form class="flex flex-wrap gap-2" (ngSubmit)="addRule()">
+          <input pInputText name="pattern" class="flex-1 min-w-40" maxlength="100" [(ngModel)]="pattern"
+                 [placeholder]="'spending.pattern' | translate" [attr.aria-label]="'spending.pattern' | translate" />
+          <p-select name="category" class="flex-1 min-w-40" [options]="options()" optionValue="id" optionLabel="label" [filter]="true" filterBy="label" appendTo="body"
+                    [(ngModel)]="ruleCategory" [placeholder]="'spending.category-label' | translate" [ariaLabel]="'spending.category-label' | translate">
+            <ng-template #selectedItem let-o><app-category-icon class="mr-2" [icon]="o.icon" />{{ o.label }}</ng-template>
+            <ng-template #item let-o><app-category-icon class="mr-2" [icon]="o.icon" />{{ o.label }}</ng-template>
+          </p-select>
+          <p-button type="submit" icon="pi pi-plus" [label]="'spending.add' | translate" [loading]="saving()" [disabled]="!pattern.trim() || !ruleCategory" />
+        </form>
+        @if (rules().length === 0) {
+          <p class="text-sm text-surface-500 m-0">{{ 'spending.no-rule' | translate }}</p>
+        } @else {
+          <ul class="flex flex-col m-0 p-0 list-none divide-y divide-surface-200 dark:divide-surface-800">
+            @for (r of rules(); track r.id) {
+              <li class="flex items-center gap-2 py-1.5 text-sm">
+                <span class="flex-1 min-w-0 break-words">“{{ r.pattern }}” <i class="pi pi-arrow-right !text-[10px] text-surface-400 mx-1" aria-hidden="true"></i> @if (option(r.category_id); as o) { <app-category-icon [icon]="o.icon" /> {{ o.label }} }</span>
+                <p-button icon="pi pi-trash" severity="danger" [text]="true" [ariaLabel]="('actions.delete' | translate) + ' ' + r.pattern" (click)="deleteRule(r)" />
+              </li>
+            }
+          </ul>
+        }
+      </section>
+    </div>
+  }
+</div>

@@ -1,0 +1,129 @@
+package service
+
+import (
+	"context"
+	"testing"
+	"time"
+
+	"github.com/Zapharaos/fihub-backend/cmd/transaction/app/repositories"
+	"github.com/Zapharaos/fihub-backend/gen/go/transactionpb"
+	"github.com/Zapharaos/fihub-backend/internal/bankclass"
+	"github.com/Zapharaos/fihub-backend/internal/models"
+	"github.com/google/uuid"
+	"github.com/shopspring/decimal"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
+)
+
+var (
+	groceriesID   = uuid.UUID{1}
+	investmentsID = uuid.UUID{2}
+	feesID        = uuid.UUID{3}
+	testSpending  = []models.SpendingCategory{{ID: groceriesID, Key: "groceries"}, {ID: investmentsID, Key: "investments"}, {ID: feesID, Key: "fees"}}
+)
+
+// fakeSpending serves rows and the test categories, without rules
+type fakeSpending struct {
+	repositories.SpendingRepository
+	rows     []models.TransactionStatsRow
+	from, to time.Time
+}
+
+func (f *fakeSpending) Rows(_ uuid.UUID, from, to time.Time) ([]models.TransactionStatsRow, int64, error) {
+	f.from, f.to = from, to
+	return f.rows, 1, nil
+}
+func (f *fakeSpending) ListCategories(uuid.UUID) ([]models.SpendingCategory, error) {
+	return testSpending, nil
+}
+func (f *fakeSpending) ListRules(uuid.UUID) ([]models.SpendingRule, error) { return nil, nil }
+
+func (f *fakeSpending) InvestmentBrokers(uuid.UUID) ([]string, error) { return nil, nil }
+
+func (f *fakeSpending) FirstYear(uuid.UUID) (int32, error) { return 2025, nil }
+
+func spendingRow(date string, typ models.TransactionType, price, mcc string) models.TransactionStatsRow {
+	day, err := time.Parse(time.DateOnly, date)
+	if err != nil {
+		panic(err)
+	}
+	return models.TransactionStatsRow{ID: uuid.New(), Date: day, Type: typ, Price: decimal.RequireFromString(price), Currency: "EUR", MCC: mcc}
+}
+
+func spendingFixture() []models.TransactionStatsRow {
+	return []models.TransactionStatsRow{
+		spendingRow("2026-01-31", models.WITHDRAWAL, "10", "5411"),
+		spendingRow("2026-02-01", models.WITHDRAWAL, "50.10", "5411"),
+		spendingRow("2026-02-10", models.DEPOSIT, "20", "5411"),     // card refund: deducted
+		spendingRow("2026-02-11", models.DEPOSIT, "2000", ""),       // income
+		spendingRow("2026-02-12", models.WITHDRAWAL, "100", ""),     // without category
+		spendingRow("2026-02-13", models.WITHDRAWAL, "500", "6211"), // investment
+		spendingRow("2026-02-14", models.TransferOut, "300", ""),    // internal transfer
+		spendingRow("2026-02-15", models.BUY, "400", ""),            // investment
+		spendingRow("2026-02-28", models.FEE, "3", ""),
+	}
+}
+
+func TestComputeSpending(t *testing.T) {
+	rows := append(spendingFixture(), models.TransactionStatsRow{Date: time.Date(2026, 2, 3, 0, 0, 0, 0, time.UTC),
+		Type: models.WITHDRAWAL, Price: decimal.NewFromInt(7), Currency: "USD"})
+	got := ComputeSpending(rows, bankclass.NewCategorizer(testSpending, nil, nil),
+		time.Date(2025, 12, 1, 0, 0, 0, 0, time.UTC), 3, "EUR")
+
+	assert.Equal(t, []string{"2025-12", "2026-01", "2026-02"}, got.Months)
+	assert.Equal(t, []string{"0", "10", "133.1"}, got.Totals)
+	assert.Equal(t, []models.SpendingCategoryTotal{
+		{Amounts: []string{"0", "0", "100"}},
+		{CategoryID: &groceriesID, Amounts: []string{"0", "10", "30.1"}},
+		{CategoryID: &feesID, Amounts: []string{"0", "0", "3"}},
+	}, got.Categories)
+}
+
+func TestGetSpending(t *testing.T) {
+	repo := &fakeSpending{rows: spendingFixture()}
+	defer repositories.ReplaceSpendingGlobals(repo)()
+	user := uuid.NewString()
+
+	response, err := (&Service{}).GetSpending(context.Background(), &transactionpb.GetSpendingRequest{UserId: user, Month: "2026-02", Months: 2})
+	require.NoError(t, err)
+	assert.Equal(t, []string{"2026-01", "2026-02"}, response.GetMonths())
+	assert.Equal(t, int32(2025), response.GetFirstYear())
+	assert.Equal(t, time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC), repo.from)
+	assert.Equal(t, time.Date(2026, 3, 1, 0, 0, 0, 0, time.UTC), repo.to)
+
+	for _, req := range []*transactionpb.GetSpendingRequest{
+		{UserId: "x"}, {UserId: user, Month: "2026-13"}, {UserId: user, Months: -1}, {UserId: user, Months: 25},
+	} {
+		_, err = (&Service{}).GetSpending(context.Background(), req)
+		assert.Equal(t, codes.InvalidArgument, status.Code(err), req.String())
+	}
+}
+
+func TestListSpendingPayments(t *testing.T) {
+	repo := &fakeSpending{rows: spendingFixture()[1:]}
+	defer repositories.ReplaceSpendingGlobals(repo)()
+	response, err := (&Service{}).ListSpendingPayments(context.Background(), &transactionpb.ListSpendingPaymentsRequest{UserId: uuid.NewString(), Month: "2026-02"})
+	require.NoError(t, err)
+
+	type line struct {
+		amount  string
+		counted bool
+	}
+	var got []line
+	for _, p := range response.GetPayments() {
+		got = append(got, line{p.GetAmount(), p.GetCounted()})
+	}
+	// the latest first, without the transfer and the purchase of securities
+	assert.Equal(t, []line{{"3", true}, {"500", false}, {"100", true}, {"-2000", false}, {"-20", true}, {"50.1", true}}, got)
+	assert.Equal(t, time.Date(2026, 2, 1, 0, 0, 0, 0, time.UTC), repo.from)
+
+	// a whole year
+	_, err = (&Service{}).ListSpendingPayments(context.Background(), &transactionpb.ListSpendingPaymentsRequest{UserId: uuid.NewString(), Month: "2025-12", Months: 12})
+	require.NoError(t, err)
+	assert.Equal(t, time.Date(2025, 1, 1, 0, 0, 0, 0, time.UTC), repo.from)
+	assert.Equal(t, time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC), repo.to)
+	_, err = (&Service{}).ListSpendingPayments(context.Background(), &transactionpb.ListSpendingPaymentsRequest{UserId: uuid.NewString(), Months: 25})
+	assert.Equal(t, codes.InvalidArgument, status.Code(err))
+}

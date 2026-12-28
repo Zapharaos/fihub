@@ -505,6 +505,20 @@ func buildProtectedRoutes(config server.Config) func(r chi.Router) {
 			})
 		})
 
+		// Spending categories of the bank accounts : retrieving userID through context
+		r.Route("/spending", func(r chi.Router) {
+			r.Get("/", handlers.GetSpending)
+			r.Get("/payments", handlers.ListSpendingPayments)
+			r.Put("/payments/{id}/category", handlers.SetPaymentCategory)
+			r.Get("/categories", handlers.ListSpendingCategories)
+			r.Post("/categories", handlers.CreateSpendingCategory)
+			r.Put("/categories/{id}", handlers.UpdateSpendingCategory)
+			r.Delete("/categories/{id}", handlers.DeleteSpendingCategory)
+			r.Get("/rules", handlers.ListSpendingRules)
+			r.Post("/rules", handlers.CreateSpendingRule)
+			r.Delete("/rules/{id}", handlers.DeleteSpendingRule)
+		})
+
 		// Notification : retrieving userID through context
 		r.Route("/notification", func(r chi.Router) {
 			r.Get("/", handlers.ListNotifications)

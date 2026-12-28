@@ -1,0 +1,382 @@
+package service
+
+import (
+	"context"
+	"errors"
+	"sort"
+	"time"
+
+	"github.com/Zapharaos/fihub-backend/cmd/transaction/app/repositories"
+	"github.com/Zapharaos/fihub-backend/gen/go/transactionpb"
+	"github.com/Zapharaos/fihub-backend/internal/bankclass"
+	"github.com/Zapharaos/fihub-backend/internal/fx"
+	"github.com/Zapharaos/fihub-backend/internal/mappers"
+	"github.com/Zapharaos/fihub-backend/internal/models"
+	"github.com/google/uuid"
+	"github.com/shopspring/decimal"
+	"go.uber.org/zap"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
+)
+
+// spendingDefaultMonths is the default period of the spending view
+const spendingDefaultMonths = 6
+
+// spendingError converts an error to a gRPC status error
+func spendingError(err error) error {
+	switch {
+	case errors.Is(err, models.ErrSpendingNameInvalid), errors.Is(err, models.ErrSpendingIconInvalid), errors.Is(err, models.ErrSpendingPatternInvalid),
+		errors.Is(err, models.ErrSpendingCategoryInvalid), errors.Is(err, models.ErrSpendingPeriodInvalid),
+		errors.Is(err, models.ErrSpendingLimitExceeded), errors.Is(err, models.ErrUserIDInvalid):
+		return status.Error(codes.InvalidArgument, err.Error())
+	case errors.Is(err, models.ErrSpendingCategoryExists), errors.Is(err, models.ErrSpendingRuleExists):
+		return status.Error(codes.Aborted, err.Error())
+	case errors.Is(err, models.ErrSpendingCategoryNotFound), errors.Is(err, models.ErrSpendingRuleNotFound):
+		return status.Error(codes.NotFound, err.Error())
+	}
+	zap.L().Error("Spending", zap.Error(err))
+	return status.Error(codes.Internal, "Failed to process the spending request")
+}
+
+// parseSpendingIDs parses the user id and the id of a request (a malformed id cannot exist: notFound)
+func parseSpendingIDs(user, id string, notFound error) (uuid.UUID, uuid.UUID, error) {
+	userID, err := uuid.Parse(user)
+	if err != nil {
+		return uuid.Nil, uuid.Nil, models.ErrUserIDInvalid
+	}
+	parsed, err := uuid.Parse(id)
+	if err != nil {
+		return uuid.Nil, uuid.Nil, notFound
+	}
+	return userID, parsed, nil
+}
+
+// spendingMonth parses a month (YYYY-MM; empty: the current one) and returns its first day
+func spendingMonth(value string, now time.Time) (time.Time, error) {
+	if value == "" {
+		return monthStart(now), nil
+	}
+	month, err := time.Parse(monthLayout, value)
+	if err != nil {
+		return time.Time{}, models.ErrSpendingPeriodInvalid
+	}
+	return month, nil
+}
+
+// spendingPeriod returns the first month of a period of count months (0: defaultCount) and the month after its last one
+func spendingPeriod(lastMonth string, count, defaultCount int) (first, end time.Time, months int, err error) {
+	last, err := spendingMonth(lastMonth, time.Now())
+	if err != nil {
+		return time.Time{}, time.Time{}, 0, err
+	}
+	if count == 0 {
+		count = defaultCount
+	}
+	if count < 0 || count > models.SpendingMaxMonths {
+		return time.Time{}, time.Time{}, 0, models.ErrSpendingPeriodInvalid
+	}
+	return last.AddDate(0, 1-count, 0), last.AddDate(0, 1, 0), count, nil
+}
+
+// spendingRows loads the bank transactions in [from, to) and what is needed to categorize them
+func spendingRows(userID uuid.UUID, from, to time.Time) ([]models.TransactionStatsRow, int64, bankclass.Categorizer, error) {
+	rows, accounts, err := repositories.Spending().Rows(userID, from, to)
+	if err != nil {
+		return nil, 0, bankclass.Categorizer{}, err
+	}
+	categories, err := repositories.Spending().ListCategories(userID)
+	if err != nil {
+		return nil, 0, bankclass.Categorizer{}, err
+	}
+	rules, err := repositories.Spending().ListRules(userID)
+	if err != nil {
+		return nil, 0, bankclass.Categorizer{}, err
+	}
+	brokers, err := repositories.Spending().InvestmentBrokers(userID)
+	return rows, accounts, bankclass.NewCategorizer(categories, rules, brokers), err
+}
+
+// spendingAmount returns what a bank transaction costs (negative: money in). ok is false for the operations which are
+// not payments: internal transfers, investments (buy, sell...) and their income.
+func spendingAmount(row models.TransactionStatsRow) (amount decimal.Decimal, ok bool) {
+	amount = row.Price.Abs()
+	switch row.Type {
+	case models.WITHDRAWAL:
+	case models.DEPOSIT:
+		amount = amount.Neg()
+	case models.FEE:
+		if amount.IsZero() {
+			amount = row.Fee.Abs()
+		}
+		return amount, true
+	default:
+		return decimal.Zero, false
+	}
+	if row.Fee.IsPositive() && (row.FeeCurrency == "" || row.FeeCurrency == row.Currency) {
+		amount = amount.Add(row.Fee)
+	}
+	return amount, true
+}
+
+// spendingCounted tells whether a payment is part of the spending: money in only when it has a category (a refund,
+// deducted from it), and nothing of the investments category
+func spendingCounted(row models.TransactionStatsRow, category uuid.NullUUID, c bankclass.Categorizer) bool {
+	return !c.IsInvestment(category) && (row.Type != models.DEPOSIT || category.Valid)
+}
+
+// GetSpending implements the GetSpending RPC method: monthly spending per category of the bank accounts
+func (s *Service) GetSpending(ctx context.Context, req *transactionpb.GetSpendingRequest) (*transactionpb.GetSpendingResponse, error) {
+	userID, err := uuid.Parse(req.GetUserId())
+	if err != nil {
+		return nil, spendingError(models.ErrUserIDInvalid)
+	}
+	first, end, count, err := spendingPeriod(req.GetMonth(), int(req.GetMonths()), spendingDefaultMonths)
+	if err != nil {
+		return nil, spendingError(err)
+	}
+	currency := models.NormalizeCurrency(req.GetCurrency())
+	rows, accounts, categorizer, err := spendingRows(userID, first, end)
+	if err != nil {
+		return nil, spendingError(err)
+	}
+	firstYear, err := repositories.Spending().FirstYear(userID)
+	if err != nil {
+		return nil, spendingError(err)
+	}
+	var conversion statsConversion
+	if currency != "" {
+		rows, conversion = ConvertStatsRows(ctx, rows, currency, fx.S())
+	}
+	spending := ComputeSpending(rows, categorizer, first, count, currency)
+	spending.AccountCount = accounts
+	spending.FirstYear = firstYear
+	spending.Converted = conversion.converted
+	spending.MissingRateCount = conversion.missing
+	return mappers.SpendingToProto(spending), nil
+}
+
+// ComputeSpending aggregates the payments per category and month, over count months from first. Only the rows in the
+// currency are used (empty: the most used one). The categories are sorted by their amount of the last month.
+func ComputeSpending(rows []models.TransactionStatsRow, categorizer bankclass.Categorizer, first time.Time, count int, currency string) models.Spending {
+	currency, _ = selectStatsCurrency(rows, currency)
+	index := map[string]int{}
+	result := models.Spending{Currency: currency, Months: make([]string, count), Categories: []models.SpendingCategoryTotal{}}
+	for i := range result.Months {
+		result.Months[i] = first.AddDate(0, i, 0).Format(monthLayout)
+		index[result.Months[i]] = i
+	}
+
+	totals := make([]decimal.Decimal, count)
+	perCategory := map[uuid.NullUUID][]decimal.Decimal{}
+	for _, row := range rows {
+		amount, ok := spendingAmount(row)
+		month, inPeriod := index[row.Date.UTC().Format(monthLayout)]
+		category := categorizer.Category(row)
+		if !ok || !inPeriod || row.Currency != currency || !spendingCounted(row, category, categorizer) {
+			continue
+		}
+		if perCategory[category] == nil {
+			perCategory[category] = make([]decimal.Decimal, count)
+		}
+		perCategory[category][month] = perCategory[category][month].Add(amount)
+		totals[month] = totals[month].Add(amount)
+	}
+
+	keys := make([]uuid.NullUUID, 0, len(perCategory))
+	for key := range perCategory {
+		keys = append(keys, key)
+	}
+	sort.Slice(keys, func(i, j int) bool {
+		a, b := perCategory[keys[i]][count-1], perCategory[keys[j]][count-1]
+		if !a.Equal(b) {
+			return a.GreaterThan(b)
+		}
+		return keys[i].UUID.String() < keys[j].UUID.String()
+	})
+	amounts := func(values []decimal.Decimal) []string {
+		out := make([]string, len(values))
+		for i, v := range values {
+			out[i] = money(v)
+		}
+		return out
+	}
+	for _, key := range keys {
+		total := models.SpendingCategoryTotal{Amounts: amounts(perCategory[key])}
+		if key.Valid {
+			total.CategoryID = &key.UUID
+		}
+		result.Categories = append(result.Categories, total)
+	}
+	result.Totals = amounts(totals)
+	return result
+}
+
+// ListSpendingPayments implements the ListSpendingPayments RPC method: the payments of a period, the latest first
+func (s *Service) ListSpendingPayments(_ context.Context, req *transactionpb.ListSpendingPaymentsRequest) (*transactionpb.ListSpendingPaymentsResponse, error) {
+	userID, err := uuid.Parse(req.GetUserId())
+	if err != nil {
+		return nil, spendingError(models.ErrUserIDInvalid)
+	}
+	first, end, _, err := spendingPeriod(req.GetMonth(), int(req.GetMonths()), 1)
+	if err != nil {
+		return nil, spendingError(err)
+	}
+	rows, _, categorizer, err := spendingRows(userID, first, end)
+	if err != nil {
+		return nil, spendingError(err)
+	}
+	response := &transactionpb.ListSpendingPaymentsResponse{}
+	for i := len(rows) - 1; i >= 0; i-- {
+		row := rows[i]
+		amount, ok := spendingAmount(row)
+		if !ok {
+			continue
+		}
+		category := categorizer.Category(row)
+		payment := models.SpendingPayment{ID: row.ID, Date: row.Date, AccountID: row.AccountID, AccountName: row.AccountName, Counterparty: row.Counterparty,
+			Description: row.Description, Amount: money(amount), Currency: row.Currency, Manual: row.CategoryID.Valid,
+			Counted: spendingCounted(row, category, categorizer)}
+		if category.Valid {
+			payment.CategoryID = &category.UUID
+		}
+		response.Payments = append(response.Payments, mappers.SpendingPaymentToProto(payment))
+	}
+	return response, nil
+}
+
+// SetPaymentCategory implements the SetPaymentCategory RPC method (empty category: back to the automatic one)
+func (s *Service) SetPaymentCategory(_ context.Context, req *transactionpb.SetPaymentCategoryRequest) (*transactionpb.SetPaymentCategoryResponse, error) {
+	userID, transactionID, err := parseSpendingIDs(req.GetUserId(), req.GetTransactionId(), models.ErrSpendingCategoryNotFound)
+	if err != nil {
+		return nil, spendingError(err)
+	}
+	categoryID := uuid.Nil
+	if req.GetCategoryId() != "" {
+		if categoryID, err = uuid.Parse(req.GetCategoryId()); err != nil {
+			return nil, spendingError(models.ErrSpendingCategoryInvalid)
+		}
+	}
+	if err = repositories.Spending().SetPaymentCategory(userID, transactionID, categoryID); err != nil {
+		return nil, spendingError(err)
+	}
+	return &transactionpb.SetPaymentCategoryResponse{}, nil
+}
+
+// ListSpendingCategories implements the ListSpendingCategories RPC method.
+func (s *Service) ListSpendingCategories(_ context.Context, req *transactionpb.ListSpendingCategoriesRequest) (*transactionpb.ListSpendingCategoriesResponse, error) {
+	userID, err := uuid.Parse(req.GetUserId())
+	if err != nil {
+		return nil, spendingError(models.ErrUserIDInvalid)
+	}
+	categories, err := repositories.Spending().ListCategories(userID)
+	if err != nil {
+		return nil, spendingError(err)
+	}
+	response := &transactionpb.ListSpendingCategoriesResponse{}
+	for _, c := range categories {
+		response.Categories = append(response.Categories, mappers.SpendingCategoryToProto(c))
+	}
+	return response, nil
+}
+
+// CreateSpendingCategory implements the CreateSpendingCategory RPC method.
+func (s *Service) CreateSpendingCategory(_ context.Context, req *transactionpb.CreateSpendingCategoryRequest) (*transactionpb.SpendingCategory, error) {
+	userID, err := uuid.Parse(req.GetUserId())
+	if err != nil {
+		return nil, spendingError(models.ErrUserIDInvalid)
+	}
+	name, err := models.NormalizeSpendingName(req.GetName())
+	if err != nil {
+		return nil, spendingError(err)
+	}
+	icon, err := models.NormalizeSpendingIcon(req.GetIcon())
+	if err != nil {
+		return nil, spendingError(err)
+	}
+	category, err := repositories.Spending().CreateCategory(userID, name, icon)
+	if err != nil {
+		return nil, spendingError(err)
+	}
+	return mappers.SpendingCategoryToProto(category), nil
+}
+
+// UpdateSpendingCategory implements the UpdateSpendingCategory RPC method.
+func (s *Service) UpdateSpendingCategory(_ context.Context, req *transactionpb.UpdateSpendingCategoryRequest) (*transactionpb.SpendingCategory, error) {
+	userID, categoryID, err := parseSpendingIDs(req.GetUserId(), req.GetId(), models.ErrSpendingCategoryNotFound)
+	if err != nil {
+		return nil, spendingError(err)
+	}
+	name := req.GetName()
+	if name != "" { // empty: back to the name of the default category
+		if name, err = models.NormalizeSpendingName(name); err != nil {
+			return nil, spendingError(err)
+		}
+	}
+	icon, err := models.NormalizeSpendingIcon(req.GetIcon())
+	if err != nil {
+		return nil, spendingError(err)
+	}
+	category, err := repositories.Spending().UpdateCategory(userID, categoryID, name, icon)
+	if err != nil {
+		return nil, spendingError(err)
+	}
+	return mappers.SpendingCategoryToProto(category), nil
+}
+
+// DeleteSpendingCategory implements the DeleteSpendingCategory RPC method.
+func (s *Service) DeleteSpendingCategory(_ context.Context, req *transactionpb.DeleteSpendingCategoryRequest) (*transactionpb.DeleteSpendingCategoryResponse, error) {
+	userID, categoryID, err := parseSpendingIDs(req.GetUserId(), req.GetId(), models.ErrSpendingCategoryNotFound)
+	if err == nil {
+		err = repositories.Spending().DeleteCategory(userID, categoryID)
+	}
+	if err != nil {
+		return nil, spendingError(err)
+	}
+	return &transactionpb.DeleteSpendingCategoryResponse{}, nil
+}
+
+// ListSpendingRules implements the ListSpendingRules RPC method.
+func (s *Service) ListSpendingRules(_ context.Context, req *transactionpb.ListSpendingRulesRequest) (*transactionpb.ListSpendingRulesResponse, error) {
+	userID, err := uuid.Parse(req.GetUserId())
+	if err != nil {
+		return nil, spendingError(models.ErrUserIDInvalid)
+	}
+	rules, err := repositories.Spending().ListRules(userID)
+	if err != nil {
+		return nil, spendingError(err)
+	}
+	response := &transactionpb.ListSpendingRulesResponse{}
+	for _, r := range rules {
+		response.Rules = append(response.Rules, mappers.SpendingRuleToProto(r))
+	}
+	return response, nil
+}
+
+// CreateSpendingRule implements the CreateSpendingRule RPC method.
+func (s *Service) CreateSpendingRule(_ context.Context, req *transactionpb.CreateSpendingRuleRequest) (*transactionpb.SpendingRule, error) {
+	userID, categoryID, err := parseSpendingIDs(req.GetUserId(), req.GetCategoryId(), models.ErrSpendingCategoryInvalid)
+	if err != nil {
+		return nil, spendingError(err)
+	}
+	pattern, err := models.NormalizeSpendingPattern(req.GetPattern())
+	if err != nil {
+		return nil, spendingError(err)
+	}
+	rule, err := repositories.Spending().CreateRule(userID, pattern, categoryID)
+	if err != nil {
+		return nil, spendingError(err)
+	}
+	return mappers.SpendingRuleToProto(rule), nil
+}
+
+// DeleteSpendingRule implements the DeleteSpendingRule RPC method.
+func (s *Service) DeleteSpendingRule(_ context.Context, req *transactionpb.DeleteSpendingRuleRequest) (*transactionpb.DeleteSpendingRuleResponse, error) {
+	userID, ruleID, err := parseSpendingIDs(req.GetUserId(), req.GetId(), models.ErrSpendingRuleNotFound)
+	if err == nil {
+		err = repositories.Spending().DeleteRule(userID, ruleID)
+	}
+	if err != nil {
+		return nil, spendingError(err)
+	}
+	return &transactionpb.DeleteSpendingRuleResponse{}, nil
+}

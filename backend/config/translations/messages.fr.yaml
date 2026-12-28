@@ -129,6 +129,16 @@ error.price-close-invalid: "Le cours doit être positif."
 error.price-not-found: "Cours introuvable."
 error.price-refresh-busy: "Trop de mises à jour des cours sont en attente, réessayez plus tard."
 
+# Dépenses
+error.spending-icon-invalid: "L'icône doit être un emoji ou une petite image PNG, JPEG ou WebP."
+error.spending-name-invalid: "Le nom est obligatoire (60 caractères maximum)."
+error.spending-pattern-invalid: "Le texte à rechercher est obligatoire (100 caractères maximum)."
+error.spending-category-invalid: "La catégorie est invalide."
+error.spending-category-exists: "Une catégorie porte déjà ce nom."
+error.spending-rule-exists: "Une règle avec ce texte existe déjà."
+error.spending-limit-exceeded: "Vous avez atteint le nombre maximum de catégories ou de règles."
+error.spending-period-invalid: "La période est invalide (24 mois maximum)."
+
 # Portefeuille
 error.group-by-invalid: "Le regroupement est invalide."
 error.granularity-invalid: "La granularité est invalide."

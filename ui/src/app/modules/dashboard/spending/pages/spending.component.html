@@ -1,0 +1,156 @@
+<div class="flex flex-col gap-6 max-md:gap-4">
+  <header class="page-header flex flex-wrap items-end justify-between gap-3">
+    <div class="flex flex-col gap-1">
+      <h1 class="text-xl font-semibold tracking-tight m-0">{{ 'spending.title' | translate }}</h1>
+      <p class="text-sm text-surface-500 m-0">{{ 'spending.subtitle' | translate }}</p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <p-button routerLink="/dashboard/spending/categories" severity="secondary" [outlined]="true" icon="pi pi-tags" [label]="'spending.manage' | translate" />
+      <p-select [options]="years()" [ngModel]="year()" (ngModelChange)="onYearChange($event)" [ariaLabel]="'spending.year' | translate" />
+      <p-select [options]="months()" optionValue="value" optionLabel="label" scrollHeight="20rem" [ngModel]="month()" (ngModelChange)="onMonthChange($event)"
+                [ariaLabel]="'spending.month' | translate" />
+    </div>
+  </header>
+
+  @if (loading()) {
+    <app-list-skeleton [rows]="8" />
+  } @else if (failed()) {
+    <div class="rounded-xl border border-dashed border-surface-300 dark:border-surface-700 p-10 flex flex-col items-center gap-3 text-center text-sm text-surface-500">
+      {{ 'spending.error' | translate }}
+      <p-button size="small" severity="secondary" [outlined]="true" icon="pi pi-replay" [label]="'actions.retry' | translate" (click)="load()" />
+    </div>
+  } @else if (spending(); as s) {
+    @if (!s.account_count) {
+      <section class="section-card p-5 flex flex-col gap-2">
+        <p class="text-sm text-surface-500 m-0">{{ 'spending.no-account' | translate }}</p>
+        <a routerLink="/profile/bank" class="text-sm text-primary-500 no-underline hover:underline self-start">{{ 'dashboard.bank.link' | translate }}</a>
+      </section>
+    } @else {
+      @if (s.missing_rate_count) {
+        <p-message severity="warn">{{ 'spending.missing-rates' | translate: {count: s.missing_rate_count} }}</p-message>
+      }
+
+      @if (rows().length) {
+        <section class="section-card p-5 flex flex-col gap-4" data-testid="spending-chart">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm font-semibold m-0">{{ 'spending.by-month' | translate }} · {{ year() }}@if (selected() !== undefined) { · {{ label(selected()!) }} }</h2>
+            @if (selected() === undefined) {
+              <p-multiselect size="small" appendTo="body" class="w-56 max-w-full" [options]="chartOptions()" optionLabel="label" optionValue="id" [filter]="true" filterBy="label"
+                             [maxSelectedLabels]="0" [selectedItemsLabel]="(charted().length === chartOptions().length ? 'spending.chart-all' : 'spending.chart-some') | translate: {count: charted().length, total: chartOptions().length}"
+                             [ngModel]="charted()" (ngModelChange)="setCharted($event)"
+                             [placeholder]="'spending.chart-none' | translate" [ariaLabel]="'spending.chart-shown' | translate">
+                <ng-template #item let-o><app-category-icon class="mr-2" [icon]="o.icon" />{{ o.label }}</ng-template>
+              </p-multiselect>
+            }
+          </div>
+          @if (chart().legends.length === 0) {
+            <p class="h-48 m-0 flex items-center justify-center text-sm text-surface-500">{{ 'spending.chart-empty' | translate }}</p>
+          } @else {
+          <app-bar-chart [rows]="chart().rows" [legends]="chart().legends" [colors]="chart().colors" [hidden]="chart().hidden" (legendClick)="toggleSeries($event)" [highlight]="wholeYear() ? undefined : month() - 1" granularity="month" [locale]="lang()" [currency]="s.currency"
+                         [ariaLabel]="'spending.by-month' | translate" />
+          <p class="text-xs text-surface-500 m-0">
+            @if (grouped()) { {{ 'spending.others-detail' | translate: {names: grouped()} }} }
+            @if (chart().hidden) { {{ 'spending.chart-hint' | translate }} }
+          </p>
+          }
+        </section>
+      }
+
+      <section class="section-card p-5 flex flex-col gap-4" data-testid="spending-categories">
+        <h2 class="text-sm font-semibold m-0">{{ 'spending.by-category' | translate }}</h2>
+        @if (rows().length === 0) {
+          <p class="text-sm text-surface-500 m-0">{{ 'spending.empty' | translate }}</p>
+        } @else {
+          <p-table [value]="rows()" styleClass="data-table data-table-fold data-table-compact">
+            <ng-template pTemplate="header">
+              <tr>
+                <th>{{ 'spending.category-label' | translate }}</th>
+                @for (column of columns(); track column) {
+                  <th class="num" [class.max-lg:hidden]="!$last">{{ column }}</th>
+                }
+                <th class="num max-md:hidden">{{ (wholeYear() ? 'spending.monthly-average' : 'spending.average') | translate }}</th>
+                <th class="num max-md:hidden">{{ (wholeYear() ? 'spending.change' : 'spending.change-average') | translate }}</th>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-row>
+              @let change = row.change ? (row.more ? '+' : '') + (row.change | money: s.currency) : '—';
+              <tr [class.font-semibold]="row.id === undefined">
+                <td>
+                  @if (row.id === undefined) { {{ 'spending.total' | translate }} } @else {
+                  <button type="button" class="inline-flex items-center gap-2 bg-transparent border-0 p-0 text-left cursor-pointer hover:text-primary-500"
+                          [class]="selected() === row.id ? 'font-semibold text-primary-500' : 'font-medium'"
+                          [attr.aria-pressed]="selected() === row.id" (click)="toggle(row.id)"><app-category-icon [icon]="icon(row.id)" /><span>{{ label(row.id) }}</span></button>
+                  }
+                </td>
+                @for (a of row.amounts; track $index) {
+                  <td class="num" [class.max-lg:hidden]="!$last" [class.font-semibold]="$last">
+                    {{ a | money: s.currency }}
+                    @if ($last) { <span class="cell-sub md:!hidden">{{ change }}</span> }
+                  </td>
+                }
+                <td class="num max-md:hidden">{{ row.average ? (row.average | money: s.currency) : '—' }}</td>
+                <td class="num max-md:hidden">{{ change }}</td>
+              </tr>
+            </ng-template>
+          </p-table>
+        }
+        <p class="text-xs text-surface-500 m-0">{{ (wholeYear() ? 'spending.hint-year' : 'spending.hint') | translate }}</p>
+      </section>
+
+      <section class="section-card p-5 flex flex-col gap-4" data-testid="spending-payments">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-sm font-semibold m-0">{{ 'spending.payments' | translate: {period: periodLabel()} }}@if (selected() !== undefined) { · {{ label(selected()!) }} }</h2>
+          @if (selected() !== undefined) {
+            <p-button size="small" severity="secondary" [text]="true" icon="pi pi-times" [label]="'spending.show-all' | translate" (click)="selected.set(undefined)" />
+          }
+        </div>
+        @if (shownPayments().length === 0) {
+          <p class="text-sm text-surface-500 m-0">{{ 'spending.no-payment' | translate }}</p>
+        } @else {
+          <p-table [value]="shownPayments()" styleClass="data-table data-table-fold" [paginator]="shownPayments().length > 25" [rows]="25">
+            <ng-template pTemplate="header">
+              <tr>
+                <th class="max-md:hidden">{{ 'spending.date' | translate }}</th>
+                <th>{{ 'spending.payment' | translate }}</th>
+                <th class="num max-md:hidden">{{ 'spending.amount' | translate }}</th>
+                <th>{{ 'spending.category-label' | translate }}</th>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-p>
+              <!-- money in is negative for the API: a deduction from the spending -->
+              @let amount = p.amount.startsWith('-') ? '+' + (p.amount.slice(1) | money: p.currency) : (p.amount | money: p.currency);
+              <tr>
+                <td class="whitespace-nowrap max-md:hidden">{{ p.date | utcDate }}</td>
+                <td>
+                  <a [routerLink]="['/dashboard/transactions', p.id]" class="font-medium no-underline text-inherit hover:text-primary-500 break-words">{{ p.counterparty || p.description || '—' }}</a>
+                  <span class="cell-sub md:!hidden">{{ p.date | utcDate }}</span>
+                  @let broker = brokers().get(p.account_id);
+                  <span class="cell-sub !flex items-center gap-1.5">
+                    @if (broker) { <app-entity-avatar [src]="broker.imageUrl" [name]="broker.name" size="xs" /> }
+                    {{ p.account_name }}
+                  </span>
+                  <span class="cell-sub md:!hidden amount">{{ amount }}@if (!p.counted) { · {{ 'spending.not-counted' | translate }} }</span>
+                </td>
+                <td class="num max-md:hidden">
+                  {{ amount }}
+                  @if (!p.counted) { <span class="cell-sub">{{ 'spending.not-counted' | translate }}</span> }
+                </td>
+                <td>
+                  <p-select [options]="paymentOptions(p)" optionValue="id" optionLabel="label" [filter]="true" filterBy="label" appendTo="body" size="small"
+                            class="w-full" styleClass="w-full" [ngModel]="p.category_id ?? null" (ngModelChange)="setCategory(p, $event)"
+                            [placeholder]="'spending.uncategorized' | translate" [ariaLabel]="'spending.category-of' | translate: {name: p.counterparty || p.description}">
+                    <ng-template #selectedItem let-o><app-category-icon class="mr-2" [icon]="o.icon" />{{ o.label }}</ng-template>
+                    <ng-template #item let-o><app-category-icon class="mr-2" [icon]="o.icon" />{{ o.label }}</ng-template>
+                  </p-select>
+                  @if (p.category_id) {
+                    <span class="cell-sub">{{ (p.manual ? 'spending.manual' : 'spending.automatic') | translate }}</span>
+                  }
+                </td>
+              </tr>
+            </ng-template>
+          </p-table>
+        }
+      </section>
+    }
+  }
+</div>

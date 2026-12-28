@@ -67,6 +67,7 @@ export class CommandRegistryService {
       nav('accounts', 'nav', 'pi pi-wallet', 'accounts.title', '/dashboard/accounts', 'account compte pea cto'),
       nav('compare', 'nav', 'pi pi-arrows-h', 'analysis.compare.title', '/dashboard/compare', 'compare comparer comparaison vs'),
       nav('tax', 'nav', 'pi pi-percentage', 'tax.title', '/dashboard/tax', 'tax impots fiscalite 2086 2074'),
+      nav('spending', 'nav', 'pi pi-shopping-cart', 'spending.title', '/dashboard/spending', 'spending expenses categories depenses'),
       nav('notifications', 'nav', 'pi pi-bell', 'notifications.title', '/notifications'),
 
       // Account & settings

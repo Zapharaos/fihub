@@ -21,6 +21,7 @@ api/portfolio.service.ts
 api/role.service.ts
 api/security.service.ts
 api/session.service.ts
+api/spending.service.ts
 api/sync.service.ts
 api/transactions.service.ts
 api/twoFactor.service.ts
@@ -58,6 +59,7 @@ model/handlersExportTreeAsset.ts
 model/handlersExportTreeBroker.ts
 model/handlersMCPTokenRequest.ts
 model/handlersNotificationChannelRequest.ts
+model/handlersPaymentCategoryInput.ts
 model/handlersProfileAccount.ts
 model/handlersProfileAsset.ts
 model/handlersProfileBroker.ts
@@ -66,6 +68,8 @@ model/handlersProfileImportResult.ts
 model/handlersRebalanceInput.ts
 model/handlersRefreshPricesResponse.ts
 model/handlersSimulateSaleInput.ts
+model/handlersSpendingCategoryInput.ts
+model/handlersSpendingRuleInput.ts
 model/handlersUnreadCountResponse.ts
 model/models.ts
 model/modelsAccount.ts
@@ -167,6 +171,11 @@ model/modelsRole.ts
 model/modelsRoleWithPermissions.ts
 model/modelsSession.ts
 model/modelsSignupSettingsInput.ts
+model/modelsSpending.ts
+model/modelsSpendingCategory.ts
+model/modelsSpendingCategoryTotal.ts
+model/modelsSpendingPayment.ts
+model/modelsSpendingRule.ts
 model/modelsSyncConfig.ts
 model/modelsSyncProvider.ts
 model/modelsSyncProviderConfig.ts

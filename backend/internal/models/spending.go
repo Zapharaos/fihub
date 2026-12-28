@@ -1,0 +1,156 @@
+package models
+
+import (
+	"encoding/base64"
+	"errors"
+	"net/http"
+	"slices"
+	"strings"
+	"time"
+	"unicode"
+
+	"github.com/google/uuid"
+)
+
+const (
+	// SpendingCategoryNameMaxLength is the maximum length of the name of a category
+	SpendingCategoryNameMaxLength = 60
+	// SpendingIconMaxLength is the maximum length of an icon: an emoji can be made of several characters
+	SpendingIconMaxLength = 10
+	// SpendingImageMaxBytes is the maximum size of an image used as icon (96x96 pixels, even uncompressed)
+	SpendingImageMaxBytes = 40 << 10
+	// SpendingPatternMaxLength is the maximum length of the pattern of a rule
+	SpendingPatternMaxLength = 100
+	// SpendingMaxCategories and SpendingMaxRules bound what a user can create
+	SpendingMaxCategories = 100
+	SpendingMaxRules      = 500
+	// SpendingMaxMonths is the longest period of the spending view
+	SpendingMaxMonths = 24
+	// SpendingInvestmentsKey is the default category left out of the spending
+	SpendingInvestmentsKey = "investments"
+	// SpendingFeesKey is the default category of the bank fees
+	SpendingFeesKey = "fees"
+)
+
+var (
+	ErrUserIDInvalid            = errors.New("user-id-invalid")
+	ErrSpendingNameInvalid      = errors.New("spending-name-invalid")
+	ErrSpendingIconInvalid      = errors.New("spending-icon-invalid")
+	ErrSpendingPatternInvalid   = errors.New("spending-pattern-invalid")
+	ErrSpendingCategoryInvalid  = errors.New("spending-category-invalid")
+	ErrSpendingCategoryExists   = errors.New("spending-category-exists")
+	ErrSpendingRuleExists       = errors.New("spending-rule-exists")
+	ErrSpendingLimitExceeded    = errors.New("spending-limit-exceeded")
+	ErrSpendingPeriodInvalid    = errors.New("spending-period-invalid")
+	ErrSpendingCategoryNotFound = errors.New("spending-category-not-found")
+	ErrSpendingRuleNotFound     = errors.New("spending-rule-not-found")
+)
+
+// SpendingCategory is a spending category of a user
+type SpendingCategory struct {
+	ID uuid.UUID `json:"id" db:"id"`
+	// Key identifies a default category (empty for a category created by the user)
+	Key string `json:"key" db:"key" example:"groceries"`
+	// Name is the name given by the user (empty: translate the key)
+	Name string `json:"name" db:"name"`
+	// Icon is the emoji or the small image (data URL) chosen by the user (empty: the default one)
+	Icon string `json:"icon" db:"icon" example:"🐾"`
+}
+
+// SpendingRule assigns a category to the payments whose counterparty contains the pattern
+type SpendingRule struct {
+	ID         uuid.UUID `json:"id" db:"id"`
+	Pattern    string    `json:"pattern" db:"pattern" example:"supermarket"`
+	CategoryID uuid.UUID `json:"category_id" db:"category_id"`
+}
+
+// SpendingCategoryTotal is the spending of a category, one amount per month of the view
+type SpendingCategoryTotal struct {
+	// CategoryID is null for the payments without category
+	CategoryID *uuid.UUID `json:"category_id"`
+	Amounts    []string   `json:"amounts"`
+}
+
+// Spending is the monthly spending per category of the bank accounts of a user
+type Spending struct {
+	Currency string `json:"currency" example:"EUR"`
+	// Months lists the months of the view (YYYY-MM), oldest first
+	Months     []string                `json:"months"`
+	Categories []SpendingCategoryTotal `json:"categories"`
+	Totals     []string                `json:"totals"`
+	// AccountCount is the number of bank accounts of the user (0: no bank account linked)
+	AccountCount     int64 `json:"account_count"`
+	Converted        bool  `json:"converted"`
+	MissingRateCount int64 `json:"missing_rate_count"`
+	// FirstYear is the year of the first bank transaction (0: none)
+	FirstYear int32 `json:"first_year" example:"2024"`
+}
+
+// SpendingPayment is a bank transaction with its category
+type SpendingPayment struct {
+	ID           uuid.UUID `json:"id"`
+	Date         time.Time `json:"date"`
+	AccountID    uuid.UUID `json:"account_id"`
+	AccountName  string    `json:"account_name"`
+	Counterparty string    `json:"counterparty"`
+	Description  string    `json:"description"`
+	// Amount is positive for money out, negative for money in
+	Amount   string `json:"amount" example:"19.5"`
+	Currency string `json:"currency" example:"EUR"`
+	// CategoryID is null when no category was found
+	CategoryID *uuid.UUID `json:"category_id"`
+	// Manual tells that the category was chosen by the user
+	Manual bool `json:"manual"`
+	// Counted tells whether the payment is part of the spending (false: income, investment)
+	Counted bool `json:"counted"`
+}
+
+// normalizeSpendingLabel trims a label and collapses its spaces; ok is false when it is empty or too long
+func normalizeSpendingLabel(value string, maxLength int) (string, bool) {
+	value = strings.Join(strings.Fields(value), " ")
+	return value, value != "" && len([]rune(value)) <= maxLength
+}
+
+// NormalizeSpendingName validates the name of a category
+func NormalizeSpendingName(name string) (string, error) {
+	name, ok := normalizeSpendingLabel(name, SpendingCategoryNameMaxLength)
+	if !ok {
+		return "", ErrSpendingNameInvalid
+	}
+	return name, nil
+}
+
+// isSpendingImage checks a data URL holding a small PNG, JPEG or WebP image
+func isSpendingImage(value string) bool {
+	header, encoded, _ := strings.Cut(strings.TrimPrefix(value, "data:"), ";base64,")
+	if !slices.Contains([]string{"image/png", "image/jpeg", "image/webp"}, header) ||
+		len(encoded) > base64.StdEncoding.EncodedLen(SpendingImageMaxBytes) || strings.ContainsAny(encoded, "\r\n") {
+		return false
+	}
+	data, err := base64.StdEncoding.DecodeString(encoded)
+	return err == nil && http.DetectContentType(data) == header
+}
+
+// NormalizeSpendingIcon validates the icon of a category: an emoji, a small image, or empty for the default icon
+func NormalizeSpendingIcon(icon string) (string, error) {
+	icon = strings.TrimSpace(icon)
+	if strings.HasPrefix(icon, "data:") && isSpendingImage(icon) {
+		return icon, nil
+	}
+	isText := func(r rune) bool {
+		return r <= unicode.MaxASCII || r == unicode.ReplacementChar || unicode.IsLetter(r) || unicode.IsSpace(r) || unicode.IsControl(r)
+	}
+	if len([]rune(icon)) > SpendingIconMaxLength || strings.ContainsFunc(icon, isText) {
+		return "", ErrSpendingIconInvalid
+	}
+	return icon, nil
+}
+
+// NormalizeSpendingPattern validates the pattern of a rule
+func NormalizeSpendingPattern(pattern string) (string, error) {
+	pattern, ok := normalizeSpendingLabel(pattern, SpendingPatternMaxLength)
+	if !ok {
+		return "", ErrSpendingPatternInvalid
+	}
+	return pattern, nil
+}

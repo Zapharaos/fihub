@@ -129,6 +129,16 @@ error.price-close-invalid: "The price must be positive."
 error.price-not-found: "Price not found."
 error.price-refresh-busy: "Too many price refreshes are pending, try again later."
 
+# Spending
+error.spending-icon-invalid: "The icon must be an emoji or a small PNG, JPEG or WebP image."
+error.spending-name-invalid: "The name is required (60 characters maximum)."
+error.spending-pattern-invalid: "The text to look for is required (100 characters maximum)."
+error.spending-category-invalid: "The category is invalid."
+error.spending-category-exists: "A category with this name already exists."
+error.spending-rule-exists: "A rule with this text already exists."
+error.spending-limit-exceeded: "You have reached the maximum number of categories or rules."
+error.spending-period-invalid: "The period is invalid (24 months maximum)."
+
 # Portfolio
 error.group-by-invalid: "The grouping is invalid."
 error.granularity-invalid: "The granularity is invalid."

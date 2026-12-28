@@ -22,8 +22,17 @@ type TransactionStatsRow struct {
 	AssetSymbol string          `db:"asset_symbol"`
 	AssetName   string          `db:"asset_name"`
 	AssetType   string          `db:"asset_type"`
-	// Counterparty is the counterparty of a bank transaction (cash flow only)
+	// Counterparty is the counterparty of a bank transaction (cash flow and spending only)
 	Counterparty string `db:"counterparty"`
+
+	// Bank details (spending only)
+	ID          uuid.UUID `db:"id"`
+	AccountID   uuid.UUID `db:"account_id"`
+	AccountName string    `db:"account_name"`
+	Description string    `db:"description"`
+	MCC         string    `db:"merchant_category_code"`
+	// CategoryID is the category chosen by the user
+	CategoryID uuid.NullUUID `db:"category_id"`
 }
 
 // TransactionStatsFilter holds the parameters of the statistics

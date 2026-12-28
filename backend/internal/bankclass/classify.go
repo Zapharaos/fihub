@@ -74,15 +74,20 @@ func splitCode(code string) []string {
 	})
 }
 
-// wordSet returns the words of a text, lower case and without accents
-func wordSet(text string) map[string]bool {
+// plainText returns a text in lower case, without accents
+func plainText(text string) string {
 	t := transform.Chain(norm.NFD, runes.Remove(runes.In(unicode.Mn)), norm.NFC)
 	plain, _, err := transform.String(t, strings.ToLower(text))
 	if err != nil {
-		plain = strings.ToLower(text)
+		return strings.ToLower(text)
 	}
+	return plain
+}
+
+// wordSet returns the words of a text, lower case and without accents
+func wordSet(text string) map[string]bool {
 	words := map[string]bool{}
-	for _, w := range strings.FieldsFunc(plain, func(r rune) bool { return !unicode.IsLetter(r) }) {
+	for _, w := range strings.FieldsFunc(plainText(text), func(r rune) bool { return !unicode.IsLetter(r) }) {
 		words[w] = true
 	}
 	return words

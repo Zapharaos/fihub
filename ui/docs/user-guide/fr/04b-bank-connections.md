@@ -60,6 +60,23 @@ La fiche d'une opération bancaire affiche aussi la contrepartie, son IBAN, le c
 
 **Tableau de bord** : la carte « Flux bancaires » de l'aperçu montre, sur 12 mois, les revenus, les dépenses et le solde net mensuels de vos comptes bancaires, convertis dans votre devise d'analyse. Les virements internes sont exclus, les intérêts comptent en revenus (et apparaissent aussi dans « Dividendes & intérêts »), les frais en dépenses. Sans compte bancaire, la carte propose de connecter une banque.
 
+## 5b. Catégories de dépenses
+
+La page [Dépenses](/dashboard/spending) affiche, pour le mois choisi, les dépenses de vos comptes bancaires par catégorie, à côté du mois précédent et de la moyenne des 12 mois précédents. Choisissez « Tous » au lieu d'un mois pour voir l'année entière, comparée aux mêmes mois de l'année précédente. Le graphique montre toute l'année mois par mois, le mois choisi étant mis en évidence. Vos sept plus grandes catégories de l'année ont leur couleur et les plus petites sont additionnées dans « Autres », avec leurs noms sous le graphique. Cliquez sur une catégorie de la légende pour la masquer (par exemple le loyer, pour mieux voir les autres), puis de nouveau pour l'afficher, ou cochez les catégories à afficher dans la liste au-dessus du graphique : les deux correspondent toujours, et le tableau ne change pas. Cliquez sur une catégorie pour la voir seule dans le graphique et lister ses paiements. Les montants sont convertis dans votre devise d'analyse.
+
+**Comment un paiement reçoit sa catégorie**, dans l'ordre :
+
+1. la catégorie **choisie par vous** sur le paiement, dans la liste de la page. Ni une règle ni une synchronisation ne la modifie ; choisissez « Automatique » pour l'annuler ;
+2. vos **règles** : « la contrepartie contient *texte* ». La casse et les accents sont ignorés, et le texte le plus long l'emporte. Quand la banque ne donne pas de contrepartie, le texte est cherché dans le libellé ;
+3. **« Investissements »** quand le paiement nomme un de vos courtiers (le courtier d'un de vos comptes). Ceux chez qui vous avez aussi un compte bancaire sont ignorés, car un paiement vers eux n'est pas toujours un investissement ;
+4. le **code de catégorie marchand** fourni par la banque, pour les paiements par carte. Les frais bancaires vont dans « Frais bancaires ».
+
+Sinon, le paiement est « Sans catégorie ».
+
+**Catégories et règles** (bouton en haut de la page) : ajoutez, renommez ou supprimez des catégories, choisissez une icône ou votre propre image pour chacune (elle est réduite en miniature avant l'envoi), et gérez les règles. Une nouvelle règle s'applique aussi aux paiements passés. Supprimer une catégorie supprime ses règles, et ses paiements reprennent leur catégorie automatique.
+
+**Ce qui est compté** : les retraits et les frais. Les virements internes, les revenus et la catégorie « Investissements » ne sont pas comptés : ajoutez une règle vers « Investissements » pour les virements vers un courtier non reconnu, ou vers une autre catégorie pour un paiement pris à tort pour un investissement (par exemple l'assurance auto de l'assureur qui détient votre assurance vie). Un **remboursement par carte** est déduit de sa catégorie ; pour un remboursement par virement, choisissez sa catégorie à la main. Un compte joint compte pour son montant total.
+
 ## 6. Expiration du consentement (DSP2)
 
 La réglementation DSP2 limite la durée d'un consentement d'accès aux comptes : selon la banque, **entre 90 et 180 jours**. La date d'expiration est affichée pour chaque connexion (« expire dans N j »).

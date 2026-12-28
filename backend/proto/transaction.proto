@@ -17,6 +17,18 @@ service TransactionService {
   rpc GetTransactionStats(GetTransactionStatsRequest) returns (GetTransactionStatsResponse);
   rpc GetCashFlow(GetCashFlowRequest) returns (GetCashFlowResponse);
 
+  // Spending categories (bank accounts)
+  rpc GetSpending(GetSpendingRequest) returns (GetSpendingResponse);
+  rpc ListSpendingPayments(ListSpendingPaymentsRequest) returns (ListSpendingPaymentsResponse);
+  rpc SetPaymentCategory(SetPaymentCategoryRequest) returns (SetPaymentCategoryResponse);
+  rpc ListSpendingCategories(ListSpendingCategoriesRequest) returns (ListSpendingCategoriesResponse);
+  rpc CreateSpendingCategory(CreateSpendingCategoryRequest) returns (SpendingCategory);
+  rpc UpdateSpendingCategory(UpdateSpendingCategoryRequest) returns (SpendingCategory);
+  rpc DeleteSpendingCategory(DeleteSpendingCategoryRequest) returns (DeleteSpendingCategoryResponse);
+  rpc ListSpendingRules(ListSpendingRulesRequest) returns (ListSpendingRulesResponse);
+  rpc CreateSpendingRule(CreateSpendingRuleRequest) returns (SpendingRule);
+  rpc DeleteSpendingRule(DeleteSpendingRuleRequest) returns (DeleteSpendingRuleResponse);
+
   rpc CreateAsset(CreateAssetRequest) returns (CreateAssetResponse);
   rpc GetAsset(GetAssetRequest) returns (GetAssetResponse);
   rpc UpdateAsset(UpdateAssetRequest) returns (UpdateAssetResponse);
@@ -326,6 +338,131 @@ message GetCashFlowResponse {
   int64 missing_rate_count = 10;
   int64 transfer_count = 11;  // internal transfers left out
 }
+
+// SpendingCategory is a spending category of a user (key: default category, empty name: not renamed,
+// empty icon: default one)
+message SpendingCategory {
+  string id = 1;
+  string key = 2;
+  string name = 3;
+  string icon = 4;
+}
+
+// SpendingRule assigns a category to the payments whose counterparty contains the pattern
+message SpendingRule {
+  string id = 1;
+  string pattern = 2;
+  string category_id = 3;
+}
+
+// Request message for the monthly spending per category of the bank accounts
+message GetSpendingRequest {
+  string user_id = 1;
+  string month = 2;   // last month, YYYY-MM (empty: the current one)
+  int32 months = 3;   // number of months (0: default)
+  string currency = 4;  // empty: the most used one
+}
+
+// Spending of a category, one amount per month (decimal strings; no category id: payments without category)
+message SpendingCategoryTotal {
+  optional string category_id = 1;
+  repeated string amounts = 2;
+}
+
+message GetSpendingResponse {
+  string currency = 1;
+  repeated string months = 2;
+  repeated SpendingCategoryTotal categories = 3;
+  repeated string totals = 4;
+  int64 account_count = 5;
+  bool converted = 6;
+  int64 missing_rate_count = 7;
+  int32 first_year = 8;  // year of the first bank transaction (0: none)
+}
+
+message ListSpendingPaymentsRequest {
+  string user_id = 1;
+  string month = 2;  // last month, YYYY-MM (empty: the current one)
+  int32 months = 3;  // number of months (0: one)
+}
+
+// Bank transaction with its category (amount: decimal string, negative for money in)
+message SpendingPayment {
+  string id = 1;
+  google.protobuf.Timestamp date = 2;
+  string account_name = 3;
+  string counterparty = 4;
+  string description = 5;
+  string amount = 6;
+  string currency = 7;
+  optional string category_id = 8;
+  bool manual = 9;
+  bool counted = 10;
+  string account_id = 11;
+}
+
+message ListSpendingPaymentsResponse {
+  repeated SpendingPayment payments = 1;
+}
+
+// Request message for choosing the category of a payment (empty category: back to the automatic one)
+message SetPaymentCategoryRequest {
+  string user_id = 1;
+  string transaction_id = 2;
+  string category_id = 3;
+}
+
+message SetPaymentCategoryResponse {}
+
+message ListSpendingCategoriesRequest {
+  string user_id = 1;
+}
+
+message ListSpendingCategoriesResponse {
+  repeated SpendingCategory categories = 1;
+}
+
+message CreateSpendingCategoryRequest {
+  string user_id = 1;
+  string name = 2;
+  string icon = 3;
+}
+
+// Request message for renaming a category and changing its icon (empty name: back to the one of a default category)
+message UpdateSpendingCategoryRequest {
+  string user_id = 1;
+  string id = 2;
+  string name = 3;
+  string icon = 4;
+}
+
+message DeleteSpendingCategoryRequest {
+  string user_id = 1;
+  string id = 2;
+}
+
+message DeleteSpendingCategoryResponse {}
+
+message ListSpendingRulesRequest {
+  string user_id = 1;
+}
+
+message ListSpendingRulesResponse {
+  repeated SpendingRule rules = 1;
+}
+
+message CreateSpendingRuleRequest {
+  string user_id = 1;
+  string pattern = 2;
+  string category_id = 3;
+}
+
+message DeleteSpendingRuleRequest {
+  string user_id = 1;
+  string id = 2;
+}
+
+message DeleteSpendingRuleResponse {}
 
 // AccountSummary is the account embedded in a transaction
 message AccountSummary {

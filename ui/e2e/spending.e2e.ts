@@ -1,0 +1,84 @@
+import {expect, test} from '@playwright/test';
+import {createUser, login, post} from './helpers';
+
+test('a rule and a manual choice categorize the payments of the month', async ({page}) => {
+  const user = createUser();
+  await login(page, user);
+  const account = await post<{id: string}>(page, '/account', {broker_id: user.brokerId, name: 'Current account', type: 'bank', currency: 'EUR'});
+  const today = new Date().toISOString().slice(0, 10);
+  for (const [notes, price] of [['VETERINARY CLINIC', '40'], ['CORNER SHOP', '25']]) {
+    await post(page, '/transaction', {account_id: account.id, date: `${today}T00:00:00Z`, transaction_type: 'WITHDRAWAL',
+      quantity: price, price, currency: 'EUR', fee: '0', fee_currency: 'EUR', notes});
+  }
+
+  await page.goto('/dashboard/spending');
+  const categories = page.getByTestId('spending-categories');
+  await expect(categories.getByRole('row', {name: 'Uncategorized'})).toContainText('€65.00');
+
+  // a category of one's own, assigned by a rule
+  await page.getByRole('button', {name: 'Categories and rules'}).click();
+  await page.getByPlaceholder('New category').fill('Pets');
+  await page.getByRole('button', {name: /^Icon/}).click();
+  await page.getByRole('button', {name: '🐾'}).click();
+  await page.getByTestId('categories').getByRole('button', {name: 'Add'}).click();
+  await expect(page.getByTestId('categories').getByText('Pets', {exact: true})).toBeVisible();
+  // another icon for a default category, which keeps its name
+  await page.getByRole('button', {name: 'Edit Groceries'}).click();
+  await page.getByTestId('categories').getByRole('listitem').getByRole('button', {name: /^Icon/}).click();
+  await page.getByRole('button', {name: '🥐'}).click();
+  await page.getByRole('button', {name: 'Save'}).click();
+  await expect(page.getByTestId('categories').getByRole('listitem').filter({hasText: 'Groceries'})).toContainText('🥐');
+  // an image of one's own, reduced by the browser
+  await page.getByRole('button', {name: 'Edit Travel'}).click();
+  await page.getByTestId('categories').getByRole('listitem').getByRole('button', {name: /^Icon/}).click();
+  await page.locator('input[type=file]').setInputFiles({name: 'logo.svg', mimeType: 'image/svg+xml',
+    buffer: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="200"><rect width="400" height="200" fill="red"/></svg>')});
+  await expect(page.getByTestId('categories').locator('form img')).toBeVisible();
+  await page.getByRole('button', {name: 'Save'}).click();
+  await expect(page.getByTestId('categories').getByRole('listitem').filter({hasText: 'Travel'}).locator('img')).toHaveAttribute('src', /^data:image\/webp/);
+  await page.getByPlaceholder('Counterparty contains').fill('veterinary');
+  await page.getByTestId('rules').getByRole('combobox').click();
+  await page.getByRole('option', {name: 'Pets'}).click();
+  await page.getByTestId('rules').getByRole('button', {name: 'Add'}).click();
+  await expect(page.getByTestId('rules')).toContainText('“veterinary”');
+
+  await page.goto('/dashboard/spending');
+  await expect(categories.getByRole('row', {name: 'Pets'})).toContainText('€40.00');
+  await expect(categories.getByRole('row', {name: 'Pets'})).toContainText('🐾');
+  await expect(page.getByTestId('spending-payments').locator('app-entity-avatar').first()).toBeVisible();
+
+  // the other payment by hand
+  await page.getByRole('combobox', {name: 'Category of CORNER SHOP'}).click();
+  await page.getByRole('option', {name: 'Groceries'}).click();
+  await expect(categories.getByRole('row', {name: 'Groceries'})).toContainText('€25.00');
+  await expect(page.getByTestId('spending-payments')).toContainText('Chosen by you');
+  await expect(categories.getByRole('row', {name: 'Total'})).toContainText('€65.00');
+
+  // the chart follows the selected category
+  const chart = page.getByTestId('spending-chart');
+  await expect(chart.getByRole('listitem')).toHaveText(['Pets', 'Groceries']);
+  await expect(chart.getByTestId('highlight')).toBeVisible();
+  // hidden from the list, then shown again from the legend: both match
+  const pets = chart.getByRole('button', {name: 'Pets'});
+  const bars = chart.locator('svg g rect');
+  await expect(bars).toHaveCount(2);
+  await chart.getByText('All categories').click();
+  await page.getByRole('option', {name: 'Pets'}).click();
+  await page.keyboard.press('Escape');
+  await expect(pets).toHaveAttribute('aria-pressed', 'false');
+  await expect(bars).toHaveCount(1);
+  await expect(chart).toContainText('1 of 2 categories');
+  await expect(categories.getByRole('row', {name: 'Total'})).toContainText('€65.00');
+  await pets.click();
+  await expect(bars).toHaveCount(2);
+  await expect(chart).toContainText('All categories');
+  await categories.getByRole('button', {name: 'Groceries'}).click();
+  await expect(chart.getByRole('listitem')).toHaveText(['Groceries']);
+
+  // the whole year
+  await page.getByRole('combobox', {name: 'Month'}).click();
+  await page.getByRole('option', {name: 'All', exact: true}).click();
+  await expect(categories.getByRole('columnheader', {name: 'Per month'})).toBeVisible();
+  await expect(categories.getByRole('row', {name: 'Total'})).toContainText('€65.00');
+  await expect(page.getByTestId('spending-payments')).toContainText('CORNER SHOP');
+});

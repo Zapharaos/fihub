@@ -1,0 +1,126 @@
+package repositories
+
+import (
+	"os"
+	"testing"
+	"time"
+
+	"github.com/Zapharaos/fihub-backend/internal/models"
+	"github.com/google/uuid"
+	"github.com/jmoiron/sqlx"
+	"github.com/shopspring/decimal"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+)
+
+// TestPostgresIntegrationSpending runs against a migrated database (FIHUB_TEST_POSTGRES_DSN)
+func TestPostgresIntegrationSpending(t *testing.T) {
+	dsn := os.Getenv("FIHUB_TEST_POSTGRES_DSN")
+	if dsn == "" || testing.Short() {
+		t.Skip("FIHUB_TEST_POSTGRES_DSN not set")
+	}
+	db, err := sqlx.Connect("postgres", dsn)
+	require.NoError(t, err)
+	defer func() { _ = db.Close() }()
+	repo := NewPostgresSpendingRepository(db)
+
+	newUser := func() uuid.UUID {
+		id := uuid.New()
+		_, err := db.Exec(`INSERT INTO users (id, email, password, updated_at) VALUES ($1, $2, 'x', NOW())`, id, id.String()+"@test")
+		require.NoError(t, err)
+		return id
+	}
+	owner, intruder := newUser(), newUser()
+	brokerID := uuid.New()
+	_, err = db.Exec(`INSERT INTO brokers (id, name, disabled) VALUES ($1, $2, false)`, brokerID, "Bank "+brokerID.String()[:8])
+	require.NoError(t, err)
+	accountID, err := NewPostgresAccountRepository(db).Create(owner, models.AccountInput{BrokerID: brokerID, Name: "Current", Type: models.AccountTypeBank, Currency: "EUR"})
+	require.NoError(t, err)
+	day := time.Date(2026, 2, 28, 23, 0, 0, 0, time.UTC)
+	paymentID, err := NewPostgresRepository(db).Create(models.TransactionInput{UserID: owner, BrokerID: brokerID, AccountID: accountID,
+		Date: day, Type: models.WITHDRAWAL, Quantity: decimal.NewFromInt(12), Price: decimal.NewFromInt(12), Currency: "EUR", FeeCurrency: "EUR", Source: models.SourceManual})
+	require.NoError(t, err)
+
+	year, err := repo.FirstYear(owner)
+	require.NoError(t, err)
+	assert.Equal(t, int32(2026), year)
+	year, err = repo.FirstYear(intruder)
+	require.NoError(t, err)
+	assert.Zero(t, year)
+
+	// a new user has the default categories
+	categories, err := repo.ListCategories(owner)
+	require.NoError(t, err)
+	assert.Len(t, categories, 15)
+
+	pets, err := repo.CreateCategory(owner, "Pets", "🐾")
+	require.NoError(t, err)
+	_, err = repo.CreateCategory(owner, "PETS", "")
+	assert.ErrorIs(t, err, models.ErrSpendingCategoryExists)
+	renamed, err := repo.UpdateCategory(owner, categories[0].ID, "Mine", "🏡")
+	require.NoError(t, err)
+	assert.Equal(t, models.SpendingCategory{ID: categories[0].ID, Key: categories[0].Key, Name: "Mine", Icon: "🏡"}, renamed)
+	reset, err := repo.UpdateCategory(owner, categories[0].ID, "", "")
+	require.NoError(t, err)
+	assert.Equal(t, categories[0], reset)
+	_, err = repo.UpdateCategory(owner, pets.ID, "", "🐾")
+	assert.ErrorIs(t, err, models.ErrSpendingNameInvalid)
+
+	rule, err := repo.CreateRule(owner, "vet", pets.ID)
+	require.NoError(t, err)
+	_, err = repo.CreateRule(owner, "VET", pets.ID)
+	assert.ErrorIs(t, err, models.ErrSpendingRuleExists)
+
+	// IDOR: nothing of another user can be used nor changed
+	_, err = repo.UpdateCategory(intruder, pets.ID, "x", "")
+	assert.ErrorIs(t, err, models.ErrSpendingCategoryNotFound)
+	assert.ErrorIs(t, repo.DeleteCategory(intruder, pets.ID), models.ErrSpendingCategoryNotFound)
+	_, err = repo.CreateRule(intruder, "x", pets.ID)
+	assert.ErrorIs(t, err, models.ErrSpendingCategoryNotFound)
+	assert.ErrorIs(t, repo.DeleteRule(intruder, rule.ID), models.ErrSpendingRuleNotFound)
+	others, err := repo.ListCategories(intruder)
+	require.NoError(t, err)
+	assert.ErrorIs(t, repo.SetPaymentCategory(intruder, paymentID, others[0].ID), models.ErrSpendingCategoryNotFound)
+	assert.ErrorIs(t, repo.SetPaymentCategory(owner, paymentID, others[0].ID), models.ErrSpendingCategoryNotFound)
+
+	chosen := func() uuid.NullUUID {
+		rows, accounts, err := repo.Rows(owner, time.Date(2026, 2, 1, 0, 0, 0, 0, time.UTC), time.Date(2026, 3, 1, 0, 0, 0, 0, time.UTC))
+		require.NoError(t, err)
+		assert.Equal(t, int64(1), accounts)
+		require.Len(t, rows, 1)
+		assert.Equal(t, paymentID, rows[0].ID)
+		assert.Equal(t, accountID, rows[0].AccountID)
+		return rows[0].CategoryID
+	}
+	assert.False(t, chosen().Valid)
+	require.NoError(t, repo.SetPaymentCategory(owner, paymentID, categories[0].ID))
+	require.NoError(t, repo.SetPaymentCategory(owner, paymentID, pets.ID))
+	require.NoError(t, repo.SetPaymentCategory(intruder, paymentID, uuid.Nil))
+	assert.Equal(t, pets.ID, chosen().UUID)
+	require.NoError(t, repo.SetPaymentCategory(owner, paymentID, uuid.Nil))
+	assert.False(t, chosen().Valid)
+
+	// only the brokers without a bank account
+	investBroker := uuid.New()
+	investName := "Invest " + investBroker.String()[:8]
+	_, err = db.Exec(`INSERT INTO brokers (id, name, disabled) VALUES ($1, $2, false)`, investBroker, investName)
+	require.NoError(t, err)
+	for name, broker := range map[string]uuid.UUID{"PEA": investBroker, "CTO": brokerID} {
+		_, err = NewPostgresAccountRepository(db).Create(owner, models.AccountInput{BrokerID: broker, Name: name, Type: models.AccountTypeCTO, Currency: "EUR"})
+		require.NoError(t, err)
+	}
+	brokers, err := repo.InvestmentBrokers(owner)
+	require.NoError(t, err)
+	assert.Equal(t, []string{investName}, brokers)
+	brokers, err = repo.InvestmentBrokers(intruder)
+	require.NoError(t, err)
+	assert.Empty(t, brokers)
+
+	// a deleted category takes its rules and choices with it
+	require.NoError(t, repo.SetPaymentCategory(owner, paymentID, pets.ID))
+	require.NoError(t, repo.DeleteCategory(owner, pets.ID))
+	assert.False(t, chosen().Valid)
+	rules, err := repo.ListRules(owner)
+	require.NoError(t, err)
+	assert.Empty(t, rules)
+}

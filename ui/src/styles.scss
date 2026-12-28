@@ -667,6 +667,14 @@ html.dark .p-datatable {
     font-size: 0.75rem !important;
   }
 }
+/* Many columns: narrower cells, so that they fit on a laptop. */
+.p-datatable.data-table.data-table-compact {
+  .p-datatable-thead > tr > th,
+  .p-datatable-tbody > tr > td {
+    padding-inline: 0.625rem !important;
+  }
+}
+
 html.dark .p-datatable.data-table {
   --data-table-head-bg: color-mix(in srgb, var(--p-surface-900) 70%, transparent);
   --data-table-line: var(--p-surface-800);

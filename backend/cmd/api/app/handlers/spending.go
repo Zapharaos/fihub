@@ -1,0 +1,414 @@
+package handlers
+
+import (
+	"encoding/json"
+	"net/http"
+	"strconv"
+	"strings"
+
+	"github.com/Zapharaos/fihub-backend/cmd/api/app/clients"
+	"github.com/Zapharaos/fihub-backend/cmd/api/app/handlers/render"
+	"github.com/Zapharaos/fihub-backend/gen/go/transactionpb"
+	"github.com/Zapharaos/fihub-backend/internal/mappers"
+	"github.com/Zapharaos/fihub-backend/internal/models"
+	"github.com/google/uuid"
+	"go.uber.org/zap"
+)
+
+// SpendingCategoryInput is the body of CreateSpendingCategory and UpdateSpendingCategory
+type SpendingCategoryInput struct {
+	// Name is the name of the category (max 60 characters; empty in an update: back to the name of the default category)
+	Name string `json:"name" example:"Pets"`
+	// Icon is an emoji, or a PNG, JPEG or WebP image of 40 KB maximum as a base64 data URL (empty: the default icon)
+	Icon string `json:"icon" example:"🐾"`
+}
+
+// SpendingRuleInput is the body of CreateSpendingRule
+type SpendingRuleInput struct {
+	// Pattern is the text the counterparty contains (max 100 characters; case and accents are ignored)
+	Pattern    string `json:"pattern" example:"supermarket"`
+	CategoryID string `json:"category_id"`
+}
+
+// PaymentCategoryInput is the body of SetPaymentCategory
+type PaymentCategoryInput struct {
+	// CategoryID is the chosen category; empty goes back to the automatic one
+	CategoryID string `json:"category_id"`
+}
+
+// spendingRequest reads the user and, when the route has one, the id of a spending request
+func spendingRequest(w http.ResponseWriter, r *http.Request, withID bool) (userID string, id uuid.UUID, ok bool) {
+	if userID, ok = U().GetUserIDFromContext(r); !ok {
+		w.WriteHeader(http.StatusUnauthorized)
+		return "", uuid.Nil, false
+	}
+	if withID {
+		id, ok = U().ParseParamUUID(w, r, "id")
+	}
+	return userID, id, ok
+}
+
+// spendingFailed renders the error of a spending request
+func spendingFailed(w http.ResponseWriter, r *http.Request, err error) {
+	zap.L().Warn("Spending", zap.String("path", r.URL.Path), zap.Error(err))
+	render.ErrorCodesCodeToHttpCode(w, r, err)
+}
+
+// spendingPeriod reads the period of a spending request: its last month and its number of months (0: default)
+func spendingPeriod(w http.ResponseWriter, r *http.Request) (month string, months int32, ok bool) {
+	query := r.URL.Query()
+	if value := query.Get("months"); value != "" {
+		parsed, err := strconv.ParseInt(value, 10, 32)
+		if err != nil || parsed < 1 {
+			render.BadRequest(w, r, models.ErrSpendingPeriodInvalid)
+			return "", 0, false
+		}
+		months = int32(parsed)
+	}
+	return strings.TrimSpace(query.Get("month")), months, true
+}
+
+// GetSpending godoc
+//
+// @Id 				GetSpending
+//
+// @Summary 		Monthly spending per category
+// @Description 	Spending of the bank accounts of the user, per category and month (the last month of the view and the
+// @Description 	ones before it). Internal transfers, investments and income are left out; money in with a category (a
+// @Description 	card refund) is deducted from it. Amounts are converted into the analysis currency of the user at the
+// @Description 	daily exchange rate; payments without rate are left out (missing_rate_count).
+// @Description 	account_count is 0 when no bank account is linked.
+// @Tags 			Spending
+// @Produce 		json
+// @Param 			month 	query 	string 	false 	"last month of the view (YYYY-MM, default: the current one)"
+// @Param 			months 	query 	int 	false 	"number of months (1 to 24, default 6)"
+// @Security 		Bearer
+// @Success 		200 {object} 	models.Spending 		"Spending"
+// @Failure 		400 {object} 	render.ErrorResponse 	"Bad Request (spending-period-invalid)"
+// @Failure 		401 {string} 	string 					"Permission denied"
+// @Failure 		500 {object} 	render.ErrorResponse 	"Internal Server Error"
+// @Router /api/v1/spending [get]
+func GetSpending(w http.ResponseWriter, r *http.Request) {
+	userID, _, ok := spendingRequest(w, r, false)
+	if !ok {
+		return
+	}
+	month, months, ok := spendingPeriod(w, r)
+	if !ok {
+		return
+	}
+	response, err := clients.C().Transaction().GetSpending(r.Context(), &transactionpb.GetSpendingRequest{
+		UserId: userID, Month: month, Months: months, Currency: analysisCurrency(r, userID),
+	})
+	if err != nil {
+		spendingFailed(w, r, err)
+		return
+	}
+	render.JSON(w, r, mappers.SpendingFromProto(response))
+}
+
+// ListSpendingPayments godoc
+//
+// @Id 				ListSpendingPayments
+//
+// @Summary 		List the payments of a period with their category
+// @Description 	Bank transactions of a period, the latest first, without the internal transfers. The category is the one
+// @Description 	chosen by the user (manual), else the one of their rules, else the investments when a broker of the user
+// @Description 	is named (unless they also have a bank account there), else the one of the merchant category code.
+// @Description 	counted is false for what is not part of the spending (income, investments).
+// @Tags 			Spending
+// @Produce 		json
+// @Param 			month 	query 	string 	false 	"last month of the period (YYYY-MM, default: the current one)"
+// @Param 			months 	query 	int 	false 	"number of months (1 to 24, default 1)"
+// @Security 		Bearer
+// @Success 		200 {array} 	models.SpendingPayment 	"Payments"
+// @Failure 		400 {object} 	render.ErrorResponse 	"Bad Request (spending-period-invalid)"
+// @Failure 		401 {string} 	string 					"Permission denied"
+// @Failure 		500 {object} 	render.ErrorResponse 	"Internal Server Error"
+// @Router /api/v1/spending/payments [get]
+func ListSpendingPayments(w http.ResponseWriter, r *http.Request) {
+	userID, _, ok := spendingRequest(w, r, false)
+	if !ok {
+		return
+	}
+	month, months, ok := spendingPeriod(w, r)
+	if !ok {
+		return
+	}
+	response, err := clients.C().Transaction().ListSpendingPayments(r.Context(), &transactionpb.ListSpendingPaymentsRequest{
+		UserId: userID, Month: month, Months: months,
+	})
+	if err != nil {
+		spendingFailed(w, r, err)
+		return
+	}
+	payments := make([]models.SpendingPayment, 0, len(response.GetPayments()))
+	for _, p := range response.GetPayments() {
+		payments = append(payments, mappers.SpendingPaymentFromProto(p))
+	}
+	render.JSON(w, r, payments)
+}
+
+// SetPaymentCategory godoc
+//
+// @Id 				SetPaymentCategory
+//
+// @Summary 		Choose the category of a payment
+// @Description 	The choice is never overwritten by the rules nor by the synchronizations. An empty category goes back to
+// @Description 	the automatic one.
+// @Tags 			Spending
+// @Accept 			json
+// @Param 			id path 		string true 						"transaction ID"
+// @Param 			category body 	handlers.PaymentCategoryInput true 	"category (json)"
+// @Security 		Bearer
+// @Success 		200 {string} 	string 					"Status OK"
+// @Failure 		400 {object} 	render.ErrorResponse 	"Bad Request (spending-category-invalid)"
+// @Failure 		401 {string} 	string 					"Permission denied"
+// @Failure 		404 {string} 	string 					"Not Found"
+// @Failure 		500 {object} 	render.ErrorResponse 	"Internal Server Error"
+// @Router /api/v1/spending/payments/{id}/category [put]
+func SetPaymentCategory(w http.ResponseWriter, r *http.Request) {
+	userID, id, ok := spendingRequest(w, r, true)
+	if !ok {
+		return
+	}
+	var input PaymentCategoryInput
+	if err := json.NewDecoder(r.Body).Decode(&input); err != nil {
+		render.BadRequest(w, r, models.ErrSpendingCategoryInvalid)
+		return
+	}
+	if _, err := clients.C().Transaction().SetPaymentCategory(r.Context(), &transactionpb.SetPaymentCategoryRequest{
+		UserId: userID, TransactionId: id.String(), CategoryId: input.CategoryID,
+	}); err != nil {
+		spendingFailed(w, r, err)
+		return
+	}
+	render.OK(w, r)
+}
+
+// ListSpendingCategories godoc
+//
+// @Id 				ListSpendingCategories
+//
+// @Summary 		List the spending categories
+// @Description 	A default category has a key, and no name until the user renames it.
+// @Tags 			Spending
+// @Produce 		json
+// @Security 		Bearer
+// @Success 		200 {array} 	models.SpendingCategory "Categories"
+// @Failure 		401 {string} 	string 					"Permission denied"
+// @Failure 		500 {object} 	render.ErrorResponse 	"Internal Server Error"
+// @Router /api/v1/spending/categories [get]
+func ListSpendingCategories(w http.ResponseWriter, r *http.Request) {
+	userID, _, ok := spendingRequest(w, r, false)
+	if !ok {
+		return
+	}
+	response, err := clients.C().Transaction().ListSpendingCategories(r.Context(), &transactionpb.ListSpendingCategoriesRequest{UserId: userID})
+	if err != nil {
+		spendingFailed(w, r, err)
+		return
+	}
+	categories := make([]models.SpendingCategory, 0, len(response.GetCategories()))
+	for _, c := range response.GetCategories() {
+		categories = append(categories, mappers.SpendingCategoryFromProto(c))
+	}
+	render.JSON(w, r, categories)
+}
+
+// CreateSpendingCategory godoc
+//
+// @Id 				CreateSpendingCategory
+//
+// @Summary 		Create a spending category
+// @Tags 			Spending
+// @Accept 			json
+// @Produce 		json
+// @Param 			category body 	handlers.SpendingCategoryInput true "category (json)"
+// @Security 		Bearer
+// @Success 		200 {object} 	models.SpendingCategory "Category"
+// @Failure 		400 {object} 	render.ErrorResponse 	"Bad Request (spending-name-invalid, spending-icon-invalid, spending-limit-exceeded)"
+// @Failure 		401 {string} 	string 					"Permission denied"
+// @Failure 		409 {object} 	render.ErrorResponse 	"Conflict (spending-category-exists)"
+// @Failure 		500 {object} 	render.ErrorResponse 	"Internal Server Error"
+// @Router /api/v1/spending/categories [post]
+func CreateSpendingCategory(w http.ResponseWriter, r *http.Request) {
+	userID, _, ok := spendingRequest(w, r, false)
+	if !ok {
+		return
+	}
+	var input SpendingCategoryInput
+	if err := json.NewDecoder(r.Body).Decode(&input); err != nil {
+		render.BadRequest(w, r, models.ErrSpendingNameInvalid)
+		return
+	}
+	category, err := clients.C().Transaction().CreateSpendingCategory(r.Context(), &transactionpb.CreateSpendingCategoryRequest{
+		UserId: userID, Name: input.Name, Icon: input.Icon,
+	})
+	if err != nil {
+		spendingFailed(w, r, err)
+		return
+	}
+	render.JSON(w, r, mappers.SpendingCategoryFromProto(category))
+}
+
+// UpdateSpendingCategory godoc
+//
+// @Id 				UpdateSpendingCategory
+//
+// @Summary 		Rename a spending category or change its icon
+// @Tags 			Spending
+// @Accept 			json
+// @Produce 		json
+// @Param 			id path 		string true 						"category ID"
+// @Param 			category body 	handlers.SpendingCategoryInput true "category (json)"
+// @Security 		Bearer
+// @Success 		200 {object} 	models.SpendingCategory "Category"
+// @Failure 		400 {object} 	render.ErrorResponse 	"Bad Request (spending-name-invalid, spending-icon-invalid)"
+// @Failure 		401 {string} 	string 					"Permission denied"
+// @Failure 		404 {string} 	string 					"Not Found"
+// @Failure 		409 {object} 	render.ErrorResponse 	"Conflict (spending-category-exists)"
+// @Failure 		500 {object} 	render.ErrorResponse 	"Internal Server Error"
+// @Router /api/v1/spending/categories/{id} [put]
+func UpdateSpendingCategory(w http.ResponseWriter, r *http.Request) {
+	userID, id, ok := spendingRequest(w, r, true)
+	if !ok {
+		return
+	}
+	var input SpendingCategoryInput
+	if err := json.NewDecoder(r.Body).Decode(&input); err != nil {
+		render.BadRequest(w, r, models.ErrSpendingNameInvalid)
+		return
+	}
+	category, err := clients.C().Transaction().UpdateSpendingCategory(r.Context(), &transactionpb.UpdateSpendingCategoryRequest{
+		UserId: userID, Id: id.String(), Name: input.Name, Icon: input.Icon,
+	})
+	if err != nil {
+		spendingFailed(w, r, err)
+		return
+	}
+	render.JSON(w, r, mappers.SpendingCategoryFromProto(category))
+}
+
+// DeleteSpendingCategory godoc
+//
+// @Id 				DeleteSpendingCategory
+//
+// @Summary 		Delete a spending category
+// @Description 	Its rules are deleted and its payments go back to their automatic category.
+// @Tags 			Spending
+// @Param 			id path 		string true 			"category ID"
+// @Security 		Bearer
+// @Success 		200 {string} 	string 					"Status OK"
+// @Failure 		401 {string} 	string 					"Permission denied"
+// @Failure 		404 {string} 	string 					"Not Found"
+// @Failure 		500 {object} 	render.ErrorResponse 	"Internal Server Error"
+// @Router /api/v1/spending/categories/{id} [delete]
+func DeleteSpendingCategory(w http.ResponseWriter, r *http.Request) {
+	userID, id, ok := spendingRequest(w, r, true)
+	if !ok {
+		return
+	}
+	if _, err := clients.C().Transaction().DeleteSpendingCategory(r.Context(), &transactionpb.DeleteSpendingCategoryRequest{
+		UserId: userID, Id: id.String(),
+	}); err != nil {
+		spendingFailed(w, r, err)
+		return
+	}
+	render.OK(w, r)
+}
+
+// ListSpendingRules godoc
+//
+// @Id 				ListSpendingRules
+//
+// @Summary 		List the spending rules
+// @Tags 			Spending
+// @Produce 		json
+// @Security 		Bearer
+// @Success 		200 {array} 	models.SpendingRule 	"Rules"
+// @Failure 		401 {string} 	string 					"Permission denied"
+// @Failure 		500 {object} 	render.ErrorResponse 	"Internal Server Error"
+// @Router /api/v1/spending/rules [get]
+func ListSpendingRules(w http.ResponseWriter, r *http.Request) {
+	userID, _, ok := spendingRequest(w, r, false)
+	if !ok {
+		return
+	}
+	response, err := clients.C().Transaction().ListSpendingRules(r.Context(), &transactionpb.ListSpendingRulesRequest{UserId: userID})
+	if err != nil {
+		spendingFailed(w, r, err)
+		return
+	}
+	rules := make([]models.SpendingRule, 0, len(response.GetRules()))
+	for _, rule := range response.GetRules() {
+		rules = append(rules, mappers.SpendingRuleFromProto(rule))
+	}
+	render.JSON(w, r, rules)
+}
+
+// CreateSpendingRule godoc
+//
+// @Id 				CreateSpendingRule
+//
+// @Summary 		Create a spending rule
+// @Description 	Assigns a category to the payments whose counterparty (else the remittance information) contains the
+// @Description 	pattern, past payments included. The longest matching pattern wins.
+// @Tags 			Spending
+// @Accept 			json
+// @Produce 		json
+// @Param 			rule body 		handlers.SpendingRuleInput true "rule (json)"
+// @Security 		Bearer
+// @Success 		200 {object} 	models.SpendingRule 	"Rule"
+// @Failure 		400 {object} 	render.ErrorResponse 	"Bad Request (spending-pattern-invalid, spending-category-invalid, spending-limit-exceeded)"
+// @Failure 		401 {string} 	string 					"Permission denied"
+// @Failure 		404 {string} 	string 					"Not Found (category)"
+// @Failure 		409 {object} 	render.ErrorResponse 	"Conflict (spending-rule-exists)"
+// @Failure 		500 {object} 	render.ErrorResponse 	"Internal Server Error"
+// @Router /api/v1/spending/rules [post]
+func CreateSpendingRule(w http.ResponseWriter, r *http.Request) {
+	userID, _, ok := spendingRequest(w, r, false)
+	if !ok {
+		return
+	}
+	var input SpendingRuleInput
+	if err := json.NewDecoder(r.Body).Decode(&input); err != nil {
+		render.BadRequest(w, r, models.ErrSpendingPatternInvalid)
+		return
+	}
+	rule, err := clients.C().Transaction().CreateSpendingRule(r.Context(), &transactionpb.CreateSpendingRuleRequest{
+		UserId: userID, Pattern: input.Pattern, CategoryId: input.CategoryID,
+	})
+	if err != nil {
+		spendingFailed(w, r, err)
+		return
+	}
+	render.JSON(w, r, mappers.SpendingRuleFromProto(rule))
+}
+
+// DeleteSpendingRule godoc
+//
+// @Id 				DeleteSpendingRule
+//
+// @Summary 		Delete a spending rule
+// @Tags 			Spending
+// @Param 			id path 		string true 			"rule ID"
+// @Security 		Bearer
+// @Success 		200 {string} 	string 					"Status OK"
+// @Failure 		401 {string} 	string 					"Permission denied"
+// @Failure 		404 {string} 	string 					"Not Found"
+// @Failure 		500 {object} 	render.ErrorResponse 	"Internal Server Error"
+// @Router /api/v1/spending/rules/{id} [delete]
+func DeleteSpendingRule(w http.ResponseWriter, r *http.Request) {
+	userID, id, ok := spendingRequest(w, r, true)
+	if !ok {
+		return
+	}
+	if _, err := clients.C().Transaction().DeleteSpendingRule(r.Context(), &transactionpb.DeleteSpendingRuleRequest{
+		UserId: userID, Id: id.String(),
+	}); err != nil {
+		spendingFailed(w, r, err)
+		return
+	}
+	render.OK(w, r)
+}

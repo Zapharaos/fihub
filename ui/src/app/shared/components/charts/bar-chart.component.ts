@@ -1,4 +1,4 @@
-import {ChangeDetectionStrategy, Component, computed, ElementRef, inject, input, signal, viewChild} from '@angular/core';
+import {ChangeDetectionStrategy, Component, computed, ElementRef, inject, input, output, signal, viewChild} from '@angular/core';
 import {PrivacyService} from '@shared/services/privacy.service';
 import {BarInput, buildBarChart, ChartGeometry, SERIES_COLORS} from '@shared/utils/portfolio-charts';
 import {DateGranularity} from '@shared/utils/date';
@@ -22,6 +22,10 @@ const GEOMETRY: ChartGeometry = {width: 640, height: 200, left: 52, right: 12, t
           <line [attr.x1]="geometry.left" [attr.x2]="geometry.width - geometry.right" [attr.y1]="tick.y" [attr.y2]="tick.y"
                 class="stroke-surface-200 dark:stroke-surface-800" stroke-width="1" />
           <text [attr.x]="geometry.left - 6" [attr.y]="tick.y + 3" text-anchor="end" class="fill-surface-500 text-[10px]">{{ fmt(tick.value) }}</text>
+        }
+        @if (slots()[highlight() ?? -1]; as slot) {
+          <rect [attr.x]="slot.x" [attr.y]="geometry.top" [attr.width]="slot.width" [attr.height]="geometry.height - geometry.top"
+                class="fill-primary-500/15" rx="4" data-testid="highlight" />
         }
         @for (bar of chart().bars; track bar.label; let i = $index) {
           <g [attr.opacity]="hoverIndex() !== null && hoverIndex() !== i ? 0.45 : 1">
@@ -47,7 +51,17 @@ const GEOMETRY: ChartGeometry = {width: 640, height: 200, left: 52, right: 12, t
       </div>
       <ul class="flex flex-wrap gap-x-4 gap-y-1 m-0 p-0 list-none text-xs text-surface-500">
         @for (legend of legends(); track $index) {
-          <li class="flex items-center gap-1.5"><span class="inline-block size-2.5 rounded-sm" [style.background]="colors()[$index]"></span>{{ legend }}</li>
+          <li class="flex items-center gap-1.5">
+            @if (hidden(); as hidden) {
+              <button type="button" class="flex items-center gap-1.5 bg-transparent border-0 p-0 py-1 text-xs text-surface-500 cursor-pointer hover:text-primary-500"
+                      [class.line-through]="hidden[$index]" [attr.aria-pressed]="!hidden[$index]" (click)="legendClick.emit($index)">
+                <span class="inline-block size-2.5 rounded-sm" [class]="hidden[$index] ? 'border border-surface-400' : ''"
+                      [style.background]="hidden[$index] ? null : colors()[$index]"></span>{{ legend }}
+              </button>
+            } @else {
+              <span class="inline-block size-2.5 rounded-sm" [style.background]="colors()[$index]"></span>{{ legend }}
+            }
+          </li>
         }
       </ul>
     </div>
@@ -65,6 +79,11 @@ export class BarChartComponent {
   readonly granularity = input<DateGranularity | undefined>();
   /** `count`: plain numbers (not masked by the privacy mode). */
   readonly format = input<'amount' | 'count'>('amount');
+  /** Which parts are hidden, by legend: makes the legends buttons. The caller leaves them out of `rows` on `legendClick`. */
+  readonly hidden = input<boolean[] | undefined>();
+  readonly legendClick = output<number>();
+  /** Index of a bar to mark. */
+  readonly highlight = input<number | undefined>();
 
   private readonly privacy = inject(PrivacyService);
   protected readonly dateFmt = new ChartDates();
