@@ -51,7 +51,7 @@ const GEOMETRY: ChartGeometry = {width: 640, height: 200, left: 52, right: 12, t
       </div>
       <ul class="flex flex-wrap gap-x-4 gap-y-1 m-0 p-0 list-none text-xs text-surface-500">
         @for (legend of legends(); track $index) {
-          <li class="flex items-center gap-1.5">
+          <li class="flex items-center gap-1.5" [attr.title]="legendTitles()[$index] || null">
             @if (hidden(); as hidden) {
               <button type="button" class="flex items-center gap-1.5 bg-transparent border-0 p-0 py-1 text-xs text-surface-500 cursor-pointer hover:text-primary-500"
                       [class.line-through]="hidden[$index]" [attr.aria-pressed]="!hidden[$index]" (click)="legendClick.emit($index)">
@@ -71,6 +71,8 @@ export class BarChartComponent {
   readonly rows = input.required<BarInput[]>();
   /** Labels of the stacked parts. */
   readonly legends = input<string[]>([]);
+  /** Details shown when a legend is hovered (empty: none). */
+  readonly legendTitles = input<string[]>([]);
   readonly colors = input<string[]>(SERIES_COLORS);
   readonly locale = input('en');
   readonly currency = input<string | undefined>();

@@ -35,7 +35,7 @@ const OTHERS_COLOR = 'var(--p-surface-400, #a1a1aa)';
 
 const pad = (month: number) => String(month).padStart(2, '0');
 
-/** Spending per category of a month (next to the previous one) or of a year (next to the one before), and its payments. */
+/** Spending per category of a month (next to its usual average) or of a year (next to the one before), and its payments. */
 @Component({
   selector: 'app-spending',
   imports: [NgTemplateOutlet, FormsModule, RouterLink, TranslatePipe, Button, Message, MultiSelect, Select, TableModule, BarChartComponent, ListSkeletonComponent, EntityAvatarComponent, CategoryIconComponent, PaymentCategoryComponent, MoneyPipe, UtcDatePipe],
@@ -82,7 +82,7 @@ export class SpendingComponent implements OnInit {
   private readonly optionsById = computed(() => new Map(this.options().map(o => [o.id, o])));
   /** Index of the picked month in the spending, which starts with the year before. */
   private readonly monthIndex = computed(() => 11 + this.month());
-  /** Titles of the amounts of a row: the month before and the month, or the year before (its same months) and the year. */
+  /** Titles of the amounts of a row: the month, or the year before (its same months) and the year. */
   protected readonly columns = computed(() => {
     this.langChange();
     const months = this.spending()?.months ?? [];
@@ -91,7 +91,7 @@ export class SpendingComponent implements OnInit {
     }
     const short = (month: string) => this.monthLabel(month, {month: 'short', year: '2-digit'});
     if (!this.wholeYear()) {
-      return months.slice(this.monthIndex() - 1, this.monthIndex() + 1).map(short);
+      return [short(months[this.monthIndex()])];
     }
     const elapsed = elapsedMonths(this.year());
     return [0, 12].map(start => elapsed === 12 ? `${this.year() - (start ? 0 : 1)}`
@@ -112,9 +112,9 @@ export class SpendingComponent implements OnInit {
     const categories = [...spent, ...unspent].map(c => {
       const r = row(c.category_id ?? NONE, c.amounts ?? []);
       const budget = budgets.get(r.id ?? NONE);
-      return {...r, budget: budget ? budgetProgress(budget, r.amounts[1]) : undefined};
+      return {...r, budget: budget ? budgetProgress(budget, r.amounts.at(-1)) : undefined};
     }).filter(r => r.budget || [...r.amounts, r.average].some(a => Number(a ?? 0) !== 0))
-      .sort((a, b) => Number(b.amounts[1]) - Number(a.amounts[1]));
+      .sort((a, b) => Number(b.amounts.at(-1)) - Number(a.amounts.at(-1)));
     return categories.length ? [...categories, {...row(undefined, totals), budget: undefined}] : [];
   });
   /** Categories hidden from the chart, by its list or its legend. The table and the payments keep them all. */
@@ -137,11 +137,6 @@ export class SpendingComponent implements OnInit {
   /** Choices of the list of the chart, and those which are visible. */
   protected readonly chartOptions = computed(() => this.series().flatMap(x => x.categories).map(({id}) => ({id, label: this.label(id), icon: this.icon(id)})));
   protected readonly charted = computed(() => this.chartOptions().map(o => o.id).filter(id => !this.hidden().includes(id)));
-  /** Names of the categories grouped in the chart. */
-  protected readonly grouped = computed(() => {
-    const others = this.series().find(x => x.categories.length > 1);
-    return this.selected() === undefined && others ? others.categories.filter(c => others.hidden || others.visible.includes(c)).map(c => this.label(c.id)).join(', ') : '';
-  });
   /** Bars of the year: the visible categories, or the selected one alone. */
   protected readonly chart = computed(() => {
     const selected = this.selected();
@@ -153,6 +148,8 @@ export class SpendingComponent implements OnInit {
       rows: (this.spending()?.months ?? []).slice(...this.chartRange())
         .map((label, m) => ({label, parts: series.map(x => x.visible.reduce((sum, c) => sum + Number(c.amounts[m]), 0))})),
       legends: series.map(x => x.label),
+      // names of the categories grouped as "others"
+      titles: series.map(x => selected === undefined && x.categories.length > 1 ? (x.hidden ? x.categories : x.visible).map(c => this.label(c.id)).join(', ') : ''),
       colors: series.map(x => x.color),
       hidden: selected === undefined ? series.map(x => x.hidden) : undefined,
     };
@@ -265,7 +262,7 @@ export class SpendingComponent implements OnInit {
   private monthRow(amounts: string[], totals: string[]) {
     const i = this.monthIndex();
     const average = previousAverage(amounts.slice(i - 12, i + 1), totals.slice(i - 12, i + 1));
-    return this.row(amounts.slice(i - 1, i + 1), average, average === undefined ? undefined : Number(amounts[i]) - average);
+    return this.row([amounts[i]], average, average === undefined ? undefined : Number(amounts[i]) - average);
   }
 
   private yearRow(amounts: string[], totals: string[]) {

@@ -46,12 +46,8 @@
           @if (chart().legends.length === 0) {
             <p class="h-48 m-0 flex items-center justify-center text-sm text-surface-500">{{ 'spending.chart-empty' | translate }}</p>
           } @else {
-          <app-bar-chart [rows]="chart().rows" [legends]="chart().legends" [colors]="chart().colors" [hidden]="chart().hidden" (legendClick)="toggleSeries($event)" [highlight]="wholeYear() ? undefined : month() - 1" granularity="month" [locale]="lang()" [currency]="s.currency"
+          <app-bar-chart [rows]="chart().rows" [legends]="chart().legends" [legendTitles]="chart().titles" [colors]="chart().colors" [hidden]="chart().hidden" (legendClick)="toggleSeries($event)" [highlight]="wholeYear() ? undefined : month() - 1" granularity="month" [locale]="lang()" [currency]="s.currency"
                          [ariaLabel]="'spending.by-month' | translate" />
-          <p class="text-xs text-surface-500 m-0">
-            @if (grouped()) { {{ 'spending.others-detail' | translate: {names: grouped()} }} }
-            @if (chart().hidden) { {{ 'spending.chart-hint' | translate }} }
-          </p>
           }
         </section>
       }

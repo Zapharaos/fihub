@@ -3280,8 +3280,6 @@
         "chart-all": "All categories",
         "chart-empty": "No spending in these categories over this period.",
         "others": "Others ({{count}})",
-        "others-detail": "Others: {{names}}.",
-        "chart-hint": "Click a category in the legend to hide or show it.",
         "chart-some": "{{count}} of {{total}} categories",
         "chart-none": "No category",
         "change-average": "vs average",

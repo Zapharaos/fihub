@@ -3280,8 +3280,6 @@
         "chart-all": "Toutes les catégories",
         "chart-empty": "Aucune dépense dans ces catégories sur cette période.",
         "others": "Autres ({{count}})",
-        "others-detail": "Autres : {{names}}.",
-        "chart-hint": "Cliquez sur une catégorie de la légende pour la masquer ou l'afficher.",
         "chart-some": "{{count}} catégories sur {{total}}",
         "chart-none": "Aucune catégorie",
         "change-average": "vs moyenne",
