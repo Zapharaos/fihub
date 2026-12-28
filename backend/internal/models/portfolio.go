@@ -303,6 +303,7 @@ type PortfolioWrapper struct {
 // PortfolioForeignAccount is an account held outside France during the year (form 3916 / 3916-bis)
 type PortfolioForeignAccount struct {
 	AccountID string `json:"account_id"`
+	BrokerID  string `json:"broker_id"`
 	Name      string `json:"name"`
 	Type      string `json:"type" enums:"bank,brokerage,exchange,wallet,other,pea,pea_pme,cto,assurance_vie,per,savings"`
 	// Kind of declaration: bank account, digital asset account (3916-bis) or insurance contract

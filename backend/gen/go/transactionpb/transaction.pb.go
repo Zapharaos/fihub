@@ -3374,7 +3374,9 @@ type Account struct {
 	// Closing date (YYYY-MM-DD)
 	ClosedAt *string `protobuf:"bytes,21,opt,name=closed_at,json=closedAt,proto3,oneof" json:"closed_at,omitempty"`
 	// Country when it is not the one of the broker (ISO 3166-1 alpha-2, "": same as the broker)
-	Country       string `protobuf:"bytes,22,opt,name=country,proto3" json:"country,omitempty"`
+	Country string `protobuf:"bytes,22,opt,name=country,proto3" json:"country,omitempty"`
+	// Account number of a bank account linked to a connection (its external_ref is a technical id)
+	Iban          *string `protobuf:"bytes,23,opt,name=iban,proto3,oneof" json:"iban,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3563,6 +3565,13 @@ func (x *Account) GetCountry() string {
 	return ""
 }
 
+func (x *Account) GetIban() string {
+	if x != nil && x.Iban != nil {
+		return *x.Iban
+	}
+	return ""
+}
+
 // AccountInput carries the writable fields of an account
 type AccountInput struct {
 	state       protoimpl.MessageState `protogen:"open.v1"`
@@ -3576,8 +3585,10 @@ type AccountInput struct {
 	OpenedAt  *string `protobuf:"bytes,7,opt,name=opened_at,json=openedAt,proto3,oneof" json:"opened_at,omitempty"`
 	TrackCash bool    `protobuf:"varint,8,opt,name=track_cash,json=trackCash,proto3" json:"track_cash,omitempty"`
 	// Closing date (YYYY-MM-DD)
-	ClosedAt      *string `protobuf:"bytes,9,opt,name=closed_at,json=closedAt,proto3,oneof" json:"closed_at,omitempty"`
-	Country       string  `protobuf:"bytes,10,opt,name=country,proto3" json:"country,omitempty"`
+	ClosedAt *string `protobuf:"bytes,9,opt,name=closed_at,json=closedAt,proto3,oneof" json:"closed_at,omitempty"`
+	Country  string  `protobuf:"bytes,10,opt,name=country,proto3" json:"country,omitempty"`
+	// Update only: absent keeps the value, "" clears it
+	Iban          *string `protobuf:"bytes,11,opt,name=iban,proto3,oneof" json:"iban,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3678,6 +3689,13 @@ func (x *AccountInput) GetClosedAt() string {
 func (x *AccountInput) GetCountry() string {
 	if x != nil {
 		return x.Country
+	}
+	return ""
+}
+
+func (x *AccountInput) GetIban() string {
+	if x != nil && x.Iban != nil {
+		return *x.Iban
 	}
 	return ""
 }
@@ -6462,7 +6480,7 @@ const file_transaction_proto_rawDesc = "" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x1e\n" +
 	"\bimage_id\x18\x03 \x01(\tH\x00R\aimageId\x88\x01\x01\x12\x1a\n" +
 	"\bdisabled\x18\x04 \x01(\bR\bdisabledB\v\n" +
-	"\t_image_id\"\xa8\a\n" +
+	"\t_image_id\"\xca\a\n" +
 	"\aAccount\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x17\n" +
 	"\auser_id\x18\x02 \x01(\tR\x06userId\x12\x1b\n" +
@@ -6490,7 +6508,8 @@ const file_transaction_proto_rawDesc = "" +
 	"track_cash\x18\x13 \x01(\bR\ttrackCash\x121\n" +
 	"\x12bank_connection_id\x18\x14 \x01(\tH\x04R\x10bankConnectionId\x88\x01\x01\x12 \n" +
 	"\tclosed_at\x18\x15 \x01(\tH\x05R\bclosedAt\x88\x01\x01\x12\x18\n" +
-	"\acountry\x18\x16 \x01(\tR\acountryB\x0f\n" +
+	"\acountry\x18\x16 \x01(\tR\acountry\x12\x17\n" +
+	"\x04iban\x18\x17 \x01(\tH\x06R\x04iban\x88\x01\x01B\x0f\n" +
 	"\r_external_refB\x10\n" +
 	"\x0e_sync_providerB\x13\n" +
 	"\x11_last_sync_statusB\f\n" +
@@ -6498,7 +6517,8 @@ const file_transaction_proto_rawDesc = "" +
 	"_opened_atB\x15\n" +
 	"\x13_bank_connection_idB\f\n" +
 	"\n" +
-	"_closed_at\"\xdd\x02\n" +
+	"_closed_atB\a\n" +
+	"\x05_iban\"\xff\x02\n" +
 	"\fAccountInput\x12\x1b\n" +
 	"\tbroker_id\x18\x01 \x01(\tR\bbrokerId\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x12\n" +
@@ -6511,12 +6531,14 @@ const file_transaction_proto_rawDesc = "" +
 	"track_cash\x18\b \x01(\bR\ttrackCash\x12 \n" +
 	"\tclosed_at\x18\t \x01(\tH\x02R\bclosedAt\x88\x01\x01\x12\x18\n" +
 	"\acountry\x18\n" +
-	" \x01(\tR\acountryB\x0f\n" +
+	" \x01(\tR\acountry\x12\x17\n" +
+	"\x04iban\x18\v \x01(\tH\x03R\x04iban\x88\x01\x01B\x0f\n" +
 	"\r_external_refB\f\n" +
 	"\n" +
 	"_opened_atB\f\n" +
 	"\n" +
-	"_closed_at\"`\n" +
+	"_closed_atB\a\n" +
+	"\x05_iban\"`\n" +
 	"\x14CreateAccountRequest\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x12/\n" +
 	"\x05input\x18\x02 \x01(\v2\x19.transaction.AccountInputR\x05input\"<\n" +

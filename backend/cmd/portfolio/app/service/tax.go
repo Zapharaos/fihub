@@ -28,8 +28,9 @@ func securitiesAccount(t models.AccountType) bool {
 }
 
 // GetTaxReport implements the GetTaxReport RPC method: forms 2086 (crypto-assets, global portfolio method) and
-// 2074 (securities of the ordinary accounts) for a year, the information of the tax wrappers and the accounts held outside France (form 3916). The history is
-// replayed in EUR (rates of the day of each operation). This is an aid, not tax advice.
+// 2074 (securities of the ordinary accounts) for a year, the information of the tax wrappers and the accounts held
+// outside France (form 3916). The history is replayed in EUR (rates of the day of each operation). This is an aid, not
+// tax advice.
 func (s *Service) GetTaxReport(ctx context.Context, req *portfoliopb.GetTaxReportRequest) (*portfoliopb.GetTaxReportResponse, error) {
 	response := &portfoliopb.GetTaxReportResponse{Currency: taxCurrency, Wrappers: []*portfoliopb.Wrapper{}, Warnings: []string{},
 		ForeignAccounts: []*portfoliopb.ForeignAccount{},
@@ -120,7 +121,7 @@ func (s *Service) GetTaxReport(ctx context.Context, req *portfoliopb.GetTaxRepor
 	}
 
 	for _, f := range portfolio.ForeignAccountsReport(year, inputs.Accounts) {
-		out := &portfoliopb.ForeignAccount{AccountId: f.ID.String(), Name: f.Name, Type: string(f.Type), Kind: f.Kind,
+		out := &portfoliopb.ForeignAccount{AccountId: f.ID.String(), BrokerId: f.BrokerID.String(), Name: f.Name, Type: string(f.Type), Kind: f.Kind,
 			Institution: f.Institution, Country: f.Foreign.Country, Address: f.Foreign.Address, Website: f.Foreign.Website,
 			Number: f.Foreign.Number, Missing: f.Missing}
 		if f.OpenedAt != nil {

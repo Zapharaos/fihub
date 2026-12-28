@@ -29,6 +29,10 @@ export interface ModelsAccount {
     currency?: string;
     external_ref?: string;
     has_credentials?: boolean;
+    /**
+     * IBAN is the number of an account linked to a bank connection, whose external_ref is a technical id
+     */
+    iban?: string;
     id?: string;
     last_sync_at?: string;
     last_sync_status?: ModelsAccount.LastSyncStatusEnum;

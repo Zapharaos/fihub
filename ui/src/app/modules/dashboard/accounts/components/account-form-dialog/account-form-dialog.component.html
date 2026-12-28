@@ -1,4 +1,5 @@
 <p-dialog
+  appendTo="body"
   [visible]="visible"
   (visibleChange)="$event ? null : close()"
   [modal]="true"
@@ -78,7 +79,6 @@
       <div class="flex flex-col gap-2">
         <label for="account-opened-at" class="font-medium">{{ 'accounts.form.label.opened-at' | translate }}</label>
         <p-datePicker formControlName="opened_at" inputId="account-opened-at" [showIcon]="true" [showClear]="true" [maxDate]="today" appendTo="body" fluid />
-        <small class="text-light">{{ 'accounts.form.hint.opened-at' | translate }}</small>
         @if (form.get('opened_at')?.hasError('invalid')) {
           <p-message severity="error" variant="simple" size="small">{{ 'accounts.form.error.opened-at-invalid' | translate }}</p-message>
         }
@@ -86,7 +86,6 @@
       <div class="flex flex-col gap-2">
         <label for="account-closed-at" class="font-medium">{{ 'accounts.form.label.closed-at' | translate }}</label>
         <p-datePicker formControlName="closed_at" inputId="account-closed-at" [showIcon]="true" [showClear]="true" [minDate]="form.get('opened_at')?.value" [maxDate]="today" appendTo="body" fluid />
-        <small class="text-light">{{ 'accounts.form.hint.closed-at' | translate }}</small>
         @if (form.get('closed_at')?.hasError('invalid')) {
           <p-message severity="error" variant="simple" size="small">{{ 'accounts.form.error.closed-at-invalid' | translate }}</p-message>
         }
@@ -99,13 +98,14 @@
           <p-message severity="error" variant="simple" size="small">{{ 'error.country' | translate }}</p-message>
         }
       </div>
-      <div class="flex flex-col gap-2">
-        <div class="flex items-center gap-3 md:mt-8">
-          <p-toggleswitch formControlName="track_cash" inputId="account-track-cash" />
-          <label for="account-track-cash" class="font-medium">{{ 'accounts.form.label.track-cash' | translate }}</label>
-        </div>
-        <small class="text-light">{{ 'accounts.form.hint.track-cash' | translate }}</small>
+    </div>
+
+    <div class="flex flex-col gap-2">
+      <div class="flex items-center gap-3">
+        <p-toggleswitch formControlName="track_cash" inputId="account-track-cash" />
+        <label for="account-track-cash" class="font-medium">{{ 'accounts.form.label.track-cash' | translate }}</label>
       </div>
+      <small class="text-light">{{ 'accounts.form.hint.track-cash' | translate }}</small>
     </div>
 
     @if (isEdit) {

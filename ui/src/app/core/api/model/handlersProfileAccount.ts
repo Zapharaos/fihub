@@ -24,6 +24,10 @@ export interface HandlersProfileAccount {
     country?: string;
     currency?: string;
     external_ref?: string;
+    /**
+     * IBAN of an account linked to a bank connection, on update only: absent keeps the value, an empty string clears it
+     */
+    iban?: string;
     id?: string;
     name?: string;
     /**

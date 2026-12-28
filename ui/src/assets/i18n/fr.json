@@ -125,6 +125,8 @@
             "title": "Courtiers",
             "sub-title": "Consultez et gérez les courtiers que les utilisateurs peuvent sélectionner.",
             "table-column": {
+                "institution": "Établissement",
+                "country": "Pays",
                 "name": "Nom",
                 "image": "Image",
                 "disabled": "Statut"
@@ -142,7 +144,7 @@
                 "legal-name": "Nom légal",
                 "address": "Adresse",
                 "country": "Pays (ISO 3166-1, ex. DE)",
-                "website": "Site web",
+                "website": "Site web (plateformes crypto uniquement)",
                 "image": {
                     "label": "Image du courtier",
                     "choose": "Choisir une image",
@@ -665,6 +667,9 @@
         "title": "Courtiers",
         "sub-title": "Un courtier est un service tiers qui exécute les transactions entre acheteurs et vendeurs.",
         "add-button": "Ajouter un courtier",
+        "details": {
+            "hint": "Ces informations servent à déclarer vos comptes à l'étranger et ne valent que pour vous. Un champ vide reprend la valeur de l'administrateur, affichée en gris."
+        },
         "table-column": {
             "name": "Nom",
             "accounts": "Comptes"
@@ -1740,7 +1745,7 @@
                 "name": "Nom du compte",
                 "type": "Type de compte",
                 "currency": "Devise de référence",
-                "external-ref": "Référence (facultatif)",
+                "external-ref": "N° de compte (facultatif)",
                 "archived": "Compte archivé (masqué par défaut)",
                 "opened-at": "Date d'ouverture (facultatif)",
                 "closed-at": "Date de clôture (facultatif)",
@@ -1748,17 +1753,15 @@
                 "track-cash": "Suivre les liquidités"
             },
             "hint": {
-                "external-ref": "Ex. : IBAN, n° de compte, adresse publique de wallet. Le formulaire des comptes à l'étranger demande le numéro complet.",
-                "opened-at": "Utilisée pour les jalons fiscaux (5 ans pour un PEA, 8 ans pour une assurance vie).",
-                "closed-at": "Utilisée pour la liste annuelle des comptes à l'étranger. À renseigner avant d'archiver le compte.",
-                "country": "Seulement s'il diffère du pays du fournisseur, ex. un IBAN français dans une banque étrangère.",
-                "track-cash": "Activé : les dépôts et retraits sont les flux d'argent (solde espèces suivi). Désactivé : chaque achat et vente compte comme un apport ou un retrait."
+                "external-ref": "IBAN, n° de compte ou adresse de wallet.",
+                "country": "Seulement s'il diffère du courtier.",
+                "track-cash": "Les flux sont vos dépôts et retraits, et non chaque achat et vente."
             },
             "error": {
                 "broker-required": "Veuillez sélectionner un fournisseur.",
                 "name-used": "Vous avez déjà un compte portant ce nom.",
                 "name-invalid": "Le nom est invalide (1 à 100 caractères).",
-                "external-ref-invalid": "La référence est invalide (200 caractères max).",
+                "external-ref-invalid": "Le numéro de compte est invalide.",
                 "opened-at-invalid": "La date d'ouverture est invalide.",
                 "closed-at-invalid": "La date de clôture est invalide (ni future, ni antérieure à l'ouverture)."
             }
@@ -2132,8 +2135,7 @@
             "closed": "Clôture",
             "to-complete": "À compléter",
             "complete": "Complet",
-            "broker-incomplete": "Des informations manquent sur certains fournisseurs : un administrateur les renseigne. Un compte sans pays est peut-être détenu en France : il n'est pas exporté.",
-            "complete-brokers": "Compléter les courtiers",
+            "incomplete": "Des informations manquent : complétez-les sur le courtier ou sur le compte. Un compte sans pays est peut-être détenu en France : il n'est pas exporté.",
             "kind": {
                 "bank": "Compte bancaire",
                 "digital_assets": "Actifs numériques",

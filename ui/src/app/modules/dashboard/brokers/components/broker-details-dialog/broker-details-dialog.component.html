@@ -1,0 +1,28 @@
+<p-dialog
+  [visible]="visible"
+  (visibleChange)="$event ? null : close()"
+  [modal]="true"
+  [draggable]="false"
+  [style]="{width: '28rem'}"
+  [breakpoints]="{'640px': '95vw'}"
+  header="{{ 'admin.brokers.dialog.title' | translate }}{{ broker()?.name ? ' · ' + broker()?.name : '' }}">
+
+  <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-5">
+    <p class="text-sm text-surface-500 m-0">{{ 'brokers.details.hint' | translate }}</p>
+    @for (field of fields; track field.name) {
+      <div class="flex flex-col gap-2">
+        <label [for]="'broker-' + field.name" class="font-medium">{{ field.label | translate }}</label>
+        <input pInputText [id]="'broker-' + field.name" [formControlName]="field.name" [maxlength]="field.max" autocomplete="off"
+               [class.uppercase]="field.name === 'country'" [placeholder]="broker()?.[field.name] ?? ''" />
+        @if (field.name === 'country' && form.get('country')?.invalid) {
+          <p-message severity="error" variant="simple" size="small">{{ 'error.country' | translate }}</p-message>
+        }
+      </div>
+    }
+  </form>
+
+  <ng-template #footer>
+    <p-button severity="secondary" [outlined]="true" label="{{ 'actions.cancel' | translate }}" (click)="close()" />
+    <p-button icon="pi pi-check" [loading]="loading()" (click)="submit()" label="{{ 'actions.save' | translate }}" />
+  </ng-template>
+</p-dialog>

@@ -14,7 +14,7 @@ import (
 // accountSelect selects an account with its broker, credentials flag and transactions count.
 // Every query is scoped by the owner (user_id).
 const accountSelect = `SELECT ac.id, ac.user_id, ac.broker_id, ac.name, ac.type, ac.currency, ac.external_ref, ac.archived,
-       ac.opened_at, ac.closed_at, ac.country, ac.track_cash, ac.bank_connection_id, ac.created_at, ac.updated_at,
+       ac.opened_at, ac.closed_at, ac.country, ac.iban, ac.track_cash, ac.bank_connection_id, ac.created_at, ac.updated_at,
        EXISTS(SELECT 1 FROM account_credentials c WHERE c.account_id = ac.id) AS has_credentials,
        (SELECT COUNT(*) FROM transactions t WHERE t.account_id = ac.id) AS transactions_count,
        ac.sync_provider, ac.auto_sync,
@@ -78,11 +78,11 @@ func (r *PostgresAccountRepository) Get(userID, accountID uuid.UUID) (models.Acc
 func (r *PostgresAccountRepository) Update(userID, accountID uuid.UUID, input models.AccountInput) error {
 	result, err := r.conn.Exec(`UPDATE accounts
 		SET name = $3, type = $4, currency = $5, external_ref = $6, archived = $7, opened_at = $8, track_cash = $9,
-		    closed_at = $10, country = $11,
+		    closed_at = $10, country = $11, iban = NULLIF(COALESCE($12, iban), ''),
 		    updated_at = NOW()
 		WHERE id = $1 AND user_id = $2`,
 		accountID, userID, input.Name, input.Type, input.Currency, input.ExternalRef, input.Archived, input.OpenedAt,
-		input.TrackCash, input.ClosedAt, input.Country)
+		input.TrackCash, input.ClosedAt, input.Country, input.IBAN)
 	if err != nil {
 		return mapAccountWriteError(err)
 	}

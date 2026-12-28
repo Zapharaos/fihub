@@ -37,17 +37,52 @@ type Broker struct {
 	Website   *string `json:"website,omitempty" db:"website" example:"https://traderepublic.com"`
 }
 
+// BrokerDetails are the details of a broker filled in by a user ("": same as the broker)
+type BrokerDetails struct {
+	// Country is an ISO 3166-1 alpha-2 code
+	Country   string `json:"country" db:"country" example:"DE"`
+	LegalName string `json:"legal_name" db:"legal_name" example:"Trade Republic Bank GmbH"`
+	Address   string `json:"address" db:"address"`
+	Website   string `json:"website" db:"website" example:"https://traderepublic.com"`
+}
+
+// Normalize trims the details and upper-cases the country
+func (d *BrokerDetails) Normalize() {
+	d.Country = strings.ToUpper(strings.TrimSpace(d.Country))
+	d.LegalName, d.Address, d.Website = strings.TrimSpace(d.LegalName), strings.TrimSpace(d.Address), strings.TrimSpace(d.Website)
+}
+
+// IsValid checks the details (call Normalize first)
+func (d BrokerDetails) IsValid() (bool, error) {
+	if d.Country != "" && !IsValidCountry(d.Country) {
+		return false, ErrCountryInvalid
+	}
+	if utf8.RuneCountInString(d.LegalName) > brokerLegalNameMaxLength || utf8.RuneCountInString(d.Address) > brokerAddressMaxLength ||
+		utf8.RuneCountInString(d.Website) > brokerWebsiteMaxLength {
+		return false, errBrokerDetailsInvalid
+	}
+	return true, nil
+}
+
+// details returns the details of the broker ("" when absent)
+func (b Broker) details() BrokerDetails {
+	value := func(s *string) string {
+		if s == nil {
+			return ""
+		}
+		return *s
+	}
+	return BrokerDetails{Country: value(b.Country), LegalName: value(b.LegalName), Address: value(b.Address), Website: value(b.Website)}
+}
+
 // Normalize trims the details and upper-cases the country
 func (b *Broker) Normalize() {
-	for _, field := range []**string{&b.Country, &b.LegalName, &b.Address, &b.Website} {
+	d := b.details()
+	d.Normalize()
+	for field, value := range map[**string]string{&b.Country: d.Country, &b.LegalName: d.LegalName, &b.Address: d.Address, &b.Website: d.Website} {
 		if *field != nil {
-			value := strings.TrimSpace(**field)
 			*field = &value
 		}
-	}
-	if b.Country != nil {
-		country := strings.ToUpper(*b.Country)
-		b.Country = &country
 	}
 }
 
@@ -56,13 +91,5 @@ func (b Broker) IsValid() (bool, error) {
 	if b.Name == "" {
 		return false, errBrokerNameRequired
 	}
-	if b.Country != nil && *b.Country != "" && !IsValidCountry(*b.Country) {
-		return false, ErrCountryInvalid
-	}
-	tooLong := func(value *string, limit int) bool { return value != nil && utf8.RuneCountInString(*value) > limit }
-	if tooLong(b.LegalName, brokerLegalNameMaxLength) || tooLong(b.Address, brokerAddressMaxLength) ||
-		tooLong(b.Website, brokerWebsiteMaxLength) {
-		return false, errBrokerDetailsInvalid
-	}
-	return true, nil
+	return b.details().IsValid()
 }

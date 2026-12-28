@@ -112,10 +112,14 @@ func (r *Postgres) load(ctx context.Context, userID uuid.UUID, withTxs bool) (In
 	var accounts []accountRow
 	if err := r.conn.SelectContext(ctx, &accounts, `SELECT ac.id, ac.name, ac.type, ac.currency, ac.track_cash,
 		ac.opened_at, ac.broker_id, b.name AS broker_name,
-		ac.archived, ac.closed_at, COALESCE(NULLIF(ac.country, ''), b.country) AS country, b.legal_name, b.address, b.website,
+		ac.archived, ac.closed_at, COALESCE(NULLIF(ac.country, ''), NULLIF(ub.country, ''), b.country) AS country,
+		COALESCE(NULLIF(ub.legal_name, ''), b.legal_name) AS legal_name, COALESCE(NULLIF(ub.address, ''), b.address) AS address,
+		COALESCE(NULLIF(ub.website, ''), b.website) AS website,
 		-- the external_ref of a bank connection is a technical id, not an account number
 		COALESCE(NULLIF(ac.iban, ''), CASE WHEN ac.bank_connection_id IS NULL THEN ac.external_ref END, '') AS number
-		FROM accounts ac JOIN brokers b ON b.id = ac.broker_id WHERE ac.user_id = $1 ORDER BY ac.id`, userID); err != nil {
+		FROM accounts ac JOIN brokers b ON b.id = ac.broker_id
+		LEFT JOIN user_brokers ub ON ub.broker_id = ac.broker_id AND ub.user_id = ac.user_id
+		WHERE ac.user_id = $1 ORDER BY ac.id`, userID); err != nil {
 		return Inputs{}, err
 	}
 	var assets []assetRow

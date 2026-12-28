@@ -37,6 +37,8 @@ const (
 	AccountNameMaxLength = 100
 	// AccountExternalRefMaxLength is the maximum length of an account external reference
 	AccountExternalRefMaxLength = 200
+	// accountIBANMaxLength is the maximum length of an IBAN
+	accountIBANMaxLength = 34
 )
 
 var (
@@ -52,6 +54,7 @@ var (
 	ErrBrokerInvalid          = errors.New("broker-invalid")
 	ErrAccountOpenedAtInvalid = errors.New("opened-at-invalid")
 	ErrAccountClosedAtInvalid = errors.New("closed-at-invalid")
+	ErrAccountIBANInvalid     = errors.New("iban-invalid")
 )
 
 // IsValid checks if an AccountType is valid
@@ -87,6 +90,8 @@ type Account struct {
 	// Country (ISO 3166-1 alpha-2) of the account when it is not the one of the broker ("": same as the broker)
 	Country   string `json:"country" db:"country" example:"DE"`
 	TrackCash bool   `json:"track_cash" db:"track_cash"`
+	// IBAN is the number of an account linked to a bank connection, whose external_ref is a technical id
+	IBAN *string `json:"iban" db:"iban"`
 	// BankConnectionID is the bank connection the account is synchronized through (bank accounts linked via Enable Banking)
 	BankConnectionID  *uuid.UUID `json:"bank_connection_id" db:"bank_connection_id"`
 	HasCredentials    bool       `json:"has_credentials" db:"has_credentials"`
@@ -113,6 +118,8 @@ type AccountInput struct {
 	ClosedAt *string `json:"closed_at" example:"2024-06-30"`
 	// Country (ISO 3166-1 alpha-2) of the account when it is not the one of the broker (empty: same as the broker)
 	Country string `json:"country" example:"DE"`
+	// IBAN of an account linked to a bank connection, on update only: absent keeps the value, an empty string clears it
+	IBAN *string `json:"iban,omitempty"`
 	// TrackCash: the external flows are the deposits and withdrawals (true) or every buy and sell (false)
 	TrackCash bool `json:"track_cash"`
 }
@@ -143,6 +150,11 @@ func (a *AccountInput) Normalize() {
 	a.OpenedAt = trimDay(a.OpenedAt)
 	a.ClosedAt = trimDay(a.ClosedAt)
 	a.Country = strings.ToUpper(strings.TrimSpace(a.Country))
+	if a.IBAN != nil {
+		// same form as the one of a bank connection, which finds the account by its IBAN
+		iban := strings.ToUpper(strings.Join(strings.Fields(*a.IBAN), ""))
+		a.IBAN = &iban
+	}
 }
 
 // trimDay trims an optional day (nil when empty)
@@ -205,6 +217,9 @@ func (a *AccountInput) IsValid(checkBroker bool) (bool, error) {
 	}
 	if a.Country != "" && !IsValidCountry(a.Country) {
 		return false, ErrCountryInvalid
+	}
+	if a.IBAN != nil && utf8.RuneCountInString(*a.IBAN) > accountIBANMaxLength {
+		return false, ErrAccountIBANInvalid
 	}
 	return true, nil
 }

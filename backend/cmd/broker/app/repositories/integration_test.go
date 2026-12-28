@@ -38,4 +38,33 @@ func TestPostgresIntegration(t *testing.T) {
 	assert.Equal(t, "DE", *broker.Country)
 	assert.Equal(t, "", *broker.Address)
 	assert.Equal(t, "", *broker.LegalName)
+
+	// the details of a user are their own, and link the broker
+	userID, otherID := uuid.New(), uuid.New()
+	for _, u := range []uuid.UUID{userID, otherID} {
+		_, err = db.Exec(`INSERT INTO users (id, email, password, updated_at) VALUES ($1, $2, 'x', NOW())`, u, u.String()+"@test")
+		require.NoError(t, err)
+	}
+	defer func() { _, _ = db.Exec(`DELETE FROM users WHERE id IN ($1, $2)`, userID, otherID) }()
+	users := repositories.NewUserPostgresRepository(db)
+	mine := models.BrokerUser{UserID: userID, Broker: models.Broker{ID: id}}
+	require.NoError(t, users.Create(models.BrokerUser{UserID: otherID, Broker: models.Broker{ID: id}}))
+	for _, legalName := range []string{"First", "Second"} { // creates the link, then updates it
+		mine.Details = models.BrokerDetails{Country: "LU", LegalName: legalName}
+		found, err = users.SaveDetails(mine)
+		require.NoError(t, err)
+		assert.True(t, found)
+	}
+	list, err := users.GetAll(userID)
+	require.NoError(t, err)
+	require.Len(t, list, 1)
+	assert.Equal(t, models.BrokerDetails{Country: "LU", LegalName: "Second"}, list[0].Details)
+	assert.Equal(t, "DE", *list[0].Broker.Country, "the broker is unchanged")
+	list, err = users.GetAll(otherID)
+	require.NoError(t, err)
+	assert.Equal(t, models.BrokerDetails{}, list[0].Details)
+	mine.Broker.ID = uuid.New()
+	found, err = users.SaveDetails(mine)
+	require.NoError(t, err)
+	assert.False(t, found, "unknown broker")
 }

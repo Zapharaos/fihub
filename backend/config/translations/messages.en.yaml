@@ -133,6 +133,7 @@ error.user-id-invalid: "The user id is invalid."
 # Accounts (French wrappers) and pricing
 error.opened-at-invalid: "The opening date is invalid."
 error.closed-at-invalid: "The closing date is invalid."
+error.iban-invalid: "The account number is invalid (34 characters max)."
 error.country-invalid: "The country is invalid (two-letter code, e.g. FR)."
 error.broker-details-invalid: "The legal name, address or website of the broker is too long."
 error.asset-not-found: "Asset not found."

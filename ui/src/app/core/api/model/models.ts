@@ -61,6 +61,7 @@ export * from './modelsBankCredentialsInput';
 export * from './modelsBankCredentialsStatus';
 export * from './modelsBankSyncResult';
 export * from './modelsBroker';
+export * from './modelsBrokerDetails';
 export * from './modelsBrokerImage';
 export * from './modelsBrokerUser';
 export * from './modelsBrokerUserInput';

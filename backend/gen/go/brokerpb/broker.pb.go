@@ -660,17 +660,87 @@ func (x *ListBrokersResponse) GetBrokers() []*Broker {
 	return nil
 }
 
+// Details of a broker filled in by a user ("": same as the broker)
+type BrokerDetails struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Country       string                 `protobuf:"bytes,1,opt,name=country,proto3" json:"country,omitempty"`
+	LegalName     string                 `protobuf:"bytes,2,opt,name=legal_name,json=legalName,proto3" json:"legal_name,omitempty"`
+	Address       string                 `protobuf:"bytes,3,opt,name=address,proto3" json:"address,omitempty"`
+	Website       string                 `protobuf:"bytes,4,opt,name=website,proto3" json:"website,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BrokerDetails) Reset() {
+	*x = BrokerDetails{}
+	mi := &file_broker_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BrokerDetails) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BrokerDetails) ProtoMessage() {}
+
+func (x *BrokerDetails) ProtoReflect() protoreflect.Message {
+	mi := &file_broker_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BrokerDetails.ProtoReflect.Descriptor instead.
+func (*BrokerDetails) Descriptor() ([]byte, []int) {
+	return file_broker_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *BrokerDetails) GetCountry() string {
+	if x != nil {
+		return x.Country
+	}
+	return ""
+}
+
+func (x *BrokerDetails) GetLegalName() string {
+	if x != nil {
+		return x.LegalName
+	}
+	return ""
+}
+
+func (x *BrokerDetails) GetAddress() string {
+	if x != nil {
+		return x.Address
+	}
+	return ""
+}
+
+func (x *BrokerDetails) GetWebsite() string {
+	if x != nil {
+		return x.Website
+	}
+	return ""
+}
+
 type BrokerUser struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
 	Broker        *Broker                `protobuf:"bytes,2,opt,name=broker,proto3" json:"broker,omitempty"`
+	Details       *BrokerDetails         `protobuf:"bytes,3,opt,name=details,proto3" json:"details,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *BrokerUser) Reset() {
 	*x = BrokerUser{}
-	mi := &file_broker_proto_msgTypes[11]
+	mi := &file_broker_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -682,7 +752,7 @@ func (x *BrokerUser) String() string {
 func (*BrokerUser) ProtoMessage() {}
 
 func (x *BrokerUser) ProtoReflect() protoreflect.Message {
-	mi := &file_broker_proto_msgTypes[11]
+	mi := &file_broker_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -695,7 +765,7 @@ func (x *BrokerUser) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BrokerUser.ProtoReflect.Descriptor instead.
 func (*BrokerUser) Descriptor() ([]byte, []int) {
-	return file_broker_proto_rawDescGZIP(), []int{11}
+	return file_broker_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *BrokerUser) GetUserId() string {
@@ -712,6 +782,109 @@ func (x *BrokerUser) GetBroker() *Broker {
 	return nil
 }
 
+func (x *BrokerUser) GetDetails() *BrokerDetails {
+	if x != nil {
+		return x.Details
+	}
+	return nil
+}
+
+type UpdateBrokerUserRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	BrokerId      string                 `protobuf:"bytes,2,opt,name=broker_id,json=brokerId,proto3" json:"broker_id,omitempty"`
+	Details       *BrokerDetails         `protobuf:"bytes,3,opt,name=details,proto3" json:"details,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateBrokerUserRequest) Reset() {
+	*x = UpdateBrokerUserRequest{}
+	mi := &file_broker_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateBrokerUserRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateBrokerUserRequest) ProtoMessage() {}
+
+func (x *UpdateBrokerUserRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_broker_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateBrokerUserRequest.ProtoReflect.Descriptor instead.
+func (*UpdateBrokerUserRequest) Descriptor() ([]byte, []int) {
+	return file_broker_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *UpdateBrokerUserRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+func (x *UpdateBrokerUserRequest) GetBrokerId() string {
+	if x != nil {
+		return x.BrokerId
+	}
+	return ""
+}
+
+func (x *UpdateBrokerUserRequest) GetDetails() *BrokerDetails {
+	if x != nil {
+		return x.Details
+	}
+	return nil
+}
+
+type UpdateBrokerUserResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateBrokerUserResponse) Reset() {
+	*x = UpdateBrokerUserResponse{}
+	mi := &file_broker_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateBrokerUserResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateBrokerUserResponse) ProtoMessage() {}
+
+func (x *UpdateBrokerUserResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_broker_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateBrokerUserResponse.ProtoReflect.Descriptor instead.
+func (*UpdateBrokerUserResponse) Descriptor() ([]byte, []int) {
+	return file_broker_proto_rawDescGZIP(), []int{14}
+}
+
 type CreateBrokerUserRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
@@ -722,7 +895,7 @@ type CreateBrokerUserRequest struct {
 
 func (x *CreateBrokerUserRequest) Reset() {
 	*x = CreateBrokerUserRequest{}
-	mi := &file_broker_proto_msgTypes[12]
+	mi := &file_broker_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -734,7 +907,7 @@ func (x *CreateBrokerUserRequest) String() string {
 func (*CreateBrokerUserRequest) ProtoMessage() {}
 
 func (x *CreateBrokerUserRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_broker_proto_msgTypes[12]
+	mi := &file_broker_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -747,7 +920,7 @@ func (x *CreateBrokerUserRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateBrokerUserRequest.ProtoReflect.Descriptor instead.
 func (*CreateBrokerUserRequest) Descriptor() ([]byte, []int) {
-	return file_broker_proto_rawDescGZIP(), []int{12}
+	return file_broker_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *CreateBrokerUserRequest) GetUserId() string {
@@ -773,7 +946,7 @@ type CreateBrokerUserResponse struct {
 
 func (x *CreateBrokerUserResponse) Reset() {
 	*x = CreateBrokerUserResponse{}
-	mi := &file_broker_proto_msgTypes[13]
+	mi := &file_broker_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -785,7 +958,7 @@ func (x *CreateBrokerUserResponse) String() string {
 func (*CreateBrokerUserResponse) ProtoMessage() {}
 
 func (x *CreateBrokerUserResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_broker_proto_msgTypes[13]
+	mi := &file_broker_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -798,7 +971,7 @@ func (x *CreateBrokerUserResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateBrokerUserResponse.ProtoReflect.Descriptor instead.
 func (*CreateBrokerUserResponse) Descriptor() ([]byte, []int) {
-	return file_broker_proto_rawDescGZIP(), []int{13}
+	return file_broker_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *CreateBrokerUserResponse) GetUserBrokers() []*BrokerUser {
@@ -818,7 +991,7 @@ type GetBrokerUserRequest struct {
 
 func (x *GetBrokerUserRequest) Reset() {
 	*x = GetBrokerUserRequest{}
-	mi := &file_broker_proto_msgTypes[14]
+	mi := &file_broker_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -830,7 +1003,7 @@ func (x *GetBrokerUserRequest) String() string {
 func (*GetBrokerUserRequest) ProtoMessage() {}
 
 func (x *GetBrokerUserRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_broker_proto_msgTypes[14]
+	mi := &file_broker_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -843,7 +1016,7 @@ func (x *GetBrokerUserRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetBrokerUserRequest.ProtoReflect.Descriptor instead.
 func (*GetBrokerUserRequest) Descriptor() ([]byte, []int) {
-	return file_broker_proto_rawDescGZIP(), []int{14}
+	return file_broker_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *GetBrokerUserRequest) GetUserId() string {
@@ -869,7 +1042,7 @@ type GetBrokerUserResponse struct {
 
 func (x *GetBrokerUserResponse) Reset() {
 	*x = GetBrokerUserResponse{}
-	mi := &file_broker_proto_msgTypes[15]
+	mi := &file_broker_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -881,7 +1054,7 @@ func (x *GetBrokerUserResponse) String() string {
 func (*GetBrokerUserResponse) ProtoMessage() {}
 
 func (x *GetBrokerUserResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_broker_proto_msgTypes[15]
+	mi := &file_broker_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -894,7 +1067,7 @@ func (x *GetBrokerUserResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetBrokerUserResponse.ProtoReflect.Descriptor instead.
 func (*GetBrokerUserResponse) Descriptor() ([]byte, []int) {
-	return file_broker_proto_rawDescGZIP(), []int{15}
+	return file_broker_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *GetBrokerUserResponse) GetBrokerUser() *BrokerUser {
@@ -914,7 +1087,7 @@ type DeleteBrokerUserRequest struct {
 
 func (x *DeleteBrokerUserRequest) Reset() {
 	*x = DeleteBrokerUserRequest{}
-	mi := &file_broker_proto_msgTypes[16]
+	mi := &file_broker_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -926,7 +1099,7 @@ func (x *DeleteBrokerUserRequest) String() string {
 func (*DeleteBrokerUserRequest) ProtoMessage() {}
 
 func (x *DeleteBrokerUserRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_broker_proto_msgTypes[16]
+	mi := &file_broker_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -939,7 +1112,7 @@ func (x *DeleteBrokerUserRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteBrokerUserRequest.ProtoReflect.Descriptor instead.
 func (*DeleteBrokerUserRequest) Descriptor() ([]byte, []int) {
-	return file_broker_proto_rawDescGZIP(), []int{16}
+	return file_broker_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *DeleteBrokerUserRequest) GetUserId() string {
@@ -965,7 +1138,7 @@ type DeleteBrokerUserResponse struct {
 
 func (x *DeleteBrokerUserResponse) Reset() {
 	*x = DeleteBrokerUserResponse{}
-	mi := &file_broker_proto_msgTypes[17]
+	mi := &file_broker_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -977,7 +1150,7 @@ func (x *DeleteBrokerUserResponse) String() string {
 func (*DeleteBrokerUserResponse) ProtoMessage() {}
 
 func (x *DeleteBrokerUserResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_broker_proto_msgTypes[17]
+	mi := &file_broker_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -990,7 +1163,7 @@ func (x *DeleteBrokerUserResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteBrokerUserResponse.ProtoReflect.Descriptor instead.
 func (*DeleteBrokerUserResponse) Descriptor() ([]byte, []int) {
-	return file_broker_proto_rawDescGZIP(), []int{17}
+	return file_broker_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *DeleteBrokerUserResponse) GetSuccess() bool {
@@ -1009,7 +1182,7 @@ type ListUserBrokersRequest struct {
 
 func (x *ListUserBrokersRequest) Reset() {
 	*x = ListUserBrokersRequest{}
-	mi := &file_broker_proto_msgTypes[18]
+	mi := &file_broker_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1021,7 +1194,7 @@ func (x *ListUserBrokersRequest) String() string {
 func (*ListUserBrokersRequest) ProtoMessage() {}
 
 func (x *ListUserBrokersRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_broker_proto_msgTypes[18]
+	mi := &file_broker_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1034,7 +1207,7 @@ func (x *ListUserBrokersRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListUserBrokersRequest.ProtoReflect.Descriptor instead.
 func (*ListUserBrokersRequest) Descriptor() ([]byte, []int) {
-	return file_broker_proto_rawDescGZIP(), []int{18}
+	return file_broker_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *ListUserBrokersRequest) GetUserId() string {
@@ -1053,7 +1226,7 @@ type ListUserBrokersResponse struct {
 
 func (x *ListUserBrokersResponse) Reset() {
 	*x = ListUserBrokersResponse{}
-	mi := &file_broker_proto_msgTypes[19]
+	mi := &file_broker_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1065,7 +1238,7 @@ func (x *ListUserBrokersResponse) String() string {
 func (*ListUserBrokersResponse) ProtoMessage() {}
 
 func (x *ListUserBrokersResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_broker_proto_msgTypes[19]
+	mi := &file_broker_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1078,7 +1251,7 @@ func (x *ListUserBrokersResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListUserBrokersResponse.ProtoReflect.Descriptor instead.
 func (*ListUserBrokersResponse) Descriptor() ([]byte, []int) {
-	return file_broker_proto_rawDescGZIP(), []int{19}
+	return file_broker_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *ListUserBrokersResponse) GetUserBrokers() []*BrokerUser {
@@ -1100,7 +1273,7 @@ type BrokerImage struct {
 
 func (x *BrokerImage) Reset() {
 	*x = BrokerImage{}
-	mi := &file_broker_proto_msgTypes[20]
+	mi := &file_broker_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1112,7 +1285,7 @@ func (x *BrokerImage) String() string {
 func (*BrokerImage) ProtoMessage() {}
 
 func (x *BrokerImage) ProtoReflect() protoreflect.Message {
-	mi := &file_broker_proto_msgTypes[20]
+	mi := &file_broker_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1125,7 +1298,7 @@ func (x *BrokerImage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BrokerImage.ProtoReflect.Descriptor instead.
 func (*BrokerImage) Descriptor() ([]byte, []int) {
-	return file_broker_proto_rawDescGZIP(), []int{20}
+	return file_broker_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *BrokerImage) GetId() string {
@@ -1167,7 +1340,7 @@ type CreateBrokerImageRequest struct {
 
 func (x *CreateBrokerImageRequest) Reset() {
 	*x = CreateBrokerImageRequest{}
-	mi := &file_broker_proto_msgTypes[21]
+	mi := &file_broker_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1179,7 +1352,7 @@ func (x *CreateBrokerImageRequest) String() string {
 func (*CreateBrokerImageRequest) ProtoMessage() {}
 
 func (x *CreateBrokerImageRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_broker_proto_msgTypes[21]
+	mi := &file_broker_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1192,7 +1365,7 @@ func (x *CreateBrokerImageRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateBrokerImageRequest.ProtoReflect.Descriptor instead.
 func (*CreateBrokerImageRequest) Descriptor() ([]byte, []int) {
-	return file_broker_proto_rawDescGZIP(), []int{21}
+	return file_broker_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *CreateBrokerImageRequest) GetBrokerId() string {
@@ -1225,7 +1398,7 @@ type CreateBrokerImageResponse struct {
 
 func (x *CreateBrokerImageResponse) Reset() {
 	*x = CreateBrokerImageResponse{}
-	mi := &file_broker_proto_msgTypes[22]
+	mi := &file_broker_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1237,7 +1410,7 @@ func (x *CreateBrokerImageResponse) String() string {
 func (*CreateBrokerImageResponse) ProtoMessage() {}
 
 func (x *CreateBrokerImageResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_broker_proto_msgTypes[22]
+	mi := &file_broker_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1250,7 +1423,7 @@ func (x *CreateBrokerImageResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateBrokerImageResponse.ProtoReflect.Descriptor instead.
 func (*CreateBrokerImageResponse) Descriptor() ([]byte, []int) {
-	return file_broker_proto_rawDescGZIP(), []int{22}
+	return file_broker_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *CreateBrokerImageResponse) GetImage() *BrokerImage {
@@ -1269,7 +1442,7 @@ type GetBrokerImageRequest struct {
 
 func (x *GetBrokerImageRequest) Reset() {
 	*x = GetBrokerImageRequest{}
-	mi := &file_broker_proto_msgTypes[23]
+	mi := &file_broker_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1281,7 +1454,7 @@ func (x *GetBrokerImageRequest) String() string {
 func (*GetBrokerImageRequest) ProtoMessage() {}
 
 func (x *GetBrokerImageRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_broker_proto_msgTypes[23]
+	mi := &file_broker_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1294,7 +1467,7 @@ func (x *GetBrokerImageRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetBrokerImageRequest.ProtoReflect.Descriptor instead.
 func (*GetBrokerImageRequest) Descriptor() ([]byte, []int) {
-	return file_broker_proto_rawDescGZIP(), []int{23}
+	return file_broker_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *GetBrokerImageRequest) GetImageId() string {
@@ -1314,7 +1487,7 @@ type GetBrokerImageResponse struct {
 
 func (x *GetBrokerImageResponse) Reset() {
 	*x = GetBrokerImageResponse{}
-	mi := &file_broker_proto_msgTypes[24]
+	mi := &file_broker_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1326,7 +1499,7 @@ func (x *GetBrokerImageResponse) String() string {
 func (*GetBrokerImageResponse) ProtoMessage() {}
 
 func (x *GetBrokerImageResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_broker_proto_msgTypes[24]
+	mi := &file_broker_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1339,7 +1512,7 @@ func (x *GetBrokerImageResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetBrokerImageResponse.ProtoReflect.Descriptor instead.
 func (*GetBrokerImageResponse) Descriptor() ([]byte, []int) {
-	return file_broker_proto_rawDescGZIP(), []int{24}
+	return file_broker_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *GetBrokerImageResponse) GetData() []byte {
@@ -1368,7 +1541,7 @@ type UpdateBrokerImageRequest struct {
 
 func (x *UpdateBrokerImageRequest) Reset() {
 	*x = UpdateBrokerImageRequest{}
-	mi := &file_broker_proto_msgTypes[25]
+	mi := &file_broker_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1380,7 +1553,7 @@ func (x *UpdateBrokerImageRequest) String() string {
 func (*UpdateBrokerImageRequest) ProtoMessage() {}
 
 func (x *UpdateBrokerImageRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_broker_proto_msgTypes[25]
+	mi := &file_broker_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1393,7 +1566,7 @@ func (x *UpdateBrokerImageRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateBrokerImageRequest.ProtoReflect.Descriptor instead.
 func (*UpdateBrokerImageRequest) Descriptor() ([]byte, []int) {
-	return file_broker_proto_rawDescGZIP(), []int{25}
+	return file_broker_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *UpdateBrokerImageRequest) GetImageId() string {
@@ -1433,7 +1606,7 @@ type UpdateBrokerImageResponse struct {
 
 func (x *UpdateBrokerImageResponse) Reset() {
 	*x = UpdateBrokerImageResponse{}
-	mi := &file_broker_proto_msgTypes[26]
+	mi := &file_broker_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1445,7 +1618,7 @@ func (x *UpdateBrokerImageResponse) String() string {
 func (*UpdateBrokerImageResponse) ProtoMessage() {}
 
 func (x *UpdateBrokerImageResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_broker_proto_msgTypes[26]
+	mi := &file_broker_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1458,7 +1631,7 @@ func (x *UpdateBrokerImageResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateBrokerImageResponse.ProtoReflect.Descriptor instead.
 func (*UpdateBrokerImageResponse) Descriptor() ([]byte, []int) {
-	return file_broker_proto_rawDescGZIP(), []int{26}
+	return file_broker_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *UpdateBrokerImageResponse) GetImage() *BrokerImage {
@@ -1478,7 +1651,7 @@ type DeleteBrokerImageRequest struct {
 
 func (x *DeleteBrokerImageRequest) Reset() {
 	*x = DeleteBrokerImageRequest{}
-	mi := &file_broker_proto_msgTypes[27]
+	mi := &file_broker_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1490,7 +1663,7 @@ func (x *DeleteBrokerImageRequest) String() string {
 func (*DeleteBrokerImageRequest) ProtoMessage() {}
 
 func (x *DeleteBrokerImageRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_broker_proto_msgTypes[27]
+	mi := &file_broker_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1503,7 +1676,7 @@ func (x *DeleteBrokerImageRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteBrokerImageRequest.ProtoReflect.Descriptor instead.
 func (*DeleteBrokerImageRequest) Descriptor() ([]byte, []int) {
-	return file_broker_proto_rawDescGZIP(), []int{27}
+	return file_broker_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *DeleteBrokerImageRequest) GetImageId() string {
@@ -1529,7 +1702,7 @@ type DeleteBrokerImageResponse struct {
 
 func (x *DeleteBrokerImageResponse) Reset() {
 	*x = DeleteBrokerImageResponse{}
-	mi := &file_broker_proto_msgTypes[28]
+	mi := &file_broker_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1541,7 +1714,7 @@ func (x *DeleteBrokerImageResponse) String() string {
 func (*DeleteBrokerImageResponse) ProtoMessage() {}
 
 func (x *DeleteBrokerImageResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_broker_proto_msgTypes[28]
+	mi := &file_broker_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1554,7 +1727,7 @@ func (x *DeleteBrokerImageResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteBrokerImageResponse.ProtoReflect.Descriptor instead.
 func (*DeleteBrokerImageResponse) Descriptor() ([]byte, []int) {
-	return file_broker_proto_rawDescGZIP(), []int{28}
+	return file_broker_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *DeleteBrokerImageResponse) GetSuccess() bool {
@@ -1633,11 +1806,23 @@ const file_broker_proto_rawDesc = "" +
 	"\x12ListBrokersRequest\x12!\n" +
 	"\fenabled_only\x18\x01 \x01(\bR\venabledOnly\"?\n" +
 	"\x13ListBrokersResponse\x12(\n" +
-	"\abrokers\x18\x01 \x03(\v2\x0e.broker.BrokerR\abrokers\"M\n" +
+	"\abrokers\x18\x01 \x03(\v2\x0e.broker.BrokerR\abrokers\"|\n" +
+	"\rBrokerDetails\x12\x18\n" +
+	"\acountry\x18\x01 \x01(\tR\acountry\x12\x1d\n" +
+	"\n" +
+	"legal_name\x18\x02 \x01(\tR\tlegalName\x12\x18\n" +
+	"\aaddress\x18\x03 \x01(\tR\aaddress\x12\x18\n" +
+	"\awebsite\x18\x04 \x01(\tR\awebsite\"~\n" +
 	"\n" +
 	"BrokerUser\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x12&\n" +
-	"\x06broker\x18\x02 \x01(\v2\x0e.broker.BrokerR\x06broker\"O\n" +
+	"\x06broker\x18\x02 \x01(\v2\x0e.broker.BrokerR\x06broker\x12/\n" +
+	"\adetails\x18\x03 \x01(\v2\x15.broker.BrokerDetailsR\adetails\"\x80\x01\n" +
+	"\x17UpdateBrokerUserRequest\x12\x17\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x1b\n" +
+	"\tbroker_id\x18\x02 \x01(\tR\bbrokerId\x12/\n" +
+	"\adetails\x18\x03 \x01(\v2\x15.broker.BrokerDetailsR\adetails\"\x1a\n" +
+	"\x18UpdateBrokerUserResponse\"O\n" +
 	"\x17CreateBrokerUserRequest\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x1b\n" +
 	"\tbroker_id\x18\x02 \x01(\tR\bbrokerId\"Q\n" +
@@ -1685,14 +1870,15 @@ const file_broker_proto_rawDesc = "" +
 	"\bimage_id\x18\x01 \x01(\tR\aimageId\x12\x1b\n" +
 	"\tbroker_id\x18\x02 \x01(\tR\bbrokerId\"5\n" +
 	"\x19DeleteBrokerImageResponse\x12\x18\n" +
-	"\asuccess\x18\x01 \x01(\bR\asuccess2\xa9\b\n" +
+	"\asuccess\x18\x01 \x01(\bR\asuccess2\x80\t\n" +
 	"\rBrokerService\x12I\n" +
 	"\fCreateBroker\x12\x1b.broker.CreateBrokerRequest\x1a\x1c.broker.CreateBrokerResponse\x12@\n" +
 	"\tGetBroker\x12\x18.broker.GetBrokerRequest\x1a\x19.broker.GetBrokerResponse\x12I\n" +
 	"\fUpdateBroker\x12\x1b.broker.UpdateBrokerRequest\x1a\x1c.broker.UpdateBrokerResponse\x12I\n" +
 	"\fDeleteBroker\x12\x1b.broker.DeleteBrokerRequest\x1a\x1c.broker.DeleteBrokerResponse\x12F\n" +
 	"\vListBrokers\x12\x1a.broker.ListBrokersRequest\x1a\x1b.broker.ListBrokersResponse\x12U\n" +
-	"\x10CreateBrokerUser\x12\x1f.broker.CreateBrokerUserRequest\x1a .broker.CreateBrokerUserResponse\x12L\n" +
+	"\x10CreateBrokerUser\x12\x1f.broker.CreateBrokerUserRequest\x1a .broker.CreateBrokerUserResponse\x12U\n" +
+	"\x10UpdateBrokerUser\x12\x1f.broker.UpdateBrokerUserRequest\x1a .broker.UpdateBrokerUserResponse\x12L\n" +
 	"\rGetBrokerUser\x12\x1c.broker.GetBrokerUserRequest\x1a\x1d.broker.GetBrokerUserResponse\x12U\n" +
 	"\x10DeleteBrokerUser\x12\x1f.broker.DeleteBrokerUserRequest\x1a .broker.DeleteBrokerUserResponse\x12R\n" +
 	"\x0fListUserBrokers\x12\x1e.broker.ListUserBrokersRequest\x1a\x1f.broker.ListUserBrokersResponse\x12X\n" +
@@ -1714,7 +1900,7 @@ func file_broker_proto_rawDescGZIP() []byte {
 	return file_broker_proto_rawDescData
 }
 
-var file_broker_proto_msgTypes = make([]protoimpl.MessageInfo, 29)
+var file_broker_proto_msgTypes = make([]protoimpl.MessageInfo, 32)
 var file_broker_proto_goTypes = []any{
 	(*Broker)(nil),                    // 0: broker.Broker
 	(*CreateBrokerRequest)(nil),       // 1: broker.CreateBrokerRequest
@@ -1727,24 +1913,27 @@ var file_broker_proto_goTypes = []any{
 	(*DeleteBrokerResponse)(nil),      // 8: broker.DeleteBrokerResponse
 	(*ListBrokersRequest)(nil),        // 9: broker.ListBrokersRequest
 	(*ListBrokersResponse)(nil),       // 10: broker.ListBrokersResponse
-	(*BrokerUser)(nil),                // 11: broker.BrokerUser
-	(*CreateBrokerUserRequest)(nil),   // 12: broker.CreateBrokerUserRequest
-	(*CreateBrokerUserResponse)(nil),  // 13: broker.CreateBrokerUserResponse
-	(*GetBrokerUserRequest)(nil),      // 14: broker.GetBrokerUserRequest
-	(*GetBrokerUserResponse)(nil),     // 15: broker.GetBrokerUserResponse
-	(*DeleteBrokerUserRequest)(nil),   // 16: broker.DeleteBrokerUserRequest
-	(*DeleteBrokerUserResponse)(nil),  // 17: broker.DeleteBrokerUserResponse
-	(*ListUserBrokersRequest)(nil),    // 18: broker.ListUserBrokersRequest
-	(*ListUserBrokersResponse)(nil),   // 19: broker.ListUserBrokersResponse
-	(*BrokerImage)(nil),               // 20: broker.BrokerImage
-	(*CreateBrokerImageRequest)(nil),  // 21: broker.CreateBrokerImageRequest
-	(*CreateBrokerImageResponse)(nil), // 22: broker.CreateBrokerImageResponse
-	(*GetBrokerImageRequest)(nil),     // 23: broker.GetBrokerImageRequest
-	(*GetBrokerImageResponse)(nil),    // 24: broker.GetBrokerImageResponse
-	(*UpdateBrokerImageRequest)(nil),  // 25: broker.UpdateBrokerImageRequest
-	(*UpdateBrokerImageResponse)(nil), // 26: broker.UpdateBrokerImageResponse
-	(*DeleteBrokerImageRequest)(nil),  // 27: broker.DeleteBrokerImageRequest
-	(*DeleteBrokerImageResponse)(nil), // 28: broker.DeleteBrokerImageResponse
+	(*BrokerDetails)(nil),             // 11: broker.BrokerDetails
+	(*BrokerUser)(nil),                // 12: broker.BrokerUser
+	(*UpdateBrokerUserRequest)(nil),   // 13: broker.UpdateBrokerUserRequest
+	(*UpdateBrokerUserResponse)(nil),  // 14: broker.UpdateBrokerUserResponse
+	(*CreateBrokerUserRequest)(nil),   // 15: broker.CreateBrokerUserRequest
+	(*CreateBrokerUserResponse)(nil),  // 16: broker.CreateBrokerUserResponse
+	(*GetBrokerUserRequest)(nil),      // 17: broker.GetBrokerUserRequest
+	(*GetBrokerUserResponse)(nil),     // 18: broker.GetBrokerUserResponse
+	(*DeleteBrokerUserRequest)(nil),   // 19: broker.DeleteBrokerUserRequest
+	(*DeleteBrokerUserResponse)(nil),  // 20: broker.DeleteBrokerUserResponse
+	(*ListUserBrokersRequest)(nil),    // 21: broker.ListUserBrokersRequest
+	(*ListUserBrokersResponse)(nil),   // 22: broker.ListUserBrokersResponse
+	(*BrokerImage)(nil),               // 23: broker.BrokerImage
+	(*CreateBrokerImageRequest)(nil),  // 24: broker.CreateBrokerImageRequest
+	(*CreateBrokerImageResponse)(nil), // 25: broker.CreateBrokerImageResponse
+	(*GetBrokerImageRequest)(nil),     // 26: broker.GetBrokerImageRequest
+	(*GetBrokerImageResponse)(nil),    // 27: broker.GetBrokerImageResponse
+	(*UpdateBrokerImageRequest)(nil),  // 28: broker.UpdateBrokerImageRequest
+	(*UpdateBrokerImageResponse)(nil), // 29: broker.UpdateBrokerImageResponse
+	(*DeleteBrokerImageRequest)(nil),  // 30: broker.DeleteBrokerImageRequest
+	(*DeleteBrokerImageResponse)(nil), // 31: broker.DeleteBrokerImageResponse
 }
 var file_broker_proto_depIdxs = []int32{
 	0,  // 0: broker.CreateBrokerResponse.broker:type_name -> broker.Broker
@@ -1752,42 +1941,46 @@ var file_broker_proto_depIdxs = []int32{
 	0,  // 2: broker.UpdateBrokerResponse.broker:type_name -> broker.Broker
 	0,  // 3: broker.ListBrokersResponse.brokers:type_name -> broker.Broker
 	0,  // 4: broker.BrokerUser.broker:type_name -> broker.Broker
-	11, // 5: broker.CreateBrokerUserResponse.user_brokers:type_name -> broker.BrokerUser
-	11, // 6: broker.GetBrokerUserResponse.broker_user:type_name -> broker.BrokerUser
-	11, // 7: broker.ListUserBrokersResponse.user_brokers:type_name -> broker.BrokerUser
-	20, // 8: broker.CreateBrokerImageResponse.image:type_name -> broker.BrokerImage
-	20, // 9: broker.UpdateBrokerImageResponse.image:type_name -> broker.BrokerImage
-	1,  // 10: broker.BrokerService.CreateBroker:input_type -> broker.CreateBrokerRequest
-	3,  // 11: broker.BrokerService.GetBroker:input_type -> broker.GetBrokerRequest
-	5,  // 12: broker.BrokerService.UpdateBroker:input_type -> broker.UpdateBrokerRequest
-	7,  // 13: broker.BrokerService.DeleteBroker:input_type -> broker.DeleteBrokerRequest
-	9,  // 14: broker.BrokerService.ListBrokers:input_type -> broker.ListBrokersRequest
-	12, // 15: broker.BrokerService.CreateBrokerUser:input_type -> broker.CreateBrokerUserRequest
-	14, // 16: broker.BrokerService.GetBrokerUser:input_type -> broker.GetBrokerUserRequest
-	16, // 17: broker.BrokerService.DeleteBrokerUser:input_type -> broker.DeleteBrokerUserRequest
-	18, // 18: broker.BrokerService.ListUserBrokers:input_type -> broker.ListUserBrokersRequest
-	21, // 19: broker.BrokerService.CreateBrokerImage:input_type -> broker.CreateBrokerImageRequest
-	23, // 20: broker.BrokerService.GetBrokerImage:input_type -> broker.GetBrokerImageRequest
-	25, // 21: broker.BrokerService.UpdateBrokerImage:input_type -> broker.UpdateBrokerImageRequest
-	27, // 22: broker.BrokerService.DeleteBrokerImage:input_type -> broker.DeleteBrokerImageRequest
-	2,  // 23: broker.BrokerService.CreateBroker:output_type -> broker.CreateBrokerResponse
-	4,  // 24: broker.BrokerService.GetBroker:output_type -> broker.GetBrokerResponse
-	6,  // 25: broker.BrokerService.UpdateBroker:output_type -> broker.UpdateBrokerResponse
-	8,  // 26: broker.BrokerService.DeleteBroker:output_type -> broker.DeleteBrokerResponse
-	10, // 27: broker.BrokerService.ListBrokers:output_type -> broker.ListBrokersResponse
-	13, // 28: broker.BrokerService.CreateBrokerUser:output_type -> broker.CreateBrokerUserResponse
-	15, // 29: broker.BrokerService.GetBrokerUser:output_type -> broker.GetBrokerUserResponse
-	17, // 30: broker.BrokerService.DeleteBrokerUser:output_type -> broker.DeleteBrokerUserResponse
-	19, // 31: broker.BrokerService.ListUserBrokers:output_type -> broker.ListUserBrokersResponse
-	22, // 32: broker.BrokerService.CreateBrokerImage:output_type -> broker.CreateBrokerImageResponse
-	24, // 33: broker.BrokerService.GetBrokerImage:output_type -> broker.GetBrokerImageResponse
-	26, // 34: broker.BrokerService.UpdateBrokerImage:output_type -> broker.UpdateBrokerImageResponse
-	28, // 35: broker.BrokerService.DeleteBrokerImage:output_type -> broker.DeleteBrokerImageResponse
-	23, // [23:36] is the sub-list for method output_type
-	10, // [10:23] is the sub-list for method input_type
-	10, // [10:10] is the sub-list for extension type_name
-	10, // [10:10] is the sub-list for extension extendee
-	0,  // [0:10] is the sub-list for field type_name
+	11, // 5: broker.BrokerUser.details:type_name -> broker.BrokerDetails
+	11, // 6: broker.UpdateBrokerUserRequest.details:type_name -> broker.BrokerDetails
+	12, // 7: broker.CreateBrokerUserResponse.user_brokers:type_name -> broker.BrokerUser
+	12, // 8: broker.GetBrokerUserResponse.broker_user:type_name -> broker.BrokerUser
+	12, // 9: broker.ListUserBrokersResponse.user_brokers:type_name -> broker.BrokerUser
+	23, // 10: broker.CreateBrokerImageResponse.image:type_name -> broker.BrokerImage
+	23, // 11: broker.UpdateBrokerImageResponse.image:type_name -> broker.BrokerImage
+	1,  // 12: broker.BrokerService.CreateBroker:input_type -> broker.CreateBrokerRequest
+	3,  // 13: broker.BrokerService.GetBroker:input_type -> broker.GetBrokerRequest
+	5,  // 14: broker.BrokerService.UpdateBroker:input_type -> broker.UpdateBrokerRequest
+	7,  // 15: broker.BrokerService.DeleteBroker:input_type -> broker.DeleteBrokerRequest
+	9,  // 16: broker.BrokerService.ListBrokers:input_type -> broker.ListBrokersRequest
+	15, // 17: broker.BrokerService.CreateBrokerUser:input_type -> broker.CreateBrokerUserRequest
+	13, // 18: broker.BrokerService.UpdateBrokerUser:input_type -> broker.UpdateBrokerUserRequest
+	17, // 19: broker.BrokerService.GetBrokerUser:input_type -> broker.GetBrokerUserRequest
+	19, // 20: broker.BrokerService.DeleteBrokerUser:input_type -> broker.DeleteBrokerUserRequest
+	21, // 21: broker.BrokerService.ListUserBrokers:input_type -> broker.ListUserBrokersRequest
+	24, // 22: broker.BrokerService.CreateBrokerImage:input_type -> broker.CreateBrokerImageRequest
+	26, // 23: broker.BrokerService.GetBrokerImage:input_type -> broker.GetBrokerImageRequest
+	28, // 24: broker.BrokerService.UpdateBrokerImage:input_type -> broker.UpdateBrokerImageRequest
+	30, // 25: broker.BrokerService.DeleteBrokerImage:input_type -> broker.DeleteBrokerImageRequest
+	2,  // 26: broker.BrokerService.CreateBroker:output_type -> broker.CreateBrokerResponse
+	4,  // 27: broker.BrokerService.GetBroker:output_type -> broker.GetBrokerResponse
+	6,  // 28: broker.BrokerService.UpdateBroker:output_type -> broker.UpdateBrokerResponse
+	8,  // 29: broker.BrokerService.DeleteBroker:output_type -> broker.DeleteBrokerResponse
+	10, // 30: broker.BrokerService.ListBrokers:output_type -> broker.ListBrokersResponse
+	16, // 31: broker.BrokerService.CreateBrokerUser:output_type -> broker.CreateBrokerUserResponse
+	14, // 32: broker.BrokerService.UpdateBrokerUser:output_type -> broker.UpdateBrokerUserResponse
+	18, // 33: broker.BrokerService.GetBrokerUser:output_type -> broker.GetBrokerUserResponse
+	20, // 34: broker.BrokerService.DeleteBrokerUser:output_type -> broker.DeleteBrokerUserResponse
+	22, // 35: broker.BrokerService.ListUserBrokers:output_type -> broker.ListUserBrokersResponse
+	25, // 36: broker.BrokerService.CreateBrokerImage:output_type -> broker.CreateBrokerImageResponse
+	27, // 37: broker.BrokerService.GetBrokerImage:output_type -> broker.GetBrokerImageResponse
+	29, // 38: broker.BrokerService.UpdateBrokerImage:output_type -> broker.UpdateBrokerImageResponse
+	31, // 39: broker.BrokerService.DeleteBrokerImage:output_type -> broker.DeleteBrokerImageResponse
+	26, // [26:40] is the sub-list for method output_type
+	12, // [12:26] is the sub-list for method input_type
+	12, // [12:12] is the sub-list for extension type_name
+	12, // [12:12] is the sub-list for extension extendee
+	0,  // [0:12] is the sub-list for field type_name
 }
 
 func init() { file_broker_proto_init() }
@@ -1804,7 +1997,7 @@ func file_broker_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_broker_proto_rawDesc), len(file_broker_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   29,
+			NumMessages:   32,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

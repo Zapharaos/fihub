@@ -31,6 +31,8 @@
         [globalFilterFields]="tablePropertiesFilter"
         [loading]="loading"
         [showLoader]="false"
+        [scrollable]="true"
+        [tableStyle]="{'min-width': '40rem'}"
         (onRowSelect)="onRowSelect()"
         
         sortField="name" [sortOrder]="1"
@@ -39,6 +41,8 @@
         <ng-template pTemplate="header">
           <tr>
             <th>{{ 'admin.brokers.table-column.name' | translate }}</th>
+            <th>{{ 'admin.brokers.table-column.institution' | translate }}</th>
+            <th>{{ 'admin.brokers.table-column.country' | translate }}</th>
             <th>{{ 'admin.brokers.table-column.disabled' | translate }}</th>
             <th class="col-actions"></th>
           </tr>
@@ -47,16 +51,14 @@
         <ng-template pTemplate="loadingbody">
           @for (i of [1, 2, 3, 4, 5]; track i) {
             <tr>
-              <td><p-skeleton width="100%"></p-skeleton></td>
-              <td><p-skeleton width="100%"></p-skeleton></td>
-              <td><p-skeleton width="100%"></p-skeleton></td>
+              @for (j of [1, 2, 3, 4, 5]; track j) { <td><p-skeleton width="100%"></p-skeleton></td> }
             </tr>
           }
         </ng-template>
 
         <ng-template pTemplate="emptymessage">
           <tr>
-            <td colspan="3" class="text-center text-sm text-surface-500 py-10">{{ 'search.no-results' | translate }}</td>
+            <td colspan="5" class="text-center text-sm text-surface-500 py-10">{{ 'search.no-results' | translate }}</td>
           </tr>
         </ng-template>
 
@@ -80,6 +82,8 @@
               <span class="font-medium">{{ broker.name }}</span>
             </div>
           </td>
+          <td>{{ broker.legal_name || '—' }}@if (broker.address) { <span class="cell-sub">{{ broker.address }}</span> }@if (broker.website) { <span class="cell-sub break-all">{{ broker.website }}</span> }</td>
+          <td>{{ broker.country ? countryLabel(broker.country) : '—' }}</td>
           <td>
             <p-tag [value]="getStatusValue(broker.disabled)" [severity]="getStatusSeverity(broker.disabled)" />
           </td>

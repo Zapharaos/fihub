@@ -233,10 +233,10 @@ func WrapperReport(accounts []Account, flows map[uuid.UUID]FlowTotals, today tim
 type ForeignDetails struct {
 	Archived bool
 	ClosedAt *time.Time
-	// Country is the country of the account, else the one of its broker ("" when unknown)
+	// Country is the country of the account, else the one the user set on the broker, else the one of the broker ("" when unknown)
 	Country string
 	Number  string
-	// LegalName, Address and Website of the broker
+	// LegalName, Address and Website of the broker: the ones the user filled in, else the ones of the administrator
 	LegalName string
 	Address   string
 	Website   string

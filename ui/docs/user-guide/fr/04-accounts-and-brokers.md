@@ -21,7 +21,7 @@ Cliquez sur **Ajouter un compte** puis renseignez :
 | Nom du compte | 1 à 100 caractères, unique parmi vos comptes. |
 | Type de compte | Compte bancaire, Courtier, Plateforme crypto, Portefeuille crypto, PEA, PEA-PME, Compte-titres (CTO), Assurance vie, PER, Livret / épargne, Autre. **Le type détermine le traitement fiscal.** |
 | Devise de référence | ex. EUR. |
-| Référence (facultatif) | IBAN, n° de compte, adresse publique… (200 caractères max). |
+| N° de compte (facultatif) | IBAN, n° de compte ou adresse de wallet. Pour un compte lié à une banque, l'IBAN fourni par la banque, que vous pouvez corriger. Le formulaire 3916 demande le numéro complet. |
 | Date d'ouverture (facultatif) | Utilisée pour les jalons fiscaux (5 ans PEA, 8 ans assurance vie). **Renseignez-la.** |
 | Date de clôture (facultatif) | Utilisée pour la liste annuelle des comptes détenus hors de France (voir [Fiscalité](10-taxes.md)). À renseigner avant d'archiver le compte. |
 | Pays (facultatif) | Code à deux lettres, seulement s'il diffère du pays du fournisseur (ex. un IBAN français dans une banque étrangère). |
@@ -65,4 +65,4 @@ Liste des courtiers que vous utilisez avec leur nombre de comptes, un graphique 
 
 La synchronisation automatique se configure ensuite compte par compte, depuis les paramètres de **Synchronisation** de chaque compte.
 
-Le détail d'un courtier (`/dashboard/brokers/:id`) affiche la même vue consolidée que le détail d'un compte, avec un onglet **Comptes**. Retirer un courtier **supprime toutes les transactions associées** (irréversible).
+Le détail d'un courtier (`/dashboard/brokers/:id`) affiche la même vue consolidée que le détail d'un compte, avec un onglet **Comptes**. **Modifier** (ici ou dans le menu de ligne de la liste) renseigne le nom légal, l'adresse, le pays et le site web du courtier pour vous uniquement : ils servent à déclarer vos comptes à l'étranger (voir [Fiscalité](10-taxes.md)) et l'emportent sur ceux de l'administrateur. Ils valent pour tous vos comptes chez ce courtier. Retirer un courtier **supprime toutes les transactions associées** (irréversible).

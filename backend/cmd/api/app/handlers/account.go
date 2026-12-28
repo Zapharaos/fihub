@@ -159,7 +159,7 @@ func GetAccount(w http.ResponseWriter, r *http.Request) {
 // @Param 			account body 	models.AccountInput true 	"account (broker_id is ignored)"
 // @Security 		Bearer
 // @Success 		200 {object} 	models.Account 			"account"
-// @Failure 		400 {object} 	render.ErrorResponse 	"Bad Request (account-name-invalid, account-type-invalid, currency-invalid, external-ref-invalid, opened-at-invalid, closed-at-invalid, country-invalid)"
+// @Failure 		400 {object} 	render.ErrorResponse 	"Bad Request (account-name-invalid, account-type-invalid, currency-invalid, external-ref-invalid, opened-at-invalid, closed-at-invalid, country-invalid, iban-invalid)"
 // @Failure 		401 {string} 	string 					"Permission denied"
 // @Failure 		404 {object} 	render.ErrorResponse 	"Not Found (account-not-found)"
 // @Failure 		409 {object} 	render.ErrorResponse 	"Conflict (account-name-used, account-archived)"

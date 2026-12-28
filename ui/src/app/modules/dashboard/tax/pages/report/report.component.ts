@@ -13,7 +13,6 @@ import {Tag} from 'primeng/tag';
 import {ExportService, ModelsPortfolioTaxReport, PortfolioService} from '@core/api';
 import {exportFilename} from '@modules/dashboard/transactions/utils/transaction-export';
 import {ListSkeletonComponent} from '@shared/components/list-skeleton/list-skeleton.component';
-import {PermissionDirective} from '@shared/directives/permission.directive';
 import {DecimalAmountPipe} from '@shared/pipes/decimal-amount.pipe';
 import {MoneyPipe} from '@shared/pipes/money.pipe';
 import {UtcDatePipe} from '@shared/pipes/utc-date.pipe';
@@ -28,13 +27,13 @@ export function taxYears(now = new Date(), count = 10): number[] {
   return Array.from({length: count}, (_, i) => now.getFullYear() - i);
 }
 
-/** Missing fields of a foreign account that an administrator fills in on the broker. */
+/** Missing fields of a foreign account that are filled in on the broker, the other ones on the account. */
 const BROKER_FIELDS = ['country', 'legal_name', 'address', 'website'];
 
 /** Tax helper: crypto (2086), securities of the CTO (2074), wrapper (PEA, life insurance, PER) milestones and foreign accounts (3916). */
 @Component({
   selector: 'app-tax-report',
-  imports: [FormsModule, RouterLink, TranslatePipe, Button, Message, ProgressBar, Select, TableModule, Tag, ListSkeletonComponent, PermissionDirective, DecimalAmountPipe, MoneyPipe, UtcDatePipe],
+  imports: [FormsModule, RouterLink, TranslatePipe, Button, Message, ProgressBar, Select, TableModule, Tag, ListSkeletonComponent, DecimalAmountPipe, MoneyPipe, UtcDatePipe],
   templateUrl: './report.component.html',
 })
 export class TaxReportComponent implements OnInit {
@@ -51,8 +50,7 @@ export class TaxReportComponent implements OnInit {
   protected readonly exporting = signal(false);
   /** The export leaves out the accounts whose country is unknown. */
   protected readonly exportable = computed(() => (this.report()?.foreign_accounts ?? []).some(a => a.country));
-  protected readonly brokerIncomplete = computed(() =>
-    (this.report()?.foreign_accounts ?? []).some(a => a.missing?.some(field => BROKER_FIELDS.includes(field))));
+  protected readonly incomplete = computed(() => (this.report()?.foreign_accounts ?? []).some(a => a.missing?.length));
   private readonly document = inject(DOCUMENT);
 
   constructor(
@@ -71,9 +69,8 @@ export class TaxReportComponent implements OnInit {
     this.load();
   }
 
-  /** The country can also be set on the account, the other broker fields cannot. */
-  protected brokerOnly(field: string): boolean {
-    return field !== 'country' && BROKER_FIELDS.includes(field);
+  protected brokerField(field: string): boolean {
+    return BROKER_FIELDS.includes(field);
   }
 
   protected countryLabel(code: string): string {

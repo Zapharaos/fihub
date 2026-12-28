@@ -12,6 +12,7 @@
 export interface ModelsPortfolioForeignAccount { 
     account_id?: string;
     address?: string;
+    broker_id?: string;
     closed_at?: string;
     /**
      * Country (ISO 3166-1 alpha-2), \"\" when unknown: the account may be held in France

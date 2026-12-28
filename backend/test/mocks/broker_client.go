@@ -302,6 +302,26 @@ func (mr *MockBrokerServiceClientMockRecorder) UpdateBrokerImage(ctx, in any, op
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateBrokerImage", reflect.TypeOf((*MockBrokerServiceClient)(nil).UpdateBrokerImage), varargs...)
 }
 
+// UpdateBrokerUser mocks base method.
+func (m *MockBrokerServiceClient) UpdateBrokerUser(ctx context.Context, in *brokerpb.UpdateBrokerUserRequest, opts ...grpc.CallOption) (*brokerpb.UpdateBrokerUserResponse, error) {
+	m.ctrl.T.Helper()
+	varargs := []any{ctx, in}
+	for _, a := range opts {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "UpdateBrokerUser", varargs...)
+	ret0, _ := ret[0].(*brokerpb.UpdateBrokerUserResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// UpdateBrokerUser indicates an expected call of UpdateBrokerUser.
+func (mr *MockBrokerServiceClientMockRecorder) UpdateBrokerUser(ctx, in any, opts ...any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]any{ctx, in}, opts...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateBrokerUser", reflect.TypeOf((*MockBrokerServiceClient)(nil).UpdateBrokerUser), varargs...)
+}
+
 // MockBrokerServiceServer is a mock of BrokerServiceServer interface.
 type MockBrokerServiceServer struct {
 	ctrl     *gomock.Controller
@@ -519,6 +539,21 @@ func (m *MockBrokerServiceServer) UpdateBrokerImage(arg0 context.Context, arg1 *
 func (mr *MockBrokerServiceServerMockRecorder) UpdateBrokerImage(arg0, arg1 any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateBrokerImage", reflect.TypeOf((*MockBrokerServiceServer)(nil).UpdateBrokerImage), arg0, arg1)
+}
+
+// UpdateBrokerUser mocks base method.
+func (m *MockBrokerServiceServer) UpdateBrokerUser(arg0 context.Context, arg1 *brokerpb.UpdateBrokerUserRequest) (*brokerpb.UpdateBrokerUserResponse, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "UpdateBrokerUser", arg0, arg1)
+	ret0, _ := ret[0].(*brokerpb.UpdateBrokerUserResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// UpdateBrokerUser indicates an expected call of UpdateBrokerUser.
+func (mr *MockBrokerServiceServerMockRecorder) UpdateBrokerUser(arg0, arg1 any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateBrokerUser", reflect.TypeOf((*MockBrokerServiceServer)(nil).UpdateBrokerUser), arg0, arg1)
 }
 
 // mustEmbedUnimplementedBrokerServiceServer mocks base method.

@@ -646,3 +646,41 @@ func TestListUserBrokers(t *testing.T) {
 		})
 	}
 }
+
+// TestUpdateBrokerUser: the details are normalized, checked and saved for the user of the request
+func TestUpdateBrokerUser(t *testing.T) {
+	userID, brokerID := uuid.New(), uuid.New()
+	for name, tt := range map[string]struct {
+		country string
+		allowed bool
+		found   bool
+		saved   int
+		code    codes.Code
+	}{
+		"saved":          {" lu ", true, true, 1, codes.OK},
+		"denied":         {"LU", false, true, 0, codes.PermissionDenied},
+		"bad country":    {"Luxembourg", true, true, 0, codes.InvalidArgument},
+		"unknown broker": {"", true, false, 1, codes.NotFound},
+	} {
+		t.Run(name, func(t *testing.T) {
+			ctrl := gomock.NewController(t)
+			publicSecurityClient := mocks.NewMockPublicSecurityServiceClient(ctrl)
+			publicSecurityClient.EXPECT().CheckPermission(gomock.Any(), gomock.Any(), gomock.Any()).
+				Return(&securitypb.CheckPermissionResponse{HasPermission: tt.allowed}, nil)
+			security.ReplaceGlobals(security.NewPublicSecurityFacadeWithGrpcClient(publicSecurityClient))
+			bu := mocks.NewBrokerUserRepository(ctrl)
+			bu.EXPECT().SaveDetails(gomock.Any()).Times(tt.saved).DoAndReturn(func(b models.BrokerUser) (bool, error) {
+				assert.Equal(t, userID, b.UserID)
+				assert.Equal(t, brokerID, b.Broker.ID)
+				if tt.found {
+					assert.Equal(t, "LU", b.Details.Country)
+				}
+				return tt.found, nil
+			})
+			repositories.ReplaceGlobals(repositories.NewRepository(nil, bu, nil))
+			_, err := (&Service{}).UpdateBrokerUser(context.Background(), &brokerpb.UpdateBrokerUserRequest{UserId: userID.String(),
+				BrokerId: brokerID.String(), Details: &brokerpb.BrokerDetails{Country: tt.country}})
+			assert.Equal(t, tt.code, status.Code(err))
+		})
+	}
+}

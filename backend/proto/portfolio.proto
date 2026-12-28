@@ -404,6 +404,7 @@ message ForeignAccount {
   optional string closed_at = 11;
   // Fields the form asks for that are not filled in: country, legal_name, address, website, number, opened_at, closed_at
   repeated string missing = 12;
+  string broker_id = 13;
 }
 
 message GetTaxReportRequest {

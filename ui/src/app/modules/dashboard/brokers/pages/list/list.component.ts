@@ -6,7 +6,7 @@ import {InputTextModule} from "primeng/inputtext";
 
 import {FormsModule, ReactiveFormsModule} from '@angular/forms';
 import {finalize} from "rxjs";
-import {BrokerService, ModelsBroker, ModelsBrokerUser, ModelsPortfolioSummary, PortfolioService} from "@core/api";
+import {BrokerService, ModelsBrokerUser, ModelsPortfolioSummary, PortfolioService} from "@core/api";
 import {MenuItem} from "primeng/api";
 import {TranslateService} from "@ngx-translate/core";
 import {EntityAvatarComponent} from "@shared/components/entity-avatar/entity-avatar.component";
@@ -14,7 +14,6 @@ import {RowMenuComponent} from "@shared/components/row-menu/row-menu.component";
 import {MoneyPipe} from "@shared/pipes/money.pipe";
 import {PercentValuePipe} from "@shared/pipes/percent-value.pipe";
 import {signClass} from "@shared/utils/portfolio";
-import {AuthService} from "@core/services/auth.service";
 import {NotificationService} from "@shared/services/notification.service";
 import {Router, RouterLink} from "@angular/router";
 import {
@@ -28,6 +27,7 @@ import {Skeleton} from "primeng/skeleton";
 import {TransactionExportDialogComponent} from "@modules/dashboard/transactions/components/export-dialog/export-dialog.component";
 
 
+import {BrokerDetailsDialogComponent} from "@modules/dashboard/brokers/components/broker-details-dialog/broker-details-dialog.component";
 import {AllocationDonutComponent} from "@modules/dashboard/pages/overview/allocation-donut.component";
 import {Allocation, allocationFrom, allocationTotal} from "@modules/dashboard/pages/overview/chart-utils";
 import {PortfolioChartComponent} from '@shared/components/portfolio-view/portfolio-chart.component';
@@ -48,6 +48,7 @@ import {PortfolioChartComponent} from '@shared/components/portfolio-view/portfol
     MoneyPipe,
     PercentValuePipe,
     TransactionExportDialogComponent,
+    BrokerDetailsDialogComponent,
 ],
     templateUrl: './list.component.html',
     styleUrl: './list.component.scss'
@@ -56,13 +57,8 @@ export class ListComponent implements OnInit {
 
   loading = true;
   userBrokers!: UserBrokerWithImage[];
-  /** Original broker names of the rows being edited, by broker ID. */
-  editedNames: Record<string, string | undefined> = {};
   protected readonly tablePropertiesFilter = ['broker.name']
   @ViewChild('dt') dt: Table | undefined;
-
-  /** Editing a broker (PUT /broker/{id}) requires the admin permission. */
-  canEdit = false;
 
   protected readonly signClass = signClass;
   summaries = new Map<string, ModelsPortfolioSummary>();
@@ -73,6 +69,8 @@ export class ListComponent implements OnInit {
   /** Export dialog: selected rows (or the row of the menu), none = all. */
   selected: UserBrokerWithImage[] = [];
   exportVisible = false;
+  detailsVisible = false;
+  detailsId = '';
   exportIds: string[] = [];
 
   openExport(ids: string[]): void {
@@ -85,7 +83,6 @@ export class ListComponent implements OnInit {
   }
 
   constructor(
-    private authService: AuthService,
     private notificationService: NotificationService,
     private confirmService: ConfirmService,
     private brokerService: BrokerService,
@@ -96,7 +93,6 @@ export class ListComponent implements OnInit {
   ) { }
 
   ngOnInit() {
-    this.canEdit = this.authService.currentUserHasPermission('admin.brokers.update');
     this.loadBrokers()
     this.loadSummaries();
   }
@@ -143,7 +139,7 @@ export class ListComponent implements OnInit {
   }
 
   open(userBroker: UserBrokerWithImage) {
-    if (userBroker.broker.id && this.editedNames[userBroker.broker.id] === undefined) {
+    if (userBroker.broker.id) {
       this.router.navigate(['/dashboard/brokers', userBroker.broker.id]);
     }
   }
@@ -157,9 +153,9 @@ export class ListComponent implements OnInit {
         {label: t('actions.view'), icon: 'pi pi-eye', command: () => this.open(userBroker)},
         {label: t('accounts.actions.transactions'), icon: 'pi pi-list', command: () => this.router.navigate(['/dashboard/transactions'], {queryParams: {broker_id: id}})},
         {label: t('transactions.export.button'), icon: 'pi pi-download', command: () => this.openExport([id])},
-        {label: t('actions.edit'), icon: 'pi pi-pencil', visible: this.canEdit, command: () => {
-          this.onRowEditInit(userBroker);
-          this.dt?.initRowEdit(userBroker);
+        {label: t('actions.edit'), icon: 'pi pi-pencil', command: () => {
+          this.detailsId = id;
+          this.detailsVisible = true;
         }},
         {separator: true},
         {label: t('actions.delete'), icon: 'pi pi-trash', styleClass: 'text-red-500', command: (e) => this.onRowDelete(e.originalEvent as Event, userBroker)},
@@ -204,43 +200,6 @@ export class ListComponent implements OnInit {
   }
 
   // Table
-
-  onRowEditInit(userBroker: UserBrokerWithImage) {
-    this.editedNames[userBroker.broker.id as string] = userBroker.broker.name;
-  }
-
-  onRowEditCancel(userBroker: UserBrokerWithImage) {
-    userBroker.broker.name = this.editedNames[userBroker.broker.id as string];
-    delete this.editedNames[userBroker.broker.id as string];
-  }
-
-  onWrapperRowEditSave(userBroker: UserBrokerWithImage) {
-    const broker = userBroker.broker;
-    const originalName = this.editedNames[broker.id as string];
-    delete this.editedNames[broker.id as string];
-
-    const name = broker.name?.trim();
-    if (!broker.id || !name) {
-      // Invalid name: restore the original value
-      broker.name = originalName;
-      return;
-    }
-
-    const input: ModelsBroker = {name, disabled: broker.disabled, image_id: broker.image_id};
-    this.loading = true;
-    this.brokerService.updateBroker(broker.id, input).pipe(finalize(() => {
-      this.loading = false;
-    })).subscribe({
-      next: (updated: ModelsBroker) => {
-        broker.name = updated.name;
-        this.notificationService.showToastSuccess('brokers.messages.edit-success', {name: updated.name});
-      },
-      error: (error: Error) => {
-        broker.name = originalName;
-        handleErrors(error, this.notificationService);
-      }
-    })
-  }
 
   onRowDelete(event: Event, broker: ModelsBrokerUser) {
     this.confirmService.showDeleteConfirmation({

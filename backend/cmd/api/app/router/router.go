@@ -479,6 +479,7 @@ func buildProtectedRoutes(config server.Config) func(r chi.Router) {
 				})
 
 				// User specific : retrieving userID through context
+				r.Put("/user", handlers.UpdateUserBroker)
 				r.Delete("/user", handlers.DeleteUserBroker)
 			})
 

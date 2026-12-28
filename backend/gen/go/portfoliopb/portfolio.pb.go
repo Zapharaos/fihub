@@ -3079,6 +3079,7 @@ type ForeignAccount struct {
 	ClosedAt *string `protobuf:"bytes,11,opt,name=closed_at,json=closedAt,proto3,oneof" json:"closed_at,omitempty"`
 	// Fields the form asks for that are not filled in: country, legal_name, address, website, number, opened_at, closed_at
 	Missing       []string `protobuf:"bytes,12,rep,name=missing,proto3" json:"missing,omitempty"`
+	BrokerId      string   `protobuf:"bytes,13,opt,name=broker_id,json=brokerId,proto3" json:"broker_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3195,6 +3196,13 @@ func (x *ForeignAccount) GetMissing() []string {
 		return x.Missing
 	}
 	return nil
+}
+
+func (x *ForeignAccount) GetBrokerId() string {
+	if x != nil {
+		return x.BrokerId
+	}
+	return ""
 }
 
 type GetTaxReportRequest struct {
@@ -7258,7 +7266,7 @@ const file_portfolio_proto_rawDesc = "" +
 	"\n" +
 	"\b_ceilingB\f\n" +
 	"\n" +
-	"_remaining\"\xed\x02\n" +
+	"_remaining\"\x8a\x03\n" +
 	"\x0eForeignAccount\x12\x1d\n" +
 	"\n" +
 	"account_id\x18\x01 \x01(\tR\taccountId\x12\x12\n" +
@@ -7273,7 +7281,8 @@ const file_portfolio_proto_rawDesc = "" +
 	"\topened_at\x18\n" +
 	" \x01(\tH\x00R\bopenedAt\x88\x01\x01\x12 \n" +
 	"\tclosed_at\x18\v \x01(\tH\x01R\bclosedAt\x88\x01\x01\x12\x18\n" +
-	"\amissing\x18\f \x03(\tR\amissingB\f\n" +
+	"\amissing\x18\f \x03(\tR\amissing\x12\x1b\n" +
+	"\tbroker_id\x18\r \x01(\tR\bbrokerIdB\f\n" +
 	"\n" +
 	"_opened_atB\f\n" +
 	"\n" +

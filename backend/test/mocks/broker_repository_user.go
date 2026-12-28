@@ -114,3 +114,18 @@ func (mr *BrokerUserRepositoryMockRecorder) GetAll(userID any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetAll", reflect.TypeOf((*BrokerUserRepository)(nil).GetAll), userID)
 }
+
+// SaveDetails mocks base method.
+func (m *BrokerUserRepository) SaveDetails(userBroker models.BrokerUser) (bool, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "SaveDetails", userBroker)
+	ret0, _ := ret[0].(bool)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// SaveDetails indicates an expected call of SaveDetails.
+func (mr *BrokerUserRepositoryMockRecorder) SaveDetails(userBroker any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SaveDetails", reflect.TypeOf((*BrokerUserRepository)(nil).SaveDetails), userBroker)
+}

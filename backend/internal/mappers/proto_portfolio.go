@@ -160,8 +160,8 @@ func PortfolioTaxReportFromProto(r *portfoliopb.GetTaxReportResponse) models.Por
 			Ceiling: w.Ceiling, Remaining: w.Remaining})
 	}
 	for _, f := range r.GetForeignAccounts() {
-		out.ForeignAccounts = append(out.ForeignAccounts, models.PortfolioForeignAccount{AccountID: f.GetAccountId(), Name: f.GetName(),
-			Type: f.GetType(), Kind: f.GetKind(), Institution: f.GetInstitution(), Country: f.GetCountry(), Address: f.GetAddress(),
+		out.ForeignAccounts = append(out.ForeignAccounts, models.PortfolioForeignAccount{AccountID: f.GetAccountId(),
+			BrokerID: f.GetBrokerId(), Name: f.GetName(), Type: f.GetType(), Kind: f.GetKind(), Institution: f.GetInstitution(), Country: f.GetCountry(), Address: f.GetAddress(),
 			Website: f.GetWebsite(), Number: f.GetNumber(), OpenedAt: f.OpenedAt, ClosedAt: f.ClosedAt,
 			Missing: append([]string{}, f.GetMissing()...)})
 	}

@@ -133,6 +133,7 @@ error.user-id-invalid: "L'identifiant utilisateur est invalide."
 # Comptes (enveloppes françaises) et cours
 error.opened-at-invalid: "La date d'ouverture est invalide."
 error.closed-at-invalid: "La date de clôture est invalide."
+error.iban-invalid: "Le numéro de compte est invalide (34 caractères max)."
 error.country-invalid: "Le pays est invalide (code à deux lettres, ex. FR)."
 error.broker-details-invalid: "Le nom légal, l'adresse ou le site web du courtier est trop long."
 error.asset-not-found: "Actif introuvable."

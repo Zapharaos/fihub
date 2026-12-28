@@ -74,6 +74,11 @@ export class AccountFormDialogComponent implements OnChanges {
     return !!this.account?.id;
   }
 
+  /** The reference of an account linked to a bank is a technical id: its number is the IBAN. */
+  get bankLinked(): boolean {
+    return !!this.account?.bank_connection_id || !!this.account?.iban;
+  }
+
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['account'] || (changes['visible'] && this.visible)) {
       this.patchForm();
@@ -87,7 +92,7 @@ export class AccountFormDialogComponent implements OnChanges {
       name: account?.name ?? '',
       type: account?.type ?? ModelsAccountType.AccountTypeBrokerage,
       currency: account?.currency ?? DEFAULT_CURRENCY,
-      external_ref: account?.external_ref ?? '',
+      external_ref: (this.bankLinked ? account?.iban : account?.external_ref) ?? '',
       opened_at: utcIsoToLocalDate(account?.opened_at),
       closed_at: utcIsoToLocalDate(account?.closed_at),
       country: account?.country ?? '',
@@ -114,6 +119,10 @@ export class AccountFormDialogComponent implements OnChanges {
       country: (value.country ?? '').trim().toUpperCase(),
       track_cash: !!value.track_cash,
     };
+    if (this.bankLinked) {
+      input.iban = input.external_ref;
+      input.external_ref = this.account?.external_ref;
+    }
     if (this.isEdit) {
       input.archived = !!value.archived;
     } else {
@@ -180,6 +189,7 @@ export class AccountFormDialogComponent implements OnChanges {
         this.form.get('currency')?.setErrors({currency: true});
         break;
       case 'external-ref-invalid':
+      case 'iban-invalid':
         this.form.get('external_ref')?.setErrors({invalid: true});
         break;
       case 'broker-required':

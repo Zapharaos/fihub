@@ -25,6 +25,7 @@ const (
 	BrokerService_DeleteBroker_FullMethodName      = "/broker.BrokerService/DeleteBroker"
 	BrokerService_ListBrokers_FullMethodName       = "/broker.BrokerService/ListBrokers"
 	BrokerService_CreateBrokerUser_FullMethodName  = "/broker.BrokerService/CreateBrokerUser"
+	BrokerService_UpdateBrokerUser_FullMethodName  = "/broker.BrokerService/UpdateBrokerUser"
 	BrokerService_GetBrokerUser_FullMethodName     = "/broker.BrokerService/GetBrokerUser"
 	BrokerService_DeleteBrokerUser_FullMethodName  = "/broker.BrokerService/DeleteBrokerUser"
 	BrokerService_ListUserBrokers_FullMethodName   = "/broker.BrokerService/ListUserBrokers"
@@ -46,6 +47,7 @@ type BrokerServiceClient interface {
 	ListBrokers(ctx context.Context, in *ListBrokersRequest, opts ...grpc.CallOption) (*ListBrokersResponse, error)
 	// Broker user management
 	CreateBrokerUser(ctx context.Context, in *CreateBrokerUserRequest, opts ...grpc.CallOption) (*CreateBrokerUserResponse, error)
+	UpdateBrokerUser(ctx context.Context, in *UpdateBrokerUserRequest, opts ...grpc.CallOption) (*UpdateBrokerUserResponse, error)
 	GetBrokerUser(ctx context.Context, in *GetBrokerUserRequest, opts ...grpc.CallOption) (*GetBrokerUserResponse, error)
 	DeleteBrokerUser(ctx context.Context, in *DeleteBrokerUserRequest, opts ...grpc.CallOption) (*DeleteBrokerUserResponse, error)
 	ListUserBrokers(ctx context.Context, in *ListUserBrokersRequest, opts ...grpc.CallOption) (*ListUserBrokersResponse, error)
@@ -118,6 +120,16 @@ func (c *brokerServiceClient) CreateBrokerUser(ctx context.Context, in *CreateBr
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(CreateBrokerUserResponse)
 	err := c.cc.Invoke(ctx, BrokerService_CreateBrokerUser_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *brokerServiceClient) UpdateBrokerUser(ctx context.Context, in *UpdateBrokerUserRequest, opts ...grpc.CallOption) (*UpdateBrokerUserResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UpdateBrokerUserResponse)
+	err := c.cc.Invoke(ctx, BrokerService_UpdateBrokerUser_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -206,6 +218,7 @@ type BrokerServiceServer interface {
 	ListBrokers(context.Context, *ListBrokersRequest) (*ListBrokersResponse, error)
 	// Broker user management
 	CreateBrokerUser(context.Context, *CreateBrokerUserRequest) (*CreateBrokerUserResponse, error)
+	UpdateBrokerUser(context.Context, *UpdateBrokerUserRequest) (*UpdateBrokerUserResponse, error)
 	GetBrokerUser(context.Context, *GetBrokerUserRequest) (*GetBrokerUserResponse, error)
 	DeleteBrokerUser(context.Context, *DeleteBrokerUserRequest) (*DeleteBrokerUserResponse, error)
 	ListUserBrokers(context.Context, *ListUserBrokersRequest) (*ListUserBrokersResponse, error)
@@ -241,6 +254,9 @@ func (UnimplementedBrokerServiceServer) ListBrokers(context.Context, *ListBroker
 }
 func (UnimplementedBrokerServiceServer) CreateBrokerUser(context.Context, *CreateBrokerUserRequest) (*CreateBrokerUserResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method CreateBrokerUser not implemented")
+}
+func (UnimplementedBrokerServiceServer) UpdateBrokerUser(context.Context, *UpdateBrokerUserRequest) (*UpdateBrokerUserResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method UpdateBrokerUser not implemented")
 }
 func (UnimplementedBrokerServiceServer) GetBrokerUser(context.Context, *GetBrokerUserRequest) (*GetBrokerUserResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetBrokerUser not implemented")
@@ -388,6 +404,24 @@ func _BrokerService_CreateBrokerUser_Handler(srv interface{}, ctx context.Contex
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(BrokerServiceServer).CreateBrokerUser(ctx, req.(*CreateBrokerUserRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _BrokerService_UpdateBrokerUser_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateBrokerUserRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(BrokerServiceServer).UpdateBrokerUser(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: BrokerService_UpdateBrokerUser_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(BrokerServiceServer).UpdateBrokerUser(ctx, req.(*UpdateBrokerUserRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -548,6 +582,10 @@ var BrokerService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "CreateBrokerUser",
 			Handler:    _BrokerService_CreateBrokerUser_Handler,
+		},
+		{
+			MethodName: "UpdateBrokerUser",
+			Handler:    _BrokerService_UpdateBrokerUser_Handler,
 		},
 		{
 			MethodName: "GetBrokerUser",

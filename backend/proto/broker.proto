@@ -14,6 +14,7 @@ service BrokerService {
 
 	// Broker user management
 	rpc CreateBrokerUser(CreateBrokerUserRequest) returns (CreateBrokerUserResponse);
+	rpc UpdateBrokerUser(UpdateBrokerUserRequest) returns (UpdateBrokerUserResponse);
 	rpc GetBrokerUser(GetBrokerUserRequest) returns (GetBrokerUserResponse);
 	rpc DeleteBrokerUser(DeleteBrokerUserRequest) returns (DeleteBrokerUserResponse);
 	rpc ListUserBrokers(ListUserBrokersRequest) returns (ListUserBrokersResponse);
@@ -95,10 +96,27 @@ message ListBrokersResponse {
 
 // Broker user
 
+// Details of a broker filled in by a user ("": same as the broker)
+message BrokerDetails {
+	string country = 1;
+	string legal_name = 2;
+	string address = 3;
+	string website = 4;
+}
+
 message BrokerUser {
 	string user_id = 1;
 	Broker broker = 2;
+	BrokerDetails details = 3;
 }
+
+message UpdateBrokerUserRequest {
+	string user_id = 1;
+	string broker_id = 2;
+	BrokerDetails details = 3;
+}
+
+message UpdateBrokerUserResponse {}
 
 message CreateBrokerUserRequest {
 	string user_id = 1;
