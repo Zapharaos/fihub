@@ -10,14 +10,14 @@
   <div class="flex flex-col gap-6">
     <!-- KPIs -->
     <dl class="grid grid-cols-2 md:grid-cols-4 gap-3 m-0">
-      <div class="section-card p-4 flex flex-col gap-1"><dt class="text-xs text-surface-500">{{ 'analysis.kpi.market-value' | translate }}<app-info-hint text='analysis.hints.kpi.market-value' /></dt><dd class="m-0 text-lg font-semibold">{{ str(d.market_value) | money: d.base_currency }}</dd></div>
-      <div class="section-card p-4 flex flex-col gap-1"><dt class="text-xs text-surface-500">{{ 'analysis.kpi.twr' | translate }}<app-info-hint text='analysis.hints.kpi.twr' /></dt><dd class="m-0 text-lg font-semibold" [class]="signClass(str(d.twr))">{{ d.twr | pct: 'ratio' }}</dd></div>
-      <div class="section-card p-4 flex flex-col gap-1"><dt class="text-xs text-surface-500">{{ 'analysis.kpi.xirr' | translate }}<app-info-hint text='analysis.hints.kpi.xirr' /></dt><dd class="m-0 text-lg font-semibold" [class]="signClass(str(d.xirr))">{{ d.xirr | pct: 'ratio' }}</dd></div>
-      <div class="section-card p-4 flex flex-col gap-1"><dt class="text-xs text-surface-500">{{ 'analysis.kpi.volatility' | translate }}<app-info-hint text='analysis.hints.kpi.volatility' /></dt><dd class="m-0 text-lg font-semibold">{{ d.volatility | pct: 'ratio' }}</dd></div>
-      <div class="section-card p-4 flex flex-col gap-1"><dt class="text-xs text-surface-500">{{ 'analysis.kpi.max-drawdown' | translate }}<app-info-hint text='analysis.hints.kpi.max-drawdown' /></dt><dd class="m-0 text-lg font-semibold text-red-600 dark:text-red-400">{{ d.max_drawdown | pct: 'ratio' }}</dd></div>
-      <div class="section-card p-4 flex flex-col gap-1"><dt class="text-xs text-surface-500">{{ 'analysis.kpi.sharpe' | translate }}<app-info-hint text='analysis.hints.kpi.sharpe' /></dt><dd class="m-0 text-lg font-semibold">{{ d.sharpe ?? '—' }}</dd></div>
-      <div class="section-card p-4 flex flex-col gap-1"><dt class="text-xs text-surface-500">{{ 'analysis.kpi.cash' | translate }}<app-info-hint text='analysis.hints.kpi.cash' /></dt><dd class="m-0 text-lg font-semibold">{{ str(d.cash) | money: d.base_currency }}</dd></div>
-      <div class="section-card p-4 flex flex-col gap-1"><dt class="text-xs text-surface-500">{{ 'analysis.kpi.idle-cash' | translate }}<app-info-hint text='analysis.hints.kpi.idle-cash' /></dt><dd class="m-0 text-lg font-semibold">{{ d.idle_cash_ratio | pct: 'ratio' }}</dd></div>
+      <div class="kpi-tile"><dt class="text-xs text-surface-500">{{ 'analysis.kpi.market-value' | translate }}<app-info-hint text='analysis.hints.kpi.market-value' /></dt><dd class="m-0 text-lg font-semibold">{{ str(d.market_value) | money: d.base_currency }}</dd></div>
+      <div class="kpi-tile"><dt class="text-xs text-surface-500">{{ 'analysis.kpi.twr' | translate }}<app-info-hint text='analysis.hints.kpi.twr' /></dt><dd class="m-0 text-lg font-semibold" [class]="signClass(str(d.twr))">{{ d.twr | pct: 'ratio' }}</dd></div>
+      <div class="kpi-tile"><dt class="text-xs text-surface-500">{{ 'analysis.kpi.xirr' | translate }}<app-info-hint text='analysis.hints.kpi.xirr' /></dt><dd class="m-0 text-lg font-semibold" [class]="signClass(str(d.xirr))">{{ d.xirr | pct: 'ratio' }}</dd></div>
+      <div class="kpi-tile"><dt class="text-xs text-surface-500">{{ 'analysis.kpi.volatility' | translate }}<app-info-hint text='analysis.hints.kpi.volatility' /></dt><dd class="m-0 text-lg font-semibold">{{ d.volatility | pct: 'ratio' }}</dd></div>
+      <div class="kpi-tile"><dt class="text-xs text-surface-500">{{ 'analysis.kpi.max-drawdown' | translate }}<app-info-hint text='analysis.hints.kpi.max-drawdown' /></dt><dd class="m-0 text-lg font-semibold text-red-600 dark:text-red-400">{{ d.max_drawdown | pct: 'ratio' }}</dd></div>
+      <div class="kpi-tile"><dt class="text-xs text-surface-500">{{ 'analysis.kpi.sharpe' | translate }}<app-info-hint text='analysis.hints.kpi.sharpe' /></dt><dd class="m-0 text-lg font-semibold">{{ d.sharpe ?? '—' }}</dd></div>
+      <div class="kpi-tile"><dt class="text-xs text-surface-500">{{ 'analysis.kpi.cash' | translate }}<app-info-hint text='analysis.hints.kpi.cash' /></dt><dd class="m-0 text-lg font-semibold">{{ str(d.cash) | money: d.base_currency }}</dd></div>
+      <div class="kpi-tile"><dt class="text-xs text-surface-500">{{ 'analysis.kpi.idle-cash' | translate }}<app-info-hint text='analysis.hints.kpi.idle-cash' /></dt><dd class="m-0 text-lg font-semibold">{{ d.idle_cash_ratio | pct: 'ratio' }}</dd></div>
     </dl>
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">

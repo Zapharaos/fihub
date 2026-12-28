@@ -18,27 +18,27 @@ export type SyncRunRow = ModelsSyncRun & Partial<Pick<ModelsAdminSyncRun, 'error
   imports: [TranslatePipe, TableModule, Skeleton, Tooltip, UtcDatePipe, SyncStatusTagComponent],
   template: `
     <div class="section-card overflow-hidden">
-      <p-table styleClass="data-table !border-0 !rounded-none" [value]="runs()" [lazy]="true" (onLazyLoad)="onLazy($event)" [paginator]="paginator()"
+      <p-table styleClass="data-table data-table-fold !border-0 !rounded-none" [value]="runs()" [lazy]="true" (onLazyLoad)="onLazy($event)" [paginator]="paginator()"
                [rows]="rows()" [first]="first()" [totalRecords]="total()" [rowsPerPageOptions]="pageSizes"
                [showCurrentPageReport]="true" currentPageReportTemplate="{first} - {last} / {totalRecords}"
                [loading]="loading()" [showLoader]="false" [rowHover]="true" dataKey="id" [tableStyle]="{'min-width': '48rem'}">
         <ng-template #header>
           <tr>
             <th>{{ 'sync.runs.columns.started' | translate }}</th>
-            @if (showAccount()) { <th>{{ 'sync.runs.columns.account' | translate }}</th> }
-            @if (showUser()) { <th>{{ 'sync.runs.columns.user' | translate }}</th> }
+            @if (showAccount()) { <th class="max-lg:hidden">{{ 'sync.runs.columns.account' | translate }}</th> }
+            @if (showUser()) { <th class="max-lg:hidden">{{ 'sync.runs.columns.user' | translate }}</th> }
             <th>{{ 'sync.runs.columns.status' | translate }}</th>
-            <th>{{ 'sync.runs.columns.trigger' | translate }}</th>
-            <th class="num">{{ 'sync.runs.columns.imported' | translate }}</th>
-            <th class="num">{{ 'sync.runs.columns.duplicates' | translate }}</th>
-            <th class="num">{{ 'sync.runs.columns.duration' | translate }}</th>
+            <th class="max-lg:hidden">{{ 'sync.runs.columns.trigger' | translate }}</th>
+            <th class="num max-lg:hidden">{{ 'sync.runs.columns.imported' | translate }}</th>
+            <th class="num max-lg:hidden">{{ 'sync.runs.columns.duplicates' | translate }}</th>
+            <th class="num max-lg:hidden">{{ 'sync.runs.columns.duration' | translate }}</th>
             <th class="col-actions"></th>
           </tr>
         </ng-template>
         <ng-template #loadingbody>
           @for (i of [1, 2, 3, 4, 5]; track i) {
             <tr>
-              @for (j of skeletonCols(); track j) { <td><p-skeleton width="80%" /></td> }
+              @for (j of skeletonCols(); track j) { <td [class.max-lg:hidden]="j > 2"><p-skeleton width="80%" /></td> }
             </tr>
           }
         </ng-template>
@@ -54,21 +54,23 @@ export type SyncRunRow = ModelsSyncRun & Partial<Pick<ModelsAdminSyncRun, 'error
         </ng-template>
         <ng-template #body let-run>
           <tr class="cursor-pointer" tabindex="0" (click)="rowSelect.emit(run)" (keydown.enter)="rowSelect.emit(run)">
-            <td class="whitespace-nowrap">
+            <td class="lg:whitespace-nowrap">
               <div class="flex flex-col">
                 <span class="text-sm">{{ (run.started_at || run.created_at) | utcDate: {dateStyle: 'medium', timeStyle: 'short'} }}</span>
                 @if (run.attempt > 1) { <span class="text-[11px] text-surface-500">{{ 'sync.runs.attempt' | translate: {n: run.attempt} }}</span> }
+                @if (showAccount()) { <span class="cell-sub truncate lg:!hidden">{{ run.account_name || '—' }}</span> }
+                @if (showUser()) { <span class="cell-sub truncate lg:!hidden">{{ run.user_email || run.user_id }}</span> }
               </div>
             </td>
             @if (showAccount()) {
-              <td>
+              <td class="max-lg:hidden">
                 <div class="flex flex-col min-w-0">
                   <span class="text-sm font-medium truncate max-w-[12rem]">{{ run.account_name || '—' }}</span>
                   @if (run.provider) { <span class="text-xs text-surface-500">{{ 'accounts.sync.providers.' + run.provider | translate }}</span> }
                 </div>
               </td>
             }
-            @if (showUser()) { <td class="text-sm truncate max-w-[14rem]">{{ run.user_email || run.user_id }}</td> }
+            @if (showUser()) { <td class="max-lg:hidden text-sm truncate max-w-[14rem]">{{ run.user_email || run.user_id }}</td> }
             <td>
               <div class="flex items-center gap-1.5">
                 <app-sync-status-tag [status]="run.status" />
@@ -77,12 +79,12 @@ export type SyncRunRow = ModelsSyncRun & Partial<Pick<ModelsAdminSyncRun, 'error
                 }
               </div>
             </td>
-            <td class="text-sm text-surface-600 dark:text-surface-300">
+            <td class="max-lg:hidden text-sm text-surface-600 dark:text-surface-300">
               <i class="pi {{ run.trigger === 'schedule' ? 'pi-clock' : run.trigger === 'initial' ? 'pi-link' : 'pi-user' }} !text-[11px] mr-1 text-surface-400"></i>{{ 'accounts.sync.trigger.' + run.trigger | translate }}
             </td>
-            <td class="num text-sm" [class.font-semibold]="run.imported > 0">{{ run.imported ?? 0 }}</td>
-            <td class="num text-sm text-surface-500">{{ run.duplicates ?? 0 }}</td>
-            <td class="num text-sm">{{ duration(run.duration_ms) }}</td>
+            <td class="max-lg:hidden num text-sm" [class.font-semibold]="run.imported > 0">{{ run.imported ?? 0 }}</td>
+            <td class="max-lg:hidden num text-sm text-surface-500">{{ run.duplicates ?? 0 }}</td>
+            <td class="max-lg:hidden num text-sm">{{ duration(run.duration_ms) }}</td>
             <td class="col-actions"><i class="pi pi-chevron-right !text-[10px] text-surface-400"></i></td>
           </tr>
         </ng-template>

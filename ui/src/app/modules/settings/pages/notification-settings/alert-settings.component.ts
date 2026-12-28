@@ -45,7 +45,7 @@ export function isAlertEnabled(user: ModelsUserPreferences | null | undefined, k
         </div>
         <div class="rounded-xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900/40 divide-y divide-surface-200 dark:divide-surface-800">
           @for (key of alertToggles; track key) {
-            <div class="flex flex-col gap-3 p-5 sm:p-6">
+            <div class="flex flex-col gap-3 p-4 sm:p-6">
               <div class="flex flex-row items-center justify-between gap-4">
                 <label class="flex flex-col gap-0.5" [for]="'alert-' + key">
                   <span class="text-sm font-medium">{{ 'settings.alerts.' + key + '.title' | translate }}</span>

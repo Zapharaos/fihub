@@ -32,7 +32,7 @@ const defaultIcon = () => `${typeof window !== 'undefined' ? window.location.ori
     Tabs, TabList, Tab, TabPanels, TabPanel],
   template: `
     <div class="flex flex-col gap-6">
-      <header class="flex flex-col gap-1">
+      <header class="page-header flex flex-col gap-1">
         <h1 class="text-xl font-semibold tracking-tight m-0">{{ 'notification-settings.title' | translate }}</h1>
         <p class="text-sm text-surface-500 dark:text-surface-400 m-0">{{ 'notification-settings.subtitle' | translate }}</p>
       </header>
@@ -56,7 +56,7 @@ const defaultIcon = () => `${typeof window !== 'undefined' ? window.location.ori
         </div>
         <div class="rounded-xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900/40 divide-y divide-surface-200 dark:divide-surface-800">
           @for (c of channels(); track c.id) {
-            <div class="flex flex-wrap items-center justify-between gap-4 p-5 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-4 p-4 sm:p-6">
               <div class="flex flex-col gap-0.5">
                 <span class="text-sm font-medium">{{ c.name }}</span>
                 <span class="text-xs text-surface-500 dark:text-surface-400">
@@ -71,7 +71,7 @@ const defaultIcon = () => `${typeof window !== 'undefined' ? window.location.ori
               </div>
             </div>
           } @empty {
-            <p class="text-sm text-surface-500 dark:text-surface-400 p-5 sm:p-6 m-0">{{ 'notification-settings.channels.empty' | translate }}</p>
+            <p class="text-sm text-surface-500 dark:text-surface-400 p-4 sm:p-6 m-0">{{ 'notification-settings.channels.empty' | translate }}</p>
           }
         </div>
       </section>
@@ -138,7 +138,7 @@ const defaultIcon = () => `${typeof window !== 'undefined' ? window.location.ori
             </tr>
           </ng-template>
         } @else {
-          <div class="rounded-xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900/40"><p class="text-sm text-surface-500 dark:text-surface-400 p-5 sm:p-6 m-0">{{ 'notification-settings.rules.no-channels' | translate }}</p></div>
+          <div class="rounded-xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900/40"><p class="text-sm text-surface-500 dark:text-surface-400 p-4 sm:p-6 m-0">{{ 'notification-settings.rules.no-channels' | translate }}</p></div>
         }
       </section>
       </p-tabpanel>
@@ -151,7 +151,7 @@ const defaultIcon = () => `${typeof window !== 'undefined' ? window.location.ori
         </div>
         <div class="rounded-xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900/40 divide-y divide-surface-200 dark:divide-surface-800">
           @for (key of recapToggles; track key) {
-            <div class="flex flex-col gap-3 p-5 sm:p-6">
+            <div class="flex flex-col gap-3 p-4 sm:p-6">
               <div class="flex flex-row items-center justify-between gap-4">
                 <label class="flex flex-col gap-0.5" [for]="'recap-' + key">
                   <span class="text-sm font-medium">{{ 'settings.recaps.' + key + '.title' | translate }}</span>

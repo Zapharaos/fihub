@@ -18,7 +18,7 @@ import {ANALYSIS_PERIODS, positionsLoader} from './analysis-positions.component'
     <section class="section-card p-5 flex flex-col gap-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-col gap-1">
-          <h2 class="text-base font-semibold m-0">{{ 'analysis.risk.title' | translate }}</h2>
+          <h2 class="text-base max-md:text-sm font-semibold m-0">{{ 'analysis.risk.title' | translate }}</h2>
           <p class="text-xs text-surface-500 m-0">{{ 'analysis.risk.hint' | translate }}</p>
         </div>
         <p-selectbutton size="small" [options]="periods" optionValue="value" [allowEmpty]="false" [ngModel]="period()" (ngModelChange)="period.set($event)">

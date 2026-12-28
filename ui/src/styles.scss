@@ -212,7 +212,11 @@ html.dark body {
       padding-inline: 0.75rem !important;
     }
     th.num {
-      width: 9rem;
+      width: 9.75rem;
+    }
+    /* empty table: the message alone, its colspan would squeeze the visible columns */
+    .p-datatable-table:has(> .p-datatable-tbody > tr:only-child > td[colspan]:only-child) > .p-datatable-thead {
+      display: none;
     }
     td.num .cell-sub {
       white-space: normal;
@@ -227,6 +231,18 @@ html.dark body {
     }
     .p-datatable-tbody > tr > td:has(> p-button:only-child) {
       padding-inline: 0 !important;
+    }
+  }
+}
+
+/* Smallest phones: the room of the avatar goes to the name */
+@media (max-width: 359.98px) {
+  .p-datatable.data-table.data-table-fold {
+    th.num {
+      width: 7.5rem;
+    }
+    app-entity-avatar {
+      display: none;
     }
   }
 }
@@ -247,11 +263,16 @@ html.dark body {
     font-size: 1rem !important;
   }
   .p-inputtext,
+  .p-select-label,
+  .p-multiselect-label {
+    padding-block: 0.375rem !important;
+  }
+  .p-inputtext,
   .p-select,
   .p-multiselect,
   .p-button,
   .p-datepicker-dropdown {
-    min-height: 2.75rem;
+    min-height: 2.5rem;
   }
   .p-button {
     font-size: 0.875rem !important;
@@ -259,8 +280,8 @@ html.dark body {
   .p-button.p-button-icon-only,
   .p-drawer-close-button .p-button,
   .p-dialog-close-button {
-    width: 2.75rem !important;
-    height: 2.75rem !important;
+    width: 2.5rem !important;
+    height: 2.5rem !important;
   }
   .p-select-option,
   .p-multiselect-option,
@@ -275,8 +296,8 @@ html.dark body {
   .p-paginator-prev,
   .p-paginator-next,
   .p-paginator-last {
-    min-width: 2.5rem;
-    height: 2.75rem;
+    min-width: 2.25rem;
+    height: 2.5rem;
   }
 
   /* Segmented buttons: the full width, scrolled sideways when there are too many choices */
@@ -298,8 +319,15 @@ html.dark body {
     flex: 1 0 auto;
   }
   p-selectbutton .p-togglebutton-content {
-    min-height: 2.25rem;
+    min-height: 2rem;
+    padding-block: 0;
     padding-inline: 0.5rem;
+  }
+  .period-selector .p-togglebutton-content {
+    padding-inline: 0.375rem;
+  }
+  form label {
+    font-size: 0.875rem;
   }
 
   /* Wizard steps: only the current one is named, the others keep their name for screen readers */
@@ -314,8 +342,64 @@ html.dark body {
   .p-datatable-tbody > tr > td {
     font-size: 0.875rem !important;
   }
-  .p-datatable.data-table .cell-sub {
-    font-size: 0.75rem;
+  /* Page header: title and actions on one row, the secondary actions reduced to their icon */
+  .page-header p {
+    display: none;
+  }
+  .page-header.flex-wrap {
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+  }
+  .page-actions > p-button > .p-button-outlined,
+  .phone-icon-only.p-button {
+    width: 2.5rem;
+    padding-inline: 0;
+
+    .p-button-label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+
+  /* Rows of tabs: edge to edge, scrolled sideways without a scrollbar */
+  .page-tabs {
+    margin-inline: calc(-1 * var(--dynamic-container-padding));
+    padding-inline: calc(var(--dynamic-container-padding) - 0.75rem);
+    scrollbar-width: none;
+  }
+
+  /* Cards, tiles and notices */
+  .section-card:is(.p-5, .p-6) {
+    padding: 1rem;
+  }
+  .grid:has(> .kpi-tile) {
+    gap: 0.5rem;
+  }
+  .kpi-tile {
+    gap: 0.125rem;
+    padding: 0.75rem;
+  }
+  .p-message:is(.p-message-warn, .p-message-info) {
+    .p-message-content {
+      align-items: flex-start;
+      padding: 0.5rem 0.75rem;
+    }
+    .p-message-text {
+      font-size: 0.75rem;
+      line-height: 1.4;
+      font-weight: 400;
+    }
+  }
+
+  /* Submit button of a page form: the full width */
+  form:not(.p-dialog form) p-button[type='submit'] {
+    &,
+    .p-button {
+      width: 100%;
+    }
   }
 
   /* Dialogs pin a fixed rem width without per-dialog `[breakpoints]`. Cap every
@@ -395,12 +479,15 @@ app-panel .p-listbox-header .p-inputtext {
 }
 
 // Auth form - Centered
+.content-wrapper app-auth-flow,
+.content-wrapper app-password,
 .content-wrapper app-login,
 .content-wrapper app-register,
 .content-wrapper app-auth-form {
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 100%;
   height: 100%;
 }
 
@@ -618,6 +705,24 @@ html.dark .p-datatable.data-table td.num .cell-sub {
   color: inherit;
 }
 
+/* Gains and losses under an amount keep their color */
+html .p-datatable.data-table td.num .cell-sub {
+  &[class*='text-green'] {
+    color: theme('colors.green.700');
+  }
+  &[class*='text-red'] {
+    color: theme('colors.red.600');
+  }
+}
+html.dark .p-datatable.data-table td.num .cell-sub {
+  &[class*='text-green'] {
+    color: theme('colors.green.400');
+  }
+  &[class*='text-red'] {
+    color: theme('colors.red.400');
+  }
+}
+
 /* Labeled control groups of the portfolio charts (measure, chart type, granularity). */
 @layer tailwind-utilities {
   .chart-controls {
@@ -653,4 +758,75 @@ html.dark .p-datatable.data-table td.num .cell-sub {
 // Admin pages carry their own side navigation: give them more room than the default max-w-6xl
 .content-wrapper:has(app-admin-layout) {
   max-width: 96rem;
+}
+
+/* Data tables on phones: after the rules above, which they override */
+@media (max-width: 767.98px) {
+  .p-datatable.data-table {
+    .p-datatable-thead > tr > th {
+      padding: 0.5rem 0.75rem !important;
+    }
+    .p-datatable-tbody > tr {
+      color: var(--p-text-color);
+    }
+    .p-datatable-tbody > tr > td {
+      padding: 0.5rem 0.75rem !important;
+    }
+    .cell-sub {
+      margin-top: 0.125rem;
+      font-size: 0.75rem;
+    }
+  }
+  /* Tables of figures to compare, scrolled sideways: the name of the row stays in sight */
+  .p-datatable.data-table.data-table-pinned :is(th, td):first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--ground-background) !important;
+    box-shadow: inset 0 -1px var(--data-table-line); /* a pinned cell loses its border */
+  }
+
+  /* Amounts in the font of the page, as in the tiles */
+  .p-datatable.data-table td.num,
+  .amount {
+    font-family: inherit;
+  }
+}
+
+/* Phone lists with an avatar and a menu: the room goes to the name, which was cut */
+@media (max-width: 767px) {
+  .p-datatable.data-table.data-table-fold:has(th.col-actions) {
+    th.num {
+      width: 7.5rem;
+    }
+    th.num,
+    td.num {
+      padding-left: 0.25rem !important;
+    }
+  }
+}
+
+/* Placeholders only fade in when the loading lasts: no flash of grey blocks on a page that loads quickly */
+p-skeleton,
+app-list-skeleton,
+app-stat-cards-skeleton,
+app-form-detail-skeleton {
+  animation: skeleton-in 200ms 200ms backwards;
+}
+@keyframes skeleton-in {
+  from { opacity: 0; }
+}
+
+/* A drawer or a dialog open on a phone: only its content scrolls, never the page behind */
+@media (max-width: 767.98px) {
+  html:has(> body > :is(.p-drawer-mask, .p-dialog-mask)) {
+    overflow: hidden;
+  }
+}
+.p-drawer-mask {
+  touch-action: none;
+}
+.p-drawer-content,
+.p-dialog-content {
+  overscroll-behavior: contain;
 }

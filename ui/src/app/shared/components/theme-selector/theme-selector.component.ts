@@ -13,11 +13,11 @@ import {ThemePreference, ThemeService} from '@shared/services/theme.service';
           [attr.aria-pressed]="theme.preference() === opt.value"
           [attr.aria-label]="opt.label | translate"
           [title]="opt.label | translate"
-          class="flex items-center justify-center w-7 h-7 max-md:w-11 max-md:h-10 rounded-md text-xs transition-colors"
+          class="flex items-center justify-center w-7 h-7 max-md:w-9 max-md:h-9 rounded-md text-xs transition-colors"
           [class]="theme.preference() === opt.value
             ? 'bg-surface-0 dark:bg-surface-700 text-surface-900 dark:text-surface-0 shadow-sm'
             : 'text-surface-500 dark:text-surface-400 hover:text-surface-700 dark:hover:text-surface-200'">
-          <i [class]="opt.icon" class="!text-xs"></i>
+          <i [class]="opt.icon" class="!text-xs max-md:!text-base"></i>
         </button>
       }
     </div>

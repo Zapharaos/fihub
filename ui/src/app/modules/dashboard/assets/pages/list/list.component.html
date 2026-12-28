@@ -8,39 +8,44 @@
 <ng-template #actionsTemplate>
   <p-button severity="secondary" [outlined]="true" icon="pi pi-download" (click)="openExport(selectedIds())"
             [label]="(selected.length ? 'export.button-selected' : 'transactions.export.button') | translate: {count: selected.length}" />
-  <p-button [routerLink]="'/dashboard/transactions/add'" icon="pi pi-plus" [label]="'transactions.add-button' | translate" />
+  <p-button routerLink="/dashboard/transactions/add" class="max-md:hidden" icon="pi pi-plus" [label]="'transactions.add-button' | translate" />
+  <p-button routerLink="/dashboard/transactions/add" class="md:hidden" icon="pi pi-plus" [label]="'transactions.add-button-short' | translate" [ariaLabel]="'transactions.add-button' | translate" />
 </ng-template>
 
 <ng-template #contentTemplate>
   <!-- Summary strip -->
-  <div class="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3">
-    <div class="kpi-tile">
-      <span class="kpi-label">{{ 'assets.list.summary.count' | translate }}</span>
-      <span class="kpi-value">{{ data()?.positions?.length ?? 0 }}</span>
+  @if (loading() && !data()) {
+    <app-stat-cards-skeleton [count]="6" gridClass="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3" />
+  } @else {
+    <div class="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3">
+      <div class="kpi-tile">
+        <span class="kpi-label">{{ 'assets.list.summary.count' | translate }}</span>
+        <span class="kpi-value">{{ data()?.positions?.length ?? 0 }}</span>
+      </div>
+      <div class="kpi-tile">
+        <span class="kpi-label">{{ 'dashboard.positions.market-value' | translate }}</span>
+        <span class="kpi-value">{{ totals()?.market_value | money: currency() }}</span>
+      </div>
+      <div class="kpi-tile">
+        <span class="kpi-label">{{ 'dashboard.positions.cost-basis' | translate }}</span>
+        <span class="kpi-value">{{ totals()?.cost_basis | money: currency() }}</span>
+      </div>
+      <div class="kpi-tile">
+        <span class="kpi-label">{{ 'dashboard.positions.unrealized-pnl' | translate }}</span>
+        <span class="kpi-value" [class]="signClass(totals()?.unrealized_pnl)">{{ totals()?.unrealized_pnl | money: currency() }}</span>
+        @if (unrealizedPercent(); as pct) { <span class="kpi-hint" [class]="signClass(pct)">{{ pct | pct }}</span> }
+      </div>
+      <div class="kpi-tile">
+        <span class="kpi-label">{{ 'dashboard.kpi.realized-pnl' | translate }}</span>
+        <span class="kpi-value" [class]="signClass(totals()?.realized_pnl)">{{ totals()?.realized_pnl | money: currency() }}</span>
+      </div>
+      <div class="kpi-tile">
+        <span class="kpi-label">{{ 'scope.kpi.income' | translate }}</span>
+        <span class="kpi-value text-green-700 dark:text-green-400">{{ totals()?.income | money: currency() }}</span>
+        <span class="kpi-hint">{{ 'scope.kpi.fees' | translate: {amount: (totals()?.fees | money: currency())} }}</span>
+      </div>
     </div>
-    <div class="kpi-tile">
-      <span class="kpi-label">{{ 'dashboard.positions.market-value' | translate }}</span>
-      <span class="kpi-value">{{ totals()?.market_value | money: currency() }}</span>
-    </div>
-    <div class="kpi-tile">
-      <span class="kpi-label">{{ 'dashboard.positions.cost-basis' | translate }}</span>
-      <span class="kpi-value">{{ totals()?.cost_basis | money: currency() }}</span>
-    </div>
-    <div class="kpi-tile">
-      <span class="kpi-label">{{ 'dashboard.positions.unrealized-pnl' | translate }}</span>
-      <span class="kpi-value" [class]="signClass(totals()?.unrealized_pnl)">{{ totals()?.unrealized_pnl | money: currency() }}</span>
-      @if (unrealizedPercent(); as pct) { <span class="kpi-hint" [class]="signClass(pct)">{{ pct | pct }}</span> }
-    </div>
-    <div class="kpi-tile">
-      <span class="kpi-label">{{ 'dashboard.kpi.realized-pnl' | translate }}</span>
-      <span class="kpi-value" [class]="signClass(totals()?.realized_pnl)">{{ totals()?.realized_pnl | money: currency() }}</span>
-    </div>
-    <div class="kpi-tile">
-      <span class="kpi-label">{{ 'scope.kpi.income' | translate }}</span>
-      <span class="kpi-value text-green-700 dark:text-green-400">{{ totals()?.income | money: currency() }}</span>
-      <span class="kpi-hint">{{ 'scope.kpi.fees' | translate: {amount: (totals()?.fees | money: currency())} }}</span>
-    </div>
-  </div>
+  }
 
   <app-portfolio-chart [breakdowns]="['asset', 'total']" [filterKinds]="['accounts', 'brokers', 'assets']" />
 

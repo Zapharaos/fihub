@@ -2,20 +2,20 @@
 
   @if (!fieldConfig.hideImage) {
     <img
-      [src]="logoPath" alt="Fihub Logo"/>
+      [src]="logoPath" alt="Fihub Logo" class="max-md:w-48"/>
   }
 
   <form [formGroup]="formService.getForm()"
     (ngSubmit)="onSubmitWrapper()"
     (keydown.enter)="onSubmitWrapper()"
-    class="flex flex-col gap-12 rounded-md w-[24rem]"
-    [ngClass]="{'mt-8 p-10': !fieldConfig.cssFormRaw, 'form-raw': fieldConfig.cssFormRaw}">
+    class="flex flex-col gap-12 max-md:gap-6 rounded-md max-md:rounded-xl w-full max-w-[24rem]"
+    [ngClass]="{'mt-8 p-10 max-md:mt-2 max-md:p-5': !fieldConfig.cssFormRaw, 'form-raw': fieldConfig.cssFormRaw}">
 
     <!-- Form title -->
     @if (title || description) {
       <div class="flex flex-col gap-2">
         @if (title) {
-          <h2 class="font-bold text-2xl">
+          <h2 class="font-bold text-2xl max-md:text-xl">
             {{title | translate}}
           </h2>
         }

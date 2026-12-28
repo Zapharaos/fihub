@@ -1,5 +1,5 @@
 <div class="flex flex-col gap-4">
-  <header class="flex flex-col gap-1">
+  <header class="page-header flex flex-col gap-1">
     <h1 class="text-xl font-semibold tracking-tight m-0">{{ 'analysis.compare.title' | translate }}</h1>
     <p class="text-sm text-surface-500 m-0">{{ 'analysis.compare.hint' | translate }}</p>
   </header>
@@ -30,7 +30,7 @@
                 [label]="(searching()[side] ? 'analysis.compare.back-to-mine' : 'analysis.compare.search-other') | translate" (click)="toggleSearch(side)" />
       </div>
       @if (side === 'a') {
-        <p-button icon="pi pi-arrow-right-arrow-left" severity="secondary" [text]="true" [disabled]="!refs().a && !refs().b"
+        <p-button icon="pi pi-arrow-right-arrow-left" severity="secondary" [text]="true" class="max-sm:self-center" [disabled]="!refs().a && !refs().b"
                   [ariaLabel]="'analysis.compare.swap' | translate" (click)="swap()" />
       }
     }

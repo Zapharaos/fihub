@@ -1,7 +1,7 @@
 @if (loading()) {
   <p class="text-sm text-surface-500 m-0"><i class="pi pi-spin pi-spinner"></i></p>
 } @else {
-<div class="flex flex-col gap-6">
+<div class="flex flex-col gap-6 max-md:gap-4">
   <!-- Thresholds -->
   <section class="section-card p-5 flex flex-col gap-4">
     <h2 class="text-sm font-semibold m-0">{{ 'analysis.settings.title' | translate }}</h2>
@@ -16,12 +16,12 @@
         <label for="th-duplicate" class="text-sm font-medium">{{ 'analysis.settings.duplicate_correlation' | translate }}</label>
         <p-inputnumber inputId="th-duplicate" [(ngModel)]="duplicateCorrelation" [min]="0" [max]="1" [minFractionDigits]="2" [maxFractionDigits]="2" [step]="0.01" />
       </div>
-      <div class="flex items-center gap-2 pt-6">
+      <div class="flex items-center gap-2 sm:pt-6">
         <p-toggleswitch inputId="th-notify" [(ngModel)]="notifyCritical" />
         <label for="th-notify" class="text-sm">{{ 'analysis.settings.notify_critical' | translate }}</label>
       </div>
     </div>
-    <div><p-button icon="pi pi-check" [label]="'actions.save' | translate" [loading]="savingSettings()" (click)="saveSettings()" /></div>
+    <div><p-button icon="pi pi-check" styleClass="max-md:w-full" [label]="'actions.save' | translate" [loading]="savingSettings()" (click)="saveSettings()" /></div>
   </section>
 
   <!-- Allocation targets -->
@@ -64,7 +64,7 @@
     @if (invalidDimensions().length) {
       <p-message severity="error">{{ 'analysis.targets.sum-error' | translate }}</p-message>
     }
-    <div><p-button icon="pi pi-check" [label]="'actions.save' | translate" [loading]="savingTargets()"
+    <div><p-button icon="pi pi-check" styleClass="max-md:w-full" [label]="'actions.save' | translate" [loading]="savingTargets()"
                    [disabled]="invalidDimensions().length > 0 || hasIncompleteRows()" (click)="saveTargets()" /></div>
   </section>
 
@@ -74,16 +74,16 @@
     @if (positions().length === 0) {
       <p class="text-sm text-surface-500 m-0">{{ 'analysis.positions.empty' | translate }}</p>
     } @else {
-      <p-table [value]="positions()" styleClass="data-table">
+      <p-table [value]="positions()" styleClass="data-table data-table-fold">
         <ng-template pTemplate="header">
-          <tr><th>{{ 'analysis.positions.asset' | translate }}</th><th>{{ 'analysis.benchmarks.current' | translate }}</th><th>{{ 'analysis.benchmarks.override' | translate }}</th></tr>
+          <tr><th>{{ 'analysis.positions.asset' | translate }}</th><th class="max-lg:hidden">{{ 'analysis.benchmarks.current' | translate }}</th><th>{{ 'analysis.benchmarks.override' | translate }}</th></tr>
         </ng-template>
         <ng-template pTemplate="body" let-p>
           <tr>
-            <td><span class="font-medium">{{ p.symbol }}</span><span class="cell-sub">{{ p.name }}</span></td>
-            <td class="text-sm">{{ p.benchmark?.name ?? '—' }}</td>
+            <td><span class="font-medium">{{ p.symbol }}</span><span class="cell-sub truncate">{{ p.name }}</span>@if (p.benchmark?.name) { <span class="cell-sub truncate lg:!hidden">{{ p.benchmark.name }}</span> }</td>
+            <td class="text-sm max-lg:hidden">{{ p.benchmark?.name ?? '—' }}</td>
             <td>
-              <p-select [options]="benchmarkOptions()" optionValue="value" appendTo="body" size="small" [ngModel]="overrides()[p.asset_id] ?? null"
+              <p-select [options]="benchmarkOptions()" optionValue="value" appendTo="body" size="small" class="max-lg:w-full" styleClass="max-lg:w-full" [ngModel]="overrides()[p.asset_id] ?? null"
                         (ngModelChange)="setBenchmark(p.asset_id, $event)" [ariaLabel]="'analysis.benchmarks.override' | translate">
                 <ng-template #selectedItem let-o>{{ o?.label | translate }}</ng-template>
                 <ng-template #item let-o>{{ o.label | translate }}</ng-template>

@@ -8,7 +8,8 @@
 <ng-template #actionsTemplate>
   <p-button [routerLink]="'/dashboard/imports'" severity="secondary" [outlined]="true" icon="pi pi-upload"
             [label]="'transactions.import.button' | translate" />
-  <p-button [routerLink]="'/dashboard/transactions/add'" icon="pi pi-plus" [label]="'transactions.add-button' | translate" />
+  <p-button routerLink="/dashboard/transactions/add" class="max-md:hidden" icon="pi pi-plus" [label]="'transactions.add-button' | translate" />
+  <p-button routerLink="/dashboard/transactions/add" class="md:hidden" icon="pi pi-plus" [label]="'transactions.add-button-short' | translate" [ariaLabel]="'transactions.add-button' | translate" />
 </ng-template>
 
 <ng-template #contentTemplate>
@@ -38,7 +39,7 @@
       <div class="kpi-tile max-lg:col-span-2">
         <span class="kpi-label">{{ 'transactions.summary.fees' | translate }}</span>
         <span class="kpi-value">{{ totals.total_fees | money: stats?.currency }}</span>
-        <span class="kpi-hint">{{ 'transactions.summary.scope' | translate }}</span>
+        <span class="kpi-hint max-md:hidden">{{ 'transactions.summary.scope' | translate }}</span>
       </div>
     } @else {
       @for (i of [1, 2, 3, 4]; track i) {
@@ -80,7 +81,7 @@
           <i class="pi pi-times !text-[9px] text-surface-400"></i>
         </button>
       }
-      <button type="button" (click)="clearFilters()" class="h-7 max-md:h-11 px-2 text-xs text-primary-600 dark:text-primary-400 hover:underline">
+      <button type="button" (click)="clearFilters()" class="h-7 max-md:h-9 px-2 text-xs text-primary-600 dark:text-primary-400 hover:underline">
         {{ 'transactions.filters.clear-all' | translate }}
       </button>
     </div>

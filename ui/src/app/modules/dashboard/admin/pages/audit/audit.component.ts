@@ -56,7 +56,7 @@ function dayBoundary(date: Date | null, end: boolean): string | undefined {
       <nav class="inline-flex self-start p-1 rounded-lg bg-surface-100 dark:bg-surface-800 gap-1 overflow-x-auto max-w-full">
         @for (v of views; track v.id) {
           <button type="button" (click)="selectView(v.id)" [attr.aria-pressed]="view() === v.id"
-                  class="inline-flex items-center gap-2 h-8 max-md:h-11 px-3 rounded-md text-sm font-medium whitespace-nowrap transition-colors"
+                  class="inline-flex items-center gap-2 h-8 px-3 rounded-md text-sm font-medium whitespace-nowrap transition-colors"
                   [class]="view() === v.id
                     ? 'bg-surface-0 dark:bg-surface-700 text-surface-900 dark:text-surface-0 shadow-sm'
                     : 'text-surface-600 dark:text-surface-400 hover:text-surface-800 dark:hover:text-surface-200'">
@@ -70,8 +70,8 @@ function dayBoundary(date: Date | null, end: boolean): string | undefined {
         <section class="flex flex-col gap-4">
           <p class="text-xs text-surface-500 dark:text-surface-400 m-0">{{ 'admin.audit.historyDesc' | translate }}</p>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-            <div class="flex flex-col gap-1.5">
+          <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
+            <div class="flex flex-col gap-1.5 max-sm:col-span-2 min-w-0">
               <span class="text-xs font-medium uppercase tracking-wide text-surface-500">{{ 'admin.audit.search' | translate }}</span>
               <input pInputText type="search" class="w-full !py-1.5 !text-sm" [ngModel]="search()"
                      (ngModelChange)="search.set($event)" (keyup.enter)="applyHistoryFilters()"
@@ -114,20 +114,20 @@ function dayBoundary(date: Date | null, end: boolean): string | undefined {
           </div>
 
           <div class="section-card overflow-hidden">
-            <p-table styleClass="data-table !border-0 !rounded-none" [value]="items()" [loading]="loading()" [tableStyle]="{'min-width': '56rem'}">
+            <p-table styleClass="data-table data-table-fold !border-0 !rounded-none" [value]="items()" [loading]="loading()" [tableStyle]="{'min-width': '56rem'}">
               <ng-template pTemplate="header">
                 <tr>
-                  <th>{{ 'admin.audit.date' | translate }}</th>
+                  <th class="max-lg:w-28">{{ 'admin.audit.date' | translate }}</th>
                   <th>{{ 'admin.audit.event' | translate }}</th>
-                  <th>{{ 'admin.audit.user' | translate }}</th>
-                  <th>{{ 'admin.audit.country' | translate }}</th>
-                  <th>{{ 'admin.audit.device' | translate }}</th>
-                  <th>{{ 'admin.audit.ip' | translate }}</th>
+                  <th class="max-lg:hidden">{{ 'admin.audit.user' | translate }}</th>
+                  <th class="max-lg:hidden">{{ 'admin.audit.country' | translate }}</th>
+                  <th class="max-lg:hidden">{{ 'admin.audit.device' | translate }}</th>
+                  <th class="max-lg:hidden">{{ 'admin.audit.ip' | translate }}</th>
                 </tr>
               </ng-template>
               <ng-template pTemplate="body" let-e>
                 <tr>
-                  <td class="whitespace-nowrap text-surface-500">{{ e.occurred_at | utcDate: dateTime }}</td>
+                  <td class="lg:whitespace-nowrap text-surface-500">{{ e.occurred_at | utcDate: dateTime }}</td>
                   <td>
                     <div class="flex items-center gap-2">
                       <p-tag [value]="typeLabel(e.event_type) | translate" [severity]="severity(e)"/>
@@ -135,8 +135,10 @@ function dayBoundary(date: Date | null, end: boolean): string | undefined {
                         <span class="text-xs text-surface-500 font-mono truncate max-w-[10rem]">{{ r }}</span>
                       }
                     </div>
+                    <span class="cell-sub truncate lg:!hidden">{{ e.user_email || e.user_name || '—' }}</span>
+                    <span class="cell-sub truncate lg:!hidden">{{ origin(e) }}</span>
                   </td>
-                  <td>
+                  <td class="max-lg:hidden">
                     @if (e.user_id) {
                       <button type="button" class="flex flex-col text-left hover:text-primary-500 bg-transparent border-0 p-0 cursor-pointer text-inherit"
                               (click)="filterUser(e.user_id)">
@@ -149,14 +151,14 @@ function dayBoundary(date: Date | null, end: boolean): string | undefined {
                       <span class="text-surface-400">—</span>
                     }
                   </td>
-                  <td>
+                  <td class="max-lg:hidden">
                     <span class="flex items-center gap-2">
                       @if (flag(e.country_code); as f) {<img [src]="f" width="20" height="15" alt="" class="rounded-sm"/>}
                       {{ country(e.country_code) }}
                     </span>
                   </td>
-                  <td class="text-surface-600 dark:text-surface-300">{{ device(e.user_agent) }}</td>
-                  <td class="font-mono text-xs text-surface-500">{{ e.ip_address || '—' }}</td>
+                  <td class="max-lg:hidden text-surface-600 dark:text-surface-300">{{ device(e.user_agent) }}</td>
+                  <td class="max-lg:hidden font-mono text-xs text-surface-500">{{ e.ip_address || '—' }}</td>
                 </tr>
               </ng-template>
               <ng-template pTemplate="emptymessage">
@@ -174,7 +176,7 @@ function dayBoundary(date: Date | null, end: boolean): string | undefined {
       @if (view() === 'suspicious') {
         <section class="flex flex-col gap-4">
           <p class="text-xs text-surface-500 dark:text-surface-400 m-0">{{ 'admin.audit.suspiciousDesc' | translate }}</p>
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
             <div class="flex flex-col gap-1.5">
               <span class="text-xs font-medium uppercase tracking-wide text-surface-500">{{ 'admin.audit.from' | translate }}</span>
               <p-datepicker appendTo="body" [ngModel]="from()" (ngModelChange)="from.set($event); applySuspiciousFilters()"
@@ -188,37 +190,38 @@ function dayBoundary(date: Date | null, end: boolean): string | undefined {
           </div>
 
           <div class="section-card overflow-hidden">
-            <p-table styleClass="data-table !border-0 !rounded-none" [value]="items()" [loading]="loading()" [tableStyle]="{'min-width': '48rem'}">
+            <p-table styleClass="data-table data-table-fold !border-0 !rounded-none" [value]="items()" [loading]="loading()" [tableStyle]="{'min-width': '48rem'}">
               <ng-template pTemplate="header">
                 <tr>
-                  <th>{{ 'admin.audit.date' | translate }}</th>
+                  <th class="max-lg:w-28">{{ 'admin.audit.date' | translate }}</th>
                   <th>{{ 'admin.audit.user' | translate }}</th>
-                  <th>{{ 'admin.audit.country' | translate }}</th>
-                  <th>{{ 'admin.audit.device' | translate }}</th>
+                  <th class="max-lg:hidden">{{ 'admin.audit.country' | translate }}</th>
+                  <th class="max-lg:hidden">{{ 'admin.audit.device' | translate }}</th>
                   <th></th>
                 </tr>
               </ng-template>
               <ng-template pTemplate="body" let-e>
                 <tr>
-                  <td class="whitespace-nowrap text-surface-500">{{ e.occurred_at | utcDate: dateTime }}</td>
+                  <td class="lg:whitespace-nowrap text-surface-500">{{ e.occurred_at | utcDate: dateTime }}</td>
                   <td>
                     <div class="flex flex-col">
                       <span class="font-medium">{{ e.user_name || e.user_email || '—' }}</span>
                       @if (e.user_name && e.user_email) {
                         <span class="cell-sub">{{ e.user_email }}</span>
                       }
+                      <span class="cell-sub lg:!hidden">{{ origin(e) }}</span>
                     </div>
                   </td>
-                  <td>
+                  <td class="max-lg:hidden">
                     <span class="flex items-center gap-2">
                       @if (flag(e.country_code); as f) {<img [src]="f" width="20" height="15" alt="" class="rounded-sm"/>}
                       {{ country(e.country_code) }}
                     </span>
                   </td>
-                  <td class="text-surface-600 dark:text-surface-300">{{ device(e.user_agent) }}</td>
+                  <td class="max-lg:hidden text-surface-600 dark:text-surface-300">{{ device(e.user_agent) }}</td>
                   <td class="num whitespace-nowrap">
                     @if (e.user_id) {
-                      <p-button size="small" [text]="true" severity="secondary" icon="pi pi-history"
+                      <p-button size="small" [text]="true" severity="secondary" icon="pi pi-history" styleClass="phone-icon-only"
                                 [label]="'admin.audit.viewHistory' | translate" (onClick)="openUserHistory(e.user_id)"/>
                     }
                   </td>
@@ -260,13 +263,13 @@ function dayBoundary(date: Date | null, end: boolean): string | undefined {
             <app-world-map [countries]="countryCodes()" [lang]="lang()"/>
 
             <div class="section-card overflow-hidden">
-              <p-table styleClass="data-table !border-0 !rounded-none" [value]="countries()" [tableStyle]="{'min-width': '36rem'}">
+              <p-table styleClass="data-table !border-0 !rounded-none" [value]="countries()">
                 <ng-template pTemplate="header">
                   <tr>
                     <th>{{ 'admin.audit.country' | translate }}</th>
                     <th class="num">{{ 'admin.audit.logins' | translate }}</th>
                     <th class="num">{{ 'admin.audit.suspicious' | translate }}</th>
-                    <th class="w-[35%]">{{ 'admin.audit.share' | translate }}</th>
+                    <th class="w-[35%] max-md:hidden">{{ 'admin.audit.share' | translate }}</th>
                   </tr>
                 </ng-template>
                 <ng-template pTemplate="body" let-c>
@@ -279,7 +282,7 @@ function dayBoundary(date: Date | null, end: boolean): string | undefined {
                     </td>
                     <td class="num tabular-nums">{{ c.count }}</td>
                     <td class="num tabular-nums" [class.text-red-500]="(c.suspicious_count ?? 0) > 0">{{ c.suspicious_count ?? 0 }}</td>
-                    <td>
+                    <td class="max-md:hidden">
                       <div class="h-2 rounded-full bg-surface-100 dark:bg-surface-800 overflow-hidden">
                         <div class="h-full rounded-full bg-primary-500" [style.width.%]="share(c.count ?? 0)"></div>
                       </div>
@@ -383,6 +386,11 @@ export class AuditComponent implements OnInit {
 
   protected device(ua: string | undefined): string {
     return describeUserAgent(ua);
+  }
+
+  /** Where an event comes from, on one line (phones): country, device and IP address when known. */
+  protected origin(e: ModelsAuditEvent): string {
+    return [e.country_code && this.country(e.country_code), this.device(e.user_agent), e.ip_address].filter(Boolean).join(' · ');
   }
 
   protected share(count: number): number {

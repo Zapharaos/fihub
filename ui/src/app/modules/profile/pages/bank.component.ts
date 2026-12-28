@@ -41,7 +41,7 @@ type BankEnvironment = 'sandbox' | 'production';
           <h2 class="text-base font-semibold m-0">{{ 'bank.credentials.title' | translate }}</h2>
           <p class="text-xs text-surface-500 dark:text-surface-400 m-0">{{ 'bank.credentials.description' | translate }}</p>
         </div>
-        <div class="rounded-xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900/40 p-5 sm:p-6 flex flex-col gap-5">
+        <div class="rounded-xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900/40 p-4 sm:p-6 flex flex-col gap-5">
           <ol class="text-sm flex flex-col gap-2 m-0 ps-5 list-decimal">
             <li>{{ 'bank.steps.1' | translate }} <a href="https://enablebanking.com/cp/applications" target="_blank" rel="noopener noreferrer" class="text-primary-600 dark:text-primary-400">enablebanking.com</a></li>
             <li>{{ 'bank.steps.2' | translate }}</li>

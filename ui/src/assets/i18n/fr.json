@@ -464,6 +464,7 @@
             }
         },
         "links": {
+            "home": "Accueil",
             "login": "Se connecter",
             "register": "Créer un compte",
             "password": "Mot de passe oublié"
@@ -973,6 +974,7 @@
         "title": "Transactions",
         "sub-title": "Consultez toutes les transactions de vos comptes.",
         "add-button": "Ajouter une transaction",
+        "add-button-short": "Transaction",
         "types": {
             "BUY": "Achat",
             "SELL": "Vente",
@@ -3121,7 +3123,7 @@
         }
     },
     "legal": {
-        "updated": "Dernière mise à jour : 16 décembre 2026",
+        "updated": "Dernière mise à jour : 28 décembre 2026",
         "privacy": {
             "title": "Politique de confidentialité",
             "intro": "Fihub est un logiciel open source que chacun peut héberger. Cette notice décrit ce que <strong>cette instance</strong> conserve et partage. Le projet Fihub lui-même ne reçoit aucune de vos données.",
@@ -3144,7 +3146,7 @@
                 },
                 {
                     "title": "Cookies",
-                    "body": "<p>Uniquement un cookie strictement nécessaire pour rester connecté, ainsi que votre thème et votre langue enregistrés dans le navigateur. Aucun bandeau de consentement n'est requis puisque rien ne sert au suivi.</p>"
+                    "body": "<p>Uniquement un cookie strictement nécessaire pour rester connecté, ainsi que votre thème et votre langue enregistrés dans le navigateur (la langue aussi dans un cookie, pour que les pages arrivent dans la bonne langue). Aucun bandeau de consentement n'est requis puisque rien ne sert au suivi.</p>"
                 },
                 {
                     "title": "Vos droits",

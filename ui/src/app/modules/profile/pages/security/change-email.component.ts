@@ -40,7 +40,7 @@ export enum EmailChangeStep {
     <div class="flex flex-col gap-6">
       <app-security-page-header title="profile.security.email.page-title" description="profile.security.email.page-description"/>
 
-      <section class="rounded-xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900/40 p-6 sm:p-8 flex flex-col gap-8">
+      <section class="rounded-xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900/40 p-4 sm:p-8 flex flex-col gap-8">
         <p-stepper [value]="step()" [linear]="true" class="w-full max-w-[36rem] self-center">
           <p-step-list>
             <p-step [value]="Step.Verify">{{ 'profile.security.steps.verify' | translate }}</p-step>

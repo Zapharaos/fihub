@@ -27,20 +27,20 @@ export const ANALYSIS_CURRENCIES = [
   imports: [TranslatePipe, FormsModule, RouterLink, Select, ToggleSwitch, LanguageSelectorComponent, ThemeSelectorComponent],
   template: `
     <div class="flex flex-col gap-8">
-      <header class="flex flex-col gap-1">
+      <header class="page-header flex flex-col gap-1">
         <h1 class="text-xl font-semibold tracking-tight m-0">{{ 'settings.title' | translate }}</h1>
         <p class="text-sm text-surface-500 dark:text-surface-400 m-0">{{ 'settings.sub-title' | translate }}</p>
       </header>
 
       <section class="rounded-xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900/40 divide-y divide-surface-200 dark:divide-surface-800">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-5 sm:p-6">
+        <div class="flex items-center justify-between gap-4 p-4 sm:p-6">
           <div class="flex flex-col gap-0.5">
             <span class="text-sm font-medium">{{ 'settings.theme.title' | translate }}</span>
             <span class="text-xs text-surface-500 dark:text-surface-400">{{ 'settings.theme.description' | translate }}</span>
           </div>
           <app-theme-selector class="self-start sm:self-auto" />
         </div>
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-4 p-4 sm:p-6">
           <div class="flex flex-col gap-0.5">
             <span class="text-sm font-medium">{{ 'settings.language' | translate }}</span>
             <span class="text-xs text-surface-500 dark:text-surface-400">{{ 'settings.appearance.sub-title' | translate }}</span>
@@ -49,7 +49,7 @@ export const ANALYSIS_CURRENCIES = [
             <app-language-selector />
           </div>
         </div>
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-4 p-4 sm:p-6">
           <div class="flex flex-col gap-0.5">
             <label for="date-format" class="text-sm font-medium">{{ 'settings.date-format.title' | translate }}</label>
             <span class="text-xs text-surface-500 dark:text-surface-400">{{ 'settings.date-format.description' | translate }}</span>
@@ -59,7 +59,7 @@ export const ANALYSIS_CURRENCIES = [
                       optionLabel="label" optionValue="value" [ariaLabel]="dateFormatLabel(dateFormat.preference())" [ngModel]="dateFormat.preference()" (onChange)="onDateFormatChange($event.value)" />
           </div>
         </div>
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-4 p-4 sm:p-6">
           <div class="flex flex-col gap-0.5">
             <span class="text-sm font-medium">{{ 'settings.analysis-currency.title' | translate }}</span>
             <span class="text-xs text-surface-500 dark:text-surface-400">{{ 'settings.analysis-currency.description' | translate }}</span>
@@ -70,7 +70,7 @@ export const ANALYSIS_CURRENCIES = [
                       (onChange)="onCurrencyChange($event.value)" />
           </div>
         </div>
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-5 sm:p-6">
+        <div class="flex items-center justify-between gap-4 p-4 sm:p-6">
           <div class="flex flex-col gap-0.5">
             <span class="text-sm font-medium">{{ 'privacy.hideAll' | translate }}</span>
             <span class="text-xs text-surface-500 dark:text-surface-400">{{ 'privacy.hideAllDesc' | translate }}</span>
@@ -80,7 +80,7 @@ export const ANALYSIS_CURRENCIES = [
         </div>
       </section>
 
-      <a routerLink="/settings/notifications" class="flex items-center justify-between gap-4 p-5 sm:p-6 rounded-xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900/40 no-underline text-inherit hover:border-primary-500">
+      <a routerLink="/settings/notifications" class="flex items-center justify-between gap-4 p-4 sm:p-6 rounded-xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900/40 no-underline text-inherit hover:border-primary-500">
         <span class="flex flex-col gap-0.5">
           <span class="text-sm font-medium">{{ 'notification-settings.title' | translate }}</span>
           <span class="text-xs text-surface-500 dark:text-surface-400">{{ 'notification-settings.subtitle' | translate }}</span>

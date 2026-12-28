@@ -1,14 +1,14 @@
 <div class="flex flex-col gap-4">
   <section class="section-card p-5 flex flex-wrap items-end gap-4">
-    <div class="flex flex-col gap-1">
+    <div class="flex flex-col gap-1 max-md:w-full">
       <label for="rebalance-cash" class="text-sm font-medium">{{ 'analysis.rebalance.extra-cash' | translate }}</label>
-      <p-inputnumber inputId="rebalance-cash" [(ngModel)]="extraCash" [min]="0" [maxFractionDigits]="2" />
+      <p-inputnumber inputId="rebalance-cash" [(ngModel)]="extraCash" [min]="0" [maxFractionDigits]="2" styleClass="max-md:w-full" />
     </div>
-    <div class="flex items-center gap-2 pb-2">
+    <div class="flex items-center gap-2 md:pb-2">
       <p-toggleswitch inputId="rebalance-sales" [(ngModel)]="allowSales" />
       <label for="rebalance-sales" class="text-sm">{{ 'analysis.rebalance.allow-sales' | translate }}</label>
     </div>
-    <p-button icon="pi pi-sliders-h" [label]="'analysis.rebalance.run' | translate" [loading]="loading()" (click)="run()" />
+    <p-button icon="pi pi-sliders-h" class="max-md:w-full" styleClass="max-md:w-full" [label]="'analysis.rebalance.run' | translate" [loading]="loading()" (click)="run()" />
   </section>
   <p class="text-xs text-surface-500 m-0">{{ 'analysis.rebalance.hint' | translate }}</p>
 

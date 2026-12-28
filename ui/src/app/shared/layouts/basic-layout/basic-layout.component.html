@@ -1,7 +1,7 @@
 <!-- Shared sidebar content (desktop sidebar + mobile drawer) -->
 <ng-template #navContent>
   @if (nav) {
-    <nav class="flex-1 px-3 py-3 flex flex-col gap-0.5 overflow-y-auto">
+    <nav class="flex-1 px-3 py-3 flex flex-col gap-0.5 overflow-y-auto max-md:flex-[1_0_auto] max-md:overflow-visible">
       @for (group of visibleGroups(); track group.id) {
         @if (group.label) {
           <button type="button" (click)="toggleGroup(group.id)"
@@ -100,10 +100,19 @@
         appendTo="body"
         styleClass="!w-[20rem] !max-w-[85vw]"
         [header]="'nav.menu' | translate">
-        <div class="flex flex-col h-full">
+        <!-- min-h-full: the whole menu scrolls when it is higher than the screen -->
+        <div class="flex flex-col min-h-full">
           <ng-container *ngTemplateOutlet="navContent"></ng-container>
         </div>
       </p-drawer>
+    }
+
+    @if (authPage) {
+      <header class="w-full max-w-6xl mx-auto px-4 sm:px-10 pt-[calc(1rem+env(safe-area-inset-top))] flex items-center gap-2">
+        <a routerLink="/" class="mr-auto h-10 inline-flex items-center gap-2 text-sm text-surface-600 dark:text-surface-400 hover:text-surface-900 dark:hover:text-surface-100">
+          <i class="pi pi-arrow-left !text-xs" aria-hidden="true"></i>{{ 'auth.links.home' | translate }}
+        </a>
+      </header>
     }
 
     <div class="content-wrapper w-full max-w-6xl mx-auto px-4 sm:px-10 py-6 md:py-10 max-md:pt-[calc(1.5rem+env(safe-area-inset-top))] flex-grow"
@@ -114,13 +123,13 @@
       <router-outlet></router-outlet>
     </div>
 
-    @if (!nav) {
-      <footer class="w-full max-w-6xl mx-auto px-4 sm:px-10 py-6 max-md:pb-[calc(1.5rem+env(safe-area-inset-bottom))] flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-surface-500 dark:text-surface-400">
-        <span>© Fihub · MIT</span>
-        <a [href]="repoUrl" target="_blank" rel="noopener" class="max-md:py-3 hover:text-surface-800 dark:hover:text-surface-200">GitHub</a>
-        <a routerLink="/privacy" class="max-md:py-3 hover:text-surface-800 dark:hover:text-surface-200">{{ 'home.footer.privacy' | translate }}</a>
-        <a routerLink="/terms" class="max-md:py-3 hover:text-surface-800 dark:hover:text-surface-200">{{ 'home.footer.terms' | translate }}</a>
-        <div class="ml-auto flex items-center gap-2">
+    @if (!nav && !authPage) {
+      <footer class="w-full max-w-6xl mx-auto px-4 sm:px-10 md:py-6 max-md:pb-[env(safe-area-inset-bottom)] flex flex-wrap items-center gap-x-6 gap-y-3 max-md:justify-center text-sm max-md:text-xs text-surface-500 dark:text-surface-400">
+        <span>© Fihub<span class="max-md:hidden"> · MIT</span></span>
+        <a [href]="repoUrl" target="_blank" rel="noopener" class="max-md:hidden hover:text-surface-800 dark:hover:text-surface-200">GitHub</a>
+        <a routerLink="/privacy" class="max-md:py-4 hover:text-surface-800 dark:hover:text-surface-200">{{ 'home.footer.privacy' | translate }}</a>
+        <a routerLink="/terms" class="max-md:py-4 hover:text-surface-800 dark:hover:text-surface-200">{{ 'home.footer.terms' | translate }}</a>
+        <div class="max-md:hidden ml-auto flex items-center gap-2">
           <app-theme-selector />
           <app-language-selector />
         </div>

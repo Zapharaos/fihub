@@ -1,5 +1,5 @@
 import {inject, Injectable} from '@angular/core';
-import {Location} from '@angular/common';
+import {Location, ViewportScroller} from '@angular/common';
 import {NavigationEnd, NavigationStart, Router} from '@angular/router';
 import {filter} from 'rxjs';
 
@@ -13,6 +13,7 @@ import {filter} from 'rxjs';
 export class NavigationService {
   private readonly router = inject(Router);
   private readonly location = inject(Location);
+  private readonly viewport = inject(ViewportScroller);
 
   /** URLs of the in-app history entries, current page last. */
   private readonly stack: string[] = [];
@@ -27,6 +28,11 @@ export class NavigationService {
     });
     this.router.events.pipe(filter(e => e instanceof NavigationEnd)).subscribe(e => {
       const url = (e as NavigationEnd).urlAfterRedirects;
+      // Another page opens at its top (not where the previous one was scrolled); back, filters and first load are left alone
+      const previous = this.stack[this.stack.length - 1];
+      if (this.trigger !== 'popstate' && previous !== undefined && pathOf(previous) !== pathOf(url)) {
+        this.viewport.scrollToPosition([0, 0], {behavior: 'instant'});
+      }
       if (this.trigger === 'popstate') {
         // Browser back / forward: back when the target is the previous entry, else forward
         if (this.stack.length > 1 && this.stack[this.stack.length - 2] === url) {
@@ -62,3 +68,5 @@ export class NavigationService {
     return this.router.navigate(commands, {replaceUrl: true});
   }
 }
+
+const pathOf = (url: string): string => url.split(/[?#]/)[0];

@@ -39,7 +39,7 @@ export function describeUserAgent(ua: string | undefined | null): string {
   template: `
     <div class="flex flex-col gap-6">
       <section
-        class="rounded-xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900/40 p-6 sm:p-8">
+        class="rounded-xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900/40 p-4 sm:p-8">
         <div class="flex flex-wrap items-start justify-between gap-3 mb-6">
           <div class="flex flex-col gap-0.5">
             <h2 class="text-base font-semibold m-0">{{ 'profile.sessions.title' | translate }}</h2>

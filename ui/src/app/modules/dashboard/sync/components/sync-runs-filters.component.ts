@@ -20,9 +20,9 @@ export interface SyncAccountOption {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FormsModule, TranslatePipe, MultiSelect, DatePicker, Button, InputText],
   template: `
-    <div class="flex flex-wrap items-center gap-2" role="search">
+    <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2" role="search">
       @if (withSearch()) {
-        <span class="relative flex-1 min-w-[14rem]">
+        <span class="relative flex-1 min-w-[14rem] max-sm:col-span-2">
           <i class="pi pi-search absolute left-3 top-1/2 -translate-y-1/2 text-surface-400 text-xs"></i>
           <input pInputText pSize="small" type="search" class="w-full !pl-9" [value]="filters().search ?? ''"
                  (change)="set('search', $any($event.target).value.trim() || undefined)"
@@ -33,36 +33,36 @@ export interface SyncAccountOption {
         <p-multiselect size="small" [options]="accounts()" optionLabel="name" optionValue="id" [filter]="true" [showToggleAll]="false"
                        [ngModel]="filters().accountIds" (ngModelChange)="set('accountIds', $event ?? [])" appendTo="body"
                        [placeholder]="'sync.filters.accounts' | translate" [maxSelectedLabels]="1"
-                       [selectedItemsLabel]="'sync.filters.n-accounts' | translate" styleClass="w-44" />
+                       [selectedItemsLabel]="'sync.filters.n-accounts' | translate" styleClass="w-44 max-sm:!w-full" />
       }
       <p-multiselect size="small" [options]="statuses" optionValue="value" optionLabel="label" [showToggleAll]="false"
                      [ngModel]="filters().statuses" (ngModelChange)="set('statuses', $event ?? [])" appendTo="body"
-                     [placeholder]="'sync.filters.status' | translate" styleClass="w-36">
+                     [placeholder]="'sync.filters.status' | translate" styleClass="w-36 max-sm:!w-full">
         <ng-template #item let-o>{{ o.label | translate }}</ng-template>
         <ng-template #selecteditems let-values>@if (values?.length) { {{ 'sync.filters.n-selected' | translate: {count: values.length} }} }</ng-template>
       </p-multiselect>
       <p-multiselect size="small" [options]="triggers" optionValue="value" optionLabel="label" [showToggleAll]="false"
                      [ngModel]="filters().triggers" (ngModelChange)="set('triggers', $event ?? [])" appendTo="body"
-                     [placeholder]="'sync.filters.trigger' | translate" styleClass="w-36">
+                     [placeholder]="'sync.filters.trigger' | translate" styleClass="w-36 max-sm:!w-full">
         <ng-template #item let-o>{{ o.label | translate }}</ng-template>
         <ng-template #selecteditems let-values>@if (values?.length) { {{ 'sync.filters.n-selected' | translate: {count: values.length} }} }</ng-template>
       </p-multiselect>
       @if (withProvider()) {
         <p-multiselect size="small" [options]="providers" optionValue="value" optionLabel="label" [showToggleAll]="false"
                        [ngModel]="filters().providers" (ngModelChange)="set('providers', $event ?? [])" appendTo="body"
-                       [placeholder]="'sync.filters.provider' | translate" styleClass="w-36">
+                       [placeholder]="'sync.filters.provider' | translate" styleClass="w-36 max-sm:!w-full">
           <ng-template #item let-o>{{ o.label | translate }}</ng-template>
           <ng-template #selecteditems let-values>@if (values?.length) { {{ 'sync.filters.n-selected' | translate: {count: values.length} }} }</ng-template>
         </p-multiselect>
       }
       <p-multiselect size="small" [options]="errorCodes" optionValue="value" optionLabel="label" [showToggleAll]="false" [filter]="true"
                      [ngModel]="filters().errorCodes" (ngModelChange)="set('errorCodes', $event ?? [])" appendTo="body"
-                     [placeholder]="'sync.filters.error' | translate" styleClass="w-40">
+                     [placeholder]="'sync.filters.error' | translate" styleClass="w-40 max-sm:!w-full">
         <ng-template #item let-o>{{ o.label | translate }}</ng-template>
         <ng-template #selecteditems let-values>@if (values?.length) { {{ 'sync.filters.n-selected' | translate: {count: values.length} }} }</ng-template>
       </p-multiselect>
       <p-datepicker size="small" selectionMode="range" [ngModel]="range()" (ngModelChange)="onRange($event)" [readonlyInput]="true"
-                    [showIcon]="true" [showButtonBar]="true" appendTo="body" [placeholder]="'sync.filters.period' | translate" styleClass="w-56" />
+                    [showIcon]="true" [showButtonBar]="true" appendTo="body" [placeholder]="'sync.filters.period' | translate" class="max-sm:col-span-2" styleClass="w-56 max-sm:!w-full" />
       @if (active()) {
         <p-button size="small" severity="secondary" [text]="true" icon="pi pi-filter-slash" [label]="'sync.filters.clear' | translate" (click)="clear.emit()" />
       }

@@ -1,14 +1,14 @@
-<div class="flex flex-col gap-6">
-  <header class="flex flex-wrap items-end justify-between gap-3">
-    <div class="flex flex-col gap-1">
+<div class="flex flex-col gap-6 max-md:gap-4">
+  <header class="page-header flex flex-wrap items-end justify-between gap-3">
+    <div class="flex flex-col gap-1 max-md:grow">
       <h1 class="text-xl font-semibold tracking-tight m-0">
         {{ (firstName() ? 'dashboard.greeting' : 'dashboard.title') | translate: { name: firstName() } }}
       </h1>
       <p class="text-sm text-surface-500 dark:text-surface-400 m-0">{{ 'dashboard.subtitle' | translate }}</p>
     </div>
-    <div class="flex flex-wrap items-center gap-2">
+    <div class="page-actions max-md:contents flex flex-wrap items-center gap-2">
       @if (status(); as st) {
-        <span class="text-xs text-surface-500 flex items-center gap-1.5" role="status">
+        <span class="text-xs text-surface-500 flex items-center gap-1.5 max-md:order-last max-md:w-full" role="status">
           @if (st.pending || refreshing()) {
             <i class="pi pi-spin pi-spinner text-[10px]" aria-hidden="true"></i>{{ 'dashboard.status.pending' | translate }}
           } @else if (st.as_of) {
@@ -21,7 +21,8 @@
       }
       <p-button size="small" severity="secondary" [outlined]="true" icon="pi pi-refresh" [loading]="refreshing()"
                 [label]="'dashboard.status.refresh' | translate" (click)="refresh()" [pTooltip]="'dashboard.status.refresh-hint' | translate" />
-      <p-button size="small" icon="pi pi-plus" [label]="'transactions.add-button' | translate" routerLink="/dashboard/transactions/add" />
+      <p-button routerLink="/dashboard/transactions/add" size="small" class="max-md:hidden" icon="pi pi-plus" [label]="'transactions.add-button' | translate" />
+  <p-button routerLink="/dashboard/transactions/add" size="small" class="md:hidden" icon="pi pi-plus" [label]="'transactions.add-button-short' | translate" [ariaLabel]="'transactions.add-button' | translate" />
     </div>
   </header>
 
@@ -50,22 +51,22 @@
     <!-- KPI tiles -->
     @if (positions(); as pos) {
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div class="section-card p-4 flex flex-col gap-1">
+        <div class="kpi-tile">
           <span class="text-xs text-surface-500">{{ 'dashboard.kpi.market-value' | translate }}</span>
           <span class="text-xl md:text-2xl font-semibold tabular-nums">{{ pos.totals?.market_value | money: currency() }}</span>
           <span class="text-xs text-surface-500">{{ 'dashboard.kpi.cash' | translate: {cash: (pos.totals?.cash | money: currency())} }}</span>
         </div>
-        <div class="section-card p-4 flex flex-col gap-1">
+        <div class="kpi-tile">
           <span class="text-xs text-surface-500">{{ 'dashboard.kpi.unrealized-pnl' | translate }}</span>
           <span class="text-xl md:text-2xl font-semibold tabular-nums" [class]="signClass(pos.totals?.unrealized_pnl)">{{ pos.totals?.unrealized_pnl | money: currency() }}</span>
           <span class="text-xs text-surface-500">{{ 'dashboard.kpi.cost-basis' | translate: {cost: (pos.totals?.cost_basis | money: currency())} }}</span>
         </div>
-        <div class="section-card p-4 flex flex-col gap-1">
+        <div class="kpi-tile">
           <span class="text-xs text-surface-500">{{ 'dashboard.kpi.realized-pnl' | translate }}</span>
           <span class="text-xl md:text-2xl font-semibold tabular-nums" [class]="signClass(pos.totals?.realized_pnl)">{{ pos.totals?.realized_pnl | money: currency() }}</span>
           <span class="text-xs text-surface-500">{{ 'dashboard.kpi.income-fees' | translate: {income: (pos.totals?.income | money: currency()), fees: (pos.totals?.fees | money: currency())} }}</span>
         </div>
-        <div class="section-card p-4 flex flex-col gap-1">
+        <div class="kpi-tile">
           <span class="text-xs text-surface-500">{{ 'dashboard.kpi.twr' | translate }}<app-info-hint text="help.twr" /></span>
           <span class="text-xl md:text-2xl font-semibold tabular-nums" [class]="signClass(performance()?.twr)">
             {{ performance()?.twr | pct: 'ratio' }}
@@ -76,10 +77,10 @@
     }
 
     <!-- Period selector -->
-    <div class="flex flex-wrap items-center justify-between gap-3">
-      <app-period-selector [period]="period" (changed)="onPeriodChange($event)" />
+    <div class="flex md:flex-wrap items-center justify-between gap-3 max-md:gap-2">
+      <app-period-selector class="max-md:grow" [period]="period" (changed)="onPeriodChange($event)" />
       <span class="relative inline-flex">
-        <p-button size="small" severity="secondary" [outlined]="true" icon="pi pi-filter" [label]="'view.filters.title' | translate" (click)="filtersVisible = true" />
+        <p-button size="small" severity="secondary" [outlined]="true" icon="pi pi-filter" styleClass="phone-icon-only" [label]="'view.filters.title' | translate" (click)="filtersVisible = true" />
         @if (filtered()) { <p-badge [value]="filtered()" severity="contrast" class="absolute -top-2 -right-2" /> }
       </span>
     </div>
@@ -90,7 +91,7 @@
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
       <!-- Value over time -->
       <section class="lg:col-span-2 section-card p-5 flex flex-col gap-3 transition-opacity"
-               [class.opacity-50]="seriesLoading()" [attr.aria-busy]="seriesLoading()">
+               [class.opacity-50]="seriesLoading() && seriesInput().length > 0" [attr.aria-busy]="seriesLoading()">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 class="text-sm font-semibold m-0">{{ 'dashboard.value.title' | translate }}</h2>
           <div class="chart-control">
@@ -99,7 +100,9 @@
                             [ngModel]="seriesGroup" (ngModelChange)="onSeriesGroupChange($event)" [ariaLabel]="'dashboard.value.group' | translate" />
           </div>
         </div>
-        @if (seriesInput().length === 0 || (seriesInput()[0].points.length) === 0) {
+        @if (seriesLoading() && seriesInput().length === 0) {
+          <p-skeleton height="15rem" />
+        } @else if (seriesInput().length === 0 || (seriesInput()[0].points.length) === 0) {
           <p class="text-sm text-surface-500 m-0">{{ 'dashboard.value.empty' | translate }}</p>
         } @else {
           <app-stacked-area-chart [otherLabel]="'dashboard.allocation.other' | translate" [series]="seriesInput()" [locale]="locale" [currency]="currency()" [granularity]="granularity()" [ariaLabel]="'dashboard.value.title' | translate" />
@@ -108,7 +111,7 @@
 
       <!-- Allocation -->
       <section class="section-card p-5 flex flex-col gap-3 transition-opacity"
-               [class.opacity-50]="allocationLoading()">
+               [class.opacity-50]="allocationLoading() && allocationItems().length > 0" [attr.aria-busy]="allocationLoading()">
         <div class="flex items-center justify-between gap-2 min-w-0">
           <h2 class="text-sm font-semibold m-0 min-w-0 leading-snug">{{ 'dashboard.allocation.title-value' | translate }}</h2>
           <p-button size="small" [text]="true" severity="secondary" icon="pi pi-angle-down" iconPos="right" styleClass="shrink-0 !px-2 whitespace-nowrap"
@@ -117,13 +120,17 @@
                     (click)="groupMenu.toggle($event)" />
           <p-menu #groupMenu [model]="allocationGroupItems" [popup]="true" appendTo="body" />
         </div>
-        <app-allocation-donut [items]="allocationItems()" [total]="allocation()?.total ?? '0'" [currency]="currency()" />
+        @if (allocationLoading() && allocationItems().length === 0) {
+          <p-skeleton height="15rem" />
+        } @else {
+          <app-allocation-donut [items]="allocationItems()" [total]="allocation()?.total ?? '0'" [currency]="currency()" />
+        }
       </section>
     </div>
 
     <!-- Performance -->
     <section class="section-card p-5 flex flex-col gap-4 transition-opacity"
-             [class.opacity-50]="performanceLoading()" [attr.aria-busy]="performanceLoading()">
+             [class.opacity-50]="performanceLoading() && !!performance()" [attr.aria-busy]="performanceLoading()">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <h2 class="text-sm font-semibold m-0">{{ 'dashboard.performance.title' | translate }}</h2>
         <div class="w-full sm:w-72">
@@ -134,11 +141,11 @@
       @if (performance(); as perf) {
         <dl class="grid grid-cols-2 md:grid-cols-5 gap-3 m-0">
           <div class="flex flex-col gap-0.5">
-            <dt class="text-xs text-surface-500"><span class="whitespace-nowrap">{{ 'dashboard.performance.twr' | translate }}</span><app-info-hint text="help.twr" /></dt>
+            <dt class="text-xs text-surface-500"><span class="xl:whitespace-nowrap">{{ 'dashboard.performance.twr' | translate }}</span><app-info-hint text="help.twr" /></dt>
             <dd class="m-0 font-semibold" [class]="signClass(perf.twr)">{{ perf.twr | pct: 'ratio' }}</dd>
           </div>
           <div class="flex flex-col gap-0.5">
-            <dt class="text-xs text-surface-500"><span class="whitespace-nowrap">{{ 'dashboard.performance.xirr' | translate }}</span><app-info-hint text="help.xirr" /></dt>
+            <dt class="text-xs text-surface-500"><span class="xl:whitespace-nowrap">{{ 'dashboard.performance.xirr' | translate }}</span><app-info-hint text="help.xirr" /></dt>
             <dd class="m-0 font-semibold" [class]="signClass(perf.xirr)">{{ perf.xirr | pct: 'ratio' }}</dd>
           </div>
           <div class="flex flex-col gap-0.5">
@@ -165,7 +172,9 @@
         <p class="text-xs text-surface-500 m-0">
           <i class="pi pi-info-circle text-[10px] mr-1" aria-hidden="true"></i>{{ 'dashboard.performance.note' | translate }}
         </p>
-      } @else if (!performanceLoading()) {
+      } @else if (performanceLoading()) {
+        <p-skeleton height="22rem" />
+      } @else {
         <p class="text-sm text-surface-500 m-0">{{ 'dashboard.section-error' | translate }}</p>
       }
     </section>
@@ -337,8 +346,8 @@
       </section>
     </div>
 
-    <!-- Shortcuts -->
-    <nav class="grid grid-cols-1 md:grid-cols-3 gap-3" [attr.aria-label]="'dashboard.shortcuts.title' | translate">
+    <!-- Shortcuts (on phones, the bar at the bottom leads there) -->
+    <nav class="grid grid-cols-3 gap-3 max-md:hidden" [attr.aria-label]="'dashboard.shortcuts.title' | translate">
       @for (shortcut of shortcuts; track shortcut.route) {
         <a [routerLink]="shortcut.route"
           class="flex flex-row items-start gap-3 p-4 section-card hover:border-primary-500/50 transition-colors no-underline text-inherit">

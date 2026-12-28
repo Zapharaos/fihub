@@ -13,6 +13,7 @@ import {
   DashboardContentLayoutComponent
 } from '@modules/dashboard/layouts/dashboard-content-layout/dashboard-content-layout.component';
 import {ListSkeletonComponent} from '@shared/components/list-skeleton/list-skeleton.component';
+import {StatCardsSkeletonComponent} from '@shared/components/stat-cards-skeleton/stat-cards-skeleton.component';
 import {DecimalAmountPipe} from '@shared/pipes/decimal-amount.pipe';
 import {PercentValuePipe} from '@shared/pipes/percent-value.pipe';
 import {MoneyPipe} from '@shared/pipes/money.pipe';
@@ -33,7 +34,7 @@ import {PortfolioChartComponent} from '@shared/components/portfolio-view/portfol
   selector: 'app-assets-list',
   imports: [AllocationDonutComponent, PortfolioChartComponent, AssetNamePipe, 
     FormsModule, RouterLink, TranslatePipe, TableModule, Tooltip, InputText, IconField, InputIcon, Button,
-    DashboardContentLayoutComponent, ListSkeletonComponent, DecimalAmountPipe, PercentValuePipe, MoneyPipe,
+    DashboardContentLayoutComponent, ListSkeletonComponent, StatCardsSkeletonComponent, DecimalAmountPipe, PercentValuePipe, MoneyPipe,
     TransactionExportDialogComponent,
   ],
   templateUrl: './list.component.html',

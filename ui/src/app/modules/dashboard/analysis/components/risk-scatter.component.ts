@@ -1,5 +1,6 @@
-import {ChangeDetectionStrategy, Component, computed, input, signal} from '@angular/core';
-import {niceScale} from '@shared/utils/portfolio-charts';
+import {ChangeDetectionStrategy, Component, computed, ElementRef, input, signal, viewChild} from '@angular/core';
+import {responsiveGeometry} from '@shared/components/charts/chart-size';
+import {ChartGeometry, niceScale} from '@shared/utils/portfolio-charts';
 import {formatPercent} from '@shared/utils/portfolio';
 import {AnalysisBucket} from '../analysis-api.service';
 
@@ -21,13 +22,15 @@ const BUCKET_COLORS: Record<string, string> = {
   review: 'var(--p-red-500, #ef4444)',
 };
 
+const GEOMETRY: ChartGeometry = {width: 640, height: 360, left: 44, right: 10, top: 24, bottom: 44};
+
 /** Risk / return bubble chart: x = volatility, y = TWR, bubble area = weight (fractions). */
 @Component({
   selector: 'app-risk-scatter',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="relative" (mouseleave)="hovered.set(null)">
-    <svg [attr.viewBox]="'0 0 ' + W + ' ' + H" class="w-full h-auto" role="img" [attr.aria-label]="ariaLabel()">
+    <div #plot class="relative h-80 md:h-auto md:aspect-[16/9]" (mouseleave)="hovered.set(null)">
+    <svg [attr.viewBox]="'0 0 ' + W + ' ' + H" class="absolute inset-0 w-full h-full overflow-visible" role="img" [attr.aria-label]="ariaLabel()">
       @for (t of chart().yTicks; track t.v) {
         <line [attr.x1]="P" [attr.x2]="W - 10" [attr.y1]="t.pos" [attr.y2]="t.pos" class="stroke-surface-200 dark:stroke-surface-700" stroke-dasharray="2 3" />
         <text [attr.x]="P - 6" [attr.y]="t.pos + 3" text-anchor="end" class="fill-surface-500 text-[10px]">{{ t.label }}</text>
@@ -74,16 +77,19 @@ export class RiskScatterComponent {
   readonly xLabel = input('');
   readonly yLabel = input('');
 
-  protected readonly W = 640;
-  protected readonly H = 360;
-  protected readonly P = 44;
+  /** Drawing size, following the box: the text keeps its size on phones. */
+  private readonly plot = viewChild<ElementRef<HTMLElement>>('plot');
+  private readonly geometry = responsiveGeometry(GEOMETRY, this.plot);
+  protected get W(): number { return this.geometry().width; }
+  protected get H(): number { return this.geometry().height; }
+  protected readonly P = GEOMETRY.left;
 
   protected readonly chart = computed(() => {
     const pts = this.points().filter(p => Number.isFinite(p.x) && Number.isFinite(p.y));
     const xs = niceScale(0, Math.max(0.05, ...pts.map(p => p.x)));
     const ys = niceScale(Math.min(0, ...pts.map(p => p.y)), Math.max(0.01, ...pts.map(p => p.y)));
     const sx = (v: number) => this.P + (v - xs.min) / ((xs.max - xs.min) || 1) * (this.W - this.P - 10);
-    const sy = (v: number) => this.H - this.P - (v - ys.min) / ((ys.max - ys.min) || 1) * (this.H - this.P - 16);
+    const sy = (v: number) => this.H - this.P - (v - ys.min) / ((ys.max - ys.min) || 1) * (this.H - this.P - GEOMETRY.top);
     const maxSize = Math.max(...pts.map(p => p.size), 0.0001);
     const fmt = (v: number) => formatPercent(v, this.locale(), 'ratio', 0);
     return {

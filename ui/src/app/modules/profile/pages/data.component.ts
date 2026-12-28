@@ -15,7 +15,7 @@ import {handleErrors} from '@shared/utils/errors';
 
 export const PROFILE_SECTIONS = PROFILE_LEVELS.map(l => l.key);
 
-const CARD = 'rounded-xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900/40 p-6 sm:p-8 flex flex-col gap-5';
+const CARD = 'rounded-xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900/40 p-4 sm:p-8 flex flex-col gap-5';
 
 /** Profile data: back up brokers / accounts / assets / transactions as a JSON bundle, import such a bundle. */
 @Component({

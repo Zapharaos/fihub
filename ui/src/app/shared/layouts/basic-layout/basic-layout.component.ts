@@ -1,6 +1,6 @@
 import {Component, inject, Input, signal} from '@angular/core';
 import {NgTemplateOutlet} from '@angular/common';
-import {Router, RouterLink, RouterLinkActive, RouterOutlet} from "@angular/router";
+import {ActivatedRoute, Router, RouterLink, RouterLinkActive, RouterOutlet} from "@angular/router";
 import {Drawer} from "primeng/drawer";
 import {TranslatePipe} from "@ngx-translate/core";
 import {LayoutGroup, LayoutItem, LayoutNav} from "@shared/models/layout-item";
@@ -50,6 +50,9 @@ export class BasicLayoutComponent {
 
   /** Sidebar content. Omit for public pages (no sidebar, no bottom bar). */
   @Input() nav: LayoutNav | undefined;
+
+  /** Login, sign-up and password pages: a link home, no footer. */
+  protected readonly authPage = !!inject(ActivatedRoute).snapshot.data['authPage'];
 
   protected readonly menuOpen = signal(false);
 

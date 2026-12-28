@@ -20,14 +20,14 @@ const PAGE_SIZE = 20;
   selector: 'app-notifications',
   imports: [RouterLink, TranslatePipe, Button, ToggleSwitch, Paginator, FormsModule, UtcDatePipe, ListSkeletonComponent],
   template: `
-    <div class="flex flex-col gap-6">
-      <header class="flex flex-wrap items-center justify-between gap-3">
-        <div class="flex flex-col gap-1">
+    <div class="flex flex-col gap-6 max-md:gap-4">
+      <header class="page-header flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-col gap-1 max-md:grow">
           <h1 class="text-xl font-semibold tracking-tight m-0">{{ 'notifications.title' | translate }}</h1>
           <p class="text-sm text-surface-500 dark:text-surface-400 m-0">{{ 'notifications.subtitle' | translate }}</p>
         </div>
-        <div class="flex flex-wrap items-center gap-4">
-          <div class="flex items-center gap-2 text-sm text-surface-500">
+        <div class="flex flex-wrap items-center gap-4 max-md:contents">
+          <div class="flex items-center gap-2 text-sm text-surface-500 max-md:order-last max-md:w-full">
             <p-toggleswitch inputId="unread-only" [ngModel]="unreadOnly()" (onChange)="setUnreadOnly($event.checked)" />
             <label for="unread-only">{{ 'notifications.unread-only' | translate }}</label>
           </div>
@@ -35,10 +35,11 @@ const PAGE_SIZE = 20;
             size="small"
             severity="secondary"
             icon="pi pi-check"
+            styleClass="phone-icon-only"
             [label]="'notifications.mark-all' | translate"
             [disabled]="unread() === 0"
             (onClick)="markAll()" />
-          <p-button size="small" severity="secondary" icon="pi pi-cog" routerLink="/settings/notifications"
+          <p-button size="small" severity="secondary" icon="pi pi-cog" styleClass="phone-icon-only" routerLink="/settings/notifications"
                     [label]="'notification-settings.title' | translate" />
         </div>
       </header>
