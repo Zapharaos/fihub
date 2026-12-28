@@ -29,8 +29,6 @@ type storedOIDCSettings struct {
 
 // oidcSettingsFromEnv are the settings used until the admin saves them (OIDC_* configuration keys)
 func oidcSettingsFromEnv() *authpb.OIDCSettings {
-	viper.SetDefault("OIDC_REQUIRE_VERIFIED_EMAIL", true)
-	viper.SetDefault("OIDC_SCOPES", "groups")
 	return &authpb.OIDCSettings{
 		Enabled:           viper.GetString("OIDC_ISSUER_URL") != "" && viper.GetString("OIDC_CLIENT_ID") != "",
 		ProviderName:      viper.GetString("OIDC_PROVIDER_NAME"),
