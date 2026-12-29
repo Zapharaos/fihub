@@ -249,7 +249,7 @@ export class SpendingComponent implements OnInit {
     return this.rolling() || this.comparedPeriod() ? this.capitalize(name) : this.translate.instant('spending.compare-average') as string;
   });
 
-  /** The other period in a sentence: "your usual average", "November 2026". */
+  /** The other period in a sentence: "your average over 12 months", "November 2026". */
   protected readonly comparedName = computed(() => {
     this.langChange();
     const period = this.comparedPeriod();

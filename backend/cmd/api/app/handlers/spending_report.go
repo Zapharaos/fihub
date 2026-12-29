@@ -676,7 +676,7 @@ func (r spendingReport) comparison(now spendingFigures, months []string) spit.HT
 	case len(months) > 1:
 		before, name = spendingFiguresOf(r.spending, 0, len(months), 1), reportPeriodName(r.options.Lang, r.spending.Months[:len(months)])
 	case first < 12:
-		before, name = spendingFiguresOf(r.spending, first, 12, 12-first), r.text("average", "your usual average", nil)
+		before, name = spendingFiguresOf(r.spending, first, 12, 12-first), r.text("average", "your average over 12 months", nil)
 	}
 	if before.empty() {
 		return nil

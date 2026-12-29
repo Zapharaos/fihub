@@ -3270,6 +3270,7 @@
     },
     "spending": {
         "compare-average": "Average",
+        "compare-change": "Change",
         "compare-gap": "Difference",
         "compare-tip": "{{name}}\n{{other}}: {{before}}\n{{period}}: {{now}}\nDifference: {{gap}}",
         "suggest": {
@@ -3373,7 +3374,7 @@
         "compare-with": "Compare with",
         "previous-month": "Previous month",
         "last-year": "Same month last year",
-        "usual-average": "your usual average",
+        "usual-average": "your average over 12 months",
         "export": "Export",
         "saving-rate": "{{rate}} of the income",
         "comparison": "Comparison · {{period}} and {{other}}",
@@ -3425,7 +3426,7 @@
         "budget-month": "Budget: {{amount}} per month",
         "empty": "No spending over this period.",
         "category-label": "Category",
-        "average": "Usual average",
+        "average": "Average over 12 months",
         "monthly-average": "Per month",
         "total": "Total",
         "hint": "Internal transfers, investments and income are left out; card refunds are deducted from their category.",

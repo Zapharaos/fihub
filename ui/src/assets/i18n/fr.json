@@ -3270,6 +3270,7 @@
     },
     "spending": {
         "compare-average": "Moyenne",
+        "compare-change": "Évolution",
         "compare-gap": "Écart",
         "compare-tip": "{{name}}\n{{other}} : {{before}}\n{{period}} : {{now}}\nÉcart : {{gap}}",
         "suggest": {
@@ -3373,7 +3374,7 @@
         "compare-with": "Comparer avec",
         "previous-month": "Mois précédent",
         "last-year": "Même mois l'an dernier",
-        "usual-average": "votre moyenne habituelle",
+        "usual-average": "votre moyenne sur 12 mois",
         "export": "Exporter",
         "saving-rate": "{{rate}} des revenus",
         "comparison": "Comparaison · {{period}} et {{other}}",
@@ -3425,7 +3426,7 @@
         "budget-month": "Budget : {{amount}} par mois",
         "empty": "Aucune dépense sur cette période.",
         "category-label": "Catégorie",
-        "average": "Moyenne habituelle",
+        "average": "Moyenne sur 12 mois",
         "monthly-average": "Par mois",
         "total": "Total",
         "hint": "Les virements internes, les investissements et les revenus ne sont pas comptés ; les remboursements par carte sont déduits de leur catégorie.",

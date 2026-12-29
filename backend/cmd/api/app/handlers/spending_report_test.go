@@ -67,7 +67,7 @@ func TestExportSpendingReport(t *testing.T) {
 	assert.Contains(t, month, "Spending · February 2026")
 	assert.Equal(t, 2, strings.Count(month, "<svg"))
 	for _, want := range []string{"Food &amp; co", "€980.00 over €20.00", "€15.00 left of €15.00", "+9900 % vs Jan 2026", "50 % of the income", "&lt;img src=x",
-		"your usual average", "You spent €990.00 more.", "+$2,000.00", "Feb 1, 2026"} {
+		"your average over 12 months", "You spent €990.00 more.", "+$2,000.00", "Feb 1, 2026"} {
 		assert.Contains(t, month, want)
 	}
 	month, _ = report("month=2026-02&compare=2025-06")
