@@ -3588,8 +3588,21 @@
             "payment-hint": "Computed when empty. Fill it in if your bank's differs.",
             "insurance": "Monthly insurance",
             "insurance-hint": "For information, not part of the debt.",
-            "closed-on": "Early repayment date",
-            "closed-on-hint": "Renegotiated? Close this loan and add the new one."
+            "closed-on": "Early repayment date (in full)",
+            "closed-on-hint": "Nothing is owed from that day. For a partial repayment, add a change below.",
+            "changes": "Changes",
+            "changes-hint": "Partial early repayment, renegotiated rate, new monthly payment: each change applies from its date.",
+            "change": "Change of the loan",
+            "change-date": "Date of the change",
+            "change-repaid": "Capital repaid early",
+            "change-rate": "New yearly rate (%)",
+            "change-payment": "New monthly payment, without insurance",
+            "change-after": "After the change",
+            "change-same-end": "Same end, new payment",
+            "change-same-payment": "Same payment, new end",
+            "change-add": "Add a change",
+            "change-remove": "Remove the change",
+            "change-invalid": "Enter a date, and an amount repaid, a rate or a payment."
         },
         "errors": {
             "property-name-invalid": "Enter a name of 100 characters at most.",
@@ -3601,7 +3614,8 @@
             "property-limit-exceeded": "You have reached the maximum number of properties or loans.",
             "loan-rate-invalid": "The rate must be between 0 and 100%.",
             "loan-months-invalid": "The duration must be between 1 and 600 months.",
-            "loan-payment-invalid": "This payment does not cover the interest."
+            "loan-payment-invalid": "This payment does not cover the interest.",
+            "loan-change-invalid": "One change per day, before the end of the loan, for no more than what is left to repay, and with a payment that covers the interest."
         }
     }
 }

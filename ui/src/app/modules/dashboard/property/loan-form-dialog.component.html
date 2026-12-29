@@ -1,6 +1,6 @@
 <p-dialog appendTo="body" [visible]="true" (visibleChange)="$event ? null : closed.emit()" [modal]="true" [draggable]="false" [style]="{width: '40rem'}" [breakpoints]="{'640px': '95vw'}"
           [header]="(loan().id ? 'property.edit-loan' : 'property.new-loan') | translate">
-  <form [formGroup]="form" (ngSubmit)="submit()">
+  <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-5">
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
       <div class="flex flex-col gap-2">
         <label for="loan-property" class="font-medium">{{ 'property.form.property' | translate }}</label>
@@ -64,6 +64,49 @@
         <small id="loan-closed-on-hint" class="text-light">{{ 'property.form.closed-on-hint' | translate }}</small>
       </div>
     </div>
+
+    <fieldset class="flex flex-col gap-3 border-0 p-0 m-0 min-w-0" formArrayName="changes">
+      <legend class="font-medium p-0">{{ 'property.form.changes' | translate }}</legend>
+      <small class="text-light">{{ 'property.form.changes-hint' | translate }}</small>
+      @for (c of changes.controls; track c; let i = $index) {
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 rounded-lg border border-surface p-3" role="group" [formGroupName]="i"
+             [attr.aria-label]="'property.form.change' | translate" data-testid="loan-change">
+          <div class="flex flex-col gap-2">
+            <label [for]="'loan-change-date-' + i">{{ 'property.form.change-date' | translate }}</label>
+            <p-datePicker formControlName="date" [inputId]="'loan-change-date-' + i" [showIcon]="true" [minDate]="form.value.started_on" appendTo="body" fluid />
+          </div>
+          <div class="flex flex-col gap-2">
+            <label [for]="'loan-change-repaid-' + i">{{ 'property.form.change-repaid' | translate }}</label>
+            <input pInputText [id]="'loan-change-repaid-' + i" formControlName="repaid" inputmode="decimal" autocomplete="off" />
+          </div>
+          <div class="flex flex-col gap-2">
+            <label [for]="'loan-change-rate-' + i">{{ 'property.form.change-rate' | translate }}</label>
+            <input pInputText [id]="'loan-change-rate-' + i" formControlName="rate" inputmode="decimal" autocomplete="off" />
+          </div>
+          <div class="flex flex-col gap-2">
+            <label [for]="'loan-change-payment-' + i">{{ 'property.form.change-payment' | translate }}</label>
+            <input pInputText [id]="'loan-change-payment-' + i" formControlName="payment" inputmode="decimal" autocomplete="off" />
+          </div>
+          <!-- a payment entered decides of the end -->
+          @if (!c.value.payment) {
+            <div class="flex flex-col gap-2 md:col-span-2">
+              <label [for]="'loan-change-after-' + i">{{ 'property.form.change-after' | translate }}</label>
+              <p-select formControlName="keep_payment" [options]="afterChange" optionValue="value" [inputId]="'loan-change-after-' + i" appendTo="body" [fluid]="true">
+                <ng-template #selectedItem let-option>{{ option.label | translate }}</ng-template>
+                <ng-template #item let-option>{{ option.label | translate }}</ng-template>
+              </p-select>
+            </div>
+          }
+          <div class="md:col-span-2 flex items-center justify-between gap-2">
+            <div>
+              @if (c.touched && c.invalid) { <p-message severity="error" variant="simple" size="small">{{ 'property.form.change-invalid' | translate }}</p-message> }
+            </div>
+            <p-button type="button" size="small" icon="pi pi-trash" severity="danger" [text]="true" [label]="'property.form.change-remove' | translate" (onClick)="changes.removeAt(i)" />
+          </div>
+        </div>
+      }
+      <p-button type="button" size="small" severity="secondary" [outlined]="true" icon="pi pi-plus" [label]="'property.form.change-add' | translate" (onClick)="addChange()" />
+    </fieldset>
     <button type="submit" class="hidden" tabindex="-1" aria-hidden="true"></button>
   </form>
   <ng-template #footer>

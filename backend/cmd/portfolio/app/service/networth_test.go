@@ -154,4 +154,7 @@ func TestSavePropertyErrors(t *testing.T) {
 	_, err := svc.SaveLoan(ctx(), &portfoliopb.SaveLoanRequest{UserId: user.String(), Loan: &portfoliopb.Loan{Name: "Loan", Currency: "EUR", Amount: "1000",
 		Rate: "1", StartedOn: "2024-01-01", Insurance: "0", Share: "100"}})
 	assertCode(t, err, codes.InvalidArgument, "loan-months-invalid")
+	_, err = svc.SaveLoan(ctx(), &portfoliopb.SaveLoanRequest{UserId: user.String(), Loan: &portfoliopb.Loan{Name: "Loan", Currency: "EUR", Amount: "1000",
+		Rate: "1", StartedOn: "2024-01-01", Months: 12, Insurance: "0", Share: "100", Changes: []*portfoliopb.LoanChange{{Date: "2024-01-05", Repaid: "1001"}}}})
+	assertCode(t, err, codes.InvalidArgument, "loan-change-invalid")
 }

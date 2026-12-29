@@ -231,6 +231,7 @@ error.property-limit-exceeded: "Vous avez atteint le nombre maximum de biens ou 
 error.loan-invalid: "Le prêt est invalide."
 error.loan-rate-invalid: "Le taux doit être compris entre 0 et 100 %."
 error.loan-months-invalid: "La durée doit être comprise entre 1 et 600 mois."
+error.loan-change-invalid: "Une modification du prêt est invalide : une par jour, avant sa fin, sans dépasser le reste à rembourser, et avec une mensualité qui couvre les intérêts."
 error.loan-payment-invalid: "La mensualité ne couvre pas les intérêts."
 
 # Dépenses

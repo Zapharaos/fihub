@@ -135,7 +135,7 @@ func (s *Service) GetProperties(ctx context.Context, req *portfoliopb.GetPropert
 			debts[*l.PropertyID] = debts[*l.PropertyID].Add(remaining)
 		}
 		response.Loans = append(response.Loans, &portfoliopb.LoanDetail{Loan: mappers.LoanToProto(l), Remaining: figure(remaining),
-			MonthlyPayment: amount(h.schedules[i].Payment), EndsOn: h.schedules[i].EndsOn()})
+			MonthlyPayment: amount(h.schedules[i].Payment(dayString(today))), EndsOn: h.schedules[i].EndsOn()})
 	}
 	for i, p := range h.properties {
 		value := h.propertyValue(i, today)
@@ -215,6 +215,9 @@ func (s *Service) SaveLoan(ctx context.Context, req *portfoliopb.SaveLoanRequest
 	}
 	if !portfolio.IsFiat(loan.Currency) {
 		return nil, invalid(models.ErrPropertyCurrencyInvalid)
+	}
+	if len(loan.Changes) > 0 && !portfolio.NewLoanSchedule(loan).Valid() {
+		return nil, invalid(models.ErrLoanChangeInvalid)
 	}
 	if loan.ID == uuid.Nil {
 		existing, err := repositories.PropertiesR().ListLoans(ctx, userID)

@@ -7,12 +7,17 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
+import { ModelsLoanChange } from './modelsLoanChange';
 
 
 export interface ModelsLoanDetail { 
     amount?: string;
     /**
-     * ClosedOn is the day of an early repayment in full (or of a renegotiation): nothing is owed from that day
+     * Changes by day
+     */
+    changes?: Array<ModelsLoanChange>;
+    /**
+     * ClosedOn is the day of an early repayment in full: nothing is owed from that day
      */
     closed_on?: string;
     currency?: string;
@@ -26,7 +31,7 @@ export interface ModelsLoanDetail {
      */
     insurance?: string;
     /**
-     * MonthlyPayment is the payment of the whole loan without the insurance, in its currency
+     * MonthlyPayment is the current payment of the whole loan without the insurance, in its currency
      */
     monthly_payment?: string;
     /**

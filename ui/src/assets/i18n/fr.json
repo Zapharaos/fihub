@@ -3588,8 +3588,21 @@
             "payment-hint": "Calculée si vide. Renseignez-la si celle de votre banque diffère.",
             "insurance": "Assurance mensuelle",
             "insurance-hint": "Pour information, ne fait pas partie de la dette.",
-            "closed-on": "Date de remboursement anticipé",
-            "closed-on-hint": "Prêt renégocié ? Clôturez celui-ci et ajoutez le nouveau."
+            "closed-on": "Date de remboursement anticipé (total)",
+            "closed-on-hint": "Plus rien n'est dû à partir de ce jour. Pour un remboursement partiel, ajoutez une modification ci-dessous.",
+            "changes": "Modifications",
+            "changes-hint": "Remboursement anticipé partiel, taux renégocié, nouvelle mensualité : chaque modification s'applique à partir de sa date.",
+            "change": "Modification du prêt",
+            "change-date": "Date de la modification",
+            "change-repaid": "Capital remboursé par anticipation",
+            "change-rate": "Nouveau taux annuel (%)",
+            "change-payment": "Nouvelle mensualité hors assurance",
+            "change-after": "Après la modification",
+            "change-same-end": "Même fin, nouvelle mensualité",
+            "change-same-payment": "Même mensualité, nouvelle fin",
+            "change-add": "Ajouter une modification",
+            "change-remove": "Retirer la modification",
+            "change-invalid": "Saisissez une date, et un montant remboursé, un taux ou une mensualité."
         },
         "errors": {
             "property-name-invalid": "Saisissez un nom de 100 caractères maximum.",
@@ -3601,7 +3614,8 @@
             "property-limit-exceeded": "Vous avez atteint le nombre maximum de biens ou de prêts.",
             "loan-rate-invalid": "Le taux doit être compris entre 0 et 100 %.",
             "loan-months-invalid": "La durée doit être comprise entre 1 et 600 mois.",
-            "loan-payment-invalid": "Cette mensualité ne couvre pas les intérêts."
+            "loan-payment-invalid": "Cette mensualité ne couvre pas les intérêts.",
+            "loan-change-invalid": "Une modification par jour, avant la fin du prêt, sans dépasser le reste à rembourser, et avec une mensualité qui couvre les intérêts."
         }
     }
 }

@@ -1,5 +1,5 @@
 import {Component, inject, input, OnInit, output, signal} from '@angular/core';
-import {FormBuilder, ReactiveFormsModule, Validators} from '@angular/forms';
+import {AbstractControl, FormArray, FormBuilder, ReactiveFormsModule, Validators} from '@angular/forms';
 import {TranslatePipe} from '@ngx-translate/core';
 import {finalize} from 'rxjs';
 import {Button} from 'primeng/button';
@@ -8,13 +8,16 @@ import {Dialog} from 'primeng/dialog';
 import {InputText} from 'primeng/inputtext';
 import {Message} from 'primeng/message';
 import {Select} from 'primeng/select';
-import {ModelsLoan, ModelsLoanInput, ModelsProperty, PortfolioService} from '@core/api';
+import {ModelsLoan, ModelsLoanChange, ModelsLoanInput, ModelsProperty, PortfolioService} from '@core/api';
 import {NotificationService} from '@shared/services/notification.service';
 import {DEFAULT_CURRENCY, FIAT_CURRENCIES, normalizeCurrency} from '@shared/utils/currency';
 import {fromIsoDay, toIsoDay} from '@shared/utils/date';
 import {normalizeDecimal} from '@shared/utils/decimal';
 import {currencyValidator, decimalValidator} from '@shared/validators/decimal';
 import {showPropertyError} from './property-errors';
+
+/** A change repays capital, or sets a new rate or payment. */
+const changesSomething = ({value}: AbstractControl) => value.repaid || value.rate || value.payment ? null : {required: true};
 
 /** Create / edit a loan (dialog, open as long as it is displayed). */
 @Component({
@@ -48,7 +51,16 @@ export class LoanFormDialogComponent implements OnInit {
     insurance: ['', decimalValidator()],
     share: ['100', [Validators.required, decimalValidator(true), Validators.max(100)]],
     closed_on: [null as Date | null],
+    changes: this.fb.array([] as ReturnType<LoanFormDialogComponent['change']>[]),
   });
+  protected readonly afterChange = [
+    {value: false, label: 'property.form.change-same-end'},
+    {value: true, label: 'property.form.change-same-payment'},
+  ];
+
+  protected get changes(): FormArray {
+    return this.form.controls.changes;
+  }
 
   ngOnInit(): void {
     const l = this.loan();
@@ -57,6 +69,22 @@ export class LoanFormDialogComponent implements OnInit {
       started_on: fromIsoDay(l.started_on), months: l.months ? String(l.months) : '', payment: l.payment ?? '',
       insurance: l.insurance === '0' ? '' : l.insurance ?? '', share: l.share ?? '100', closed_on: fromIsoDay(l.closed_on),
     });
+    // the last one first
+    [...l.changes ?? []].reverse().forEach(c => this.changes.push(this.change(c)));
+  }
+
+  private change(c?: ModelsLoanChange) {
+    return this.fb.group({
+      date: [c ? fromIsoDay(c.date) : this.today, Validators.required],
+      repaid: [c?.repaid === '0' ? '' : c?.repaid ?? '', decimalValidator(true)],
+      rate: [c?.rate ?? '', decimalValidator()],
+      payment: [c?.payment ?? '', decimalValidator(true)],
+      keep_payment: [c?.keep_payment ?? false],
+    }, {validators: changesSomething});
+  }
+
+  protected addChange(): void {
+    this.changes.insert(0, this.change());
   }
 
   /** A new loan usually has the owners, the currency and the day of its property. */
@@ -82,6 +110,10 @@ export class LoanFormDialogComponent implements OnInit {
       rate: normalizeDecimal(v.rate)!, started_on: toIsoDay(v.started_on!), months: Number(v.months),
       payment: normalizeDecimal(v.payment) ?? undefined, insurance: normalizeDecimal(v.insurance) ?? '0', share: normalizeDecimal(v.share)!,
       closed_on: v.closed_on ? toIsoDay(v.closed_on) : undefined,
+      changes: v.changes.map(c => ({
+        date: toIsoDay(c.date!), repaid: normalizeDecimal(c.repaid) ?? '0', rate: normalizeDecimal(c.rate) ?? undefined,
+        payment: normalizeDecimal(c.payment) ?? undefined, keep_payment: !!c.keep_payment,
+      })),
     };
   }
 

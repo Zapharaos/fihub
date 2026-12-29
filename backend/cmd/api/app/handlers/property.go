@@ -178,14 +178,14 @@ func DeleteProperty(w http.ResponseWriter, r *http.Request) {
 //
 // @Summary 		Create a loan
 // @Description 	Without a payment, it is computed from the rate and the duration. A payment equal to the interest leaves the capital
-// @Description 	to the last one.
+// @Description 	to the last one. The changes (partial early repayment, new rate) replace the previous ones.
 // @Tags 			Portfolio
 // @Accept 			json
 // @Produce 		json
 // @Param 			loan 	body 	models.LoanInput 	true 	"loan (json)"
 // @Security 		Bearer
 // @Success 		200 {object} 	models.Loan 				"loan"
-// @Failure 		400 {object} 	render.ErrorResponse 		"Bad Request (body-invalid, property-name-invalid, property-currency-invalid, property-amount-invalid, property-share-invalid, property-date-invalid, loan-rate-invalid, loan-months-invalid, loan-payment-invalid, property-limit-exceeded)"
+// @Failure 		400 {object} 	render.ErrorResponse 		"Bad Request (body-invalid, property-name-invalid, property-currency-invalid, property-amount-invalid, property-share-invalid, property-date-invalid, loan-rate-invalid, loan-months-invalid, loan-payment-invalid, loan-change-invalid, property-limit-exceeded)"
 // @Failure 		401 {string} 	string 						"Permission denied"
 // @Failure 		404 {string} 	string 						"Not Found"
 // @Failure 		500 {object} 	render.ErrorResponse 		"Internal Server Error"
@@ -200,7 +200,7 @@ func CreateLoan(w http.ResponseWriter, r *http.Request) {
 //
 // @Summary 		Update a loan
 // @Description 	Without a payment, it is computed from the rate and the duration. A payment equal to the interest leaves the capital
-// @Description 	to the last one.
+// @Description 	to the last one. The changes (partial early repayment, new rate) replace the previous ones.
 // @Tags 			Portfolio
 // @Accept 			json
 // @Produce 		json
@@ -208,7 +208,7 @@ func CreateLoan(w http.ResponseWriter, r *http.Request) {
 // @Param 			loan 	body 	models.LoanInput 	true 	"loan (json)"
 // @Security 		Bearer
 // @Success 		200 {object} 	models.Loan 				"loan"
-// @Failure 		400 {object} 	render.ErrorResponse 		"Bad Request (body-invalid, property-name-invalid, property-currency-invalid, property-amount-invalid, property-share-invalid, property-date-invalid, loan-rate-invalid, loan-months-invalid, loan-payment-invalid, property-limit-exceeded)"
+// @Failure 		400 {object} 	render.ErrorResponse 		"Bad Request (body-invalid, property-name-invalid, property-currency-invalid, property-amount-invalid, property-share-invalid, property-date-invalid, loan-rate-invalid, loan-months-invalid, loan-payment-invalid, loan-change-invalid, property-limit-exceeded)"
 // @Failure 		401 {string} 	string 						"Permission denied"
 // @Failure 		404 {string} 	string 						"Not Found"
 // @Failure 		500 {object} 	render.ErrorResponse 		"Internal Server Error"

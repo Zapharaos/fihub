@@ -47,8 +47,13 @@ func TestPropertiesIntegration(t *testing.T) {
 	assert.Equal(t, "2022-01-01", properties[0].Valuations[0].Date)
 
 	loan := models.Loan{LoanInput: models.LoanInput{PropertyID: &property.ID, Name: "Mortgage", Currency: "EUR", Amount: d("180000"), Rate: d("1.45"),
-		StartedOn: "2020-06-15", Months: 240, Share: d("50")}}
+		StartedOn: "2020-06-15", Months: 240, Share: d("50"), Changes: []models.LoanChange{{Date: "2021-06-15", Repaid: d("5000")}}}}
 	loan.ID, err = repo.SaveLoan(ctx, userID, loan)
+	require.NoError(t, err)
+
+	rate := d("1.1")
+	loan.Changes = []models.LoanChange{{Date: "2022-06-15", Repaid: d("10000"), KeepPayment: true}, {Date: "2023-06-15", Repaid: d("0"), Rate: &rate}}
+	_, err = repo.SaveLoan(ctx, userID, loan)
 	require.NoError(t, err)
 
 	// another user sees and changes nothing
@@ -72,6 +77,11 @@ func TestPropertiesIntegration(t *testing.T) {
 	require.NoError(t, err)
 	require.Len(t, loans, 1)
 	assert.Nil(t, loans[0].PropertyID)
+	require.Len(t, loans[0].Changes, 2, "replaced")
+	assert.Equal(t, "2022-06-15", loans[0].Changes[0].Date)
+	assert.True(t, loans[0].Changes[0].KeepPayment)
+	assert.Nil(t, loans[0].Changes[0].Rate)
+	assert.Equal(t, "1.1", loans[0].Changes[1].Rate.String())
 	assert.Nil(t, loans[0].Payment)
 	assert.Equal(t, "2020-06-15", loans[0].StartedOn)
 	require.NoError(t, repo.DeleteLoan(ctx, userID, loan.ID))

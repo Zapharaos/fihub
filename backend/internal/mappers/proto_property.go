@@ -27,6 +27,22 @@ func (p *amountParser) parse(value string) decimal.Decimal {
 	return d
 }
 
+func (p *amountParser) parseOptional(value *string) *decimal.Decimal {
+	if value == nil {
+		return nil
+	}
+	d := p.parse(*value)
+	return &d
+}
+
+func optionalAmount(d *decimal.Decimal) *string {
+	if d == nil {
+		return nil
+	}
+	value := boundedAmount(*d)
+	return &value
+}
+
 func idToProto(id uuid.UUID) string {
 	if id == uuid.Nil {
 		return ""
@@ -66,9 +82,10 @@ func LoanToProto(l models.Loan) *portfoliopb.Loan {
 		id := l.PropertyID.String()
 		out.PropertyId = &id
 	}
-	if l.Payment != nil {
-		payment := boundedAmount(*l.Payment)
-		out.Payment = &payment
+	out.Payment = optionalAmount(l.Payment)
+	for _, c := range l.Changes {
+		out.Changes = append(out.Changes, &portfoliopb.LoanChange{Date: c.Date, Repaid: boundedAmount(c.Repaid), Rate: optionalAmount(c.Rate),
+			Payment: optionalAmount(c.Payment), KeepPayment: c.KeepPayment})
 	}
 	return out
 }
@@ -79,15 +96,16 @@ func LoanFromProto(l *portfoliopb.Loan) (models.Loan, error) {
 	out := models.Loan{ID: parseUUIDOrNil(l.GetId()), LoanInput: models.LoanInput{
 		Name: l.GetName(), Currency: l.GetCurrency(), Amount: amounts.parse(l.GetAmount()), Rate: amounts.parse(l.GetRate()),
 		StartedOn: l.GetStartedOn(), Months: int(l.GetMonths()), Insurance: amounts.parse(l.GetInsurance()), Share: amounts.parse(l.GetShare()),
-		ClosedOn: l.ClosedOn,
+		ClosedOn: l.ClosedOn, Changes: []models.LoanChange{},
 	}}
 	if l.PropertyId != nil {
 		id := parseUUIDOrNil(l.GetPropertyId())
 		out.PropertyID = &id
 	}
-	if l.Payment != nil {
-		payment := amounts.parse(l.GetPayment())
-		out.Payment = &payment
+	out.Payment = amounts.parseOptional(l.Payment)
+	for _, c := range l.GetChanges() {
+		out.Changes = append(out.Changes, models.LoanChange{Date: c.GetDate(), Repaid: amounts.parse(c.GetRepaid()), Rate: amounts.parseOptional(c.Rate),
+			Payment: amounts.parseOptional(c.Payment), KeepPayment: c.GetKeepPayment()})
 	}
 	return out, amounts.err
 }

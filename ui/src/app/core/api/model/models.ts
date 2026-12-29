@@ -94,6 +94,7 @@ export * from './modelsImportRowStatus';
 export * from './modelsImportSummary';
 export * from './modelsImportTransaction';
 export * from './modelsLoan';
+export * from './modelsLoanChange';
 export * from './modelsLoanDetail';
 export * from './modelsLoanInput';
 export * from './modelsLoginCountryStats';

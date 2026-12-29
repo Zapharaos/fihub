@@ -18,6 +18,8 @@ const (
 	MaxProperties = 100
 	// MaxPropertyValuations is the maximum number of valuations of a property
 	MaxPropertyValuations = 500
+	// MaxLoanChanges is the maximum number of changes of a loan
+	MaxLoanChanges = 100
 	// MaxLoanMonths is the maximum duration of a loan
 	MaxLoanMonths = 600
 
@@ -39,6 +41,7 @@ var (
 	ErrLoanRateInvalid          = errors.New("loan-rate-invalid")
 	ErrLoanMonthsInvalid        = errors.New("loan-months-invalid")
 	ErrLoanPaymentInvalid       = errors.New("loan-payment-invalid")
+	ErrLoanChangeInvalid        = errors.New("loan-change-invalid")
 	ErrLoanNotFound             = errors.New("loan-not-found")
 
 	maxPropertyAmount = decimal.New(1, 12)
@@ -73,6 +76,20 @@ type Property struct {
 	PropertyInput
 }
 
+// LoanChange is what changes on a loan from a day: a partial early repayment, a new rate, or both. Then the payment is
+// the one entered, else the same one (KeepPayment), else computed so that the loan still ends on the same day.
+type LoanChange struct {
+	Date string `json:"date" db:"changed_on" example:"2026-01-31"`
+	// Repaid is the capital repaid early, besides the monthly payment
+	Repaid decimal.Decimal `json:"repaid" db:"repaid" swaggertype:"string" example:"10000"`
+	// Rate is the new yearly rate without the insurance, in % (null: the same)
+	Rate *decimal.Decimal `json:"rate" db:"rate" swaggertype:"string" example:"1.1"`
+	// Payment is the new monthly payment without the insurance (null: see KeepPayment)
+	Payment *decimal.Decimal `json:"payment" db:"payment" swaggertype:"string" example:"850"`
+	// KeepPayment keeps the monthly payment: the loan ends sooner (or later if the rate rises)
+	KeepPayment bool `json:"keep_payment" db:"keep_payment"`
+}
+
 // LoanInput is what the user enters about a loan. The amounts are the ones of the whole loan.
 type LoanInput struct {
 	// PropertyID is the property paid with the loan
@@ -91,8 +108,10 @@ type LoanInput struct {
 	Insurance decimal.Decimal `json:"insurance" db:"insurance" swaggertype:"string" example:"25"`
 	// Share owed by the user, in %
 	Share decimal.Decimal `json:"share" db:"share" swaggertype:"string" example:"50"`
-	// ClosedOn is the day of an early repayment in full (or of a renegotiation): nothing is owed from that day
+	// ClosedOn is the day of an early repayment in full: nothing is owed from that day
 	ClosedOn *string `json:"closed_on" db:"closed_on" example:"2030-06-15"`
+	// Changes by day
+	Changes []LoanChange `json:"changes" db:"-"`
 }
 
 // Loan is a loan of a user
@@ -116,7 +135,7 @@ type LoanDetail struct {
 	Loan
 	// Remaining is what the user still owes, in the base currency (empty when its exchange rate is unknown)
 	Remaining string `json:"remaining" example:"80000"`
-	// MonthlyPayment is the payment of the whole loan without the insurance, in its currency
+	// MonthlyPayment is the current payment of the whole loan without the insurance, in its currency
 	MonthlyPayment string `json:"monthly_payment" example:"960.12"`
 	// EndsOn is the day of the last payment
 	EndsOn string `json:"ends_on" example:"2040-06-15"`
@@ -224,8 +243,8 @@ func (p *PropertyInput) Normalize(now time.Time) error {
 	return nil
 }
 
-// Normalize validates a loan. A payment equal to the interest is accepted: the capital is then repaid at the end.
-// The currency is checked by the portfolio service.
+// Normalize validates a loan and sorts its changes. A payment equal to the interest is accepted: the capital is then
+// repaid at the end. Whether the changes fit the schedule (portfolio.LoanSchedule.Valid) and the currency are checked by the portfolio service.
 func (l *LoanInput) Normalize() error {
 	if err := normalizeOwned(&l.Name, &l.Currency, &l.Share); err != nil {
 		return err
@@ -260,10 +279,54 @@ func (l *LoanInput) Normalize() error {
 		}
 		l.Payment = &payment
 	}
+	return l.normalizeChanges()
+}
+
+func (l *LoanInput) normalizeChanges() error {
+	if len(l.Changes) > MaxLoanChanges {
+		return ErrLoanChangeInvalid
+	}
+	l.Changes = slices.Clone(l.Changes)
+	for i := range l.Changes {
+		c := &l.Changes[i]
+		var ok bool
+		if c.Date, ok = normalizeDay(c.Date, "2200-01-01"); !ok || c.Date < l.StartedOn || !amountIn(c.Repaid, decimal.Zero, maxPropertyAmount) {
+			return ErrLoanChangeInvalid
+		}
+		c.Repaid = c.Repaid.Round(2)
+		if c.Rate != nil {
+			if !amountIn(*c.Rate, decimal.Zero, hundred) {
+				return ErrLoanChangeInvalid
+			}
+			rate := c.Rate.Round(4)
+			c.Rate = &rate
+		}
+		if c.Payment != nil {
+			if !amountIn(*c.Payment, decimal.Zero, maxPropertyAmount) {
+				return ErrLoanChangeInvalid
+			}
+			payment := c.Payment.Round(2)
+			c.Payment, c.KeepPayment = &payment, false
+		}
+		if c.Repaid.IsZero() && c.Rate == nil && c.Payment == nil {
+			return ErrLoanChangeInvalid
+		}
+	}
+	slices.SortFunc(l.Changes, func(a, b LoanChange) int { return strings.Compare(a.Date, b.Date) })
+	for i := 1; i < len(l.Changes); i++ {
+		if l.Changes[i].Date == l.Changes[i-1].Date {
+			return ErrLoanChangeInvalid
+		}
+	}
 	return nil
 }
 
 // MonthlyRate is the rate of a month, as a ratio (1.2 % a year: 0.001)
 func (l LoanInput) MonthlyRate() decimal.Decimal {
-	return l.Rate.Div(decimal.NewFromInt(1200))
+	return MonthlyRate(l.Rate)
+}
+
+// MonthlyRate converts a yearly rate in % into the ratio of a month
+func MonthlyRate(yearly decimal.Decimal) decimal.Decimal {
+	return yearly.Div(decimal.NewFromInt(1200))
 }

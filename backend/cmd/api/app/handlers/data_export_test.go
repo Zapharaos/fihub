@@ -194,7 +194,8 @@ func estate() *portfoliopb.GetPropertiesResponse {
 		Properties: []*portfoliopb.PropertyDetail{{Property: &portfoliopb.Property{Id: id, Name: "Flat", Currency: "EUR", PurchasedOn: "2020-06-15",
 			PurchasePrice: "200000", Fees: "0", Share: "50", Valuations: []*portfoliopb.PropertyValuation{{Date: "2022-01-01", Value: "220000"}}}}},
 		Loans: []*portfoliopb.LoanDetail{{Loan: &portfoliopb.Loan{Id: uuid.NewString(), PropertyId: &id, Name: "Mortgage", Currency: "EUR", Amount: "180000",
-			Rate: "1.45", StartedOn: "2020-06-15", Months: 240, Insurance: "25", Share: "50"}}}}
+			Rate: "1.45", StartedOn: "2020-06-15", Months: 240, Insurance: "25", Share: "50",
+			Changes: []*portfoliopb.LoanChange{{Date: "2022-06-15", Repaid: "10000", KeepPayment: true}}}}}}
 }
 
 // TestProfileProperties: a bundle is read back, the loans follow their property, and nothing is created twice
@@ -231,6 +232,8 @@ func TestProfileProperties(t *testing.T) {
 		pc.EXPECT().SaveLoan(gomock.Any(), gomock.Any()).DoAndReturn(func(_ any, req *portfoliopb.SaveLoanRequest, _ ...any) (*portfoliopb.Loan, error) {
 			assert.Equal(t, created, req.GetLoan().GetPropertyId())
 			assert.Nil(t, req.GetLoan().Payment)
+			assert.Equal(t, "10000", req.GetLoan().GetChanges()[0].GetRepaid())
+			assert.True(t, req.GetLoan().GetChanges()[0].GetKeepPayment())
 			return &portfoliopb.Loan{}, nil
 		})
 	})

@@ -50,7 +50,7 @@ func TestPropertyNormalize(t *testing.T) {
 
 func TestLoanNormalize(t *testing.T) {
 	d := decimal.RequireFromString
-	interest, tooLow, early := d("1000"), d("999.99"), "2019-12-31"
+	interest, tooLow, rate, early := d("1000"), d("999.99"), d("1.5"), "2019-12-31"
 	for name, tt := range map[string]struct {
 		change func(l *LoanInput)
 		want   error
@@ -63,6 +63,15 @@ func TestLoanNormalize(t *testing.T) {
 		"no duration":      {func(l *LoanInput) { l.Months = 0 }, ErrLoanMonthsInvalid},
 		"too long":         {func(l *LoanInput) { l.Months = 601 }, ErrLoanMonthsInvalid},
 		"no start":         {func(l *LoanInput) { l.StartedOn = "" }, ErrPropertyDateInvalid},
+		"changes": {func(l *LoanInput) {
+			l.Changes = []LoanChange{{Date: "2022-01-01", Repaid: d("5")}, {Date: "2021-01-01", Rate: &rate}}
+		}, nil},
+		"change too early":  {func(l *LoanInput) { l.Changes = []LoanChange{{Date: early, Repaid: d("5")}} }, ErrLoanChangeInvalid},
+		"change of nothing": {func(l *LoanInput) { l.Changes = []LoanChange{{Date: "2021-01-01", KeepPayment: true}} }, ErrLoanChangeInvalid},
+		"changed rate":      {func(l *LoanInput) { l.Changes = []LoanChange{{Date: "2021-01-01", Rate: &interest}} }, ErrLoanChangeInvalid},
+		"changed twice": {func(l *LoanInput) {
+			l.Changes = []LoanChange{{Date: "2021-01-01", Repaid: d("5")}, {Date: "2021-01-01", Rate: &rate}}
+		}, ErrLoanChangeInvalid},
 		"closed too early": {func(l *LoanInput) { l.ClosedOn = &early }, ErrPropertyDateInvalid},
 	} {
 		t.Run(name, func(t *testing.T) {

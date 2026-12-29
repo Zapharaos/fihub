@@ -1,7 +1,10 @@
-import {expect, test} from '@playwright/test';
+import {expect, Locator, test} from '@playwright/test';
 import {addTransactions, createAccount, createUser, login, newSymbol} from './helpers';
 
 const lastYear = new Date().getFullYear() - 1;
+
+/** A dialog takes the focus once open: typing before that ends in its first field. */
+const opened = (dialog: Locator) => expect(dialog.locator(':focus')).toHaveCount(1);
 
 test('a property and its loan give the net worth, for the share of the user', async ({page}) => {
   const user = createUser();
@@ -14,6 +17,7 @@ test('a property and its loan give the net worth, for the share of the user', as
   await page.goto('/dashboard/property');
   await page.getByRole('button', {name: 'Add a property'}).click();
   let dialog = page.getByRole('dialog', {name: 'New property'});
+  await opened(dialog);
   await dialog.getByLabel('Name').fill('Flat');
   await dialog.getByLabel('Purchase date').fill(`01/15/${lastYear}`);
   await dialog.getByLabel('Purchase date').press('Tab');
@@ -28,6 +32,7 @@ test('a property and its loan give the net worth, for the share of the user', as
   // a payment equal to the interest: the whole amount is owed until the end
   await page.getByRole('button', {name: 'Add a loan'}).click();
   dialog = page.getByRole('dialog', {name: 'New loan'});
+  await opened(dialog);
   await dialog.getByRole('combobox', {name: 'None'}).click();
   await page.getByRole('option', {name: 'Flat'}).click();
   await expect(dialog.getByLabel('Your share (%)')).toHaveValue('50');
@@ -44,8 +49,20 @@ test('a property and its loan give the net worth, for the share of the user', as
   await expect(totals).toContainText('€60,000.00');
   await expect(totals).toContainText('€40,000.00');
 
+  // 20,000 repaid early today
+  await page.getByTestId('loans').getByRole('button', {name: 'Edit Mortgage'}).click();
+  dialog = page.getByRole('dialog', {name: 'Edit the loan'});
+  await opened(dialog);
+  await dialog.getByRole('button', {name: 'Add a change'}).click();
+  await dialog.getByLabel('Capital repaid early').fill('20000');
+  await dialog.getByLabel('New yearly rate (%)').fill('0,9');
+  await dialog.getByRole('button', {name: 'Save'}).click();
+  await expect(dialog).toBeHidden();
+  await expect(totals).toContainText('€50,000.00');
+  await expect(page.getByTestId('loans')).toContainText(/0\.9\s%/);
+
   await page.goto('/dashboard');
-  await expect(page.getByTestId('net-worth')).toContainText('€41,000.00'); // 1,000 + 100,000 - 60,000
+  await expect(page.getByTestId('net-worth')).toContainText('€51,000.00'); // 1,000 + 100,000 - 50,000
   await page.getByRole('radio', {name: 'Net worth'}).or(page.getByRole('button', {name: 'Net worth', exact: true})).first().click();
   await expect(page.getByRole('img', {name: 'Net worth'})).toBeVisible();
 });

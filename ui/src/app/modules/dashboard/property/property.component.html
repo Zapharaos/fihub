@@ -84,7 +84,7 @@
                   <span class="text-sm font-medium break-words">{{ l.name }}</span>
                   <span class="text-xs text-surface-500">
                     @if (propertyName(l.property_id); as name) { {{ name }} · }
-                    {{ l.rate | pct }}
+                    {{ rate(l) | pct }}
                     @if (l.share !== '100') { · {{ 'property.your-share' | translate: {share: l.share | pct: 'percent' : 2} }} }
                   </span>
                 </div>

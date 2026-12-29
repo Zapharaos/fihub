@@ -127,6 +127,7 @@ model/modelsImportRowStatus.ts
 model/modelsImportSummary.ts
 model/modelsImportTransaction.ts
 model/modelsLoan.ts
+model/modelsLoanChange.ts
 model/modelsLoanDetail.ts
 model/modelsLoanInput.ts
 model/modelsLoginCountryStats.ts

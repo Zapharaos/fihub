@@ -7,7 +7,7 @@ import {LoanFormDialogComponent} from './loan-form-dialog.component';
 import {PropertyFormDialogComponent} from './property-form-dialog.component';
 
 describe('property and loan forms', () => {
-  const portfolio = {updateProperty: jest.fn(() => of({})), createLoan: jest.fn(() => of({}))};
+  const portfolio = {updateProperty: jest.fn(() => of({})), createLoan: jest.fn(() => of({})), updateLoan: jest.fn(() => of({}))};
   beforeEach(() => TestBed.configureTestingModule({
     providers: [provideTranslateService(), {provide: PortfolioService, useValue: portfolio}, {provide: NotificationService, useValue: {}}],
   }).overrideComponent(PropertyFormDialogComponent, {set: {template: '', imports: []}})
@@ -39,6 +39,24 @@ describe('property and loan forms', () => {
     (form as unknown as {onProperty: (id: string) => void}).onProperty('p');
     form.submit();
     expect(portfolio.createLoan).toHaveBeenCalledWith({name: 'Mortgage', property_id: 'p', currency: 'CHF', amount: '180000', rate: '1.45',
-      started_on: '2020-06-15', months: 240, payment: undefined, insurance: '0', share: '50', closed_on: undefined});
+      started_on: '2020-06-15', months: 240, payment: undefined, insurance: '0', share: '50', closed_on: undefined, changes: []});
+  });
+
+  it('should send back the changes of a loan unchanged, and refuse an empty one', () => {
+    const changes = [{date: '2024-01-01', repaid: '0', rate: '1.1', payment: undefined, keep_payment: false},
+      {date: '2022-01-01', repaid: '10000', rate: undefined, payment: undefined, keep_payment: true}];
+    const loan = {name: 'Mortgage', property_id: undefined, currency: 'EUR', amount: '180000', rate: '1.45', started_on: '2020-06-15', months: 240,
+      payment: undefined, insurance: '0', share: '50', closed_on: undefined};
+    const fixture = TestBed.createComponent(LoanFormDialogComponent);
+    fixture.componentRef.setInput('loan', {id: 'l', ...loan, changes: [...changes].reverse()});
+    fixture.detectChanges();
+    const form = fixture.componentInstance;
+    form.submit();
+    expect(portfolio.updateLoan).toHaveBeenCalledWith('l', {...loan, changes});
+
+    portfolio.updateLoan.mockClear();
+    (form as unknown as {addChange: () => void}).addChange();
+    form.submit();
+    expect(portfolio.updateLoan).not.toHaveBeenCalled();
   });
 });

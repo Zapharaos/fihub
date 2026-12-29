@@ -231,6 +231,7 @@ error.property-limit-exceeded: "You have reached the maximum number of propertie
 error.loan-invalid: "The loan is invalid."
 error.loan-rate-invalid: "The rate must be between 0 and 100%."
 error.loan-months-invalid: "The duration must be between 1 and 600 months."
+error.loan-change-invalid: "A change of the loan is invalid: one per day, before its end, for no more than what is left to repay, and with a payment that covers the interest."
 error.loan-payment-invalid: "The monthly payment does not cover the interest."
 
 # Spending

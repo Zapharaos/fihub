@@ -18,7 +18,10 @@ L'immobilier et les prêts ne comptent que dans la valeur nette. La valeur de ma
 - **Mensualité** : calculée si vous la laissez vide. Renseignez-la si celle de votre banque diffère, par exemple à cause des arrondis. Une mensualité égale aux intérêts signifie que tout le capital est remboursé à la fin (prêt in fine).
 - **Assurance** : pour information, elle ne fait pas partie de la dette.
 - **Bien financé** : facultatif. Le prêt est alors déduit de la valeur nette de ce bien, et reprend sa quote-part à la création.
-- **Date de remboursement anticipé** : plus rien n'est dû à partir de ce jour. Pour un prêt renégocié ou un remboursement partiel, clôturez le prêt et ajoutez-en un autre avec le nouveau montant.
+- **Date de remboursement anticipé (total)** : plus rien n'est dû à partir de ce jour.
+- **Modifications** : un remboursement anticipé partiel, un taux renégocié ou une nouvelle mensualité, chacun avec sa date. L'historique avant cette date ne change pas. Sans nouvelle mensualité, choisissez ce qui reste identique : la date de fin (la mensualité est recalculée) ou la mensualité (le prêt se termine plus tôt, ou plus tard si le taux monte). Un prêt in fine le reste, avec sa date de fin.
+
+Une modification faite entre deux mensualités compte pour le mois entier : le capital restant dû peut différer de celui de votre banque de quelques jours d'intérêts. Les pénalités de remboursement anticipé ne font pas partie de la dette.
 
 Les mensualités ne sont pas déduites de vos comptes : elles viennent de vos transactions bancaires. Les loyers et les charges se suivent sur la page [Trésorerie](/dashboard/cash-flow).
 

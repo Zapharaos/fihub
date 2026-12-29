@@ -7122,6 +7122,87 @@ func (x *Property) GetValuations() []*PropertyValuation {
 	return nil
 }
 
+// What changes on a loan from a day
+type LoanChange struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Date  string                 `protobuf:"bytes,1,opt,name=date,proto3" json:"date,omitempty"`
+	// Capital repaid early
+	Repaid string `protobuf:"bytes,2,opt,name=repaid,proto3" json:"repaid,omitempty"`
+	// New yearly rate, in % (absent: the same)
+	Rate *string `protobuf:"bytes,3,opt,name=rate,proto3,oneof" json:"rate,omitempty"`
+	// New monthly payment without the insurance (absent: see keep_payment)
+	Payment *string `protobuf:"bytes,4,opt,name=payment,proto3,oneof" json:"payment,omitempty"`
+	// The payment stays the same and the end moves; else the payment is computed to keep the end
+	KeepPayment   bool `protobuf:"varint,5,opt,name=keep_payment,json=keepPayment,proto3" json:"keep_payment,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LoanChange) Reset() {
+	*x = LoanChange{}
+	mi := &file_portfolio_proto_msgTypes[84]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LoanChange) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LoanChange) ProtoMessage() {}
+
+func (x *LoanChange) ProtoReflect() protoreflect.Message {
+	mi := &file_portfolio_proto_msgTypes[84]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LoanChange.ProtoReflect.Descriptor instead.
+func (*LoanChange) Descriptor() ([]byte, []int) {
+	return file_portfolio_proto_rawDescGZIP(), []int{84}
+}
+
+func (x *LoanChange) GetDate() string {
+	if x != nil {
+		return x.Date
+	}
+	return ""
+}
+
+func (x *LoanChange) GetRepaid() string {
+	if x != nil {
+		return x.Repaid
+	}
+	return ""
+}
+
+func (x *LoanChange) GetRate() string {
+	if x != nil && x.Rate != nil {
+		return *x.Rate
+	}
+	return ""
+}
+
+func (x *LoanChange) GetPayment() string {
+	if x != nil && x.Payment != nil {
+		return *x.Payment
+	}
+	return ""
+}
+
+func (x *LoanChange) GetKeepPayment() bool {
+	if x != nil {
+		return x.KeepPayment
+	}
+	return false
+}
+
 // Amounts of the whole loan, in its currency; share is the part of the user, in %
 type Loan struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -7136,17 +7217,18 @@ type Loan struct {
 	StartedOn string `protobuf:"bytes,7,opt,name=started_on,json=startedOn,proto3" json:"started_on,omitempty"`
 	Months    int32  `protobuf:"varint,8,opt,name=months,proto3" json:"months,omitempty"`
 	// Monthly payment without the insurance (absent: computed)
-	Payment       *string `protobuf:"bytes,9,opt,name=payment,proto3,oneof" json:"payment,omitempty"`
-	Insurance     string  `protobuf:"bytes,10,opt,name=insurance,proto3" json:"insurance,omitempty"`
-	Share         string  `protobuf:"bytes,11,opt,name=share,proto3" json:"share,omitempty"`
-	ClosedOn      *string `protobuf:"bytes,12,opt,name=closed_on,json=closedOn,proto3,oneof" json:"closed_on,omitempty"`
+	Payment       *string       `protobuf:"bytes,9,opt,name=payment,proto3,oneof" json:"payment,omitempty"`
+	Insurance     string        `protobuf:"bytes,10,opt,name=insurance,proto3" json:"insurance,omitempty"`
+	Share         string        `protobuf:"bytes,11,opt,name=share,proto3" json:"share,omitempty"`
+	ClosedOn      *string       `protobuf:"bytes,12,opt,name=closed_on,json=closedOn,proto3,oneof" json:"closed_on,omitempty"`
+	Changes       []*LoanChange `protobuf:"bytes,13,rep,name=changes,proto3" json:"changes,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *Loan) Reset() {
 	*x = Loan{}
-	mi := &file_portfolio_proto_msgTypes[84]
+	mi := &file_portfolio_proto_msgTypes[85]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7158,7 +7240,7 @@ func (x *Loan) String() string {
 func (*Loan) ProtoMessage() {}
 
 func (x *Loan) ProtoReflect() protoreflect.Message {
-	mi := &file_portfolio_proto_msgTypes[84]
+	mi := &file_portfolio_proto_msgTypes[85]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7171,7 +7253,7 @@ func (x *Loan) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Loan.ProtoReflect.Descriptor instead.
 func (*Loan) Descriptor() ([]byte, []int) {
-	return file_portfolio_proto_rawDescGZIP(), []int{84}
+	return file_portfolio_proto_rawDescGZIP(), []int{85}
 }
 
 func (x *Loan) GetId() string {
@@ -7258,6 +7340,13 @@ func (x *Loan) GetClosedOn() string {
 	return ""
 }
 
+func (x *Loan) GetChanges() []*LoanChange {
+	if x != nil {
+		return x.Changes
+	}
+	return nil
+}
+
 type GetPropertiesRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
@@ -7267,7 +7356,7 @@ type GetPropertiesRequest struct {
 
 func (x *GetPropertiesRequest) Reset() {
 	*x = GetPropertiesRequest{}
-	mi := &file_portfolio_proto_msgTypes[85]
+	mi := &file_portfolio_proto_msgTypes[86]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7279,7 +7368,7 @@ func (x *GetPropertiesRequest) String() string {
 func (*GetPropertiesRequest) ProtoMessage() {}
 
 func (x *GetPropertiesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_portfolio_proto_msgTypes[85]
+	mi := &file_portfolio_proto_msgTypes[86]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7292,7 +7381,7 @@ func (x *GetPropertiesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetPropertiesRequest.ProtoReflect.Descriptor instead.
 func (*GetPropertiesRequest) Descriptor() ([]byte, []int) {
-	return file_portfolio_proto_rawDescGZIP(), []int{85}
+	return file_portfolio_proto_rawDescGZIP(), []int{86}
 }
 
 func (x *GetPropertiesRequest) GetUserId() string {
@@ -7315,7 +7404,7 @@ type PropertyDetail struct {
 
 func (x *PropertyDetail) Reset() {
 	*x = PropertyDetail{}
-	mi := &file_portfolio_proto_msgTypes[86]
+	mi := &file_portfolio_proto_msgTypes[87]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7327,7 +7416,7 @@ func (x *PropertyDetail) String() string {
 func (*PropertyDetail) ProtoMessage() {}
 
 func (x *PropertyDetail) ProtoReflect() protoreflect.Message {
-	mi := &file_portfolio_proto_msgTypes[86]
+	mi := &file_portfolio_proto_msgTypes[87]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7340,7 +7429,7 @@ func (x *PropertyDetail) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PropertyDetail.ProtoReflect.Descriptor instead.
 func (*PropertyDetail) Descriptor() ([]byte, []int) {
-	return file_portfolio_proto_rawDescGZIP(), []int{86}
+	return file_portfolio_proto_rawDescGZIP(), []int{87}
 }
 
 func (x *PropertyDetail) GetProperty() *Property {
@@ -7385,7 +7474,7 @@ type LoanDetail struct {
 
 func (x *LoanDetail) Reset() {
 	*x = LoanDetail{}
-	mi := &file_portfolio_proto_msgTypes[87]
+	mi := &file_portfolio_proto_msgTypes[88]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7397,7 +7486,7 @@ func (x *LoanDetail) String() string {
 func (*LoanDetail) ProtoMessage() {}
 
 func (x *LoanDetail) ProtoReflect() protoreflect.Message {
-	mi := &file_portfolio_proto_msgTypes[87]
+	mi := &file_portfolio_proto_msgTypes[88]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7410,7 +7499,7 @@ func (x *LoanDetail) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LoanDetail.ProtoReflect.Descriptor instead.
 func (*LoanDetail) Descriptor() ([]byte, []int) {
-	return file_portfolio_proto_rawDescGZIP(), []int{87}
+	return file_portfolio_proto_rawDescGZIP(), []int{88}
 }
 
 func (x *LoanDetail) GetLoan() *Loan {
@@ -7452,7 +7541,7 @@ type GetPropertiesResponse struct {
 
 func (x *GetPropertiesResponse) Reset() {
 	*x = GetPropertiesResponse{}
-	mi := &file_portfolio_proto_msgTypes[88]
+	mi := &file_portfolio_proto_msgTypes[89]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7464,7 +7553,7 @@ func (x *GetPropertiesResponse) String() string {
 func (*GetPropertiesResponse) ProtoMessage() {}
 
 func (x *GetPropertiesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_portfolio_proto_msgTypes[88]
+	mi := &file_portfolio_proto_msgTypes[89]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7477,7 +7566,7 @@ func (x *GetPropertiesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetPropertiesResponse.ProtoReflect.Descriptor instead.
 func (*GetPropertiesResponse) Descriptor() ([]byte, []int) {
-	return file_portfolio_proto_rawDescGZIP(), []int{88}
+	return file_portfolio_proto_rawDescGZIP(), []int{89}
 }
 
 func (x *GetPropertiesResponse) GetBaseCurrency() string {
@@ -7511,7 +7600,7 @@ type SavePropertyRequest struct {
 
 func (x *SavePropertyRequest) Reset() {
 	*x = SavePropertyRequest{}
-	mi := &file_portfolio_proto_msgTypes[89]
+	mi := &file_portfolio_proto_msgTypes[90]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7523,7 +7612,7 @@ func (x *SavePropertyRequest) String() string {
 func (*SavePropertyRequest) ProtoMessage() {}
 
 func (x *SavePropertyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_portfolio_proto_msgTypes[89]
+	mi := &file_portfolio_proto_msgTypes[90]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7536,7 +7625,7 @@ func (x *SavePropertyRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SavePropertyRequest.ProtoReflect.Descriptor instead.
 func (*SavePropertyRequest) Descriptor() ([]byte, []int) {
-	return file_portfolio_proto_rawDescGZIP(), []int{89}
+	return file_portfolio_proto_rawDescGZIP(), []int{90}
 }
 
 func (x *SavePropertyRequest) GetUserId() string {
@@ -7563,7 +7652,7 @@ type DeletePropertyRequest struct {
 
 func (x *DeletePropertyRequest) Reset() {
 	*x = DeletePropertyRequest{}
-	mi := &file_portfolio_proto_msgTypes[90]
+	mi := &file_portfolio_proto_msgTypes[91]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7575,7 +7664,7 @@ func (x *DeletePropertyRequest) String() string {
 func (*DeletePropertyRequest) ProtoMessage() {}
 
 func (x *DeletePropertyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_portfolio_proto_msgTypes[90]
+	mi := &file_portfolio_proto_msgTypes[91]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7588,7 +7677,7 @@ func (x *DeletePropertyRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeletePropertyRequest.ProtoReflect.Descriptor instead.
 func (*DeletePropertyRequest) Descriptor() ([]byte, []int) {
-	return file_portfolio_proto_rawDescGZIP(), []int{90}
+	return file_portfolio_proto_rawDescGZIP(), []int{91}
 }
 
 func (x *DeletePropertyRequest) GetUserId() string {
@@ -7613,7 +7702,7 @@ type DeletePropertyResponse struct {
 
 func (x *DeletePropertyResponse) Reset() {
 	*x = DeletePropertyResponse{}
-	mi := &file_portfolio_proto_msgTypes[91]
+	mi := &file_portfolio_proto_msgTypes[92]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7625,7 +7714,7 @@ func (x *DeletePropertyResponse) String() string {
 func (*DeletePropertyResponse) ProtoMessage() {}
 
 func (x *DeletePropertyResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_portfolio_proto_msgTypes[91]
+	mi := &file_portfolio_proto_msgTypes[92]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7638,7 +7727,7 @@ func (x *DeletePropertyResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeletePropertyResponse.ProtoReflect.Descriptor instead.
 func (*DeletePropertyResponse) Descriptor() ([]byte, []int) {
-	return file_portfolio_proto_rawDescGZIP(), []int{91}
+	return file_portfolio_proto_rawDescGZIP(), []int{92}
 }
 
 type SaveLoanRequest struct {
@@ -7651,7 +7740,7 @@ type SaveLoanRequest struct {
 
 func (x *SaveLoanRequest) Reset() {
 	*x = SaveLoanRequest{}
-	mi := &file_portfolio_proto_msgTypes[92]
+	mi := &file_portfolio_proto_msgTypes[93]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7663,7 +7752,7 @@ func (x *SaveLoanRequest) String() string {
 func (*SaveLoanRequest) ProtoMessage() {}
 
 func (x *SaveLoanRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_portfolio_proto_msgTypes[92]
+	mi := &file_portfolio_proto_msgTypes[93]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7676,7 +7765,7 @@ func (x *SaveLoanRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SaveLoanRequest.ProtoReflect.Descriptor instead.
 func (*SaveLoanRequest) Descriptor() ([]byte, []int) {
-	return file_portfolio_proto_rawDescGZIP(), []int{92}
+	return file_portfolio_proto_rawDescGZIP(), []int{93}
 }
 
 func (x *SaveLoanRequest) GetUserId() string {
@@ -7703,7 +7792,7 @@ type DeleteLoanRequest struct {
 
 func (x *DeleteLoanRequest) Reset() {
 	*x = DeleteLoanRequest{}
-	mi := &file_portfolio_proto_msgTypes[93]
+	mi := &file_portfolio_proto_msgTypes[94]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7715,7 +7804,7 @@ func (x *DeleteLoanRequest) String() string {
 func (*DeleteLoanRequest) ProtoMessage() {}
 
 func (x *DeleteLoanRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_portfolio_proto_msgTypes[93]
+	mi := &file_portfolio_proto_msgTypes[94]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7728,7 +7817,7 @@ func (x *DeleteLoanRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteLoanRequest.ProtoReflect.Descriptor instead.
 func (*DeleteLoanRequest) Descriptor() ([]byte, []int) {
-	return file_portfolio_proto_rawDescGZIP(), []int{93}
+	return file_portfolio_proto_rawDescGZIP(), []int{94}
 }
 
 func (x *DeleteLoanRequest) GetUserId() string {
@@ -7753,7 +7842,7 @@ type DeleteLoanResponse struct {
 
 func (x *DeleteLoanResponse) Reset() {
 	*x = DeleteLoanResponse{}
-	mi := &file_portfolio_proto_msgTypes[94]
+	mi := &file_portfolio_proto_msgTypes[95]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7765,7 +7854,7 @@ func (x *DeleteLoanResponse) String() string {
 func (*DeleteLoanResponse) ProtoMessage() {}
 
 func (x *DeleteLoanResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_portfolio_proto_msgTypes[94]
+	mi := &file_portfolio_proto_msgTypes[95]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7778,7 +7867,7 @@ func (x *DeleteLoanResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteLoanResponse.ProtoReflect.Descriptor instead.
 func (*DeleteLoanResponse) Descriptor() ([]byte, []int) {
-	return file_portfolio_proto_rawDescGZIP(), []int{94}
+	return file_portfolio_proto_rawDescGZIP(), []int{95}
 }
 
 type GetNetWorthRequest struct {
@@ -7794,7 +7883,7 @@ type GetNetWorthRequest struct {
 
 func (x *GetNetWorthRequest) Reset() {
 	*x = GetNetWorthRequest{}
-	mi := &file_portfolio_proto_msgTypes[95]
+	mi := &file_portfolio_proto_msgTypes[96]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7806,7 +7895,7 @@ func (x *GetNetWorthRequest) String() string {
 func (*GetNetWorthRequest) ProtoMessage() {}
 
 func (x *GetNetWorthRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_portfolio_proto_msgTypes[95]
+	mi := &file_portfolio_proto_msgTypes[96]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7819,7 +7908,7 @@ func (x *GetNetWorthRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetNetWorthRequest.ProtoReflect.Descriptor instead.
 func (*GetNetWorthRequest) Descriptor() ([]byte, []int) {
-	return file_portfolio_proto_rawDescGZIP(), []int{95}
+	return file_portfolio_proto_rawDescGZIP(), []int{96}
 }
 
 func (x *GetNetWorthRequest) GetUserId() string {
@@ -7863,7 +7952,7 @@ type NetWorthPoint struct {
 
 func (x *NetWorthPoint) Reset() {
 	*x = NetWorthPoint{}
-	mi := &file_portfolio_proto_msgTypes[96]
+	mi := &file_portfolio_proto_msgTypes[97]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7875,7 +7964,7 @@ func (x *NetWorthPoint) String() string {
 func (*NetWorthPoint) ProtoMessage() {}
 
 func (x *NetWorthPoint) ProtoReflect() protoreflect.Message {
-	mi := &file_portfolio_proto_msgTypes[96]
+	mi := &file_portfolio_proto_msgTypes[97]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7888,7 +7977,7 @@ func (x *NetWorthPoint) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NetWorthPoint.ProtoReflect.Descriptor instead.
 func (*NetWorthPoint) Descriptor() ([]byte, []int) {
-	return file_portfolio_proto_rawDescGZIP(), []int{96}
+	return file_portfolio_proto_rawDescGZIP(), []int{97}
 }
 
 func (x *NetWorthPoint) GetDate() string {
@@ -7938,7 +8027,7 @@ type GetNetWorthResponse struct {
 
 func (x *GetNetWorthResponse) Reset() {
 	*x = GetNetWorthResponse{}
-	mi := &file_portfolio_proto_msgTypes[97]
+	mi := &file_portfolio_proto_msgTypes[98]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7950,7 +8039,7 @@ func (x *GetNetWorthResponse) String() string {
 func (*GetNetWorthResponse) ProtoMessage() {}
 
 func (x *GetNetWorthResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_portfolio_proto_msgTypes[97]
+	mi := &file_portfolio_proto_msgTypes[98]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7963,7 +8052,7 @@ func (x *GetNetWorthResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetNetWorthResponse.ProtoReflect.Descriptor instead.
 func (*GetNetWorthResponse) Descriptor() ([]byte, []int) {
-	return file_portfolio_proto_rawDescGZIP(), []int{97}
+	return file_portfolio_proto_rawDescGZIP(), []int{98}
 }
 
 func (x *GetNetWorthResponse) GetBaseCurrency() string {
@@ -8716,7 +8805,17 @@ const file_portfolio_proto_rawDesc = "" +
 	"valuations\x18\t \x03(\v2\x1c.portfolio.PropertyValuationR\n" +
 	"valuationsB\n" +
 	"\n" +
-	"\b_sold_on\"\xee\x02\n" +
+	"\b_sold_on\"\xa8\x01\n" +
+	"\n" +
+	"LoanChange\x12\x12\n" +
+	"\x04date\x18\x01 \x01(\tR\x04date\x12\x16\n" +
+	"\x06repaid\x18\x02 \x01(\tR\x06repaid\x12\x17\n" +
+	"\x04rate\x18\x03 \x01(\tH\x00R\x04rate\x88\x01\x01\x12\x1d\n" +
+	"\apayment\x18\x04 \x01(\tH\x01R\apayment\x88\x01\x01\x12!\n" +
+	"\fkeep_payment\x18\x05 \x01(\bR\vkeepPaymentB\a\n" +
+	"\x05_rateB\n" +
+	"\n" +
+	"\b_payment\"\x9f\x03\n" +
 	"\x04Loan\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12$\n" +
 	"\vproperty_id\x18\x02 \x01(\tH\x00R\n" +
@@ -8732,7 +8831,8 @@ const file_portfolio_proto_rawDesc = "" +
 	"\tinsurance\x18\n" +
 	" \x01(\tR\tinsurance\x12\x14\n" +
 	"\x05share\x18\v \x01(\tR\x05share\x12 \n" +
-	"\tclosed_on\x18\f \x01(\tH\x02R\bclosedOn\x88\x01\x01B\x0e\n" +
+	"\tclosed_on\x18\f \x01(\tH\x02R\bclosedOn\x88\x01\x01\x12/\n" +
+	"\achanges\x18\r \x03(\v2\x15.portfolio.LoanChangeR\achangesB\x0e\n" +
 	"\f_property_idB\n" +
 	"\n" +
 	"\b_paymentB\f\n" +
@@ -8831,7 +8931,7 @@ func file_portfolio_proto_rawDescGZIP() []byte {
 	return file_portfolio_proto_rawDescData
 }
 
-var file_portfolio_proto_msgTypes = make([]protoimpl.MessageInfo, 98)
+var file_portfolio_proto_msgTypes = make([]protoimpl.MessageInfo, 99)
 var file_portfolio_proto_goTypes = []any{
 	(*GetStatusRequest)(nil),                // 0: portfolio.GetStatusRequest
 	(*GetStatusResponse)(nil),               // 1: portfolio.GetStatusResponse
@@ -8917,20 +9017,21 @@ var file_portfolio_proto_goTypes = []any{
 	(*ReplaceAllocationTargetsRequest)(nil), // 81: portfolio.ReplaceAllocationTargetsRequest
 	(*PropertyValuation)(nil),               // 82: portfolio.PropertyValuation
 	(*Property)(nil),                        // 83: portfolio.Property
-	(*Loan)(nil),                            // 84: portfolio.Loan
-	(*GetPropertiesRequest)(nil),            // 85: portfolio.GetPropertiesRequest
-	(*PropertyDetail)(nil),                  // 86: portfolio.PropertyDetail
-	(*LoanDetail)(nil),                      // 87: portfolio.LoanDetail
-	(*GetPropertiesResponse)(nil),           // 88: portfolio.GetPropertiesResponse
-	(*SavePropertyRequest)(nil),             // 89: portfolio.SavePropertyRequest
-	(*DeletePropertyRequest)(nil),           // 90: portfolio.DeletePropertyRequest
-	(*DeletePropertyResponse)(nil),          // 91: portfolio.DeletePropertyResponse
-	(*SaveLoanRequest)(nil),                 // 92: portfolio.SaveLoanRequest
-	(*DeleteLoanRequest)(nil),               // 93: portfolio.DeleteLoanRequest
-	(*DeleteLoanResponse)(nil),              // 94: portfolio.DeleteLoanResponse
-	(*GetNetWorthRequest)(nil),              // 95: portfolio.GetNetWorthRequest
-	(*NetWorthPoint)(nil),                   // 96: portfolio.NetWorthPoint
-	(*GetNetWorthResponse)(nil),             // 97: portfolio.GetNetWorthResponse
+	(*LoanChange)(nil),                      // 84: portfolio.LoanChange
+	(*Loan)(nil),                            // 85: portfolio.Loan
+	(*GetPropertiesRequest)(nil),            // 86: portfolio.GetPropertiesRequest
+	(*PropertyDetail)(nil),                  // 87: portfolio.PropertyDetail
+	(*LoanDetail)(nil),                      // 88: portfolio.LoanDetail
+	(*GetPropertiesResponse)(nil),           // 89: portfolio.GetPropertiesResponse
+	(*SavePropertyRequest)(nil),             // 90: portfolio.SavePropertyRequest
+	(*DeletePropertyRequest)(nil),           // 91: portfolio.DeletePropertyRequest
+	(*DeletePropertyResponse)(nil),          // 92: portfolio.DeletePropertyResponse
+	(*SaveLoanRequest)(nil),                 // 93: portfolio.SaveLoanRequest
+	(*DeleteLoanRequest)(nil),               // 94: portfolio.DeleteLoanRequest
+	(*DeleteLoanResponse)(nil),              // 95: portfolio.DeleteLoanResponse
+	(*GetNetWorthRequest)(nil),              // 96: portfolio.GetNetWorthRequest
+	(*NetWorthPoint)(nil),                   // 97: portfolio.NetWorthPoint
+	(*GetNetWorthResponse)(nil),             // 98: portfolio.GetNetWorthResponse
 }
 var file_portfolio_proto_depIdxs = []int32{
 	4,  // 0: portfolio.Position.accounts:type_name -> portfolio.PositionAccount
@@ -8983,76 +9084,77 @@ var file_portfolio_proto_depIdxs = []int32{
 	78, // 47: portfolio.AllocationTargets.items:type_name -> portfolio.AllocationTarget
 	78, // 48: portfolio.ReplaceAllocationTargetsRequest.items:type_name -> portfolio.AllocationTarget
 	82, // 49: portfolio.Property.valuations:type_name -> portfolio.PropertyValuation
-	83, // 50: portfolio.PropertyDetail.property:type_name -> portfolio.Property
-	84, // 51: portfolio.LoanDetail.loan:type_name -> portfolio.Loan
-	86, // 52: portfolio.GetPropertiesResponse.properties:type_name -> portfolio.PropertyDetail
-	87, // 53: portfolio.GetPropertiesResponse.loans:type_name -> portfolio.LoanDetail
-	83, // 54: portfolio.SavePropertyRequest.property:type_name -> portfolio.Property
-	84, // 55: portfolio.SaveLoanRequest.loan:type_name -> portfolio.Loan
-	96, // 56: portfolio.GetNetWorthResponse.points:type_name -> portfolio.NetWorthPoint
-	0,  // 57: portfolio.PortfolioService.GetStatus:input_type -> portfolio.GetStatusRequest
-	2,  // 58: portfolio.PortfolioService.Refresh:input_type -> portfolio.RefreshRequest
-	7,  // 59: portfolio.PortfolioService.GetPositions:input_type -> portfolio.GetPositionsRequest
-	10, // 60: portfolio.PortfolioService.GetAssetPosition:input_type -> portfolio.GetAssetPositionRequest
-	14, // 61: portfolio.PortfolioService.GetValueSeries:input_type -> portfolio.GetValueSeriesRequest
-	17, // 62: portfolio.PortfolioService.GetAllocation:input_type -> portfolio.GetAllocationRequest
-	21, // 63: portfolio.PortfolioService.GetPerformance:input_type -> portfolio.GetPerformanceRequest
-	24, // 64: portfolio.PortfolioService.GetTopFlop:input_type -> portfolio.GetTopFlopRequest
-	27, // 65: portfolio.PortfolioService.GetIncome:input_type -> portfolio.GetIncomeRequest
-	35, // 66: portfolio.PortfolioService.GetTaxReport:input_type -> portfolio.GetTaxReportRequest
-	37, // 67: portfolio.PortfolioService.GetAccountSummaries:input_type -> portfolio.GetAccountSummariesRequest
-	40, // 68: portfolio.PortfolioService.GetAnalysisPositions:input_type -> portfolio.GetAnalysisPositionsRequest
-	45, // 69: portfolio.PortfolioService.GetAnalysisPortfolio:input_type -> portfolio.GetAnalysisPortfolioRequest
-	54, // 70: portfolio.PortfolioService.CompareAnalysis:input_type -> portfolio.CompareAnalysisRequest
-	59, // 71: portfolio.PortfolioService.GetAnalysisSignals:input_type -> portfolio.GetAnalysisSignalsRequest
-	62, // 72: portfolio.PortfolioService.GetAnalysisSettings:input_type -> portfolio.GetAnalysisSettingsRequest
-	64, // 73: portfolio.PortfolioService.UpdateAnalysisSettings:input_type -> portfolio.UpdateAnalysisSettingsRequest
-	65, // 74: portfolio.PortfolioService.GetAnalysisBenchmarks:input_type -> portfolio.GetAnalysisBenchmarksRequest
-	69, // 75: portfolio.PortfolioService.SetAnalysisBenchmark:input_type -> portfolio.SetAnalysisBenchmarkRequest
-	71, // 76: portfolio.PortfolioService.SimulateSale:input_type -> portfolio.SimulateSaleRequest
-	74, // 77: portfolio.PortfolioService.Rebalance:input_type -> portfolio.RebalanceRequest
-	80, // 78: portfolio.PortfolioService.GetAllocationTargets:input_type -> portfolio.GetAllocationTargetsRequest
-	81, // 79: portfolio.PortfolioService.ReplaceAllocationTargets:input_type -> portfolio.ReplaceAllocationTargetsRequest
-	85, // 80: portfolio.PortfolioService.GetProperties:input_type -> portfolio.GetPropertiesRequest
-	89, // 81: portfolio.PortfolioService.SaveProperty:input_type -> portfolio.SavePropertyRequest
-	90, // 82: portfolio.PortfolioService.DeleteProperty:input_type -> portfolio.DeletePropertyRequest
-	92, // 83: portfolio.PortfolioService.SaveLoan:input_type -> portfolio.SaveLoanRequest
-	93, // 84: portfolio.PortfolioService.DeleteLoan:input_type -> portfolio.DeleteLoanRequest
-	95, // 85: portfolio.PortfolioService.GetNetWorth:input_type -> portfolio.GetNetWorthRequest
-	1,  // 86: portfolio.PortfolioService.GetStatus:output_type -> portfolio.GetStatusResponse
-	3,  // 87: portfolio.PortfolioService.Refresh:output_type -> portfolio.RefreshResponse
-	8,  // 88: portfolio.PortfolioService.GetPositions:output_type -> portfolio.GetPositionsResponse
-	11, // 89: portfolio.PortfolioService.GetAssetPosition:output_type -> portfolio.GetAssetPositionResponse
-	15, // 90: portfolio.PortfolioService.GetValueSeries:output_type -> portfolio.GetValueSeriesResponse
-	18, // 91: portfolio.PortfolioService.GetAllocation:output_type -> portfolio.GetAllocationResponse
-	22, // 92: portfolio.PortfolioService.GetPerformance:output_type -> portfolio.GetPerformanceResponse
-	25, // 93: portfolio.PortfolioService.GetTopFlop:output_type -> portfolio.GetTopFlopResponse
-	28, // 94: portfolio.PortfolioService.GetIncome:output_type -> portfolio.GetIncomeResponse
-	36, // 95: portfolio.PortfolioService.GetTaxReport:output_type -> portfolio.GetTaxReportResponse
-	39, // 96: portfolio.PortfolioService.GetAccountSummaries:output_type -> portfolio.GetAccountSummariesResponse
-	44, // 97: portfolio.PortfolioService.GetAnalysisPositions:output_type -> portfolio.GetAnalysisPositionsResponse
-	53, // 98: portfolio.PortfolioService.GetAnalysisPortfolio:output_type -> portfolio.GetAnalysisPortfolioResponse
-	58, // 99: portfolio.PortfolioService.CompareAnalysis:output_type -> portfolio.CompareAnalysisResponse
-	61, // 100: portfolio.PortfolioService.GetAnalysisSignals:output_type -> portfolio.GetAnalysisSignalsResponse
-	63, // 101: portfolio.PortfolioService.GetAnalysisSettings:output_type -> portfolio.AnalysisSettings
-	63, // 102: portfolio.PortfolioService.UpdateAnalysisSettings:output_type -> portfolio.AnalysisSettings
-	68, // 103: portfolio.PortfolioService.GetAnalysisBenchmarks:output_type -> portfolio.GetAnalysisBenchmarksResponse
-	70, // 104: portfolio.PortfolioService.SetAnalysisBenchmark:output_type -> portfolio.SetAnalysisBenchmarkResponse
-	73, // 105: portfolio.PortfolioService.SimulateSale:output_type -> portfolio.SimulateSaleResponse
-	77, // 106: portfolio.PortfolioService.Rebalance:output_type -> portfolio.RebalanceResponse
-	79, // 107: portfolio.PortfolioService.GetAllocationTargets:output_type -> portfolio.AllocationTargets
-	79, // 108: portfolio.PortfolioService.ReplaceAllocationTargets:output_type -> portfolio.AllocationTargets
-	88, // 109: portfolio.PortfolioService.GetProperties:output_type -> portfolio.GetPropertiesResponse
-	83, // 110: portfolio.PortfolioService.SaveProperty:output_type -> portfolio.Property
-	91, // 111: portfolio.PortfolioService.DeleteProperty:output_type -> portfolio.DeletePropertyResponse
-	84, // 112: portfolio.PortfolioService.SaveLoan:output_type -> portfolio.Loan
-	94, // 113: portfolio.PortfolioService.DeleteLoan:output_type -> portfolio.DeleteLoanResponse
-	97, // 114: portfolio.PortfolioService.GetNetWorth:output_type -> portfolio.GetNetWorthResponse
-	86, // [86:115] is the sub-list for method output_type
-	57, // [57:86] is the sub-list for method input_type
-	57, // [57:57] is the sub-list for extension type_name
-	57, // [57:57] is the sub-list for extension extendee
-	0,  // [0:57] is the sub-list for field type_name
+	84, // 50: portfolio.Loan.changes:type_name -> portfolio.LoanChange
+	83, // 51: portfolio.PropertyDetail.property:type_name -> portfolio.Property
+	85, // 52: portfolio.LoanDetail.loan:type_name -> portfolio.Loan
+	87, // 53: portfolio.GetPropertiesResponse.properties:type_name -> portfolio.PropertyDetail
+	88, // 54: portfolio.GetPropertiesResponse.loans:type_name -> portfolio.LoanDetail
+	83, // 55: portfolio.SavePropertyRequest.property:type_name -> portfolio.Property
+	85, // 56: portfolio.SaveLoanRequest.loan:type_name -> portfolio.Loan
+	97, // 57: portfolio.GetNetWorthResponse.points:type_name -> portfolio.NetWorthPoint
+	0,  // 58: portfolio.PortfolioService.GetStatus:input_type -> portfolio.GetStatusRequest
+	2,  // 59: portfolio.PortfolioService.Refresh:input_type -> portfolio.RefreshRequest
+	7,  // 60: portfolio.PortfolioService.GetPositions:input_type -> portfolio.GetPositionsRequest
+	10, // 61: portfolio.PortfolioService.GetAssetPosition:input_type -> portfolio.GetAssetPositionRequest
+	14, // 62: portfolio.PortfolioService.GetValueSeries:input_type -> portfolio.GetValueSeriesRequest
+	17, // 63: portfolio.PortfolioService.GetAllocation:input_type -> portfolio.GetAllocationRequest
+	21, // 64: portfolio.PortfolioService.GetPerformance:input_type -> portfolio.GetPerformanceRequest
+	24, // 65: portfolio.PortfolioService.GetTopFlop:input_type -> portfolio.GetTopFlopRequest
+	27, // 66: portfolio.PortfolioService.GetIncome:input_type -> portfolio.GetIncomeRequest
+	35, // 67: portfolio.PortfolioService.GetTaxReport:input_type -> portfolio.GetTaxReportRequest
+	37, // 68: portfolio.PortfolioService.GetAccountSummaries:input_type -> portfolio.GetAccountSummariesRequest
+	40, // 69: portfolio.PortfolioService.GetAnalysisPositions:input_type -> portfolio.GetAnalysisPositionsRequest
+	45, // 70: portfolio.PortfolioService.GetAnalysisPortfolio:input_type -> portfolio.GetAnalysisPortfolioRequest
+	54, // 71: portfolio.PortfolioService.CompareAnalysis:input_type -> portfolio.CompareAnalysisRequest
+	59, // 72: portfolio.PortfolioService.GetAnalysisSignals:input_type -> portfolio.GetAnalysisSignalsRequest
+	62, // 73: portfolio.PortfolioService.GetAnalysisSettings:input_type -> portfolio.GetAnalysisSettingsRequest
+	64, // 74: portfolio.PortfolioService.UpdateAnalysisSettings:input_type -> portfolio.UpdateAnalysisSettingsRequest
+	65, // 75: portfolio.PortfolioService.GetAnalysisBenchmarks:input_type -> portfolio.GetAnalysisBenchmarksRequest
+	69, // 76: portfolio.PortfolioService.SetAnalysisBenchmark:input_type -> portfolio.SetAnalysisBenchmarkRequest
+	71, // 77: portfolio.PortfolioService.SimulateSale:input_type -> portfolio.SimulateSaleRequest
+	74, // 78: portfolio.PortfolioService.Rebalance:input_type -> portfolio.RebalanceRequest
+	80, // 79: portfolio.PortfolioService.GetAllocationTargets:input_type -> portfolio.GetAllocationTargetsRequest
+	81, // 80: portfolio.PortfolioService.ReplaceAllocationTargets:input_type -> portfolio.ReplaceAllocationTargetsRequest
+	86, // 81: portfolio.PortfolioService.GetProperties:input_type -> portfolio.GetPropertiesRequest
+	90, // 82: portfolio.PortfolioService.SaveProperty:input_type -> portfolio.SavePropertyRequest
+	91, // 83: portfolio.PortfolioService.DeleteProperty:input_type -> portfolio.DeletePropertyRequest
+	93, // 84: portfolio.PortfolioService.SaveLoan:input_type -> portfolio.SaveLoanRequest
+	94, // 85: portfolio.PortfolioService.DeleteLoan:input_type -> portfolio.DeleteLoanRequest
+	96, // 86: portfolio.PortfolioService.GetNetWorth:input_type -> portfolio.GetNetWorthRequest
+	1,  // 87: portfolio.PortfolioService.GetStatus:output_type -> portfolio.GetStatusResponse
+	3,  // 88: portfolio.PortfolioService.Refresh:output_type -> portfolio.RefreshResponse
+	8,  // 89: portfolio.PortfolioService.GetPositions:output_type -> portfolio.GetPositionsResponse
+	11, // 90: portfolio.PortfolioService.GetAssetPosition:output_type -> portfolio.GetAssetPositionResponse
+	15, // 91: portfolio.PortfolioService.GetValueSeries:output_type -> portfolio.GetValueSeriesResponse
+	18, // 92: portfolio.PortfolioService.GetAllocation:output_type -> portfolio.GetAllocationResponse
+	22, // 93: portfolio.PortfolioService.GetPerformance:output_type -> portfolio.GetPerformanceResponse
+	25, // 94: portfolio.PortfolioService.GetTopFlop:output_type -> portfolio.GetTopFlopResponse
+	28, // 95: portfolio.PortfolioService.GetIncome:output_type -> portfolio.GetIncomeResponse
+	36, // 96: portfolio.PortfolioService.GetTaxReport:output_type -> portfolio.GetTaxReportResponse
+	39, // 97: portfolio.PortfolioService.GetAccountSummaries:output_type -> portfolio.GetAccountSummariesResponse
+	44, // 98: portfolio.PortfolioService.GetAnalysisPositions:output_type -> portfolio.GetAnalysisPositionsResponse
+	53, // 99: portfolio.PortfolioService.GetAnalysisPortfolio:output_type -> portfolio.GetAnalysisPortfolioResponse
+	58, // 100: portfolio.PortfolioService.CompareAnalysis:output_type -> portfolio.CompareAnalysisResponse
+	61, // 101: portfolio.PortfolioService.GetAnalysisSignals:output_type -> portfolio.GetAnalysisSignalsResponse
+	63, // 102: portfolio.PortfolioService.GetAnalysisSettings:output_type -> portfolio.AnalysisSettings
+	63, // 103: portfolio.PortfolioService.UpdateAnalysisSettings:output_type -> portfolio.AnalysisSettings
+	68, // 104: portfolio.PortfolioService.GetAnalysisBenchmarks:output_type -> portfolio.GetAnalysisBenchmarksResponse
+	70, // 105: portfolio.PortfolioService.SetAnalysisBenchmark:output_type -> portfolio.SetAnalysisBenchmarkResponse
+	73, // 106: portfolio.PortfolioService.SimulateSale:output_type -> portfolio.SimulateSaleResponse
+	77, // 107: portfolio.PortfolioService.Rebalance:output_type -> portfolio.RebalanceResponse
+	79, // 108: portfolio.PortfolioService.GetAllocationTargets:output_type -> portfolio.AllocationTargets
+	79, // 109: portfolio.PortfolioService.ReplaceAllocationTargets:output_type -> portfolio.AllocationTargets
+	89, // 110: portfolio.PortfolioService.GetProperties:output_type -> portfolio.GetPropertiesResponse
+	83, // 111: portfolio.PortfolioService.SaveProperty:output_type -> portfolio.Property
+	92, // 112: portfolio.PortfolioService.DeleteProperty:output_type -> portfolio.DeletePropertyResponse
+	85, // 113: portfolio.PortfolioService.SaveLoan:output_type -> portfolio.Loan
+	95, // 114: portfolio.PortfolioService.DeleteLoan:output_type -> portfolio.DeleteLoanResponse
+	98, // 115: portfolio.PortfolioService.GetNetWorth:output_type -> portfolio.GetNetWorthResponse
+	87, // [87:116] is the sub-list for method output_type
+	58, // [58:87] is the sub-list for method input_type
+	58, // [58:58] is the sub-list for extension type_name
+	58, // [58:58] is the sub-list for extension extendee
+	0,  // [0:58] is the sub-list for field type_name
 }
 
 func init() { file_portfolio_proto_init() }
@@ -9076,13 +9178,14 @@ func file_portfolio_proto_init() {
 	file_portfolio_proto_msgTypes[71].OneofWrappers = []any{}
 	file_portfolio_proto_msgTypes[83].OneofWrappers = []any{}
 	file_portfolio_proto_msgTypes[84].OneofWrappers = []any{}
+	file_portfolio_proto_msgTypes[85].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_portfolio_proto_rawDesc), len(file_portfolio_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   98,
+			NumMessages:   99,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

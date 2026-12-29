@@ -18,7 +18,10 @@ Property and loans only count in the net worth. The market value, the performanc
 - **Monthly payment**: computed when left empty. Fill it in if your bank's differs, for example after rounding. A payment equal to the interest means that the whole capital is repaid at the end (interest-only loan).
 - **Insurance**: for information, not part of the debt.
 - **Property financed**: optional. The loan is then deducted from the net value of that property, and takes its share when you create it.
-- **Early repayment date**: nothing is owed from that day. For a renegotiated loan or a partial early repayment, close the loan and add another one with the new amount.
+- **Early repayment date (in full)**: nothing is owed from that day.
+- **Changes**: a partial early repayment, a renegotiated rate or a new monthly payment, each with its date. The history before that date does not change. Without a new payment, choose what stays the same: the end date (the payment is recomputed) or the payment (the loan ends sooner, or later if the rate rises). An interest-only loan stays so, with its end date.
+
+A change made between two payments counts for the whole month: the balance can differ from your bank's by a few days of interest. Early repayment penalties are not part of the debt.
 
 The payments themselves are not deduced from your accounts: they come from your bank transactions, and rents and charges are followed on the [Cash flow](/dashboard/cash-flow) page.
 

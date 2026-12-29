@@ -855,6 +855,19 @@ message Property {
   repeated PropertyValuation valuations = 9;
 }
 
+// What changes on a loan from a day
+message LoanChange {
+  string date = 1;
+  // Capital repaid early
+  string repaid = 2;
+  // New yearly rate, in % (absent: the same)
+  optional string rate = 3;
+  // New monthly payment without the insurance (absent: see keep_payment)
+  optional string payment = 4;
+  // The payment stays the same and the end moves; else the payment is computed to keep the end
+  bool keep_payment = 5;
+}
+
 // Amounts of the whole loan, in its currency; share is the part of the user, in %
 message Loan {
   // Empty to create
@@ -872,6 +885,7 @@ message Loan {
   string insurance = 10;
   string share = 11;
   optional string closed_on = 12;
+  repeated LoanChange changes = 13;
 }
 
 message GetPropertiesRequest {

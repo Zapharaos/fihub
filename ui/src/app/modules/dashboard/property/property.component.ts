@@ -82,6 +82,12 @@ export class PropertyComponent implements OnInit {
     return p.valuations?.at(-1)?.date;
   }
 
+  /** The rate of the day: the one of the last change made, else the first one. */
+  protected rate(l: ModelsLoanDetail): string | undefined {
+    const today = toIsoDay(new Date());
+    return l.changes?.filter(c => c.rate && c.date! <= today).at(-1)?.rate ?? l.rate;
+  }
+
   protected repaid(l: ModelsLoanDetail): string | undefined {
     const end = [l.closed_on, l.ends_on].filter(d => d).sort()[0];
     return end && end <= toIsoDay(new Date()) ? end : undefined;

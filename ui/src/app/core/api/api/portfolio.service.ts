@@ -128,7 +128,7 @@ export class PortfolioService {
 
     /**
      * Create a loan
-     * Without a payment, it is computed from the rate and the duration. A payment equal to the interest leaves the capital to the last one.
+     * Without a payment, it is computed from the rate and the duration. A payment equal to the interest leaves the capital to the last one. The changes (partial early repayment, new rate) replace the previous ones.
      * @param loan loan (json)
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
@@ -1743,7 +1743,7 @@ export class PortfolioService {
 
     /**
      * Update a loan
-     * Without a payment, it is computed from the rate and the duration. A payment equal to the interest leaves the capital to the last one.
+     * Without a payment, it is computed from the rate and the duration. A payment equal to the interest leaves the capital to the last one. The changes (partial early repayment, new rate) replace the previous ones.
      * @param id loan ID
      * @param loan loan (json)
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
