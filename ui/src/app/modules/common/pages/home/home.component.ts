@@ -1,8 +1,9 @@
 import {PublicHeaderComponent} from '@shared/components/public-header/public-header.component';
-import {Component, inject, OnInit, PLATFORM_ID, signal} from '@angular/core';
+import {Component, computed, inject, OnInit, PLATFORM_ID, signal} from '@angular/core';
+import {toSignal} from '@angular/core/rxjs-interop';
 import {isPlatformBrowser} from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { Button, ButtonDirective, ButtonIcon, ButtonLabel } from 'primeng/button';
 import {AuthService} from '@core/api';
 import {initialAuthConfig} from '@core/config/first-render';
@@ -37,6 +38,14 @@ export class HomeComponent implements OnInit {
   /** Known by the server in most cases, else hidden until the API confirms that signups are open */
   protected readonly signupEnabled = signal(!!initialAuthConfig()?.signup_enabled);
 
+  private readonly translate = inject(TranslateService);
+  private readonly langChange = toSignal(this.translate.onLangChange);
+  /** The English screenshots have no suffix */
+  private readonly shotSuffix = computed(() => {
+    this.langChange();
+    return this.translate.getCurrentLang() === 'fr' ? '-fr' : '';
+  });
+
   private readonly platformId = inject(PLATFORM_ID);
   private readonly authService = inject(AuthService);
 
@@ -45,6 +54,11 @@ export class HomeComponent implements OnInit {
     if (isPlatformBrowser(this.platformId)) {
       this.authService.authConfig().subscribe(config => this.signupEnabled.set(!!config.signup_enabled));
     }
+  }
+
+  /** Screenshot of a page in the language of the site */
+  protected shot(name: string): string {
+    return `assets/screenshots/${name}-dark${this.shotSuffix()}.webp`;
   }
 
   protected copy(): void {
