@@ -113,7 +113,7 @@ func TestGetSpending(t *testing.T) {
 	assert.Equal(t, time.Date(2026, 3, 1, 0, 0, 0, 0, time.UTC), repo.to)
 
 	for _, req := range []*transactionpb.GetSpendingRequest{
-		{UserId: "x"}, {UserId: user, Month: "2026-13"}, {UserId: user, Months: -1}, {UserId: user, Months: 25},
+		{UserId: "x"}, {UserId: user, Month: "2026-13"}, {UserId: user, Months: -1}, {UserId: user, Months: 241},
 	} {
 		_, err = (&Service{}).GetSpending(context.Background(), req)
 		assert.Equal(t, codes.InvalidArgument, status.Code(err), req.String())
@@ -184,7 +184,7 @@ func TestListSpendingPayments(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, time.Date(2025, 1, 1, 0, 0, 0, 0, time.UTC), repo.from)
 	assert.Equal(t, time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC), repo.to)
-	_, err = (&Service{}).ListSpendingPayments(context.Background(), &transactionpb.ListSpendingPaymentsRequest{UserId: uuid.NewString(), Months: 25})
+	_, err = (&Service{}).ListSpendingPayments(context.Background(), &transactionpb.ListSpendingPaymentsRequest{UserId: uuid.NewString(), Months: 241})
 	assert.Equal(t, codes.InvalidArgument, status.Code(err))
 }
 
@@ -259,4 +259,12 @@ func TestListTransactionsCategories(t *testing.T) {
 	assert.Equal(t, []string{"", "", "", groceriesID.String()}, categories())
 	assert.Equal(t, rows[1].Date, spending.from)
 	assert.True(t, spending.to.After(rows[6].Date))
+}
+
+// TestSetSpendingBudgetMonth: a budget starts in a month which started (the fake refuses any stored one)
+func TestSetSpendingBudgetMonth(t *testing.T) {
+	for _, month := range []string{"2026-13", "1969-12", time.Now().AddDate(0, 2, 0).Format("2006-01")} {
+		_, err := (&Service{}).SetSpendingBudget(context.Background(), &transactionpb.SetSpendingBudgetRequest{UserId: uuid.NewString(), Id: uuid.NewString(), Amount: "5", Month: month})
+		assert.Equal(t, codes.InvalidArgument, status.Code(err), month)
+	}
 }

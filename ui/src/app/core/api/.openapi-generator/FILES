@@ -178,6 +178,7 @@ model/modelsRoleWithPermissions.ts
 model/modelsSession.ts
 model/modelsSignupSettingsInput.ts
 model/modelsSpending.ts
+model/modelsSpendingBudget.ts
 model/modelsSpendingCategory.ts
 model/modelsSpendingCategoryTotal.ts
 model/modelsSpendingCheck.ts

@@ -14,5 +14,9 @@ export interface HandlersSpendingBudgetInput {
      * Amount is the monthly budget in the analysis currency (2 decimals; empty: no budget)
      */
     amount?: string;
+    /**
+     * Month is the first month of the budget (YYYY-MM, default: the current one); the months before keep theirs
+     */
+    month?: string;
 }
 

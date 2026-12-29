@@ -1,6 +1,6 @@
 import {NgTemplateOutlet} from '@angular/common';
 import {HttpResponse} from '@angular/common/http';
-import {Component, computed, DestroyRef, DOCUMENT, inject, OnInit, signal} from '@angular/core';
+import {afterRenderEffect, Component, computed, DestroyRef, DOCUMENT, inject, OnInit, signal, viewChild} from '@angular/core';
 import {takeUntilDestroyed, toSignal} from '@angular/core/rxjs-interop';
 import {FormsModule} from '@angular/forms';
 import {ActivatedRoute, Router, RouterLink} from '@angular/router';
@@ -8,15 +8,20 @@ import {TranslatePipe, TranslateService} from '@ngx-translate/core';
 import {catchError, finalize, forkJoin, of, Subject, switchMap} from 'rxjs';
 import {MenuItem} from 'primeng/api';
 import {Button} from 'primeng/button';
+import {DatePicker} from 'primeng/datepicker';
 import {Menu} from 'primeng/menu';
 import {Message} from 'primeng/message';
 import {MultiSelect} from 'primeng/multiselect';
 import {Select} from 'primeng/select';
+import {SelectButton} from 'primeng/selectbutton';
 import {TableModule} from 'primeng/table';
 import {Tab, TabList, TabPanel, TabPanels, Tabs} from 'primeng/tabs';
 import {ExportService, ModelsSpending, ModelsSpendingCategory, ModelsSpendingPayment, SpendingService} from '@core/api';
+import {AllocationDonutComponent} from '@modules/dashboard/pages/overview/allocation-donut.component';
+import {PAGE_SIZES, preferredPageSize, savePageSize} from '@modules/dashboard/transactions/utils/transaction-filters';
 import {exportFilename, ExportFormat} from '@modules/dashboard/transactions/utils/transaction-export';
 import {BarChartComponent} from '@shared/components/charts/bar-chart.component';
+import {LineChartComponent} from '@shared/components/charts/line-chart.component';
 import {ListSkeletonComponent} from '@shared/components/list-skeleton/list-skeleton.component';
 import {EntityAvatarComponent} from '@shared/components/entity-avatar/entity-avatar.component';
 import {MoneyPipe} from '@shared/pipes/money.pipe';
@@ -24,25 +29,29 @@ import {UtcDatePipe} from '@shared/pipes/utc-date.pipe';
 import {BrokerImageService, BrokerWithImage} from '@shared/services/broker-image.service';
 import {NotificationService} from '@shared/services/notification.service';
 import {handleErrors} from '@shared/utils/errors';
-import {SERIES_COLORS} from '@shared/utils/portfolio-charts';
 import {CategoryIconComponent} from '../components/category-icon.component';
 import {PaymentCategoryComponent} from '../components/payment-category.component';
+import {SpendingEvolutionComponent} from '../components/spending-evolution.component';
 import {UncategorizedLinkComponent} from '../components/uncategorized-link.component';
-import {addMonths, budgetProgress, categoryChanges, categoryOptions, chartSeries, difference, elapsedMonths, Figures, figures, monthlyAverage, previousAverage, topPayees} from '../spending-utils';
+import {addMonths, categoryChanges, categoryOptions, chartSeries, cumulativeSpending, daysOf, difference, elapsedMonths, Figures, figures, monthLabel, monthlyAverage,
+  periodBudget, previousAverage, SERIES, topPayees} from '../spending-utils';
+import {SpendingCategoriesComponent} from './spending-categories.component';
 
 /** Value of the "automatic" choice of a payment, and key of the payments without category. */
 const NONE = '';
 /** Value of the "all months" choice. */
 const ALL = 0;
+/** Value of the "last 12 months" choice of the years. */
+const ROLLING = 0;
 /** What a period is compared with, besides a month (YYYY-MM) or a year (YYYY): both ones move with the period. */
 const AVERAGE = 'average';
 const PREVIOUS = 'previous';
 const LAST_YEAR = 'last-year';
+/** Choice of a month or a year by hand. */
+const OTHER = 'other';
 
-const TABS = ['overview', 'comparison', 'payments'];
+const TABS = ['overview', 'comparison', 'payments', 'categories'];
 /** Color of the small categories grouped in the chart. */
-/** Checked for color blindness in this order. */
-const COLORS = [...SERIES_COLORS.slice(0, 5), '#84cc16', '#d946ef'];
 const OTHERS_COLOR = 'var(--p-surface-400, #a1a1aa)';
 
 const pad = (month: number) => String(month).padStart(2, '0');
@@ -51,7 +60,8 @@ const sumOf = (amounts: string[]) => amounts.reduce((total, a) => total + Number
 /** Recap of a month or a year: income, spending per category, comparison with another period, and payments. Each month can be marked as checked. */
 @Component({
   selector: 'app-spending',
-  imports: [NgTemplateOutlet, FormsModule, RouterLink, TranslatePipe, Button, Menu, Message, MultiSelect, Select, TableModule, Tab, TabList, TabPanel, TabPanels, Tabs, BarChartComponent, ListSkeletonComponent, EntityAvatarComponent, CategoryIconComponent, PaymentCategoryComponent, UncategorizedLinkComponent, MoneyPipe, UtcDatePipe],
+  imports: [NgTemplateOutlet, FormsModule, RouterLink, TranslatePipe, Button, DatePicker, Menu, Message, MultiSelect, Select, SelectButton, TableModule, Tab, TabList, TabPanel, TabPanels, Tabs,
+    AllocationDonutComponent, BarChartComponent, LineChartComponent, SpendingCategoriesComponent, SpendingEvolutionComponent, ListSkeletonComponent, EntityAvatarComponent, CategoryIconComponent, PaymentCategoryComponent, UncategorizedLinkComponent, MoneyPipe, UtcDatePipe],
   templateUrl: './spending.component.html',
 })
 export class SpendingComponent implements OnInit {
@@ -68,54 +78,77 @@ export class SpendingComponent implements OnInit {
   private readonly reload = new Subject<void>();
 
   private readonly currentYear = new Date().getFullYear();
+  private readonly currentMonth = `${this.currentYear}-${pad(new Date().getMonth() + 1)}`;
+  /** Year (ROLLING: the last 12 months). */
   protected readonly year = signal(this.currentYear);
+  protected readonly rolling = computed(() => this.year() === ROLLING);
   /** Month of the year (1 to 12, ALL: the whole year). */
   protected readonly month = signal(new Date().getMonth() + 1);
-  protected readonly wholeYear = computed(() => this.month() === ALL);
-  protected readonly years = computed(() => {
-    const first = Math.min(this.spending()?.first_year || this.currentYear, this.currentYear);
+  protected readonly wholeYear = computed(() => this.rolling() || this.month() === ALL);
+  /** Months of the displayed year which started. */
+  private readonly elapsed = computed(() => this.rolling() ? 12 : elapsedMonths(this.year()));
+  private readonly years = computed(() => {
+    const first = this.firstYear();
     return Array.from({length: this.currentYear - first + 1}, (_, i) => this.currentYear - i);
+  });
+  protected readonly firstYear = computed(() => Math.min(this.spending()?.first_year || this.currentYear, this.currentYear));
+  protected readonly yearOptions = computed(() => {
+    this.langChange();
+    return [...this.years().map(y => ({value: y, label: `${y}`})), {value: ROLLING, label: this.translate.instant('spending.rolling') as string}];
   });
   protected readonly months = computed(() => {
     this.langChange();
     return [{value: ALL, label: this.translate.instant('spending.all-months') as string},
-      ...Array.from({length: elapsedMonths(this.year())}, (_, i) => {
+      ...Array.from({length: this.elapsed()}, (_, i) => {
         const month = `${this.year()}-${pad(i + 1)}`;
         return {value: i + 1, label: this.monthLabel(month, {month: 'long'}) + (this.checks().get(month)?.changed === false ? ' ✓' : '')};
       })];
   });
   /** Displayed period, as the API reads it. A year in progress ends with the current month. */
   private readonly period = computed(() => {
-    const months = this.wholeYear() ? elapsedMonths(this.year()) : 1;
+    if (this.rolling()) {
+      return {month: this.currentMonth, months: 12};
+    }
+    const months = this.wholeYear() ? this.elapsed() : 1;
     return {month: `${this.year()}-${pad(this.month() || months)}`, months};
   });
   /** What the period is compared with. */
   protected readonly compare = signal(AVERAGE);
+  protected readonly compareChoice = computed(() => /\d/.test(this.compare()) ? OTHER : this.compare());
+  private readonly firstMonth = computed(() => `${this.firstYear()}-01`);
   protected readonly compareOptions = computed(() => {
     this.langChange();
     const {month} = this.period();
+    const option = (value: string, key: string) => ({value, label: this.translate.instant(`spending.${key}`) as string});
+    if (this.rolling()) {
+      return [option(PREVIOUS, 'previous-rolling')];
+    }
     if (this.wholeYear()) {
-      return this.years().filter(y => y !== this.year()).map(y => ({value: y === this.year() - 1 ? PREVIOUS : `${y}`, label: this.comparedLabel(`${y}`)}));
+      return [...(this.years().includes(this.year() - 1) ? [option(PREVIOUS, 'previous-year')] : []), ...(this.otherYear() ? [option(OTHER, 'other-year')] : [])];
     }
-    const [previous, lastYear] = [addMonths(month, -1), addMonths(month, -12)];
-    const label = (key: string, m: string) => `${this.translate.instant(key)} (${this.comparedLabel(m)})`;
-    const first = `${this.years().at(-1)}-01`;
-    const others: {value: string; label: string}[] = [];
-    for (let m = `${this.currentYear}-${pad(elapsedMonths(this.currentYear))}`; m >= first; m = addMonths(m, -1)) {
-      if (![month, previous, lastYear].includes(m)) {
-        others.push({value: m, label: this.comparedLabel(m)});
-      }
-    }
-    return [{value: AVERAGE, label: this.translate.instant('spending.average') as string},
-      ...(previous >= first ? [{value: PREVIOUS, label: label('spending.previous-month', previous)}] : []),
-      ...(lastYear >= first ? [{value: LAST_YEAR, label: label('spending.last-year', lastYear)}] : []), ...others];
+    return [option(AVERAGE, 'average'),
+      ...(addMonths(month, -1) >= this.firstMonth() ? [option(PREVIOUS, 'previous-month')] : []),
+      ...(addMonths(month, -12) >= this.firstMonth() ? [option(LAST_YEAR, 'last-year')] : []),
+      ...(this.otherMonth() ? [option(OTHER, 'other-month')] : [])];
   });
+  /** First suggestion when a month or a year is picked by hand (undefined: there is no other one). */
+  private readonly otherMonth = computed(() => [-2, 1, 2].map(n => addMonths(this.period().month, n)).find(m => m >= this.firstMonth() && m <= this.currentMonth));
+  private readonly otherYear = computed(() => this.years().find(y => y !== this.year() && y !== this.year() - 1));
+  /** The month or the year picked by hand, and the limits of the picker. */
+  protected readonly otherDate = computed(() => {
+    const [year, month] = this.compare().split('-').map(Number);
+    return this.compareChoice() === OTHER ? new Date(year, (month || 1) - 1, 1) : null;
+  });
+  protected readonly otherLimits = computed(() => ({min: new Date(this.firstYear(), 0, 1), max: new Date()}));
   /** Period to load for the comparison: none for the average, nor without another year. */
   private readonly comparedPeriod = computed(() => {
     const {month, months} = this.period();
     const compare = this.compare();
-    if (compare === AVERAGE || !this.compareOptions().some(o => o.value === compare)) {
+    if (compare === AVERAGE || !this.compareOptions().some(o => o.value === this.compareChoice())) {
       return undefined;
+    }
+    if (this.rolling()) {
+      return {month: addMonths(month, -12), months};
     }
     if (this.wholeYear()) {
       // the same months, for a year in progress
@@ -134,6 +167,10 @@ export class SpendingComponent implements OnInit {
   protected readonly checking = signal(false);
   protected readonly exporting = signal(false);
   protected readonly payments = signal<ModelsSpendingPayment[]>([]);
+  /** Payments of the month before, for the pace of the month. */
+  private readonly previousPayments = signal<ModelsSpendingPayment[]>([]);
+  protected readonly pageSizes = PAGE_SIZES;
+  protected readonly pageSize = signal(preferredPageSize());
   /** Broker of each account, for its logo. */
   protected readonly brokers = signal(new Map<string | undefined, BrokerWithImage>());
   private readonly categories = signal<ModelsSpendingCategory[]>([]);
@@ -148,7 +185,7 @@ export class SpendingComponent implements OnInit {
   /** Index of the picked month in the spending, which starts with the year before. */
   private readonly monthIndex = computed(() => 11 + this.month());
   /** Months of the period in the spending. */
-  private readonly range = computed<[number, number]>(() => this.wholeYear() ? [12, 12 + elapsedMonths(this.year())] : [this.monthIndex(), this.monthIndex() + 1]);
+  private readonly range = computed<[number, number]>(() => this.wholeYear() ? [12, 12 + this.elapsed()] : [this.monthIndex(), this.monthIndex() + 1]);
   private readonly current = computed(() => figures(this.spending(), amounts => sumOf(amounts.slice(...this.range()))));
   protected readonly reference = computed(() => {
     if (this.compared()) {
@@ -158,14 +195,34 @@ export class SpendingComponent implements OnInit {
     return this.wholeYear() ? undefined
       : figures(this.spending(), amounts => previousAverage(amounts.slice(i - 12, i + 1), totals.slice(i - 12, i + 1)));
   });
-  /** Income, spending, savings and investments of the period, with their change. */
+  /** Periods the figures are compared with: the previous month and the same one last year, or the previous year. All are loaded. */
+  private readonly tileReferences = computed(() => {
+    this.langChange();
+    const {month} = this.period();
+    const i = this.monthIndex();
+    const of = (label: string, from: number, to: number) => ({label, figures: figures(this.spending(), amounts => sumOf(amounts.slice(from, to)))});
+    const short = (m: string) => this.monthLabel(m, {month: 'short', year: 'numeric'});
+    if (this.wholeYear()) {
+      return [of(this.rolling() ? this.translate.instant('spending.previous-rolling') as string : this.comparedLabel(`${this.year() - 1}`), 0, this.elapsed())];
+    }
+    return [of(short(addMonths(month, -1)), i - 1, i), of(short(addMonths(month, -12)), i - 12, i - 11)];
+  });
+  /** Income, spending, savings and investments of the period, with their changes. `better` is undefined when a change is neither good nor bad. */
   protected readonly tiles = computed(() => {
-    const [now, before] = [this.current(), this.reference()];
+    const now = this.current();
     const saved = (f: Figures) => f.income - f.spending;
-    const tile = (key: string, value: (f: Figures) => number, hint = '') =>
-      ({key, amount: (now ? value(now) : 0).toFixed(2), hint, change: before && this.change(now ? value(now) : 0, value(before))});
+    const tile = (key: string, value: (f: Figures) => number, good: number, hint = '') => {
+      const amount = now ? value(now) : 0;
+      return {key, amount: amount.toFixed(2), hint, changes: this.tileReferences().flatMap(({label, figures: before}) => {
+        if (!before) {
+          return [];
+        }
+        const {diff} = difference(amount, value(before));
+        return [{label, ...this.change(amount, value(before)), better: diff * good === 0 ? undefined : diff * good > 0}];
+      })};
+    };
     const rate = now && now.income > 0 ? `${Math.round(saved(now) * 100 / now.income)} %` : '';
-    return [tile('income', f => f.income), tile('spending', f => f.spending), tile('saved', saved, rate), tile('invested', f => f.invested)];
+    return [tile('income', f => f.income, 1), tile('spending', f => f.spending, -1), tile('saved', saved, 1, rate), tile('invested', f => f.invested, 0)];
   });
   protected readonly comparison = computed(() => {
     const before = this.reference();
@@ -183,6 +240,9 @@ export class SpendingComponent implements OnInit {
   protected readonly comparedName = computed(() => {
     this.langChange();
     const period = this.comparedPeriod();
+    if (this.rolling()) {
+      return this.translate.instant('spending.previous-rolling-name') as string;
+    }
     return period ? this.comparedLabel(this.wholeYear() ? period.month.slice(0, 4) : period.month) : this.translate.instant('spending.usual-average') as string;
   });
   private readonly checks = computed(() => new Map((this.spending()?.checks ?? []).map(c => [c.month, c])));
@@ -196,15 +256,14 @@ export class SpendingComponent implements OnInit {
     const count = states.filter(c => c === 'done').length;
     return {state: count === states.length ? 'done' : states.includes('changed') ? 'changed' : 'none', count, total: states.length};
   });
-  /** One row per month of the year. */
+  /** One row per month of the year, or of the last 12 months. */
   protected readonly monthRows = computed(() => {
     this.langChange();
     const s = this.spending();
-    return Array.from({length: elapsedMonths(this.year())}, (_, i) => {
+    return (s?.months ?? []).slice(12, 12 + this.elapsed()).map((month, i) => {
       const at = (amounts?: string[]) => amounts?.[12 + i] ?? '0';
-      const month = `${this.year()}-${pad(i + 1)}`;
       const check = this.checks().get(month);
-      return {month: i + 1, label: this.monthLabel(month, {month: 'long'}), income: at(s?.income), spending: at(s?.totals),
+      return {month, label: this.monthLabel(month, this.rolling() ? {month: 'long', year: 'numeric'} : {month: 'long'}), income: at(s?.income), spending: at(s?.totals),
         saved: (Number(at(s?.income)) - Number(at(s?.totals))).toFixed(2), invested: at(s?.invested),
         check: !check ? 'none' : check.changed ? 'changed' : 'done'};
     });
@@ -215,20 +274,8 @@ export class SpendingComponent implements OnInit {
     .sort((a, b) => Number(b.converted) - Number(a.converted)).slice(0, 5));
   /** A month is checked from the header, a year from its table. */
   protected readonly canCheck = computed(() => !this.wholeYear() && !this.loading() && !!this.spending()?.account_count);
-  protected readonly moreItems = computed<MenuItem[]>(() => {
-    this.langChange();
-    const formats: [ExportFormat, string][] = [['xlsx', 'Excel'], ['csv', 'CSV'], ['json', 'JSON']];
-    const t = (key: string) => this.translate.instant(`spending.${key}`) as string;
-    return [
-      ...formats.map(([format, name]) => ({label: `${t('export')} (${name})`, icon: 'pi pi-download', command: () => this.export(format)})),
-      {separator: true},
-      {label: t('manage'), icon: 'pi pi-tags', routerLink: '/dashboard/spending/categories'},
-      ...(this.canCheck() && this.check().state !== 'none' ? [{label: t('check.undo'), icon: 'pi pi-undo', command: () => this.setChecked(false)}] : []),
-    ];
-  });
-  /** Monthly budgets by category: none for a whole year, nor for the investments, never counted as spending. */
-  private readonly budgets = computed(() => new Map(this.wholeYear() ? [] : this.categories().filter(c => c.budget && c.key !== 'investments').map(c => [c.id!, c.budget!])));
-  protected readonly hasBudget = computed(() => this.budgets().size > 0);
+  protected readonly exportItems: MenuItem[] = ([['xlsx', 'Excel'], ['csv', 'CSV'], ['json', 'JSON']] as [ExportFormat, string][])
+    .map(([format, label]) => ({label, command: () => this.export(format)}));
   /** One row per category with something to show, then the total (without id). */
   protected readonly rows = computed(() => {
     const s = this.spending();
@@ -240,22 +287,47 @@ export class SpendingComponent implements OnInit {
       return {id, amount: amount.toFixed(2), share: total > 0 && amount >= 0 ? Math.round(amount * 100 / total) : undefined,
         average: monthlyAverage(period, totals.slice(...this.range()))?.toFixed(2)};
     };
-    const budgets = this.budgets();
+    const months = (s?.months ?? []).slice(...this.range());
+    // the investments are never counted as spending
+    const budgets = new Map(this.categories().filter(c => c.key !== 'investments').map(c => [c.id, c.budgets]));
     const spent = s?.categories ?? [];
     // a budget is listed even when nothing was ever spent on it
     const unspent = [...budgets.keys()].filter(id => !spent.some(c => c.category_id === id)).map(id => ({category_id: id, amounts: totals.map(() => '0')}));
-    const categories = [...spent, ...unspent].map(c => {
-      const r = row(c.category_id ?? NONE, c.amounts ?? []);
-      const budget = budgets.get(r.id ?? NONE);
-      return {...r, budget: budget ? budgetProgress(budget, r.amount) : undefined};
-    }).filter(r => r.budget || Number(r.amount) !== 0)
+    const categories = [...spent, ...unspent].map(c => ({...row(c.category_id ?? NONE, c.amounts ?? []),
+      budget: periodBudget(budgets.get(c.category_id ?? NONE), months, (c.amounts ?? []).slice(...this.range()))})).filter(r => r.budget || Number(r.amount) !== 0)
       .sort((a, b) => Number(b.amount) - Number(a.amount));
     return categories.length ? [...categories, {...row(undefined, totals), budget: undefined}] : [];
+  });
+  protected readonly hasBudget = computed(() => this.rows().some(r => r.budget));
+  /** Share of each category in the month. */
+  protected readonly distribution = computed(() => {
+    const spent = this.rows().filter(r => r.id !== undefined && Number(r.amount) > 0);
+    const total = sumOf(spent.map(r => r.amount));
+    return {total: total.toFixed(2), items: spent.map(r => ({id: r.id, label: this.label(r.id!), value: r.amount, weight: `${Number(r.amount) * 100 / total}`}))};
+  });
+  /** Spending of the month added up day by day (up to today), next to the month before. */
+  protected readonly pace = computed(() => {
+    this.langChange();
+    const {month} = this.period();
+    const previous = addMonths(month, -1);
+    const days = Math.max(daysOf(month), daysOf(previous));
+    const line = (m: string, payments: ModelsSpendingPayment[], until?: number) => ({key: m, label: this.monthLabel(m, {month: 'long', year: 'numeric'}), values: cumulativeSpending(payments, m, until)});
+    return {
+      dates: Array.from({length: days}, (_, i) => `${i + 1}`),
+      lines: [line(month, this.payments(), month === this.currentMonth ? new Date().getDate() : undefined),
+        {...line(previous, this.previousPayments()), color: OTHERS_COLOR, dashed: true}],
+    };
+  });
+  /** The chart of the year: the months stacked, or one line per category. */
+  protected readonly chartView = signal<'stacked' | 'lines'>('stacked');
+  protected readonly chartViews = computed(() => {
+    this.langChange();
+    return ['stacked', 'lines'].map(value => ({value, label: this.translate.instant(`spending.view-${value}`) as string}));
   });
   /** Categories hidden from the chart, by its list or its legend. The table and the payments keep them all. */
   private readonly hidden = signal<string[]>([]);
   /** Spending of the year, up to now. */
-  private readonly chartRange = computed(() => [12, 12 + elapsedMonths(this.year())]);
+  private readonly chartRange = computed(() => [12, 12 + this.elapsed()]);
   private readonly series = computed(() => {
     this.langChange();
     const categories = (this.spending()?.categories ?? []).map(c => ({id: c.category_id ?? NONE, amounts: (c.amounts ?? []).slice(...this.chartRange())}));
@@ -263,7 +335,7 @@ export class SpendingComponent implements OnInit {
     return chartSeries(categories, hidden).map(x => {
       const visible = x.categories.filter(c => !hidden.includes(c.id));
       return {
-        ...x, visible, color: x.color === undefined ? OTHERS_COLOR : COLORS[x.color],
+        ...x, visible, color: x.color === undefined ? OTHERS_COLOR : SERIES[x.color],
         label: x.categories.length === 1 ? this.label(x.categories[0].id)
           : this.translate.instant('spending.others', {count: (x.hidden ? x.categories : visible).length}) as string,
       };
@@ -289,17 +361,33 @@ export class SpendingComponent implements OnInit {
       hidden: selected === undefined ? series.map(x => x.hidden) : undefined,
     };
   });
+  protected readonly chartLines = computed(() => {
+    const {rows, legends, colors, hidden} = this.chart();
+    return legends.map((label, i) => ({key: `${i}`, label, color: colors[i], values: rows.map(row => row.parts[i])})).filter((_, i) => !hidden?.[i]);
+  });
+  protected readonly chartDates = computed(() => this.chart().rows.map(row => row.label));
   protected readonly shownPayments = computed(() => {
     const id = this.selected();
     return id === undefined ? this.payments() : this.payments().filter(p => p.counted && (p.category_id ?? NONE) === id);
   });
 
+  private readonly tabList = viewChild.required(TabList);
+
+  constructor() {
+    // the count of the payments tab moves the tabs once loaded: the line under the active one has to follow
+    afterRenderEffect(() => {
+      this.uncategorized();
+      this.tabList().updateInkBar();
+    });
+  }
+
   ngOnInit(): void {
     this.reload.pipe(
       switchMap(() => forkJoin({
         // the chart shows the year, and the average needs the one before
-        spending: this.spendingService.getSpending(`${this.year()}-12`, 24),
+        spending: this.spendingService.getSpending(this.rolling() ? this.currentMonth : `${this.year()}-12`, 24),
         payments: this.spendingService.listSpendingPayments(this.period().month, this.period().months),
+        previous: this.wholeYear() ? of([]) : this.spendingService.listSpendingPayments(addMonths(this.period().month, -1), 1),
         compared: this.comparedPeriod() ? this.spendingService.getSpending(this.comparedPeriod()!.month, this.comparedPeriod()!.months) : of(undefined),
         categories: this.spendingService.listSpendingCategories(),
       }).pipe(catchError(() => of(undefined)))),
@@ -311,6 +399,7 @@ export class SpendingComponent implements OnInit {
         this.spending.set(r.spending);
         this.compared.set(r.compared);
         this.payments.set(r.payments);
+        this.previousPayments.set(r.previous);
         this.categories.set(r.categories);
       }
     });
@@ -327,7 +416,7 @@ export class SpendingComponent implements OnInit {
 
   protected onYearChange(year: number): void {
     this.year.set(year);
-    if (this.month() > elapsedMonths(year)) {
+    if (this.month() > this.elapsed()) {
       this.month.set(ALL);
     }
     this.onPeriodChange();
@@ -338,20 +427,40 @@ export class SpendingComponent implements OnInit {
     this.onPeriodChange();
   }
 
+  /** From the table of the year. */
+  protected openMonth(month: string): void {
+    this.year.set(Number(month.slice(0, 4)));
+    this.onMonthChange(Number(month.slice(5)));
+  }
+
   private onPeriodChange(): void {
     this.selected.set(undefined);
     // a month or a year picked by hand does not follow
     if (this.wholeYear()) {
-      this.compare.set(PREVIOUS);
-    } else if (!this.compareOptions().some(o => o.value === this.compare()) || /\d/.test(this.compare())) {
+      this.compare.set(!this.rolling() && !this.years().includes(this.year() - 1) && this.otherYear() ? `${this.otherYear()}` : PREVIOUS);
+    } else if (!this.compareOptions().some(o => o.value === this.compare())) {
       this.compare.set(AVERAGE);
     }
     this.load();
   }
 
   protected onCompareChange(value: string): void {
-    this.compare.set(value);
+    this.compare.set(value !== OTHER ? value : this.wholeYear() ? `${this.otherYear()}` : this.otherMonth() ?? AVERAGE);
     this.reload.next();
+  }
+
+  protected onOtherDate(date: Date | null): void {
+    if (date) {
+      this.compare.set(this.wholeYear() ? `${date.getFullYear()}` : `${date.getFullYear()}-${pad(date.getMonth() + 1)}`);
+      this.reload.next();
+    }
+  }
+
+  protected onPage(rows: number): void {
+    if (rows !== this.pageSize()) {
+      this.pageSize.set(rows);
+      savePageSize(rows);
+    }
   }
 
   /** Marks the month, or every month of the year, as checked or not. */
@@ -366,7 +475,7 @@ export class SpendingComponent implements OnInit {
   private export(format: ExportFormat): void {
     this.exporting.set(true);
     // a whole year is named after it: its months to come are left out by the API
-    const [month, months] = this.wholeYear() ? [`${this.year()}-12`, 12] : [this.period().month, 1];
+    const [month, months] = this.wholeYear() && !this.rolling() ? [`${this.year()}-12`, 12] : [this.period().month, this.period().months];
     this.exportService.exportSpending(format, month, months, this.lang(), 'response').pipe(finalize(() => this.exporting.set(false))).subscribe({
       next: (response: HttpResponse<Blob>) => {
         const url = URL.createObjectURL(response.body!);
@@ -381,6 +490,9 @@ export class SpendingComponent implements OnInit {
   }
 
   protected onTab(tab: string | number | undefined): void {
+    if (this.tab() === 'categories' && tab !== 'categories') {
+      this.reload.next(); // the categories, the rules or the budgets may have changed
+    }
     this.tab.set(`${tab}`);
     void this.router.navigate([], {relativeTo: this.route, queryParams: {tab: tab === TABS[0] ? null : tab}, queryParamsHandling: 'merge', replaceUrl: true});
   }
@@ -425,9 +537,9 @@ export class SpendingComponent implements OnInit {
     return this.optionsById().get(id)?.icon ?? '❔';
   }
 
-  /** Title of the displayed period: "December 2026" or "2026". */
+  /** Title of the displayed period: "December 2026", "2026" or "Last 12 months". */
   protected periodLabel(): string {
-    return this.wholeYear() ? `${this.year()}` : this.monthLabel(this.period().month, {month: 'long', year: 'numeric'});
+    return this.rolling() ? this.translate.instant('spending.rolling') as string : this.wholeYear() ? `${this.year()}` : this.monthLabel(this.period().month, {month: 'long', year: 'numeric'});
   }
 
   protected lang(): string {
@@ -451,6 +563,6 @@ export class SpendingComponent implements OnInit {
   }
 
   private monthLabel(month: string, format: Intl.DateTimeFormatOptions): string {
-    return new Intl.DateTimeFormat(this.lang(), {...format, timeZone: 'UTC'}).format(new Date(`${month}-01T00:00:00Z`));
+    return monthLabel(month, this.lang(), format);
   }
 }

@@ -490,7 +490,8 @@ func (s *Service) UpdateSpendingCategory(_ context.Context, req *transactionpb.U
 	return mappers.SpendingCategoryToProto(category), nil
 }
 
-// SetSpendingBudget implements the SetSpendingBudget RPC method (empty amount: no budget)
+// SetSpendingBudget implements the SetSpendingBudget RPC method (empty amount: no budget): from a month which started,
+// the budgets of the months before are kept
 func (s *Service) SetSpendingBudget(_ context.Context, req *transactionpb.SetSpendingBudgetRequest) (*transactionpb.SpendingCategory, error) {
 	userID, categoryID, err := parseSpendingIDs(req.GetUserId(), req.GetId(), models.ErrSpendingCategoryNotFound)
 	if err != nil {
@@ -500,7 +501,15 @@ func (s *Service) SetSpendingBudget(_ context.Context, req *transactionpb.SetSpe
 	if err != nil {
 		return nil, spendingError(err)
 	}
-	category, err := repositories.Spending().SetBudget(userID, categoryID, amount)
+	now := time.Now()
+	month, err := spendingMonth(req.GetMonth(), now)
+	if err == nil && (month.After(now) || month.Year() < 1970) {
+		err = models.ErrSpendingPeriodInvalid
+	}
+	if err != nil {
+		return nil, spendingError(err)
+	}
+	category, err := repositories.Spending().SetBudget(userID, categoryID, month, amount)
 	if err != nil {
 		return nil, spendingError(err)
 	}

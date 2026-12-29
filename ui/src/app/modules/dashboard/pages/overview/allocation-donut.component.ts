@@ -19,7 +19,7 @@ import {Allocation, buildDonutSlices, MAX_SLICES} from './chart-utils';
     } @else {
       <div class="flex flex-col sm:flex-row lg:flex-col items-center gap-5">
         <div class="relative size-40 shrink-0">
-          <svg viewBox="0 0 42 42" class="size-full" role="img" [attr.aria-label]="'dashboard.allocation.aria' | translate">
+          <svg viewBox="0 0 42 42" class="size-full" role="img" [attr.aria-label]="ariaLabel() || ('dashboard.allocation.aria' | translate)">
             <circle cx="21" cy="21" r="15.9155" fill="none" class="stroke-surface-100 dark:stroke-surface-800" stroke-width="4.5" />
             @for (slice of slices(); track slice.id) {
               <circle cx="21" cy="21" r="15.9155" fill="none" stroke-width="4.5"
@@ -61,6 +61,7 @@ export class AllocationDonutComponent {
   /** Items shown before the smallest are merged into "Others". */
   readonly maxSlices = input(MAX_SLICES);
   readonly currency = input<string | undefined>();
+  readonly ariaLabel = input('');
 
   constructor(private translateService: TranslateService) {}
 

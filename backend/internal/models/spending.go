@@ -28,7 +28,7 @@ const (
 	// SpendingMaxBudget is the highest monthly budget
 	SpendingMaxBudget = 1_000_000_000
 	// SpendingMaxMonths is the longest period of the spending view
-	SpendingMaxMonths = 24
+	SpendingMaxMonths = 240
 	// SpendingInvestmentsKey is the default category left out of the spending
 	SpendingInvestmentsKey = "investments"
 	// SpendingUncategorized filters the payments without category
@@ -61,8 +61,17 @@ type SpendingCategory struct {
 	Name string `json:"name" db:"name"`
 	// Icon is the emoji or the small image (data URL) chosen by the user (empty: the default one)
 	Icon string `json:"icon" db:"icon" example:"🐾"`
-	// Budget is the monthly budget in the analysis currency of the user (empty: none)
+	// Budget is the monthly budget of the current month, in the analysis currency of the user (empty: none)
 	Budget string `json:"budget" db:"budget" example:"250"`
+	// Budgets is the history of the budget, oldest first (only in the list of categories)
+	Budgets []SpendingBudget `json:"budgets,omitempty" db:"-"`
+}
+
+// SpendingBudget is the monthly budget of a category from a month until the next one
+type SpendingBudget struct {
+	Month string `json:"month" db:"month" example:"2026-12"`
+	// Amount is empty when there is no budget from this month
+	Amount string `json:"amount" db:"amount" example:"250"`
 }
 
 // BudgetUser is a user with budgets and their alert turned on

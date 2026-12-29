@@ -8,6 +8,6 @@ export const routes: Routes = [
   },
   {
     path: 'categories',
-    loadComponent: () => import('./pages/spending-categories.component').then(m => m.SpendingCategoriesComponent),
+    redirectTo: '/dashboard/spending?tab=categories',
   },
 ];

@@ -12,14 +12,6 @@
 </ng-template>
 
 <div class="flex flex-col gap-6 max-md:gap-4">
-  <a [appBackLink]="'/dashboard/spending'" class="text-sm text-surface-500 hover:text-primary-500 inline-flex items-center gap-1 w-fit no-underline">
-    <i class="pi pi-arrow-left text-xs"></i> {{ 'spending.title' | translate }}
-  </a>
-  <header class="flex flex-col gap-1">
-    <h1 class="text-xl font-semibold tracking-tight m-0">{{ 'spending.manage' | translate }}</h1>
-    <p class="text-sm text-surface-500 m-0">{{ 'spending.manage-hint' | translate }}</p>
-  </header>
-
   @if (loading()) {
     <app-list-skeleton [rows]="8" />
   } @else if (failed()) {
@@ -50,10 +42,20 @@
                   @if (!isInvestments(c.id)) {
                     <p-inputnumber name="budget" class="w-44" inputStyleClass="w-full" [(ngModel)]="editedBudget" [min]="0" [max]="1000000000" [maxFractionDigits]="2" [locale]="locale()"
                                    [suffix]="' ' + currency()" [placeholder]="'spending.monthly-budget' | translate" [ariaLabel]="'spending.monthly-budget' | translate" />
+                    <span class="flex items-center gap-2 text-sm text-surface-500">{{ 'spending.budget-from' | translate }}
+                      <p-datepicker name="budget-from" class="w-32" inputStyleClass="w-full" view="month" dateFormat="mm/yy" appendTo="body" [maxDate]="today" [(ngModel)]="budgetFrom" [ariaLabel]="'spending.budget-from' | translate" />
+                    </span>
                   }
                   <p-button type="submit" icon="pi pi-check" [text]="true" [ariaLabel]="'actions.save' | translate" [disabled]="saving() || !editedName.trim()" />
                   <p-button type="button" icon="pi pi-times" severity="secondary" [text]="true" [ariaLabel]="'spending.cancel' | translate" (click)="editing.set(undefined)" />
                 </form>
+                @if (c.budgets?.length && !isInvestments(c.id)) {
+                  <ul class="w-full flex flex-col gap-0.5 m-0 pl-0 list-none text-xs text-surface-500" [attr.aria-label]="'spending.budget-history' | translate">
+                    @for (b of c.budgets; track b.month) {
+                      <li class="amount ![font-family:inherit]">{{ (b.amount ? 'spending.budget-since' : 'spending.budget-none-since') | translate: {amount: b.amount | money: currency(), month: monthLabel(b.month)} }}</li>
+                    }
+                  </ul>
+                }
                 @if (picking() === 'edit') { <ng-container [ngTemplateOutlet]="iconGrid" [ngTemplateOutletContext]="{form: 'edit', current: editedIcon}" /> }
               } @else {
                 <app-category-icon class="text-lg mr-1" [icon]="c.icon" />

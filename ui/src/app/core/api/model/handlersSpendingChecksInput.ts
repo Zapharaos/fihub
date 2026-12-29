@@ -16,7 +16,7 @@ export interface HandlersSpendingChecksInput {
      */
     month?: string;
     /**
-     * Months is the number of months (1 to 24, default 1)
+     * Months is the number of months (1 to 240, default 1)
      */
     months?: number;
 }

@@ -23,10 +23,6 @@ const GEOMETRY: ChartGeometry = {width: 640, height: 200, left: 52, right: 12, t
                 class="stroke-surface-200 dark:stroke-surface-800" stroke-width="1" />
           <text [attr.x]="geometry.left - 6" [attr.y]="tick.y + 3" text-anchor="end" class="fill-surface-500 text-[10px]">{{ fmt(tick.value) }}</text>
         }
-        @if (slots()[highlight() ?? -1]; as slot) {
-          <rect [attr.x]="slot.x" [attr.y]="geometry.top" [attr.width]="slot.width" [attr.height]="geometry.height - geometry.top"
-                class="fill-primary-500/15" rx="4" data-testid="highlight" />
-        }
         @for (bar of chart().bars; track bar.label; let i = $index) {
           <g [attr.opacity]="hoverIndex() !== null && hoverIndex() !== i ? 0.45 : 1">
             @for (segment of bar.segments; track $index) {
@@ -84,8 +80,6 @@ export class BarChartComponent {
   /** Which parts are hidden, by legend: makes the legends buttons. The caller leaves them out of `rows` on `legendClick`. */
   readonly hidden = input<boolean[] | undefined>();
   readonly legendClick = output<number>();
-  /** Index of a bar to mark. */
-  readonly highlight = input<number | undefined>();
 
   private readonly privacy = inject(PrivacyService);
   protected readonly dateFmt = new ChartDates();

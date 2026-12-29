@@ -50,7 +50,7 @@ func exportSpending(ctx context.Context, userID, currency string) ([]ProfileSpen
 	var categories []ProfileSpendingCategory
 	for _, c := range list.GetCategories() {
 		category := ProfileSpendingCategory{SpendingCategory: mappers.SpendingCategoryFromProto(c), Rules: patterns[c.GetId()]}
-		if category.Budget != "" {
+		if len(category.Budgets) > 0 {
 			category.Currency = currency
 		}
 		categories = append(categories, category)
@@ -127,11 +127,15 @@ func importSpending(ctx context.Context, userID, currency string, bundle []Profi
 		}
 		ids[c.ID] = mappers.SpendingCategoryFromProto(target).ID
 
-		if c.Budget != "" && target.GetBudget() == "" {
+		if len(c.Budgets) > 0 && len(target.GetBudgets()) == 0 {
 			if c.Currency != currency {
 				result.Errors = append(result.Errors, "spending category "+name+": budget in "+c.Currency+" skipped, your analysis currency is "+currency)
-			} else if _, err := client.SetSpendingBudget(ctx, &transactionpb.SetSpendingBudgetRequest{UserId: userID, Id: target.GetId(), Amount: c.Budget}); err != nil {
-				failed(" (budget)", err)
+			} else {
+				for _, b := range c.Budgets {
+					if _, err := client.SetSpendingBudget(ctx, &transactionpb.SetSpendingBudgetRequest{UserId: userID, Id: target.GetId(), Month: b.Month, Amount: b.Amount}); err != nil {
+						failed(" (budget "+b.Month+")", err)
+					}
+				}
 			}
 		}
 		for _, pattern := range c.Rules {
@@ -150,18 +154,21 @@ func importSpending(ctx context.Context, userID, currency string, bundle []Profi
 
 // spendingTooLarge tells whether a bundle holds more than what a user can create
 func spendingTooLarge(categories []ProfileSpendingCategory) bool {
-	rules := 0
+	rules, budgets := 0, 0
 	for _, c := range categories {
 		rules += len(c.Rules)
+		budgets += len(c.Budgets)
 	}
-	return len(categories) > models.SpendingMaxCategories || rules > models.SpendingMaxRules
+	return len(categories) > models.SpendingMaxCategories || rules > models.SpendingMaxRules ||
+		budgets > models.SpendingMaxCategories*models.SpendingMaxMonths
 }
 
 // exportSpendingChecks returns the months checked by a user, without those which changed since
 func exportSpendingChecks(ctx context.Context, userID string) ([]string, error) {
 	var months []string
-	// two years at a time, at most 40 years
-	for last, end := time.Now().UTC().Year(), time.Now().UTC().Year()-40; last > end; last -= 2 {
+	// at most 40 years
+	const years = models.SpendingMaxMonths / 12
+	for last, end := time.Now().UTC().Year(), time.Now().UTC().Year()-40; last > end; last -= years {
 		spending, err := clients.C().Transaction().GetSpending(ctx, &transactionpb.GetSpendingRequest{UserId: userID,
 			Month: strconv.Itoa(last) + "-12", Months: models.SpendingMaxMonths})
 		if err != nil {
@@ -172,7 +179,7 @@ func exportSpendingChecks(ctx context.Context, userID string) ([]string, error) 
 				months = append(months, check.GetMonth())
 			}
 		}
-		if int(spending.GetFirstYear()) >= last-1 || spending.GetFirstYear() == 0 {
+		if int(spending.GetFirstYear()) > last-years || spending.GetFirstYear() == 0 {
 			break
 		}
 	}

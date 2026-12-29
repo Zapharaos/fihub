@@ -418,7 +418,7 @@ export class SpendingService {
      * Monthly spending per category
      * Spending of the bank accounts of the user, per category and month (the last month of the view and the ones before it). Internal transfers, investments and income are left out; money in with a category (a card refund) is deducted from it. Amounts are converted into the analysis currency of the user at the daily exchange rate; payments without rate are left out (missing_rate_count). income is the money in without category; invested is what went to the investments, less what came back. checks lists the months checked with SetSpendingChecks, changed telling that they are different since. account_count is 0 when no bank account is linked.
      * @param month last month of the view (YYYY-MM, default: the current one)
-     * @param months number of months (1 to 24, default 6)
+     * @param months number of months (1 to 240, default 6)
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
@@ -567,7 +567,7 @@ export class SpendingService {
      * List the payments of a period with their category
      * Bank transactions of a period, the latest first, without the internal transfers. The category is the one chosen by the user (manual), else the one of their rules, else the investments when a broker of the user is named (unless they also have a bank account there), else the one of the merchant category code. counted is false for what is not part of the spending (income, investments).
      * @param month last month of the period (YYYY-MM, default: the current one)
-     * @param months number of months (1 to 24, default 1)
+     * @param months number of months (1 to 240, default 1)
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
@@ -799,7 +799,7 @@ export class SpendingService {
 
     /**
      * Set the monthly budget of a spending category
-     * In the analysis currency of the user. An alert_budget notification is sent once per month when 80 % then 100 % of it is spent. An empty amount removes the budget.
+     * In the analysis currency of the user. An alert_budget notification is sent once per month when 80 % then 100 % of it is spent. It applies from month until the next change: the months before keep theirs. An empty amount removes the budget from this month.
      * @param id category ID
      * @param budget budget (json)
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.

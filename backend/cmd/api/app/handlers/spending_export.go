@@ -46,7 +46,7 @@ func isMonth(key string) bool {
 // @Produce 		json
 // @Param 			format 		query 	string 		true 	"csv | xlsx | json" Enums(csv, xlsx, json)
 // @Param 			month 		query 	string 		false 	"last month of the period (YYYY-MM, default: the current one)"
-// @Param 			months 		query 	int 		false 	"number of months (1 to 24, default 1)"
+// @Param 			months 		query 	int 		false 	"number of months (1 to 240, default 1)"
 // @Param 			lang 		query 	string 		false 	"language of the headers (en | fr)"
 // @Security 		Bearer
 // @Success 		200 {file} 		file 						"spending-YYYY-MM.csv|xlsx|json"

@@ -436,7 +436,7 @@ export class ExportService {
      * Recap of the bank accounts over a period (see GetSpending), without the months to come. XLSX: three sheets, the summary (month, income, spending, saved, invested, checked), the categories (one column per month) and the payments (date, payment, description, account, category, kind, amount, currency, amount_converted; money out is negative). JSON: {\&quot;summary\&quot;: [...], \&quot;categories\&quot;: [...], \&quot;payments\&quot;: [...]}. CSV holds a single table: the payments. Amounts are in the analysis currency of the user, except amount.
      * @param format csv | xlsx | json
      * @param month last month of the period (YYYY-MM, default: the current one)
-     * @param months number of months (1 to 24, default 1)
+     * @param months number of months (1 to 240, default 1)
      * @param lang language of the headers (en | fr)
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.

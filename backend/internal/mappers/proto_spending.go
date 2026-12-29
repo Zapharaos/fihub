@@ -8,12 +8,20 @@ import (
 
 // SpendingCategoryToProto converts a models.SpendingCategory to a transactionpb.SpendingCategory
 func SpendingCategoryToProto(c models.SpendingCategory) *transactionpb.SpendingCategory {
-	return &transactionpb.SpendingCategory{Id: c.ID.String(), Key: c.Key, Name: c.Name, Icon: c.Icon, Budget: c.Budget}
+	category := &transactionpb.SpendingCategory{Id: c.ID.String(), Key: c.Key, Name: c.Name, Icon: c.Icon, Budget: c.Budget}
+	for _, b := range c.Budgets {
+		category.Budgets = append(category.Budgets, &transactionpb.SpendingBudget{Month: b.Month, Amount: b.Amount})
+	}
+	return category
 }
 
 // SpendingCategoryFromProto converts a transactionpb.SpendingCategory to a models.SpendingCategory
 func SpendingCategoryFromProto(c *transactionpb.SpendingCategory) models.SpendingCategory {
-	return models.SpendingCategory{ID: parseUUIDOrNil(c.GetId()), Key: c.GetKey(), Name: c.GetName(), Icon: c.GetIcon(), Budget: c.GetBudget()}
+	category := models.SpendingCategory{ID: parseUUIDOrNil(c.GetId()), Key: c.GetKey(), Name: c.GetName(), Icon: c.GetIcon(), Budget: c.GetBudget()}
+	for _, b := range c.GetBudgets() {
+		category.Budgets = append(category.Budgets, models.SpendingBudget{Month: b.GetMonth(), Amount: b.GetAmount()})
+	}
+	return category
 }
 
 // SpendingRuleToProto converts a models.SpendingRule to a transactionpb.SpendingRule

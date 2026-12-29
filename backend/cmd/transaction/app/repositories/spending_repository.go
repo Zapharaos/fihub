@@ -33,8 +33,8 @@ type SpendingRepository interface {
 	// UpdateCategory changes the name (empty: back to the one of a default category) and the icon (empty: default)
 	UpdateCategory(userID, categoryID uuid.UUID, name, icon string) (models.SpendingCategory, error)
 	DeleteCategory(userID, categoryID uuid.UUID) error
-	// SetBudget stores the monthly budget of a category (invalid: none)
-	SetBudget(userID, categoryID uuid.UUID, amount decimal.NullDecimal) (models.SpendingCategory, error)
+	// SetBudget stores the monthly budget of a category from a month until its next change (invalid: none)
+	SetBudget(userID, categoryID uuid.UUID, month time.Time, amount decimal.NullDecimal) (models.SpendingCategory, error)
 	// BudgetUsers returns the users with a budget and the budget alert turned on (only: this user)
 	BudgetUsers(only uuid.NullUUID) ([]models.BudgetUser, error)
 	// MarkBudgetAlert records an alert and tells whether it is the first one for this budget, threshold and month
@@ -80,7 +80,8 @@ func NewPostgresSpendingRepository(dbClient *sqlx.DB) SpendingRepository {
 }
 
 const spendingCategoryColumns = `id, COALESCE(key, '') AS key, COALESCE(name, '') AS name, COALESCE(icon, '') AS icon,
-	COALESCE(trim_scale(budget)::text, '') AS budget`
+	COALESCE((SELECT trim_scale(b.amount)::text FROM spending_budgets b WHERE b.category_id = spending_categories.id
+		AND b.month <= (now() AT TIME ZONE 'UTC')::date ORDER BY b.month DESC LIMIT 1), '') AS budget`
 
 // Rows implements SpendingRepository
 func (r *PostgresSpendingRepository) Rows(userID uuid.UUID, from, to time.Time) ([]models.TransactionStatsRow, int64, error) {
@@ -173,7 +174,25 @@ func (r *PostgresSpendingRepository) ListCategories(userID uuid.UUID) ([]models.
 	categories := []models.SpendingCategory{}
 	err := r.conn.Select(&categories, `SELECT `+spendingCategoryColumns+` FROM spending_categories
 		WHERE user_id = $1 ORDER BY created_at, key, id`, userID)
-	return categories, err
+	if err != nil {
+		return nil, err
+	}
+	var budgets []struct {
+		CategoryID uuid.UUID `db:"category_id"`
+		models.SpendingBudget
+	}
+	if err = r.conn.Select(&budgets, `SELECT b.category_id, to_char(b.month, 'YYYY-MM') AS month, COALESCE(trim_scale(b.amount)::text, '') AS amount
+		FROM spending_budgets b JOIN spending_categories c ON c.id = b.category_id WHERE c.user_id = $1 ORDER BY b.month`, userID); err != nil {
+		return nil, err
+	}
+	history := map[uuid.UUID][]models.SpendingBudget{}
+	for _, b := range budgets {
+		history[b.CategoryID] = append(history[b.CategoryID], b.SpendingBudget)
+	}
+	for i := range categories {
+		categories[i].Budgets = history[categories[i].ID]
+	}
+	return categories, nil
 }
 
 // CreateCategory implements SpendingRepository
@@ -204,10 +223,21 @@ func (r *PostgresSpendingRepository) DeleteCategory(userID, categoryID uuid.UUID
 }
 
 // SetBudget implements SpendingRepository
-func (r *PostgresSpendingRepository) SetBudget(userID, categoryID uuid.UUID, amount decimal.NullDecimal) (models.SpendingCategory, error) {
+func (r *PostgresSpendingRepository) SetBudget(userID, categoryID uuid.UUID, month time.Time, amount decimal.NullDecimal) (models.SpendingCategory, error) {
 	var category models.SpendingCategory
-	err := r.conn.Get(&category, `UPDATE spending_categories SET budget = $3 WHERE id = $1 AND user_id = $2
-		RETURNING `+spendingCategoryColumns, categoryID, userID, amount)
+	result, err := r.conn.Exec(`INSERT INTO spending_budgets (category_id, month, amount)
+		SELECT id, $3, $4 FROM spending_categories WHERE id = $1 AND user_id = $2
+		ON CONFLICT (category_id, month) DO UPDATE SET amount = EXCLUDED.amount`, categoryID, userID, month.Format(time.DateOnly), amount)
+	if err = affectedOr(result, err, models.ErrSpendingCategoryNotFound); err != nil {
+		return category, err
+	}
+	// a budget equal to the one before changes nothing: this is also how a mistake leaves the history
+	if _, err = r.conn.Exec(`DELETE FROM spending_budgets b
+		USING (SELECT month, LAG(amount) OVER (ORDER BY month) AS previous FROM spending_budgets WHERE category_id = $1) h
+		WHERE b.category_id = $1 AND b.month = h.month AND b.amount IS NOT DISTINCT FROM h.previous`, categoryID); err != nil {
+		return category, err
+	}
+	err = r.conn.Get(&category, `SELECT `+spendingCategoryColumns+` FROM spending_categories WHERE id = $1 AND user_id = $2`, categoryID, userID)
 	return category, mapSpendingError(err, models.ErrSpendingCategoryNotFound, nil)
 }
 
@@ -216,7 +246,7 @@ func (r *PostgresSpendingRepository) BudgetUsers(only uuid.NullUUID) ([]models.B
 	users := []models.BudgetUser{}
 	err := r.conn.Select(&users, `SELECT u.id, u.analysis_currency FROM users u
 		WHERE u.alert_budget AND u.blocked_at IS NULL AND ($1::uuid IS NULL OR u.id = $1)
-			AND EXISTS (SELECT 1 FROM spending_categories c WHERE c.user_id = u.id AND c.budget IS NOT NULL)`, only)
+			AND EXISTS (SELECT 1 FROM spending_categories c JOIN spending_budgets b ON b.category_id = c.id WHERE c.user_id = u.id AND b.amount IS NOT NULL)`, only)
 	return users, err
 }
 

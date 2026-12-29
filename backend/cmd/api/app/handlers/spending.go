@@ -25,6 +25,8 @@ type SpendingCategoryInput struct {
 
 // SpendingBudgetInput is the body of SetSpendingBudget
 type SpendingBudgetInput struct {
+	// Month is the first month of the budget (YYYY-MM, default: the current one); the months before keep theirs
+	Month string `json:"month" example:"2026-12"`
 	// Amount is the monthly budget in the analysis currency (2 decimals; empty: no budget)
 	Amount string `json:"amount" example:"250"`
 }
@@ -46,7 +48,7 @@ type PaymentCategoryInput struct {
 type SpendingChecksInput struct {
 	// Month is the last month of the period (default: the current one)
 	Month string `json:"month" example:"2026-12"`
-	// Months is the number of months (1 to 24, default 1)
+	// Months is the number of months (1 to 240, default 1)
 	Months  int32 `json:"months" example:"1"`
 	Checked bool  `json:"checked"`
 }
@@ -98,7 +100,7 @@ func spendingPeriod(w http.ResponseWriter, r *http.Request) (month string, month
 // @Tags 			Spending
 // @Produce 		json
 // @Param 			month 	query 	string 	false 	"last month of the view (YYYY-MM, default: the current one)"
-// @Param 			months 	query 	int 	false 	"number of months (1 to 24, default 6)"
+// @Param 			months 	query 	int 	false 	"number of months (1 to 240, default 6)"
 // @Security 		Bearer
 // @Success 		200 {object} 	models.Spending 		"Spending"
 // @Failure 		400 {object} 	render.ErrorResponse 	"Bad Request (spending-period-invalid)"
@@ -171,7 +173,7 @@ func SetSpendingChecks(w http.ResponseWriter, r *http.Request) {
 // @Tags 			Spending
 // @Produce 		json
 // @Param 			month 	query 	string 	false 	"last month of the period (YYYY-MM, default: the current one)"
-// @Param 			months 	query 	int 	false 	"number of months (1 to 24, default 1)"
+// @Param 			months 	query 	int 	false 	"number of months (1 to 240, default 1)"
 // @Security 		Bearer
 // @Success 		200 {array} 	models.SpendingPayment 	"Payments"
 // @Failure 		400 {object} 	render.ErrorResponse 	"Bad Request (spending-period-invalid)"
@@ -348,7 +350,8 @@ func UpdateSpendingCategory(w http.ResponseWriter, r *http.Request) {
 //
 // @Summary 		Set the monthly budget of a spending category
 // @Description 	In the analysis currency of the user. An alert_budget notification is sent once per month when 80 % then
-// @Description 	100 % of it is spent. An empty amount removes the budget.
+// @Description 	100 % of it is spent. It applies from month until the next change: the months before keep theirs. An empty amount
+// @Description 	removes the budget from this month.
 // @Tags 			Spending
 // @Accept 			json
 // @Produce 		json
@@ -356,7 +359,7 @@ func UpdateSpendingCategory(w http.ResponseWriter, r *http.Request) {
 // @Param 			budget body 	handlers.SpendingBudgetInput true 	"budget (json)"
 // @Security 		Bearer
 // @Success 		200 {object} 	models.SpendingCategory "Category"
-// @Failure 		400 {object} 	render.ErrorResponse 	"Bad Request (spending-budget-invalid)"
+// @Failure 		400 {object} 	render.ErrorResponse 	"Bad Request (spending-budget-invalid, spending-period-invalid)"
 // @Failure 		401 {string} 	string 					"Permission denied"
 // @Failure 		404 {string} 	string 					"Not Found"
 // @Failure 		500 {object} 	render.ErrorResponse 	"Internal Server Error"
@@ -372,7 +375,7 @@ func SetSpendingBudget(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	category, err := clients.C().Transaction().SetSpendingBudget(r.Context(), &transactionpb.SetSpendingBudgetRequest{
-		UserId: userID, Id: id.String(), Amount: input.Amount,
+		UserId: userID, Id: id.String(), Amount: input.Amount, Month: input.Month,
 	})
 	if err != nil {
 		spendingFailed(w, r, err)

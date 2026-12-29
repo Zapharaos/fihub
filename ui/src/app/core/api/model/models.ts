@@ -145,6 +145,7 @@ export * from './modelsRoleWithPermissions';
 export * from './modelsSession';
 export * from './modelsSignupSettingsInput';
 export * from './modelsSpending';
+export * from './modelsSpendingBudget';
 export * from './modelsSpendingCategory';
 export * from './modelsSpendingCategoryTotal';
 export * from './modelsSpendingCheck';

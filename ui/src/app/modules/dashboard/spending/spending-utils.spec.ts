@@ -1,5 +1,6 @@
 import {TranslateService} from '@ngx-translate/core';
-import {addMonths, budgetProgress, categoryChanges, categoryOptions, chartSeries, elapsedMonths, figures, monthlyAverage, previousAverage, topPayees} from './spending-utils';
+import {addMonths, assignSlots, budgetAt, budgetProgress, categoryChanges, categoryOptions, chartSeries, cumulativeSpending, elapsedMonths, figures, monthlyAverage, periodBudget,
+  previousAverage, topPayees, yearlyAverages} from './spending-utils';
 
 describe('spending utils', () => {
   it('names the default categories until they are renamed, and sorts them', () => {
@@ -68,5 +69,33 @@ describe('spending utils', () => {
     expect(budgetProgress('100', '120.5')).toEqual({amount: '100', left: '20.50', percent: 120, state: 'over'});
     expect(budgetProgress('100', '-5')).toEqual({amount: '100', left: '100.00', percent: 0, state: 'ok'});
     expect(budgetProgress('100', undefined).percent).toBe(0);
+  });
+
+  it('keeps the budget of each month', () => {
+    const budgets = [{month: '2025-03', amount: '100'}, {month: '2025-05', amount: ''}, {month: '2025-07', amount: '150'}];
+    expect(['2025-02', '2025-03', '2025-04', '2025-05', '2026-01'].map(m => budgetAt(budgets, m))).toEqual(['', '100', '100', '', '150']);
+    expect(budgetAt(undefined, '2025-01')).toBe('');
+    // the months without budget count neither for the budget nor for the spending
+    expect(periodBudget(budgets, ['2025-02', '2025-03', '2025-04', '2025-05'], ['999', '50', '60', '999'])).toEqual({amount: '200.00', left: '90.00', percent: 55, state: 'ok'});
+    expect(periodBudget(budgets, ['2025-02'], ['999'])).toBeUndefined();
+  });
+
+  it('adds up the spending of a month day by day', () => {
+    const payment = (date: string, converted: string, counted = true) => ({date: `${date}T00:00:00Z`, converted, counted});
+    const payments = [payment('2026-02-01', '10'), payment('2026-02-03', '0.1'), payment('2026-02-03', '0.2'), payment('2026-02-04', '-5'),
+      payment('2026-02-02', '99', false), payment('2026-01-02', '99'), payment('2026-02-20', '7')];
+    expect(cumulativeSpending(payments, '2026-02', 4)).toEqual([10, 10, 10.3, 5.3]);
+    expect(cumulativeSpending(payments, '2026-02')).toHaveLength(28);
+  });
+
+  it('averages the months of each year, from the first one with spending', () => {
+    expect(yearlyAverages(['2025-10', '2025-11', '2025-12', '2026-01'], ['0', '10', '30', '8'], ['0', '10', '40', '9']))
+      .toEqual([{year: '2025', average: 20}, {year: '2026', average: 8}]);
+  });
+
+  it('keeps the color of a line when others come and go', () => {
+    const slots = assignSlots(['a', 'b', 'c'], ['a', 'c']);
+    expect(slots).toEqual(['a', undefined, 'c']);
+    expect(assignSlots(slots, ['a', 'c', '', 'd'])).toEqual(['a', '', 'c', 'd']);
   });
 });

@@ -1,12 +1,18 @@
 import {TranslateService} from '@ngx-translate/core';
-import {ModelsSpending, ModelsSpendingCategory, ModelsSpendingPayment, ModelsTransaction} from '@core/api';
+import {ModelsSpending, ModelsSpendingBudget, ModelsSpendingCategory, ModelsSpendingPayment, ModelsTransaction} from '@core/api';
+import {SERIES_COLORS} from '@shared/utils/portfolio-charts';
+
+/** Colors of the categories in the charts, checked for color blindness in this order. */
+export const SERIES = [...SERIES_COLORS.slice(0, 5), '#84cc16', '#d946ef'];
 
 export interface CategoryOption {
   id: string;
   label: string;
   icon: string;
-  /** Monthly budget (absent: none). */
+  /** Budget of the current month (absent: none). */
   budget?: string;
+  /** History of the budget, oldest first. */
+  budgets?: ModelsSpendingBudget[];
 }
 
 /** Icons of the default categories, until the user picks another one. */
@@ -36,7 +42,7 @@ export function needsCategory(t: ModelsTransaction): boolean {
 export function categoryOptions(categories: ModelsSpendingCategory[], translate: TranslateService): CategoryOption[] {
   return categories
     .map(c => ({id: c.id ?? '', label: c.name || translate.instant(`spending.category.${c.key}`) as string,
-      icon: c.icon || DEFAULT_ICONS[c.key ?? ''] || CUSTOM_ICON, budget: c.budget || undefined}))
+      icon: c.icon || DEFAULT_ICONS[c.key ?? ''] || CUSTOM_ICON, budget: c.budget || undefined, budgets: c.budgets}))
     .sort((a, b) => a.label.localeCompare(b.label));
 }
 
@@ -98,6 +104,11 @@ export function topPayees(payments: ModelsSpendingPayment[], count = 5) {
   return [...payees.values()].filter(p => p.amount > 0).sort((a, b) => b.amount - a.amount).slice(0, count);
 }
 
+/** Name of a month (YYYY-MM). */
+export function monthLabel(month: string, locale: string, format: Intl.DateTimeFormatOptions): string {
+  return new Intl.DateTimeFormat(locale, {...format, timeZone: 'UTC'}).format(new Date(`${month}-01T00:00:00Z`));
+}
+
 /** The month (YYYY-MM) `count` months later (earlier when negative). */
 export function addMonths(month: string, count: number): string {
   const [year, m] = month.split('-').map(Number);
@@ -133,6 +144,59 @@ export function previousAverage(amounts: string[], totals: string[]): number | u
   const first = totals.findIndex(t => Number(t) !== 0);
   const previous = first < 0 ? [] : amounts.slice(first, -1);
   return previous.length ? previous.reduce((sum, a) => sum + Number(a), 0) / previous.length : undefined;
+}
+
+/** Budget of a month (YYYY-MM): the last one set until then. '' without any. */
+export function budgetAt(budgets: ModelsSpendingBudget[] | undefined, month: string): string {
+  return (budgets ?? []).filter(b => (b.month ?? '') <= month).at(-1)?.amount ?? '';
+}
+
+/** Budget of a period and what was spent of it: only the months with a budget count. undefined without any. */
+export function periodBudget(budgets: ModelsSpendingBudget[] | undefined, months: string[], amounts: string[]) {
+  const budgeted = months.map((month, i) => ({budget: Number(budgetAt(budgets, month)), spent: Number(amounts[i] ?? 0)})).filter(m => m.budget > 0);
+  return budgeted.length
+    ? budgetProgress(budgeted.reduce((total, m) => total + m.budget, 0).toFixed(2), budgeted.reduce((total, m) => total + m.spent, 0).toFixed(2)) : undefined;
+}
+
+/** Spending added up day by day over a month (YYYY-MM), one value per day until `days`. */
+export function cumulativeSpending(payments: ModelsSpendingPayment[], month: string, days = daysOf(month)): number[] {
+  const perDay = Array.from({length: days}, () => 0);
+  for (const p of payments) {
+    const day = Number(p.date?.slice(8, 10));
+    if (p.counted && p.date?.startsWith(month) && day <= days) {
+      perDay[day - 1] += Number(p.converted || 0);
+    }
+  }
+  let total = 0;
+  return perDay.map(amount => Math.round((total += amount) * 100) / 100);
+}
+
+/** Number of days of a month (YYYY-MM). */
+export function daysOf(month: string): number {
+  const [year, m] = month.split('-').map(Number);
+  return new Date(Date.UTC(year, m, 0)).getUTCDate();
+}
+
+/** Average per month of each year, from the first month with any spending: a year in progress compares with the others. */
+export function yearlyAverages(months: string[], amounts: string[], totals: string[]) {
+  const first = Math.max(0, totals.findIndex(t => Number(t) !== 0));
+  const years = new Map<string, number[]>();
+  months.forEach((month, i) => {
+    if (i >= first) {
+      years.set(month.slice(0, 4), [...years.get(month.slice(0, 4)) ?? [], Number(amounts[i])]);
+    }
+  });
+  return [...years].map(([year, values]) => ({year, average: values.reduce((total, v) => total + v, 0) / values.length}));
+}
+
+/** Slots after a change of the picked ids: those which stay keep their slot, the new ones take the free ones. */
+export function assignSlots(slots: (string | undefined)[], ids: string[]): (string | undefined)[] {
+  const result = slots.map(id => id !== undefined && ids.includes(id) ? id : undefined);
+  for (const id of ids.filter(i => !result.includes(i))) {
+    const free = result.indexOf(undefined);
+    result[free < 0 ? result.length : free] = id;
+  }
+  return result;
 }
 
 /** Progress of a budget: `percent` is rounded down (80: close, over 100 or not), `left` is what exceeds it once over. */

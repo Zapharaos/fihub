@@ -84,7 +84,9 @@ func TestPostgresIntegrationSpending(t *testing.T) {
 
 	// budgets, and their alerts sent once
 	amount := decimal.NewNullDecimal(decimal.RequireFromString("250.50"))
-	_, err = repo.SetBudget(intruder, pets.ID, amount)
+	now := time.Now().UTC()
+	thisMonth := time.Date(now.Year(), now.Month(), 1, 0, 0, 0, 0, time.UTC)
+	_, err = repo.SetBudget(intruder, pets.ID, thisMonth, amount)
 	assert.ErrorIs(t, err, models.ErrSpendingCategoryNotFound)
 	budgetUsers := func() int {
 		users, err := repo.BudgetUsers(uuid.NullUUID{UUID: owner, Valid: true})
@@ -92,7 +94,7 @@ func TestPostgresIntegrationSpending(t *testing.T) {
 		return len(users)
 	}
 	assert.Zero(t, budgetUsers())
-	budgeted, err := repo.SetBudget(owner, pets.ID, amount)
+	budgeted, err := repo.SetBudget(owner, pets.ID, thisMonth, amount)
 	require.NoError(t, err)
 	assert.Equal(t, "250.5", budgeted.Budget)
 	users, err := repo.BudgetUsers(uuid.NullUUID{})
@@ -110,9 +112,37 @@ func TestPostgresIntegrationSpending(t *testing.T) {
 	first, err := repo.MarkBudgetAlert(owner, pets.ID, "250.5", 80, month.AddDate(0, 1, 0))
 	require.NoError(t, err)
 	assert.True(t, first)
-	budgeted, err = repo.SetBudget(owner, pets.ID, decimal.NullDecimal{})
-	require.NoError(t, err)
-	assert.Equal(t, pets, budgeted)
+	// the months before keep their budget; one which changes nothing leaves the history
+	set := func(month time.Time, value string) (current string, history []models.SpendingBudget) {
+		amount := decimal.NullDecimal{}
+		if value != "" {
+			amount = decimal.NewNullDecimal(decimal.RequireFromString(value))
+		}
+		category, err := repo.SetBudget(owner, pets.ID, month, amount)
+		require.NoError(t, err)
+		list, err := repo.ListCategories(owner)
+		require.NoError(t, err)
+		for _, c := range list {
+			if c.ID == pets.ID {
+				assert.Equal(t, category.Budget, c.Budget)
+				history = c.Budgets
+			}
+		}
+		return category.Budget, history
+	}
+	old, current := models.SpendingBudget{Month: "2020-01", Amount: "100"}, models.SpendingBudget{Month: thisMonth.Format("2006-01"), Amount: "250.5"}
+	budget, history := set(time.Date(2020, 1, 1, 0, 0, 0, 0, time.UTC), "100")
+	assert.Equal(t, "250.5", budget)
+	assert.Equal(t, []models.SpendingBudget{old, current}, history)
+	budget, history = set(thisMonth, "")
+	assert.Empty(t, budget)
+	assert.Equal(t, []models.SpendingBudget{old, {Month: current.Month}}, history)
+	budget, history = set(thisMonth, "100")
+	assert.Equal(t, "100", budget)
+	assert.Equal(t, []models.SpendingBudget{old}, history)
+	budget, history = set(time.Date(2020, 1, 1, 0, 0, 0, 0, time.UTC), "")
+	assert.Empty(t, budget)
+	assert.Empty(t, history)
 
 	rule, err := repo.CreateRule(owner, "vet", pets.ID)
 	require.NoError(t, err)

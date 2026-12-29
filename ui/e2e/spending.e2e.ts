@@ -40,8 +40,7 @@ test('a rule and a manual choice categorize the payments of the month', async ({
   await expect(page.getByRole('button', {name: 'To categorize (1)'})).toBeVisible();
 
   // a category of one's own, assigned by a rule
-  await page.getByRole('button', {name: 'More actions'}).click();
-  await page.getByRole('menuitem', {name: 'Categories and rules'}).click();
+  await tab('Categories');
   await page.getByPlaceholder('New category').fill('Pets');
   await page.getByRole('button', {name: /^Icon/}).click();
   await page.getByRole('button', {name: '🐾'}).click();
@@ -85,10 +84,15 @@ test('a rule and a manual choice categorize the payments of the month', async ({
   await expect(categories.getByRole('row', {name: 'Groceries'})).toContainText('€25.00');
   await expect(categories.getByRole('row', {name: 'Total'})).toContainText('€65.00');
 
-  // the chart follows the selected category
+  // the month: its breakdown, and its pace next to the month before
+  await expect(page.getByTestId('spending-distribution').getByRole('listitem').filter({hasText: 'Pets'})).toContainText('€40.00');
+  await expect(page.getByTestId('spending-pace').getByRole('listitem')).toHaveCount(2);
+
+  // the chart of the year follows the selected category
+  await page.getByRole('combobox', {name: 'Month', exact: true}).click();
+  await page.getByRole('option', {name: 'All', exact: true}).click();
   const chart = page.getByTestId('spending-chart');
   await expect(chart.getByRole('listitem')).toHaveText(['Pets', 'Groceries']);
-  await expect(chart.getByTestId('highlight')).toBeVisible();
   // hidden from the list, then shown again from the legend: both match
   const pets = chart.getByRole('button', {name: 'Pets'});
   const bars = chart.locator('svg g rect');
@@ -110,16 +114,19 @@ test('a rule and a manual choice categorize the payments of the month', async ({
   await tab('Overview');
   await expect(chart.getByRole('listitem')).toHaveText(['Groceries']);
 
-  // the whole year
-  await page.getByRole('combobox', {name: 'Month'}).click();
-  await page.getByRole('option', {name: 'All', exact: true}).click();
+  await chart.getByRole('button', {name: 'Lines'}).click();
+  await expect(chart.locator('svg path')).toHaveCount(1);
+
+  // the last 12 months
+  await page.getByRole('combobox', {name: 'Year'}).click();
+  await page.getByRole('option', {name: 'Last 12 months'}).click();
   await expect(categories.getByRole('columnheader', {name: 'Per month'})).toBeVisible();
   await expect(categories.getByRole('row', {name: 'Total'})).toContainText('€65.00');
   await tab('Payments');
   await expect(page.getByTestId('spending-payments')).toContainText('CORNER SHOP');
 
   // a budget, exceeded this month
-  await page.goto('/dashboard/spending/categories');
+  await page.goto('/dashboard/spending/categories'); // former address
   await page.getByRole('button', {name: 'Edit Pets'}).click();
   await page.getByRole('spinbutton', {name: 'Monthly budget'}).fill('32.5');
   await page.getByRole('button', {name: 'Save'}).click();
@@ -150,17 +157,25 @@ test('a rule and a manual choice categorize the payments of the month', async ({
   await page.goto('/dashboard/spending');
   await check.getByRole('button', {name: 'Check again'}).click();
   await expect(check).toContainText('Checked on');
-  await tab('Comparison');
+  await tab('Compare');
   await page.getByRole('combobox', {name: 'Compare with'}).click();
   await page.getByRole('option', {name: /^Previous month/}).click();
   const comparison = page.getByTestId('spending-comparison');
   await expect(comparison).toContainText('You spent');
   await expect(comparison.getByRole('listitem').filter({hasText: 'Groceries'})).toContainText('€0.00 → €25.00');
 
+  // the categories over time: the biggest ones, then one more
+  const evolution = page.getByTestId('spending-evolution');
+  await expect(evolution.getByRole('listitem').filter({hasText: 'Pets'})).toBeVisible();
+  await evolution.locator('p-multiselect').click();
+  await page.getByRole('option', {name: 'Total'}).click();
+  await expect(evolution.getByRole('listitem').filter({hasText: 'Total'})).toBeVisible();
+  await page.keyboard.press('Escape');
+
   // the export
-  await page.getByRole('button', {name: 'More actions'}).click();
+  await page.getByRole('button', {name: 'Export'}).click();
   const download = page.waitForEvent('download');
-  await page.getByRole('menuitem', {name: 'Export (Excel)'}).click();
+  await page.getByRole('menuitem', {name: 'Excel'}).click();
   expect((await download).suggestedFilename()).toBe(`fihub_spending_${today.slice(0, 7)}.xlsx`);
 
   // the backup, restored by another user

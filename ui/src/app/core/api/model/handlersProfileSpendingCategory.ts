@@ -7,13 +7,18 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
+import { ModelsSpendingBudget } from './modelsSpendingBudget';
 
 
 export interface HandlersProfileSpendingCategory { 
     /**
-     * Budget is the monthly budget in the analysis currency of the user (empty: none)
+     * Budget is the monthly budget of the current month, in the analysis currency of the user (empty: none)
      */
     budget?: string;
+    /**
+     * Budgets is the history of the budget, oldest first (only in the list of categories)
+     */
+    budgets?: Array<ModelsSpendingBudget>;
     /**
      * Currency is the one of the budget
      */
