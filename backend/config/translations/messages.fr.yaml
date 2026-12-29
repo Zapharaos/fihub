@@ -219,6 +219,20 @@ error.price-close-invalid: "Le cours doit être positif."
 error.price-not-found: "Cours introuvable."
 error.price-refresh-busy: "Trop de mises à jour des cours sont en attente, réessayez plus tard."
 
+# Biens immobiliers et prêts
+error.property-invalid: "Le bien est invalide."
+error.property-name-invalid: "Le nom est obligatoire (100 caractères maximum)."
+error.property-currency-invalid: "La devise n'est pas prise en charge."
+error.property-amount-invalid: "Un montant est invalide."
+error.property-share-invalid: "La quote-part doit être supérieure à 0 et d'au plus 100 %."
+error.property-date-invalid: "Une date est absente ou invalide."
+error.property-valuation-invalid: "Une estimation est invalide : une par jour, entre l'achat et aujourd'hui."
+error.property-limit-exceeded: "Vous avez atteint le nombre maximum de biens ou de prêts."
+error.loan-invalid: "Le prêt est invalide."
+error.loan-rate-invalid: "Le taux doit être compris entre 0 et 100 %."
+error.loan-months-invalid: "La durée doit être comprise entre 1 et 600 mois."
+error.loan-payment-invalid: "La mensualité ne couvre pas les intérêts."
+
 # Dépenses
 error.spending-icon-invalid: "L'icône doit être un emoji ou une petite image PNG, JPEG ou WebP."
 error.spending-budget-invalid: "Le budget doit être un montant supérieur à 0."

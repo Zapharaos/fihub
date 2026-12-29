@@ -28,6 +28,7 @@ const (
 var (
 	ErrPropertyInvalid          = errors.New("property-invalid")
 	ErrPropertyNameInvalid      = errors.New("property-name-invalid")
+	ErrPropertyCurrencyInvalid  = errors.New("property-currency-invalid")
 	ErrPropertyAmountInvalid    = errors.New("property-amount-invalid")
 	ErrPropertyShareInvalid     = errors.New("property-share-invalid")
 	ErrPropertyDateInvalid      = errors.New("property-date-invalid")
@@ -100,7 +101,8 @@ type Loan struct {
 	LoanInput
 }
 
-// PropertyDetail is a property and its figures of the day: the share of the user, in the base currency
+// PropertyDetail is a property and its figures of the day: the share of the user, in the base currency (empty
+// when its exchange rate is unknown)
 type PropertyDetail struct {
 	Property
 	Value string `json:"value" example:"130000"`
@@ -112,7 +114,7 @@ type PropertyDetail struct {
 // LoanDetail is a loan and its figures of the day
 type LoanDetail struct {
 	Loan
-	// Remaining is what the user still owes, in the base currency
+	// Remaining is what the user still owes, in the base currency (empty when its exchange rate is unknown)
 	Remaining string `json:"remaining" example:"80000"`
 	// MonthlyPayment is the payment of the whole loan without the insurance, in its currency
 	MonthlyPayment string `json:"monthly_payment" example:"960.12"`

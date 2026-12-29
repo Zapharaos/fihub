@@ -219,6 +219,20 @@ error.price-close-invalid: "The price must be positive."
 error.price-not-found: "Price not found."
 error.price-refresh-busy: "Too many price refreshes are pending, try again later."
 
+# Property and loans
+error.property-invalid: "The property is invalid."
+error.property-name-invalid: "The name is required (100 characters maximum)."
+error.property-currency-invalid: "The currency is not supported."
+error.property-amount-invalid: "An amount is invalid."
+error.property-share-invalid: "The share must be greater than 0 and at most 100%."
+error.property-date-invalid: "A date is missing or invalid."
+error.property-valuation-invalid: "An estimate is invalid: one per day, between the purchase and today."
+error.property-limit-exceeded: "You have reached the maximum number of properties or loans."
+error.loan-invalid: "The loan is invalid."
+error.loan-rate-invalid: "The rate must be between 0 and 100%."
+error.loan-months-invalid: "The duration must be between 1 and 600 months."
+error.loan-payment-invalid: "The monthly payment does not cover the interest."
+
 # Spending
 error.spending-icon-invalid: "The icon must be an emoji or a small PNG, JPEG or WebP image."
 error.spending-budget-invalid: "The budget must be an amount greater than 0."
