@@ -92,6 +92,12 @@ type valueHistoryInput struct {
 	Granularity string   `json:"granularity,omitempty" jsonschema:"Spacing of the points: month (default), week or day"`
 }
 
+type netWorthInput struct {
+	From        string `json:"from,omitempty" jsonschema:"First day, YYYY-MM-DD"`
+	To          string `json:"to,omitempty" jsonschema:"Last day, YYYY-MM-DD"`
+	Granularity string `json:"granularity,omitempty" jsonschema:"Spacing of the points: month (default), week or day"`
+}
+
 type positionHistoryInput struct {
 	accountsInput
 	AssetID     string `json:"asset_id" jsonschema:"Asset held now or in the past (id from position_list or transaction_list)"`
@@ -215,7 +221,7 @@ func registerTools(s *mcpsdk.Server) {
 			response, err := clients.C().Portfolio().GetIncome(ctx, &portfoliopb.GetIncomeRequest{UserId: userID, AccountIds: in.AccountIDs, From: in.From, To: in.To})
 			return mappers.PortfolioIncomeFromProto(response), err
 		})
-	addTool(s, "tax_report_get", "Get the French tax aid of a year, in EUR: crypto disposals (form 2086), securities sales (form 2074), the state of the PEA, life insurance and PER accounts, and the accounts held outside France (form 3916).",
+	addTool(s, "tax_report_get", "Get the French tax aid of a year, in EUR: crypto disposals (form 2086), securities sales (form 2074), the state of the PEA, life insurance, PER and PEE accounts, and the accounts held outside France (form 3916).",
 		func(ctx context.Context, userID string, in taxInput) (models.PortfolioTaxReport, error) {
 			response, err := clients.C().Portfolio().GetTaxReport(ctx, &portfoliopb.GetTaxReportRequest{UserId: userID, Year: in.Year})
 			report := mappers.PortfolioTaxReportFromProto(response)
@@ -277,6 +283,11 @@ func registerTools(s *mcpsdk.Server) {
 				GroupBy: in.GroupBy, Granularity: orMonth(in.Granularity),
 			})
 			return mappers.PortfolioValueSeriesFromProto(response), err
+		})
+	addTool(s, "net_worth_get", "Get the net worth over time: accounts + property - loans, for the share of the user. The other tools leave property and loans out.",
+		func(ctx context.Context, userID string, in netWorthInput) (models.NetWorth, error) {
+			response, err := clients.C().Portfolio().GetNetWorth(ctx, &portfoliopb.GetNetWorthRequest{UserId: userID, From: in.From, To: in.To, Granularity: orMonth(in.Granularity)})
+			return mappers.NetWorthFromProto(response), err
 		})
 	addTool(s, "position_history_get", "Get how the quantity and the average cost of a position changed over time, and its current state.",
 		func(ctx context.Context, userID string, in positionHistoryInput) (models.PortfolioAssetPosition, error) {

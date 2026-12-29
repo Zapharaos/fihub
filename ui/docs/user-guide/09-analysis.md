@@ -21,7 +21,7 @@ Bubble chart: volatility on the x-axis, performance (TWR) on the y-axis, size = 
 ## Signals
 Alerts ranked by severity (Critical, Warning, Positive, Info): under/outperformance vs benchmark, overweight position, sharp drop, duplicate, possible profit-taking, idle cash, gap from the target allocation, stale price. The **Simulate the sale** button opens the simulator.
 
-**Sale simulator**: choose the account and the quantity (or the whole position), then **Simulate**. Result: sale proceeds, estimated fees, cost basis, gain/loss, estimated tax according to the wrapper (flat tax, PEA under/over 5 years, life insurance under/over 8 years, PER…), net after tax and new weight. An indicative estimate that ignores your personal tax situation.
+**Sale simulator**: choose the account and the quantity (or the whole position), then **Simulate**. Result: sale proceeds, estimated fees, cost basis, gain/loss, estimated tax according to the wrapper (flat tax, PEA under/over 5 years, life insurance under/over 8 years, PER, PEE…), net after tax and new weight. Social charges are counted at 18.6%, or 17.2% for life insurance. An indicative estimate that ignores your personal tax situation and the older rates that may apply to PEA and PEE gains made before 2018.
 
 ## Rebalancing
 Enter an optional **Extra contribution**, tick or untick **Allow sales**, then **Compute**. Fihub suggests moves (buy/sell, quantity, amount, estimated tax, reason) and shows the gap from the target before/after. Cash and the contribution are used first; sales favour the least-taxed wrapper. Targets must be defined (Settings tab).

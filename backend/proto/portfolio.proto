@@ -35,6 +35,13 @@ service PortfolioService {
   rpc Rebalance(RebalanceRequest) returns (RebalanceResponse);
   rpc GetAllocationTargets(GetAllocationTargetsRequest) returns (AllocationTargets);
   rpc ReplaceAllocationTargets(ReplaceAllocationTargetsRequest) returns (AllocationTargets);
+  // Property and loans, and the net worth: accounts + property - loans. The other methods leave them out.
+  rpc GetProperties(GetPropertiesRequest) returns (GetPropertiesResponse);
+  rpc SaveProperty(SavePropertyRequest) returns (Property);
+  rpc DeleteProperty(DeletePropertyRequest) returns (DeletePropertyResponse);
+  rpc SaveLoan(SaveLoanRequest) returns (Loan);
+  rpc DeleteLoan(DeleteLoanRequest) returns (DeleteLoanResponse);
+  rpc GetNetWorth(GetNetWorthRequest) returns (GetNetWorthResponse);
 }
 
 message GetStatusRequest {
@@ -827,4 +834,130 @@ message GetAllocationTargetsRequest {
 message ReplaceAllocationTargetsRequest {
   string user_id = 1;
   repeated AllocationTarget items = 2;
+}
+
+message PropertyValuation {
+  string date = 1;
+  string value = 2;
+}
+
+// Amounts of the whole property, in its currency; share is the part of the user, in %
+message Property {
+  // Empty to create
+  string id = 1;
+  string name = 2;
+  string currency = 3;
+  string purchased_on = 4;
+  string purchase_price = 5;
+  string fees = 6;
+  string share = 7;
+  optional string sold_on = 8;
+  repeated PropertyValuation valuations = 9;
+}
+
+// What changes on a loan from a day
+message LoanChange {
+  string date = 1;
+  // Capital repaid early
+  string repaid = 2;
+  // New yearly rate, in % (absent: the same)
+  optional string rate = 3;
+  // New monthly payment without the insurance (absent: see keep_payment)
+  optional string payment = 4;
+  // The payment stays the same and the end moves; else the payment is computed to keep the end
+  bool keep_payment = 5;
+}
+
+// Amounts of the whole loan, in its currency; share is the part of the user, in %
+message Loan {
+  // Empty to create
+  string id = 1;
+  optional string property_id = 2;
+  string name = 3;
+  string currency = 4;
+  string amount = 5;
+  // Yearly rate, in %
+  string rate = 6;
+  string started_on = 7;
+  int32 months = 8;
+  // Monthly payment without the insurance (absent: computed)
+  optional string payment = 9;
+  string insurance = 10;
+  string share = 11;
+  optional string closed_on = 12;
+  repeated LoanChange changes = 13;
+}
+
+message GetPropertiesRequest {
+  string user_id = 1;
+}
+
+// Share of the user, in the base currency
+message PropertyDetail {
+  Property property = 1;
+  string value = 2;
+  string debt = 3;
+  string equity = 4;
+}
+
+message LoanDetail {
+  Loan loan = 1;
+  // Share of the user, in the base currency
+  string remaining = 2;
+  // Whole loan, in its currency
+  string monthly_payment = 3;
+  string ends_on = 4;
+}
+
+message GetPropertiesResponse {
+  string base_currency = 1;
+  repeated PropertyDetail properties = 2;
+  repeated LoanDetail loans = 3;
+}
+
+message SavePropertyRequest {
+  string user_id = 1;
+  Property property = 2;
+}
+
+message DeletePropertyRequest {
+  string user_id = 1;
+  string id = 2;
+}
+
+message DeletePropertyResponse {}
+
+message SaveLoanRequest {
+  string user_id = 1;
+  Loan loan = 2;
+}
+
+message DeleteLoanRequest {
+  string user_id = 1;
+  string id = 2;
+}
+
+message DeleteLoanResponse {}
+
+message GetNetWorthRequest {
+  string user_id = 1;
+  string from = 2;
+  string to = 3;
+  // day | week | month
+  string granularity = 4;
+}
+
+message NetWorthPoint {
+  string date = 1;
+  string financial = 2;
+  string property = 3;
+  string debt = 4;
+  string net_worth = 5;
+}
+
+message GetNetWorthResponse {
+  string base_currency = 1;
+  // The user has at least a property or a loan
+  bool has_property = 2;
+  repeated NetWorthPoint points = 3;
 }

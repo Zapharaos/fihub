@@ -12,8 +12,9 @@ The daily portfolio history is computed on the server. An indicator shows **Comp
 
 ## Sections
 
+- **Net worth**: your accounts plus your properties, minus your loans. Shown once you have added a [property or a loan](04c-property-and-loans.md), and hidden while the filters leave something out.
 - **Key indicators**: market value (including cash), unrealized gain (and cost basis), income and fees, performance (TWR).
-- **Value over time**: value chart, with **Group by** (asset class, account, broker, country, currency, asset).
+- **Value over time**: value chart, with **Group by** (asset class, account, broker, country, currency, asset). **Net worth** shows the accounts, the property and the loans together.
 - **Performance**: TWR, annualized return (XIRR), gain, net contributions. The **Compare with…** field adds a benchmark index or asset (e.g. CW8, BTC).
 - **Allocation**: donut at market value, groupable by asset class, account, broker, country, currency or asset.
 - **Top & flop of the period**.

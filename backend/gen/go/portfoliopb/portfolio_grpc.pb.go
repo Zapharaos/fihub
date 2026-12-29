@@ -42,6 +42,12 @@ const (
 	PortfolioService_Rebalance_FullMethodName                = "/portfolio.PortfolioService/Rebalance"
 	PortfolioService_GetAllocationTargets_FullMethodName     = "/portfolio.PortfolioService/GetAllocationTargets"
 	PortfolioService_ReplaceAllocationTargets_FullMethodName = "/portfolio.PortfolioService/ReplaceAllocationTargets"
+	PortfolioService_GetProperties_FullMethodName            = "/portfolio.PortfolioService/GetProperties"
+	PortfolioService_SaveProperty_FullMethodName             = "/portfolio.PortfolioService/SaveProperty"
+	PortfolioService_DeleteProperty_FullMethodName           = "/portfolio.PortfolioService/DeleteProperty"
+	PortfolioService_SaveLoan_FullMethodName                 = "/portfolio.PortfolioService/SaveLoan"
+	PortfolioService_DeleteLoan_FullMethodName               = "/portfolio.PortfolioService/DeleteLoan"
+	PortfolioService_GetNetWorth_FullMethodName              = "/portfolio.PortfolioService/GetNetWorth"
 )
 
 // PortfolioServiceClient is the client API for PortfolioService service.
@@ -79,6 +85,13 @@ type PortfolioServiceClient interface {
 	Rebalance(ctx context.Context, in *RebalanceRequest, opts ...grpc.CallOption) (*RebalanceResponse, error)
 	GetAllocationTargets(ctx context.Context, in *GetAllocationTargetsRequest, opts ...grpc.CallOption) (*AllocationTargets, error)
 	ReplaceAllocationTargets(ctx context.Context, in *ReplaceAllocationTargetsRequest, opts ...grpc.CallOption) (*AllocationTargets, error)
+	// Property and loans, and the net worth: accounts + property - loans. The other methods leave them out.
+	GetProperties(ctx context.Context, in *GetPropertiesRequest, opts ...grpc.CallOption) (*GetPropertiesResponse, error)
+	SaveProperty(ctx context.Context, in *SavePropertyRequest, opts ...grpc.CallOption) (*Property, error)
+	DeleteProperty(ctx context.Context, in *DeletePropertyRequest, opts ...grpc.CallOption) (*DeletePropertyResponse, error)
+	SaveLoan(ctx context.Context, in *SaveLoanRequest, opts ...grpc.CallOption) (*Loan, error)
+	DeleteLoan(ctx context.Context, in *DeleteLoanRequest, opts ...grpc.CallOption) (*DeleteLoanResponse, error)
+	GetNetWorth(ctx context.Context, in *GetNetWorthRequest, opts ...grpc.CallOption) (*GetNetWorthResponse, error)
 }
 
 type portfolioServiceClient struct {
@@ -319,6 +332,66 @@ func (c *portfolioServiceClient) ReplaceAllocationTargets(ctx context.Context, i
 	return out, nil
 }
 
+func (c *portfolioServiceClient) GetProperties(ctx context.Context, in *GetPropertiesRequest, opts ...grpc.CallOption) (*GetPropertiesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetPropertiesResponse)
+	err := c.cc.Invoke(ctx, PortfolioService_GetProperties_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *portfolioServiceClient) SaveProperty(ctx context.Context, in *SavePropertyRequest, opts ...grpc.CallOption) (*Property, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Property)
+	err := c.cc.Invoke(ctx, PortfolioService_SaveProperty_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *portfolioServiceClient) DeleteProperty(ctx context.Context, in *DeletePropertyRequest, opts ...grpc.CallOption) (*DeletePropertyResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DeletePropertyResponse)
+	err := c.cc.Invoke(ctx, PortfolioService_DeleteProperty_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *portfolioServiceClient) SaveLoan(ctx context.Context, in *SaveLoanRequest, opts ...grpc.CallOption) (*Loan, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Loan)
+	err := c.cc.Invoke(ctx, PortfolioService_SaveLoan_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *portfolioServiceClient) DeleteLoan(ctx context.Context, in *DeleteLoanRequest, opts ...grpc.CallOption) (*DeleteLoanResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DeleteLoanResponse)
+	err := c.cc.Invoke(ctx, PortfolioService_DeleteLoan_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *portfolioServiceClient) GetNetWorth(ctx context.Context, in *GetNetWorthRequest, opts ...grpc.CallOption) (*GetNetWorthResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetNetWorthResponse)
+	err := c.cc.Invoke(ctx, PortfolioService_GetNetWorth_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // PortfolioServiceServer is the server API for PortfolioService service.
 // All implementations must embed UnimplementedPortfolioServiceServer
 // for forward compatibility.
@@ -354,6 +427,13 @@ type PortfolioServiceServer interface {
 	Rebalance(context.Context, *RebalanceRequest) (*RebalanceResponse, error)
 	GetAllocationTargets(context.Context, *GetAllocationTargetsRequest) (*AllocationTargets, error)
 	ReplaceAllocationTargets(context.Context, *ReplaceAllocationTargetsRequest) (*AllocationTargets, error)
+	// Property and loans, and the net worth: accounts + property - loans. The other methods leave them out.
+	GetProperties(context.Context, *GetPropertiesRequest) (*GetPropertiesResponse, error)
+	SaveProperty(context.Context, *SavePropertyRequest) (*Property, error)
+	DeleteProperty(context.Context, *DeletePropertyRequest) (*DeletePropertyResponse, error)
+	SaveLoan(context.Context, *SaveLoanRequest) (*Loan, error)
+	DeleteLoan(context.Context, *DeleteLoanRequest) (*DeleteLoanResponse, error)
+	GetNetWorth(context.Context, *GetNetWorthRequest) (*GetNetWorthResponse, error)
 	mustEmbedUnimplementedPortfolioServiceServer()
 }
 
@@ -432,6 +512,24 @@ func (UnimplementedPortfolioServiceServer) GetAllocationTargets(context.Context,
 }
 func (UnimplementedPortfolioServiceServer) ReplaceAllocationTargets(context.Context, *ReplaceAllocationTargetsRequest) (*AllocationTargets, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ReplaceAllocationTargets not implemented")
+}
+func (UnimplementedPortfolioServiceServer) GetProperties(context.Context, *GetPropertiesRequest) (*GetPropertiesResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetProperties not implemented")
+}
+func (UnimplementedPortfolioServiceServer) SaveProperty(context.Context, *SavePropertyRequest) (*Property, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method SaveProperty not implemented")
+}
+func (UnimplementedPortfolioServiceServer) DeleteProperty(context.Context, *DeletePropertyRequest) (*DeletePropertyResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method DeleteProperty not implemented")
+}
+func (UnimplementedPortfolioServiceServer) SaveLoan(context.Context, *SaveLoanRequest) (*Loan, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method SaveLoan not implemented")
+}
+func (UnimplementedPortfolioServiceServer) DeleteLoan(context.Context, *DeleteLoanRequest) (*DeleteLoanResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method DeleteLoan not implemented")
+}
+func (UnimplementedPortfolioServiceServer) GetNetWorth(context.Context, *GetNetWorthRequest) (*GetNetWorthResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetNetWorth not implemented")
 }
 func (UnimplementedPortfolioServiceServer) mustEmbedUnimplementedPortfolioServiceServer() {}
 func (UnimplementedPortfolioServiceServer) testEmbeddedByValue()                          {}
@@ -868,6 +966,114 @@ func _PortfolioService_ReplaceAllocationTargets_Handler(srv interface{}, ctx con
 	return interceptor(ctx, in, info, handler)
 }
 
+func _PortfolioService_GetProperties_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetPropertiesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PortfolioServiceServer).GetProperties(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PortfolioService_GetProperties_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PortfolioServiceServer).GetProperties(ctx, req.(*GetPropertiesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PortfolioService_SaveProperty_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SavePropertyRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PortfolioServiceServer).SaveProperty(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PortfolioService_SaveProperty_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PortfolioServiceServer).SaveProperty(ctx, req.(*SavePropertyRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PortfolioService_DeleteProperty_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeletePropertyRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PortfolioServiceServer).DeleteProperty(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PortfolioService_DeleteProperty_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PortfolioServiceServer).DeleteProperty(ctx, req.(*DeletePropertyRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PortfolioService_SaveLoan_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SaveLoanRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PortfolioServiceServer).SaveLoan(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PortfolioService_SaveLoan_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PortfolioServiceServer).SaveLoan(ctx, req.(*SaveLoanRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PortfolioService_DeleteLoan_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteLoanRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PortfolioServiceServer).DeleteLoan(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PortfolioService_DeleteLoan_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PortfolioServiceServer).DeleteLoan(ctx, req.(*DeleteLoanRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PortfolioService_GetNetWorth_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetNetWorthRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PortfolioServiceServer).GetNetWorth(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PortfolioService_GetNetWorth_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PortfolioServiceServer).GetNetWorth(ctx, req.(*GetNetWorthRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // PortfolioService_ServiceDesc is the grpc.ServiceDesc for PortfolioService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -966,6 +1172,30 @@ var PortfolioService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ReplaceAllocationTargets",
 			Handler:    _PortfolioService_ReplaceAllocationTargets_Handler,
+		},
+		{
+			MethodName: "GetProperties",
+			Handler:    _PortfolioService_GetProperties_Handler,
+		},
+		{
+			MethodName: "SaveProperty",
+			Handler:    _PortfolioService_SaveProperty_Handler,
+		},
+		{
+			MethodName: "DeleteProperty",
+			Handler:    _PortfolioService_DeleteProperty_Handler,
+		},
+		{
+			MethodName: "SaveLoan",
+			Handler:    _PortfolioService_SaveLoan_Handler,
+		},
+		{
+			MethodName: "DeleteLoan",
+			Handler:    _PortfolioService_DeleteLoan_Handler,
+		},
+		{
+			MethodName: "GetNetWorth",
+			Handler:    _PortfolioService_GetNetWorth_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

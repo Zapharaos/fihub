@@ -663,7 +663,9 @@
             "unrealized-pnl": "Unrealized P&L",
             "cost-basis": "Cost basis: {{cost}}",
             "income-fees": "Income {{income}} · Fees {{fees}}",
-            "twr": "Return (TWR)"
+            "twr": "Return (TWR)",
+            "net-worth": "Net worth",
+            "net-worth-hint": "Accounts {{accounts}} + property {{property}} − loans {{debt}}"
         },
         "recent": {
             "title": "Recent transactions",
@@ -747,7 +749,8 @@
             "asset": "Asset",
             "account": "Account",
             "asset_class": "Asset class",
-            "currency": "Currency"
+            "currency": "Currency",
+            "net_worth": "Net worth"
         },
         "status": {
             "pending": "Computing…",
@@ -1609,7 +1612,8 @@
                 "accounts": "Accounts",
                 "assets": "Assets",
                 "spending": "Spending",
-                "transactions": "Transactions"
+                "transactions": "Transactions",
+                "properties": "Property and loans"
             },
             "export": {
                 "title": "Export my data",
@@ -1801,6 +1805,7 @@
             "cto": "Securities account (CTO)",
             "assurance_vie": "Life insurance",
             "per": "Retirement plan (PER)",
+            "pee": "Employee savings plan (PEE)",
             "savings": "Savings account"
         },
         "select": {
@@ -2414,7 +2419,8 @@
             "taxes": "Tax",
             "profile-settings-notifications": "Profile, settings and notifications",
             "faq-troubleshooting": "FAQ and troubleshooting",
-            "bank-connections": "Bank connections (Enable Banking)"
+            "bank-connections": "Bank connections (Enable Banking)",
+            "property-and-loans": "Property and loans"
         }
     },
     "analysis": {
@@ -2592,15 +2598,17 @@
                 "assurance_vie": "Life insurance (< 8 years)",
                 "assurance_vie_8y": "Life insurance (≥ 8 years)",
                 "per": "PER",
+                "pee": "PEE",
                 "none": "Not taxable"
             },
             "pea_under_5y": "Withdrawal from a PEA under 5 years: the plan is closed and the gain is subject to the flat tax.",
             "pea_over_5y": "PEA over 5 years: gain exempt from income tax, only social charges apply.",
-            "pfu": "Securities account: gain subject to the 30% flat tax (12.8% income tax + 17.2% social charges).",
+            "pfu": "Securities account: gain subject to the 31.4% flat tax (12.8% income tax + 18.6% social charges).",
             "loss_offset": "A loss can be offset against gains of the year and of the following 10 years.",
-            "av_under_8y": "Life insurance under 8 years: gains on withdrawals subject to the flat tax.",
+            "av_under_8y": "Life insurance under 8 years: gains on withdrawals subject to a 30% flat tax (12.8% income tax + 17.2% social charges).",
             "av_over_8y": "Life insurance over 8 years: annual allowance of €4,600 (€9,200 for a couple) on gains.",
             "per_locked": "PER: savings locked until retirement except for early release cases.",
+            "pee": "PEE: gain exempt from income tax, only social charges apply. Each deposit is locked for 5 years except for early release cases.",
             "crypto": "Digital assets: gain taxed at the flat tax when converted into legal tender.",
             "estimate": "Estimate based on the lots held and current tax rates.",
             "opened_at_unknown": "The opening date of the wrapper is unknown: the tax is estimated with the least favourable rule."
@@ -3527,5 +3535,96 @@
         "next": "Next period",
         "all": "All",
         "nothing": "No income nor spending over this period."
+    },
+    "property": {
+        "title": "Property and loans",
+        "subtitle": "Your real estate and your loans, counted in the net worth of the dashboard.",
+        "learn-more": "How it works",
+        "error": "Could not load your property and loans.",
+        "no-rate": "A figure is missing: no exchange rate to {{currency}} is known yet.",
+        "properties": "Property",
+        "loans": "Loans",
+        "add-property": "Add a property",
+        "add-loan": "Add a loan",
+        "new-property": "New property",
+        "edit-property": "Edit the property",
+        "new-loan": "New loan",
+        "edit-loan": "Edit the loan",
+        "no-property": "No property yet. Add your home or a rental to see your net worth.",
+        "no-loan": "No loan yet. Its remaining balance is computed from the amount, the rate and the duration.",
+        "value": "Value",
+        "debt": "Left to repay",
+        "equity": "Net value",
+        "equity-hint": "Value of the property minus what is left to repay on the loans, for your share.",
+        "sold": "Sold on {{date}}",
+        "estimated": "Estimated on {{date}}",
+        "bought": "Bought on {{date}}",
+        "your-share": "your share: {{share}}",
+        "monthly-payment": "Monthly payment",
+        "plus-insurance": "+ {{amount}} insurance",
+        "ends-on": "Ends on",
+        "repaid-on": "Repaid on",
+        "delete-property": "Delete \"{{name}}\" and its estimates? Its loans are kept. To keep the history, set the sale date instead.",
+        "delete-loan": "Delete \"{{name}}\"? To keep the history, set the early repayment date instead.",
+        "form": {
+            "name": "Name",
+            "currency": "Currency",
+            "purchased-on": "Purchase date",
+            "sold-on": "Sale date (if sold)",
+            "purchase-price": "Purchase price",
+            "fees": "Purchase fees",
+            "fees-hint": "Notary, agency… For information, not counted in the value.",
+            "share": "Your share (%)",
+            "share-hint": "Enter whole amounts; 50 if you own half.",
+            "amount-required": "Enter an amount above 0.",
+            "valuations": "Estimates",
+            "valuations-hint": "Each estimate applies until the next one. Without any, the purchase price is used.",
+            "valuation-date": "Date of the estimate",
+            "valuation-value": "Estimated value",
+            "valuation-remove": "Remove the estimate",
+            "valuation-add": "Add an estimate",
+            "valuation-invalid": "Enter a date and a value.",
+            "property": "Property financed",
+            "property-none": "None",
+            "amount": "Amount borrowed",
+            "rate": "Yearly rate (%)",
+            "rate-hint": "Nominal rate, without the insurance.",
+            "months": "Duration (months)",
+            "months-hint": "240 for 20 years.",
+            "started-on": "Start date",
+            "started-on-hint": "The first payment is one month later.",
+            "payment": "Monthly payment, without insurance",
+            "payment-hint": "Computed when empty. Fill it in if your bank's differs.",
+            "insurance": "Monthly insurance",
+            "insurance-hint": "For information, not part of the debt.",
+            "closed-on": "Early repayment date (in full)",
+            "closed-on-hint": "Nothing is owed from that day. For a partial repayment, add a change below.",
+            "changes": "Changes",
+            "changes-hint": "Partial early repayment, renegotiated rate, new monthly payment: each change applies from its date.",
+            "change": "Change of the loan",
+            "change-date": "Date of the change",
+            "change-repaid": "Capital repaid early",
+            "change-rate": "New yearly rate (%)",
+            "change-payment": "New monthly payment, without insurance",
+            "change-after": "After the change",
+            "change-same-end": "Same end, new payment",
+            "change-same-payment": "Same payment, new end",
+            "change-add": "Add a change",
+            "change-remove": "Remove the change",
+            "change-invalid": "Enter a date, and an amount repaid, a rate or a payment."
+        },
+        "errors": {
+            "property-name-invalid": "Enter a name of 100 characters at most.",
+            "property-currency-invalid": "This currency is not supported.",
+            "property-amount-invalid": "An amount is invalid.",
+            "property-share-invalid": "The share must be above 0 and at most 100%.",
+            "property-date-invalid": "A date is invalid: the end cannot be before the start.",
+            "property-valuation-invalid": "One estimate per day, between the purchase and today.",
+            "property-limit-exceeded": "You have reached the maximum number of properties or loans.",
+            "loan-rate-invalid": "The rate must be between 0 and 100%.",
+            "loan-months-invalid": "The duration must be between 1 and 600 months.",
+            "loan-payment-invalid": "This payment does not cover the interest.",
+            "loan-change-invalid": "One change per day, before the end of the loan, for no more than what is left to repay, and with a payment that covers the interest."
+        }
     }
 }

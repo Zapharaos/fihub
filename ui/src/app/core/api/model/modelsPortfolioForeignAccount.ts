@@ -53,7 +53,7 @@ export namespace ModelsPortfolioForeignAccount {
         OpenedAt: 'opened_at' as MissingEnum,
         ClosedAt: 'closed_at' as MissingEnum
     };
-    export type TypeEnum = 'bank' | 'brokerage' | 'exchange' | 'wallet' | 'other' | 'pea' | 'pea_pme' | 'cto' | 'assurance_vie' | 'per' | 'savings';
+    export type TypeEnum = 'bank' | 'brokerage' | 'exchange' | 'wallet' | 'other' | 'pea' | 'pea_pme' | 'cto' | 'assurance_vie' | 'per' | 'pee' | 'savings';
     export const TypeEnum = {
         Bank: 'bank' as TypeEnum,
         Brokerage: 'brokerage' as TypeEnum,
@@ -65,6 +65,7 @@ export namespace ModelsPortfolioForeignAccount {
         Cto: 'cto' as TypeEnum,
         AssuranceVie: 'assurance_vie' as TypeEnum,
         Per: 'per' as TypeEnum,
+        Pee: 'pee' as TypeEnum,
         Savings: 'savings' as TypeEnum
     };
 }

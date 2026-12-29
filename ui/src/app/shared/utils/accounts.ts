@@ -17,7 +17,7 @@ export function accountTypeLabel(type: string | null | undefined): string {
 export type AccountTypeGroupKey = 'envelopes' | 'savings' | 'crypto' | 'bank' | 'other';
 
 export const ACCOUNT_TYPE_GROUPS: {key: AccountTypeGroupKey; types: ModelsAccountType[]}[] = [
-  {key: 'envelopes', types: ['pea', 'pea_pme', 'cto', 'assurance_vie', 'per']},
+  {key: 'envelopes', types: ['pea', 'pea_pme', 'cto', 'assurance_vie', 'per', 'pee']},
   {key: 'savings', types: ['savings']},
   {key: 'crypto', types: ['exchange', 'wallet']},
   {key: 'bank', types: ['bank']},
@@ -53,9 +53,9 @@ export function accountHasPositions(type: string | null | undefined): boolean {
   return group !== 'savings' && group !== 'bank';
 }
 
-/** Whether the account type is a French tax wrapper with a holding period (PEA, PEA-PME, life insurance, PER). */
+/** Whether the account type is a French tax wrapper with a holding period (PEA, PEA-PME, life insurance, PER, PEE). */
 export function isTaxWrapper(type: string | null | undefined): boolean {
-  return type === 'pea' || type === 'pea_pme' || type === 'assurance_vie' || type === 'per';
+  return type === 'pea' || type === 'pea_pme' || type === 'assurance_vie' || type === 'per' || type === 'pee';
 }
 
 /** Accounts of a same broker (used by grouped selects and the accounts page). */

@@ -913,7 +913,7 @@ export class AnalysisService {
 
     /**
      * Simulate a sale
-     * Estimates the sale of a position (whole position when quantity is omitted): proceeds, fees, cost basis (average cost), realized P&amp;L, French tax by account regime (PFU, PEA before / after 5 years, life insurance before / after 8 years, PER), net proceeds and the weight of the position afterwards.
+     * Estimates the sale of a position (whole position when quantity is omitted): proceeds, fees, cost basis (average cost), realized P&amp;L, French tax by account regime (PFU, PEA before / after 5 years, life insurance before / after 8 years, PER, PEE), net proceeds and the weight of the position afterwards.
      * @param sale sale
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.

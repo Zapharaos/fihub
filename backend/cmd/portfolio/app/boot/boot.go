@@ -64,6 +64,7 @@ func SetupPostgresRepositories() {
 	alerts.ReplaceGlobals(alerts.NewPostgres(db))
 	insights.ReplaceGlobals(insights.NewPostgres(db))
 	repositories.ReplaceTargetsGlobals(repositories.NewTargetsPostgres(db))
+	repositories.ReplacePropertiesGlobals(repositories.NewPropertiesPostgres(db))
 	notifications.ReplaceGlobals(notifications.NewPostgresRepository(db))
 	fx.ReplaceGlobals(fx.NewService(
 		fx.NewPostgresRepository(db),

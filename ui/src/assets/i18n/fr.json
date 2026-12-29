@@ -767,7 +767,9 @@
             "unrealized-pnl": "Plus-value latente",
             "cost-basis": "Prix de revient : {{cost}}",
             "income-fees": "Revenus {{income}} · Frais {{fees}}",
-            "twr": "Performance (TWR)"
+            "twr": "Performance (TWR)",
+            "net-worth": "Valeur nette",
+            "net-worth-hint": "Comptes {{accounts}} + immobilier {{property}} − prêts {{debt}}"
         },
         "recent": {
             "title": "Transactions récentes",
@@ -851,7 +853,8 @@
             "asset": "Actif",
             "account": "Compte",
             "asset_class": "Classe d'actifs",
-            "currency": "Devise"
+            "currency": "Devise",
+            "net_worth": "Valeur nette"
         },
         "status": {
             "pending": "Calcul en cours…",
@@ -1552,7 +1555,8 @@
                 "accounts": "Comptes",
                 "assets": "Actifs",
                 "spending": "Dépenses",
-                "transactions": "Transactions"
+                "transactions": "Transactions",
+                "properties": "Immobilier et prêts"
             },
             "export": {
                 "title": "Exporter mes données",
@@ -1744,6 +1748,7 @@
             "cto": "Compte-titres (CTO)",
             "assurance_vie": "Assurance vie",
             "per": "Plan d'épargne retraite (PER)",
+            "pee": "Plan d'épargne entreprise (PEE)",
             "savings": "Livret / épargne"
         },
         "select": {
@@ -2357,7 +2362,8 @@
             "taxes": "Fiscalité",
             "profile-settings-notifications": "Profil, paramètres et notifications",
             "faq-troubleshooting": "FAQ et dépannage",
-            "bank-connections": "Connexions bancaires (Enable Banking)"
+            "bank-connections": "Connexions bancaires (Enable Banking)",
+            "property-and-loans": "Immobilier et prêts"
         }
     },
     "analysis": {
@@ -2535,15 +2541,17 @@
                 "assurance_vie": "Assurance vie (< 8 ans)",
                 "assurance_vie_8y": "Assurance vie (≥ 8 ans)",
                 "per": "PER",
+                "pee": "PEE",
                 "none": "Non imposable"
             },
             "pea_under_5y": "Retrait d'un PEA de moins de 5 ans : clôture du plan et gain soumis au PFU.",
             "pea_over_5y": "PEA de plus de 5 ans : gain exonéré d'impôt, seuls les prélèvements sociaux s'appliquent.",
-            "pfu": "Compte-titres : gain soumis au prélèvement forfaitaire unique de 30 % (12,8 % d'impôt + 17,2 % de prélèvements sociaux).",
+            "pfu": "Compte-titres : gain soumis au prélèvement forfaitaire unique de 31,4 % (12,8 % d'impôt + 18,6 % de prélèvements sociaux).",
             "loss_offset": "Une moins-value est imputable sur les plus-values de l'année et des 10 années suivantes.",
-            "av_under_8y": "Assurance vie de moins de 8 ans : gains des rachats soumis au PFU.",
+            "av_under_8y": "Assurance vie de moins de 8 ans : gains des rachats soumis à un prélèvement forfaitaire de 30 % (12,8 % d'impôt + 17,2 % de prélèvements sociaux).",
             "av_over_8y": "Assurance vie de plus de 8 ans : abattement annuel de 4 600 € (9 200 € pour un couple) sur les gains.",
             "per_locked": "PER : épargne bloquée jusqu'à la retraite sauf cas de déblocage anticipé.",
+            "pee": "PEE : gain exonéré d'impôt sur le revenu, seuls les prélèvements sociaux s'appliquent. Chaque versement est bloqué 5 ans sauf cas de déblocage anticipé.",
             "crypto": "Actifs numériques : plus-value imposée au PFU lors de la conversion en monnaie ayant cours légal.",
             "estimate": "Estimation sur la base des lots détenus et des barèmes en vigueur.",
             "opened_at_unknown": "La date d'ouverture de l'enveloppe est inconnue : l'impôt est estimé avec la règle la moins favorable."
@@ -3527,5 +3535,96 @@
         "next": "Période suivante",
         "all": "Tout",
         "nothing": "Ni revenu ni dépense sur cette période."
+    },
+    "property": {
+        "title": "Immobilier et prêts",
+        "subtitle": "Vos biens immobiliers et vos prêts, comptés dans la valeur nette du tableau de bord.",
+        "learn-more": "Comment ça marche",
+        "error": "Impossible de charger vos biens et vos prêts.",
+        "no-rate": "Un montant manque : aucun taux de change vers {{currency}} n'est encore connu.",
+        "properties": "Biens immobiliers",
+        "loans": "Prêts",
+        "add-property": "Ajouter un bien",
+        "add-loan": "Ajouter un prêt",
+        "new-property": "Nouveau bien",
+        "edit-property": "Modifier le bien",
+        "new-loan": "Nouveau prêt",
+        "edit-loan": "Modifier le prêt",
+        "no-property": "Aucun bien pour l'instant. Ajoutez votre logement ou un bien locatif pour voir votre valeur nette.",
+        "no-loan": "Aucun prêt pour l'instant. Le capital restant dû est calculé à partir du montant, du taux et de la durée.",
+        "value": "Valeur",
+        "debt": "Reste à rembourser",
+        "equity": "Valeur nette",
+        "equity-hint": "Valeur des biens moins ce qu'il reste à rembourser sur les prêts, pour votre quote-part.",
+        "sold": "Vendu le {{date}}",
+        "estimated": "Estimé le {{date}}",
+        "bought": "Acheté le {{date}}",
+        "your-share": "votre part : {{share}}",
+        "monthly-payment": "Mensualité",
+        "plus-insurance": "+ {{amount}} d'assurance",
+        "ends-on": "Se termine le",
+        "repaid-on": "Remboursé le",
+        "delete-property": "Supprimer « {{name}} » et ses estimations ? Ses prêts sont conservés. Pour garder l'historique, indiquez plutôt la date de vente.",
+        "delete-loan": "Supprimer « {{name}} » ? Pour garder l'historique, indiquez plutôt la date de remboursement anticipé.",
+        "form": {
+            "name": "Nom",
+            "currency": "Devise",
+            "purchased-on": "Date d'achat",
+            "sold-on": "Date de vente (si vendu)",
+            "purchase-price": "Prix d'achat",
+            "fees": "Frais d'achat",
+            "fees-hint": "Notaire, agence… Pour information, non comptés dans la valeur.",
+            "share": "Votre quote-part (%)",
+            "share-hint": "Saisissez les montants entiers ; 50 si vous en possédez la moitié.",
+            "amount-required": "Saisissez un montant supérieur à 0.",
+            "valuations": "Estimations",
+            "valuations-hint": "Chaque estimation s'applique jusqu'à la suivante. Sans estimation, le prix d'achat est utilisé.",
+            "valuation-date": "Date de l'estimation",
+            "valuation-value": "Valeur estimée",
+            "valuation-remove": "Retirer l'estimation",
+            "valuation-add": "Ajouter une estimation",
+            "valuation-invalid": "Saisissez une date et une valeur.",
+            "property": "Bien financé",
+            "property-none": "Aucun",
+            "amount": "Montant emprunté",
+            "rate": "Taux annuel (%)",
+            "rate-hint": "Taux nominal, hors assurance.",
+            "months": "Durée (mois)",
+            "months-hint": "240 pour 20 ans.",
+            "started-on": "Date de début",
+            "started-on-hint": "La première mensualité tombe un mois plus tard.",
+            "payment": "Mensualité hors assurance",
+            "payment-hint": "Calculée si vide. Renseignez-la si celle de votre banque diffère.",
+            "insurance": "Assurance mensuelle",
+            "insurance-hint": "Pour information, ne fait pas partie de la dette.",
+            "closed-on": "Date de remboursement anticipé (total)",
+            "closed-on-hint": "Plus rien n'est dû à partir de ce jour. Pour un remboursement partiel, ajoutez une modification ci-dessous.",
+            "changes": "Modifications",
+            "changes-hint": "Remboursement anticipé partiel, taux renégocié, nouvelle mensualité : chaque modification s'applique à partir de sa date.",
+            "change": "Modification du prêt",
+            "change-date": "Date de la modification",
+            "change-repaid": "Capital remboursé par anticipation",
+            "change-rate": "Nouveau taux annuel (%)",
+            "change-payment": "Nouvelle mensualité hors assurance",
+            "change-after": "Après la modification",
+            "change-same-end": "Même fin, nouvelle mensualité",
+            "change-same-payment": "Même mensualité, nouvelle fin",
+            "change-add": "Ajouter une modification",
+            "change-remove": "Retirer la modification",
+            "change-invalid": "Saisissez une date, et un montant remboursé, un taux ou une mensualité."
+        },
+        "errors": {
+            "property-name-invalid": "Saisissez un nom de 100 caractères maximum.",
+            "property-currency-invalid": "Cette devise n'est pas prise en charge.",
+            "property-amount-invalid": "Un montant est invalide.",
+            "property-share-invalid": "La quote-part doit être supérieure à 0 et d'au plus 100 %.",
+            "property-date-invalid": "Une date est invalide : la fin ne peut pas précéder le début.",
+            "property-valuation-invalid": "Une estimation par jour, entre l'achat et aujourd'hui.",
+            "property-limit-exceeded": "Vous avez atteint le nombre maximum de biens ou de prêts.",
+            "loan-rate-invalid": "Le taux doit être compris entre 0 et 100 %.",
+            "loan-months-invalid": "La durée doit être comprise entre 1 et 600 mois.",
+            "loan-payment-invalid": "Cette mensualité ne couvre pas les intérêts.",
+            "loan-change-invalid": "Une modification par jour, avant la fin du prêt, sans dépasser le reste à rembourser, et avec une mensualité qui couvre les intérêts."
+        }
     }
 }

@@ -25,12 +25,13 @@ const (
 	AccountTypeCTO          AccountType = "cto"
 	AccountTypeAssuranceVie AccountType = "assurance_vie"
 	AccountTypePER          AccountType = "per"
+	AccountTypePEE          AccountType = "pee"
 	AccountTypeSavings      AccountType = "savings"
 )
 
 // AccountTypes lists every valid AccountType
 var AccountTypes = []AccountType{AccountTypeBank, AccountTypeBrokerage, AccountTypeExchange, AccountTypeWallet, AccountTypeOther,
-	AccountTypePEA, AccountTypePEAPME, AccountTypeCTO, AccountTypeAssuranceVie, AccountTypePER, AccountTypeSavings}
+	AccountTypePEA, AccountTypePEAPME, AccountTypeCTO, AccountTypeAssuranceVie, AccountTypePER, AccountTypePEE, AccountTypeSavings}
 
 const (
 	// AccountNameMaxLength is the maximum length of an account name
@@ -71,7 +72,7 @@ func (t AccountType) IsValid() bool {
 type AccountSummary struct {
 	ID   uuid.UUID   `json:"id" db:"id"`
 	Name string      `json:"name" db:"name"`
-	Type AccountType `json:"type" db:"type" enums:"bank,brokerage,exchange,wallet,other,pea,pea_pme,cto,assurance_vie,per,savings"`
+	Type AccountType `json:"type" db:"type" enums:"bank,brokerage,exchange,wallet,other,pea,pea_pme,cto,assurance_vie,per,pee,savings"`
 }
 
 // Account is a user account held at a provider (broker)
@@ -81,7 +82,7 @@ type Account struct {
 	BrokerID    uuid.UUID   `json:"broker_id" db:"broker_id"`
 	Broker      Broker      `json:"broker" db:"broker"`
 	Name        string      `json:"name" db:"name"`
-	Type        AccountType `json:"type" db:"type" enums:"bank,brokerage,exchange,wallet,other,pea,pea_pme,cto,assurance_vie,per,savings"`
+	Type        AccountType `json:"type" db:"type" enums:"bank,brokerage,exchange,wallet,other,pea,pea_pme,cto,assurance_vie,per,pee,savings"`
 	Currency    string      `json:"currency" db:"currency" example:"EUR"`
 	ExternalRef *string     `json:"external_ref" db:"external_ref"`
 	Archived    bool        `json:"archived" db:"archived"`
@@ -108,7 +109,7 @@ type Account struct {
 type AccountInput struct {
 	BrokerID    uuid.UUID   `json:"broker_id"`
 	Name        string      `json:"name"`
-	Type        AccountType `json:"type" enums:"bank,brokerage,exchange,wallet,other,pea,pea_pme,cto,assurance_vie,per,savings"`
+	Type        AccountType `json:"type" enums:"bank,brokerage,exchange,wallet,other,pea,pea_pme,cto,assurance_vie,per,pee,savings"`
 	Currency    string      `json:"currency" example:"EUR"`
 	ExternalRef *string     `json:"external_ref"`
 	Archived    bool        `json:"archived"`

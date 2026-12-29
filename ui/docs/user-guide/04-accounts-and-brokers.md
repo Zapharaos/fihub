@@ -19,7 +19,7 @@ Click **Add an account**, then fill in:
 |---|---|
 | Provider | Required. |
 | Account name | 1 to 100 characters, unique among your accounts. |
-| Account type | Bank account, Broker, Crypto exchange, Crypto wallet, PEA, PEA-PME, Securities account (CTO), Life insurance, PER, Savings account, Other. **The type determines the tax treatment.** |
+| Account type | Bank account, Broker, Crypto exchange, Crypto wallet, PEA, PEA-PME, Securities account (CTO), Life insurance, PER, PEE, Savings account, Other. **The type determines the tax treatment.** |
 | Reference currency | e.g. EUR. |
 | Account number (optional) | IBAN, account number or wallet address. For an account linked to a bank, the IBAN given by the bank, which you can correct. The form 3916 asks for the full number. |
 | Opening date (optional) | Used for tax milestones (5 years for a PEA, 8 years for life insurance). **Fill it in.** |

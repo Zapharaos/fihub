@@ -21,7 +21,7 @@ Nuage de bulles : volatilité en abscisse, performance (TWR) en ordonnée, taill
 ## Signaux
 Alertes classées par sévérité (Critique, Attention, Positif, Info) : sous/surperformance vs indice, ligne surpondérée, forte baisse, doublon, prise de bénéfices envisageable, liquidités dormantes, écart à l'allocation cible, cours non mis à jour. Le bouton **Simuler la vente** ouvre le simulateur.
 
-**Simulateur de vente** : choisissez le compte et la quantité (ou toute la position) puis **Simuler**. Résultat : produit de cession, frais estimés, prix de revient, plus/moins-value, fiscalité estimée selon l'enveloppe (flat tax, PEA moins/plus de 5 ans, assurance vie moins/plus de 8 ans, PER…), net après impôts et nouveau poids. Estimation indicative, hors situation fiscale personnelle.
+**Simulateur de vente** : choisissez le compte et la quantité (ou toute la position) puis **Simuler**. Résultat : produit de cession, frais estimés, prix de revient, plus/moins-value, fiscalité estimée selon l'enveloppe (flat tax, PEA moins/plus de 5 ans, assurance vie moins/plus de 8 ans, PER, PEE…), net après impôts et nouveau poids. Les prélèvements sociaux sont comptés à 18,6 %, ou 17,2 % pour l'assurance vie. Estimation indicative, hors situation fiscale personnelle et sans les anciens taux qui peuvent s'appliquer aux gains d'un PEA ou d'un PEE antérieurs à 2018.
 
 ## Rééquilibrage
 Indiquez un **apport supplémentaire** éventuel, cochez ou non **Autoriser les ventes**, puis **Calculer**. Fihub propose des mouvements (achat/vente, quantité, montant, impôt estimé, motif) et montre l'écart à la cible avant/après. Les liquidités et l'apport sont utilisés en priorité ; les ventes privilégient l'enveloppe la moins taxée. Des cibles doivent être définies (onglet Réglages).

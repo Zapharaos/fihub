@@ -1,0 +1,116 @@
+<p-dialog appendTo="body" [visible]="true" (visibleChange)="$event ? null : closed.emit()" [modal]="true" [draggable]="false" [style]="{width: '40rem'}" [breakpoints]="{'640px': '95vw'}"
+          [header]="(loan().id ? 'property.edit-loan' : 'property.new-loan') | translate">
+  <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-5">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="flex flex-col gap-2">
+        <label for="loan-property" class="font-medium">{{ 'property.form.property' | translate }}</label>
+        <p-select formControlName="property_id" [options]="properties()" optionLabel="name" optionValue="id" [showClear]="true" inputId="loan-property" appendTo="body" [fluid]="true"
+                  [placeholder]="'property.form.property-none' | translate" (onChange)="onProperty($event.value)" />
+      </div>
+      <div class="flex flex-col gap-2">
+        <label for="loan-name" class="font-medium">{{ 'property.form.name' | translate }}</label>
+        <input pInputText id="loan-name" formControlName="name" maxlength="100" autocomplete="off" />
+        @if (invalid('name')) { <p-message severity="error" variant="simple" size="small">{{ 'error.required' | translate }}</p-message> }
+      </div>
+      <div class="flex flex-col gap-2">
+        <label for="loan-amount" class="font-medium">{{ 'property.form.amount' | translate }}</label>
+        <input pInputText id="loan-amount" formControlName="amount" inputmode="decimal" autocomplete="off" />
+        @if (invalid('amount')) { <p-message severity="error" variant="simple" size="small">{{ 'property.form.amount-required' | translate }}</p-message> }
+      </div>
+      <div class="flex flex-col gap-2">
+        <label for="loan-currency" class="font-medium">{{ 'property.form.currency' | translate }}</label>
+        <p-select formControlName="currency" [options]="currencies" [editable]="true" inputId="loan-currency" appendTo="body" [fluid]="true" />
+        @if (invalid('currency')) { <p-message severity="error" variant="simple" size="small">{{ 'property.errors.property-currency-invalid' | translate }}</p-message> }
+      </div>
+      <div class="flex flex-col gap-2">
+        <label for="loan-rate" class="font-medium">{{ 'property.form.rate' | translate }}</label>
+        <input pInputText id="loan-rate" formControlName="rate" inputmode="decimal" autocomplete="off" aria-describedby="loan-rate-hint" />
+        <small id="loan-rate-hint" class="text-light">{{ 'property.form.rate-hint' | translate }}</small>
+        @if (invalid('rate')) { <p-message severity="error" variant="simple" size="small">{{ 'property.errors.loan-rate-invalid' | translate }}</p-message> }
+      </div>
+      <div class="flex flex-col gap-2">
+        <label for="loan-months" class="font-medium">{{ 'property.form.months' | translate }}</label>
+        <input pInputText id="loan-months" formControlName="months" inputmode="numeric" autocomplete="off" aria-describedby="loan-months-hint" />
+        <small id="loan-months-hint" class="text-light">{{ 'property.form.months-hint' | translate }}</small>
+        @if (invalid('months')) { <p-message severity="error" variant="simple" size="small">{{ 'property.errors.loan-months-invalid' | translate }}</p-message> }
+      </div>
+      <div class="flex flex-col gap-2">
+        <label for="loan-started-on" class="font-medium">{{ 'property.form.started-on' | translate }}</label>
+        <p-datePicker formControlName="started_on" inputId="loan-started-on" [showIcon]="true" appendTo="body" fluid />
+        <small id="loan-started-on-hint" class="text-light">{{ 'property.form.started-on-hint' | translate }}</small>
+        @if (invalid('started_on')) { <p-message severity="error" variant="simple" size="small">{{ 'error.required' | translate }}</p-message> }
+      </div>
+      <div class="flex flex-col gap-2">
+        <label for="loan-payment" class="font-medium">{{ 'property.form.payment' | translate }}</label>
+        <input pInputText id="loan-payment" formControlName="payment" inputmode="decimal" autocomplete="off" aria-describedby="loan-payment-hint" />
+        <small id="loan-payment-hint" class="text-light">{{ 'property.form.payment-hint' | translate }}</small>
+        @if (invalid('payment')) { <p-message severity="error" variant="simple" size="small">{{ 'error.decimal' | translate }}</p-message> }
+      </div>
+      <div class="flex flex-col gap-2">
+        <label for="loan-insurance" class="font-medium">{{ 'property.form.insurance' | translate }}</label>
+        <input pInputText id="loan-insurance" formControlName="insurance" inputmode="decimal" autocomplete="off" aria-describedby="loan-insurance-hint" />
+        <small id="loan-insurance-hint" class="text-light">{{ 'property.form.insurance-hint' | translate }}</small>
+        @if (invalid('insurance')) { <p-message severity="error" variant="simple" size="small">{{ 'error.decimal' | translate }}</p-message> }
+      </div>
+      <div class="flex flex-col gap-2">
+        <label for="loan-share" class="font-medium">{{ 'property.form.share' | translate }}</label>
+        <input pInputText id="loan-share" formControlName="share" inputmode="decimal" autocomplete="off" aria-describedby="loan-share-hint" />
+        <small id="loan-share-hint" class="text-light">{{ 'property.form.share-hint' | translate }}</small>
+        @if (invalid('share')) { <p-message severity="error" variant="simple" size="small">{{ 'property.errors.property-share-invalid' | translate }}</p-message> }
+      </div>
+      <div class="flex flex-col gap-2">
+        <label for="loan-closed-on" class="font-medium">{{ 'property.form.closed-on' | translate }}</label>
+        <p-datePicker formControlName="closed_on" inputId="loan-closed-on" [showIcon]="true" [showClear]="true" [minDate]="form.value.started_on" [maxDate]="today" appendTo="body" fluid />
+        <small id="loan-closed-on-hint" class="text-light">{{ 'property.form.closed-on-hint' | translate }}</small>
+      </div>
+    </div>
+
+    <fieldset class="flex flex-col gap-3 border-0 p-0 m-0 min-w-0" formArrayName="changes">
+      <legend class="font-medium p-0">{{ 'property.form.changes' | translate }}</legend>
+      <small class="text-light">{{ 'property.form.changes-hint' | translate }}</small>
+      @for (c of changes.controls; track c; let i = $index) {
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 rounded-lg border border-surface p-3" role="group" [formGroupName]="i"
+             [attr.aria-label]="'property.form.change' | translate" data-testid="loan-change">
+          <div class="flex flex-col gap-2">
+            <label [for]="'loan-change-date-' + i">{{ 'property.form.change-date' | translate }}</label>
+            <p-datePicker formControlName="date" [inputId]="'loan-change-date-' + i" [showIcon]="true" [minDate]="form.value.started_on" appendTo="body" fluid />
+          </div>
+          <div class="flex flex-col gap-2">
+            <label [for]="'loan-change-repaid-' + i">{{ 'property.form.change-repaid' | translate }}</label>
+            <input pInputText [id]="'loan-change-repaid-' + i" formControlName="repaid" inputmode="decimal" autocomplete="off" />
+          </div>
+          <div class="flex flex-col gap-2">
+            <label [for]="'loan-change-rate-' + i">{{ 'property.form.change-rate' | translate }}</label>
+            <input pInputText [id]="'loan-change-rate-' + i" formControlName="rate" inputmode="decimal" autocomplete="off" />
+          </div>
+          <div class="flex flex-col gap-2">
+            <label [for]="'loan-change-payment-' + i">{{ 'property.form.change-payment' | translate }}</label>
+            <input pInputText [id]="'loan-change-payment-' + i" formControlName="payment" inputmode="decimal" autocomplete="off" />
+          </div>
+          <!-- a payment entered decides of the end -->
+          @if (!c.value.payment) {
+            <div class="flex flex-col gap-2 md:col-span-2">
+              <label [for]="'loan-change-after-' + i">{{ 'property.form.change-after' | translate }}</label>
+              <p-select formControlName="keep_payment" [options]="afterChange" optionValue="value" [inputId]="'loan-change-after-' + i" appendTo="body" [fluid]="true">
+                <ng-template #selectedItem let-option>{{ option.label | translate }}</ng-template>
+                <ng-template #item let-option>{{ option.label | translate }}</ng-template>
+              </p-select>
+            </div>
+          }
+          <div class="md:col-span-2 flex items-center justify-between gap-2">
+            <div>
+              @if (c.touched && c.invalid) { <p-message severity="error" variant="simple" size="small">{{ 'property.form.change-invalid' | translate }}</p-message> }
+            </div>
+            <p-button type="button" size="small" icon="pi pi-trash" severity="danger" [text]="true" [label]="'property.form.change-remove' | translate" (onClick)="changes.removeAt(i)" />
+          </div>
+        </div>
+      }
+      <p-button type="button" size="small" severity="secondary" [outlined]="true" icon="pi pi-plus" [label]="'property.form.change-add' | translate" (onClick)="addChange()" />
+    </fieldset>
+    <button type="submit" class="hidden" tabindex="-1" aria-hidden="true"></button>
+  </form>
+  <ng-template #footer>
+    <p-button severity="secondary" [outlined]="true" [label]="'actions.cancel' | translate" (onClick)="closed.emit()" />
+    <p-button icon="pi pi-check" [loading]="saving()" (onClick)="submit()" [label]="(loan().id ? 'actions.save' : 'actions.create') | translate" />
+  </ng-template>
+</p-dialog>

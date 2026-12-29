@@ -11,13 +11,14 @@ import (
 
 // texts explains the codes of the services, which the UI translates (analysis.* in en.json) and an assistant would guess
 var texts = map[string]string{
-	simulate.NotePFU:             "Securities account: gain subject to the 30% flat tax (12.8% income tax + 17.2% social charges).",
+	simulate.NotePFU:             "Securities account: gain subject to the 31.4% flat tax (12.8% income tax + 18.6% social charges).",
 	simulate.NoteLossOffset:      "A loss can be offset against gains of the year and of the following 10 years.",
 	simulate.NotePEAUnder5Y:      "Withdrawal from a PEA under 5 years: the plan is closed and the gain is subject to the flat tax.",
 	simulate.NotePEAOver5Y:       "PEA over 5 years: gain exempt from income tax, only social charges apply.",
-	simulate.NoteAVUnder8Y:       "Life insurance under 8 years: gains on withdrawals subject to the flat tax.",
+	simulate.NoteAVUnder8Y:       "Life insurance under 8 years: gains on withdrawals subject to a 30% flat tax (12.8% income tax + 17.2% social charges).",
 	simulate.NoteAVOver8Y:        "Life insurance over 8 years: annual allowance of €4,600 (€9,200 for a couple) on gains.",
 	simulate.NotePERLocked:       "PER: savings locked until retirement except for early release cases.",
+	simulate.NotePEE:             "PEE: gain exempt from income tax, only social charges apply. Each deposit is locked for 5 years except for early release cases.",
 	simulate.NoteCrypto:          "Digital assets: gain taxed at the flat tax when converted into legal tender.",
 	simulate.NoteEstimate:        "Estimate based on the lots held and current tax rates.",
 	simulate.NoteOpenedAtUnknown: "The opening date of the wrapper is unknown: the tax is estimated with the least favourable rule.",
@@ -28,6 +29,7 @@ var texts = map[string]string{
 	simulate.RegimeAssuranceVie:   "Life insurance (under 8 years)",
 	simulate.RegimeAssuranceVie8Y: "Life insurance (8 years or more)",
 	simulate.RegimePER:            "PER",
+	simulate.RegimePEE:            "PEE",
 	simulate.RegimeNone:           "Not taxable",
 
 	rebalance.ReasonUnderweight:     "Underweight compared with the target",

@@ -10,6 +10,7 @@ Once signed in, the side menu (or the **Menu** button on mobile) is organized as
 | Wealth | Accounts | `/dashboard/accounts` |
 | | Assets | `/dashboard/assets` |
 | | Brokers | `/dashboard/brokers` |
+| | Property and loans | `/dashboard/property` |
 | | Transactions | `/dashboard/transactions` |
 | Analytics | Analysis | `/dashboard/analysis` |
 | | Compare | `/dashboard/compare` |

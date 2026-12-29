@@ -19,7 +19,7 @@ Cliquez sur **Ajouter un compte** puis renseignez :
 |---|---|
 | Fournisseur | Obligatoire. |
 | Nom du compte | 1 à 100 caractères, unique parmi vos comptes. |
-| Type de compte | Compte bancaire, Courtier, Plateforme crypto, Portefeuille crypto, PEA, PEA-PME, Compte-titres (CTO), Assurance vie, PER, Livret / épargne, Autre. **Le type détermine le traitement fiscal.** |
+| Type de compte | Compte bancaire, Courtier, Plateforme crypto, Portefeuille crypto, PEA, PEA-PME, Compte-titres (CTO), Assurance vie, PER, PEE, Livret / épargne, Autre. **Le type détermine le traitement fiscal.** |
 | Devise de référence | ex. EUR. |
 | N° de compte (facultatif) | IBAN, n° de compte ou adresse de wallet. Pour un compte lié à une banque, l'IBAN fourni par la banque, que vous pouvez corriger. Le formulaire 3916 demande le numéro complet. |
 | Date d'ouverture (facultatif) | Utilisée pour les jalons fiscaux (5 ans PEA, 8 ans assurance vie). **Renseignez-la.** |

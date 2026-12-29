@@ -62,6 +62,46 @@ func (mr *MockPortfolioServiceClientMockRecorder) CompareAnalysis(ctx, in any, o
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CompareAnalysis", reflect.TypeOf((*MockPortfolioServiceClient)(nil).CompareAnalysis), varargs...)
 }
 
+// DeleteLoan mocks base method.
+func (m *MockPortfolioServiceClient) DeleteLoan(ctx context.Context, in *portfoliopb.DeleteLoanRequest, opts ...grpc.CallOption) (*portfoliopb.DeleteLoanResponse, error) {
+	m.ctrl.T.Helper()
+	varargs := []any{ctx, in}
+	for _, a := range opts {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "DeleteLoan", varargs...)
+	ret0, _ := ret[0].(*portfoliopb.DeleteLoanResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// DeleteLoan indicates an expected call of DeleteLoan.
+func (mr *MockPortfolioServiceClientMockRecorder) DeleteLoan(ctx, in any, opts ...any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]any{ctx, in}, opts...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteLoan", reflect.TypeOf((*MockPortfolioServiceClient)(nil).DeleteLoan), varargs...)
+}
+
+// DeleteProperty mocks base method.
+func (m *MockPortfolioServiceClient) DeleteProperty(ctx context.Context, in *portfoliopb.DeletePropertyRequest, opts ...grpc.CallOption) (*portfoliopb.DeletePropertyResponse, error) {
+	m.ctrl.T.Helper()
+	varargs := []any{ctx, in}
+	for _, a := range opts {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "DeleteProperty", varargs...)
+	ret0, _ := ret[0].(*portfoliopb.DeletePropertyResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// DeleteProperty indicates an expected call of DeleteProperty.
+func (mr *MockPortfolioServiceClientMockRecorder) DeleteProperty(ctx, in any, opts ...any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]any{ctx, in}, opts...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteProperty", reflect.TypeOf((*MockPortfolioServiceClient)(nil).DeleteProperty), varargs...)
+}
+
 // GetAccountSummaries mocks base method.
 func (m *MockPortfolioServiceClient) GetAccountSummaries(ctx context.Context, in *portfoliopb.GetAccountSummariesRequest, opts ...grpc.CallOption) (*portfoliopb.GetAccountSummariesResponse, error) {
 	m.ctrl.T.Helper()
@@ -262,6 +302,26 @@ func (mr *MockPortfolioServiceClientMockRecorder) GetIncome(ctx, in any, opts ..
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetIncome", reflect.TypeOf((*MockPortfolioServiceClient)(nil).GetIncome), varargs...)
 }
 
+// GetNetWorth mocks base method.
+func (m *MockPortfolioServiceClient) GetNetWorth(ctx context.Context, in *portfoliopb.GetNetWorthRequest, opts ...grpc.CallOption) (*portfoliopb.GetNetWorthResponse, error) {
+	m.ctrl.T.Helper()
+	varargs := []any{ctx, in}
+	for _, a := range opts {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "GetNetWorth", varargs...)
+	ret0, _ := ret[0].(*portfoliopb.GetNetWorthResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetNetWorth indicates an expected call of GetNetWorth.
+func (mr *MockPortfolioServiceClientMockRecorder) GetNetWorth(ctx, in any, opts ...any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]any{ctx, in}, opts...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetNetWorth", reflect.TypeOf((*MockPortfolioServiceClient)(nil).GetNetWorth), varargs...)
+}
+
 // GetPerformance mocks base method.
 func (m *MockPortfolioServiceClient) GetPerformance(ctx context.Context, in *portfoliopb.GetPerformanceRequest, opts ...grpc.CallOption) (*portfoliopb.GetPerformanceResponse, error) {
 	m.ctrl.T.Helper()
@@ -300,6 +360,26 @@ func (mr *MockPortfolioServiceClientMockRecorder) GetPositions(ctx, in any, opts
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]any{ctx, in}, opts...)
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetPositions", reflect.TypeOf((*MockPortfolioServiceClient)(nil).GetPositions), varargs...)
+}
+
+// GetProperties mocks base method.
+func (m *MockPortfolioServiceClient) GetProperties(ctx context.Context, in *portfoliopb.GetPropertiesRequest, opts ...grpc.CallOption) (*portfoliopb.GetPropertiesResponse, error) {
+	m.ctrl.T.Helper()
+	varargs := []any{ctx, in}
+	for _, a := range opts {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "GetProperties", varargs...)
+	ret0, _ := ret[0].(*portfoliopb.GetPropertiesResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetProperties indicates an expected call of GetProperties.
+func (mr *MockPortfolioServiceClientMockRecorder) GetProperties(ctx, in any, opts ...any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]any{ctx, in}, opts...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetProperties", reflect.TypeOf((*MockPortfolioServiceClient)(nil).GetProperties), varargs...)
 }
 
 // GetStatus mocks base method.
@@ -442,6 +522,46 @@ func (mr *MockPortfolioServiceClientMockRecorder) ReplaceAllocationTargets(ctx, 
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ReplaceAllocationTargets", reflect.TypeOf((*MockPortfolioServiceClient)(nil).ReplaceAllocationTargets), varargs...)
 }
 
+// SaveLoan mocks base method.
+func (m *MockPortfolioServiceClient) SaveLoan(ctx context.Context, in *portfoliopb.SaveLoanRequest, opts ...grpc.CallOption) (*portfoliopb.Loan, error) {
+	m.ctrl.T.Helper()
+	varargs := []any{ctx, in}
+	for _, a := range opts {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "SaveLoan", varargs...)
+	ret0, _ := ret[0].(*portfoliopb.Loan)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// SaveLoan indicates an expected call of SaveLoan.
+func (mr *MockPortfolioServiceClientMockRecorder) SaveLoan(ctx, in any, opts ...any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]any{ctx, in}, opts...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SaveLoan", reflect.TypeOf((*MockPortfolioServiceClient)(nil).SaveLoan), varargs...)
+}
+
+// SaveProperty mocks base method.
+func (m *MockPortfolioServiceClient) SaveProperty(ctx context.Context, in *portfoliopb.SavePropertyRequest, opts ...grpc.CallOption) (*portfoliopb.Property, error) {
+	m.ctrl.T.Helper()
+	varargs := []any{ctx, in}
+	for _, a := range opts {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "SaveProperty", varargs...)
+	ret0, _ := ret[0].(*portfoliopb.Property)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// SaveProperty indicates an expected call of SaveProperty.
+func (mr *MockPortfolioServiceClientMockRecorder) SaveProperty(ctx, in any, opts ...any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]any{ctx, in}, opts...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SaveProperty", reflect.TypeOf((*MockPortfolioServiceClient)(nil).SaveProperty), varargs...)
+}
+
 // SetAnalysisBenchmark mocks base method.
 func (m *MockPortfolioServiceClient) SetAnalysisBenchmark(ctx context.Context, in *portfoliopb.SetAnalysisBenchmarkRequest, opts ...grpc.CallOption) (*portfoliopb.SetAnalysisBenchmarkResponse, error) {
 	m.ctrl.T.Helper()
@@ -539,6 +659,36 @@ func (m *MockPortfolioServiceServer) CompareAnalysis(arg0 context.Context, arg1 
 func (mr *MockPortfolioServiceServerMockRecorder) CompareAnalysis(arg0, arg1 any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CompareAnalysis", reflect.TypeOf((*MockPortfolioServiceServer)(nil).CompareAnalysis), arg0, arg1)
+}
+
+// DeleteLoan mocks base method.
+func (m *MockPortfolioServiceServer) DeleteLoan(arg0 context.Context, arg1 *portfoliopb.DeleteLoanRequest) (*portfoliopb.DeleteLoanResponse, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "DeleteLoan", arg0, arg1)
+	ret0, _ := ret[0].(*portfoliopb.DeleteLoanResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// DeleteLoan indicates an expected call of DeleteLoan.
+func (mr *MockPortfolioServiceServerMockRecorder) DeleteLoan(arg0, arg1 any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteLoan", reflect.TypeOf((*MockPortfolioServiceServer)(nil).DeleteLoan), arg0, arg1)
+}
+
+// DeleteProperty mocks base method.
+func (m *MockPortfolioServiceServer) DeleteProperty(arg0 context.Context, arg1 *portfoliopb.DeletePropertyRequest) (*portfoliopb.DeletePropertyResponse, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "DeleteProperty", arg0, arg1)
+	ret0, _ := ret[0].(*portfoliopb.DeletePropertyResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// DeleteProperty indicates an expected call of DeleteProperty.
+func (mr *MockPortfolioServiceServerMockRecorder) DeleteProperty(arg0, arg1 any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteProperty", reflect.TypeOf((*MockPortfolioServiceServer)(nil).DeleteProperty), arg0, arg1)
 }
 
 // GetAccountSummaries mocks base method.
@@ -691,6 +841,21 @@ func (mr *MockPortfolioServiceServerMockRecorder) GetIncome(arg0, arg1 any) *gom
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetIncome", reflect.TypeOf((*MockPortfolioServiceServer)(nil).GetIncome), arg0, arg1)
 }
 
+// GetNetWorth mocks base method.
+func (m *MockPortfolioServiceServer) GetNetWorth(arg0 context.Context, arg1 *portfoliopb.GetNetWorthRequest) (*portfoliopb.GetNetWorthResponse, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetNetWorth", arg0, arg1)
+	ret0, _ := ret[0].(*portfoliopb.GetNetWorthResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetNetWorth indicates an expected call of GetNetWorth.
+func (mr *MockPortfolioServiceServerMockRecorder) GetNetWorth(arg0, arg1 any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetNetWorth", reflect.TypeOf((*MockPortfolioServiceServer)(nil).GetNetWorth), arg0, arg1)
+}
+
 // GetPerformance mocks base method.
 func (m *MockPortfolioServiceServer) GetPerformance(arg0 context.Context, arg1 *portfoliopb.GetPerformanceRequest) (*portfoliopb.GetPerformanceResponse, error) {
 	m.ctrl.T.Helper()
@@ -719,6 +884,21 @@ func (m *MockPortfolioServiceServer) GetPositions(arg0 context.Context, arg1 *po
 func (mr *MockPortfolioServiceServerMockRecorder) GetPositions(arg0, arg1 any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetPositions", reflect.TypeOf((*MockPortfolioServiceServer)(nil).GetPositions), arg0, arg1)
+}
+
+// GetProperties mocks base method.
+func (m *MockPortfolioServiceServer) GetProperties(arg0 context.Context, arg1 *portfoliopb.GetPropertiesRequest) (*portfoliopb.GetPropertiesResponse, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetProperties", arg0, arg1)
+	ret0, _ := ret[0].(*portfoliopb.GetPropertiesResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetProperties indicates an expected call of GetProperties.
+func (mr *MockPortfolioServiceServerMockRecorder) GetProperties(arg0, arg1 any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetProperties", reflect.TypeOf((*MockPortfolioServiceServer)(nil).GetProperties), arg0, arg1)
 }
 
 // GetStatus mocks base method.
@@ -824,6 +1004,36 @@ func (m *MockPortfolioServiceServer) ReplaceAllocationTargets(arg0 context.Conte
 func (mr *MockPortfolioServiceServerMockRecorder) ReplaceAllocationTargets(arg0, arg1 any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ReplaceAllocationTargets", reflect.TypeOf((*MockPortfolioServiceServer)(nil).ReplaceAllocationTargets), arg0, arg1)
+}
+
+// SaveLoan mocks base method.
+func (m *MockPortfolioServiceServer) SaveLoan(arg0 context.Context, arg1 *portfoliopb.SaveLoanRequest) (*portfoliopb.Loan, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "SaveLoan", arg0, arg1)
+	ret0, _ := ret[0].(*portfoliopb.Loan)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// SaveLoan indicates an expected call of SaveLoan.
+func (mr *MockPortfolioServiceServerMockRecorder) SaveLoan(arg0, arg1 any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SaveLoan", reflect.TypeOf((*MockPortfolioServiceServer)(nil).SaveLoan), arg0, arg1)
+}
+
+// SaveProperty mocks base method.
+func (m *MockPortfolioServiceServer) SaveProperty(arg0 context.Context, arg1 *portfoliopb.SavePropertyRequest) (*portfoliopb.Property, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "SaveProperty", arg0, arg1)
+	ret0, _ := ret[0].(*portfoliopb.Property)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// SaveProperty indicates an expected call of SaveProperty.
+func (mr *MockPortfolioServiceServerMockRecorder) SaveProperty(arg0, arg1 any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SaveProperty", reflect.TypeOf((*MockPortfolioServiceServer)(nil).SaveProperty), arg0, arg1)
 }
 
 // SetAnalysisBenchmark mocks base method.

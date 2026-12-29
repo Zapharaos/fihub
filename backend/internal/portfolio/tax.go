@@ -195,7 +195,7 @@ type WrapperInfo struct {
 	Remaining *decimal.Decimal
 }
 
-// WrapperReport returns the information of the PEA, PEA-PME, life insurance and PER accounts
+// WrapperReport returns the information of the PEA, PEA-PME, life insurance, PER and PEE accounts
 func WrapperReport(accounts []Account, flows map[uuid.UUID]FlowTotals, today time.Time) []WrapperInfo {
 	out := []WrapperInfo{}
 	for _, a := range accounts {
@@ -209,7 +209,7 @@ func WrapperReport(accounts []Account, flows map[uuid.UUID]FlowTotals, today tim
 			info.MilestoneYears, info.Ceiling = 5, &c
 		case models.AccountTypeAssuranceVie:
 			info.MilestoneYears = 8
-		case models.AccountTypePER:
+		case models.AccountTypePER, models.AccountTypePEE: // a PEE is locked 5 years per deposit: no date for the account
 		default:
 			continue
 		}

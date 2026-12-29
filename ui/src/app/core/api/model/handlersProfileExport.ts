@@ -11,6 +11,8 @@ import { HandlersProfileSpendingCategory } from './handlersProfileSpendingCatego
 import { HandlersProfileTransaction } from './handlersProfileTransaction';
 import { HandlersProfileAccount } from './handlersProfileAccount';
 import { HandlersProfileBroker } from './handlersProfileBroker';
+import { ModelsLoan } from './modelsLoan';
+import { ModelsProperty } from './modelsProperty';
 import { HandlersProfileAsset } from './handlersProfileAsset';
 
 
@@ -19,6 +21,8 @@ export interface HandlersProfileExport {
     assets?: Array<HandlersProfileAsset>;
     brokers?: Array<HandlersProfileBroker>;
     exported_at?: string;
+    loans?: Array<ModelsLoan>;
+    properties?: Array<ModelsProperty>;
     spending?: Array<HandlersProfileSpendingCategory>;
     /**
      * SpendingChecks are the months (YYYY-MM) checked by the user, without those which changed since

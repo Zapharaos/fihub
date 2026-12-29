@@ -1,6 +1,7 @@
 package handlers_test
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"io"
@@ -186,13 +187,71 @@ func TestImportProfileSpending(t *testing.T) {
 	assert.Equal(t, []string{"spending category Trips: spending-category-exists", "spending category Pets: budget in USD skipped, your analysis currency is EUR"}, result.Errors)
 }
 
+// estate: a property and its loan
+func estate() *portfoliopb.GetPropertiesResponse {
+	id := "11111111-1111-1111-1111-111111111111"
+	return &portfoliopb.GetPropertiesResponse{BaseCurrency: "EUR",
+		Properties: []*portfoliopb.PropertyDetail{{Property: &portfoliopb.Property{Id: id, Name: "Flat", Currency: "EUR", PurchasedOn: "2020-06-15",
+			PurchasePrice: "200000", Fees: "0", Share: "50", Valuations: []*portfoliopb.PropertyValuation{{Date: "2022-01-01", Value: "220000"}}}}},
+		Loans: []*portfoliopb.LoanDetail{{Loan: &portfoliopb.Loan{Id: uuid.NewString(), PropertyId: &id, Name: "Mortgage", Currency: "EUR", Amount: "180000",
+			Rate: "1.45", StartedOn: "2020-06-15", Months: 240, Insurance: "25", Share: "50",
+			Changes: []*portfoliopb.LoanChange{{Date: "2022-06-15", Repaid: "10000", KeepPayment: true}}}}}}
+}
+
+// TestProfileProperties: a bundle is read back, the loans follow their property, and nothing is created twice
+func TestProfileProperties(t *testing.T) {
+	profileExportMocks(t)
+	response := serve(handlers.ExportProfile, http.MethodGet, "/api/v1/export/profile?include=properties", nil, "")
+	require.Equal(t, http.StatusOK, response.StatusCode)
+	exported, err := io.ReadAll(response.Body)
+	require.NoError(t, err)
+
+	importInto := func(existing *portfoliopb.GetPropertiesResponse, expect func(pc *mocks.MockPortfolioServiceClient)) (result handlers.ProfileImportResult) {
+		ctrl := gomock.NewController(t)
+		tc := setUserClients(ctrl, uuid.NewString(), uuid.Nil)
+		bc, pc := mocks.NewMockBrokerServiceClient(ctrl), mocks.NewMockPortfolioServiceClient(ctrl)
+		clients.ReplaceGlobals(clients.NewClients(clients.WithTransactionClient(tc), clients.WithBrokerClient(bc), clients.WithPortfolioClient(pc)))
+		bc.EXPECT().ListBrokers(gomock.Any(), gomock.Any()).Return(&brokerpb.ListBrokersResponse{}, nil)
+		bc.EXPECT().ListUserBrokers(gomock.Any(), gomock.Any()).Return(&brokerpb.ListUserBrokersResponse{}, nil)
+		pc.EXPECT().GetProperties(gomock.Any(), gomock.Any()).Return(existing, nil)
+		expect(pc)
+		response := serve(handlers.ImportProfile, http.MethodPost, "/api/v1/import/profile?include=properties", bytes.NewReader(exported), "application/json")
+		require.Equal(t, http.StatusOK, response.StatusCode)
+		require.NoError(t, json.NewDecoder(response.Body).Decode(&result))
+		assert.Empty(t, result.Errors)
+		return result
+	}
+
+	created := uuid.NewString()
+	result := importInto(&portfoliopb.GetPropertiesResponse{}, func(pc *mocks.MockPortfolioServiceClient) {
+		pc.EXPECT().SaveProperty(gomock.Any(), gomock.Any()).DoAndReturn(func(_ any, req *portfoliopb.SavePropertyRequest, _ ...any) (*portfoliopb.Property, error) {
+			assert.Empty(t, req.GetProperty().GetId(), "created")
+			assert.Equal(t, "220000", req.GetProperty().GetValuations()[0].GetValue())
+			return &portfoliopb.Property{Id: created}, nil
+		})
+		pc.EXPECT().SaveLoan(gomock.Any(), gomock.Any()).DoAndReturn(func(_ any, req *portfoliopb.SaveLoanRequest, _ ...any) (*portfoliopb.Loan, error) {
+			assert.Equal(t, created, req.GetLoan().GetPropertyId())
+			assert.Nil(t, req.GetLoan().Payment)
+			assert.Equal(t, "10000", req.GetLoan().GetChanges()[0].GetRepaid())
+			assert.True(t, req.GetLoan().GetChanges()[0].GetKeepPayment())
+			return &portfoliopb.Loan{}, nil
+		})
+	})
+	assert.Equal(t, 2, result.PropertiesCreated)
+	result = importInto(estate(), func(*mocks.MockPortfolioServiceClient) {})
+	assert.Equal(t, 0, result.PropertiesCreated)
+	assert.Equal(t, 2, result.PropertiesExisting)
+}
+
 // profileExportMocks: one broker, one account with transactions on two assets
 func profileExportMocks(t *testing.T) (brokerID, accountID, assetA, assetB uuid.UUID) {
 	ctrl := gomock.NewController(t)
 	brokerID, accountID, assetA, assetB = uuid.New(), uuid.New(), uuid.New(), uuid.New()
 	tc := setUserClients(ctrl, uuid.New().String(), uuid.Nil)
 	bc := mocks.NewMockBrokerServiceClient(ctrl)
-	clients.ReplaceGlobals(clients.NewClients(clients.WithTransactionClient(tc), clients.WithBrokerClient(bc)))
+	pc := mocks.NewMockPortfolioServiceClient(ctrl)
+	clients.ReplaceGlobals(clients.NewClients(clients.WithTransactionClient(tc), clients.WithBrokerClient(bc), clients.WithPortfolioClient(pc)))
+	pc.EXPECT().GetProperties(gomock.Any(), gomock.Any()).Return(estate(), nil).AnyTimes()
 	broker := &brokerpb.Broker{Id: brokerID.String(), Name: "Boursorama"}
 	bc.EXPECT().ListBrokers(gomock.Any(), gomock.Any()).Return(&brokerpb.ListBrokersResponse{Brokers: []*brokerpb.Broker{broker}}, nil).AnyTimes()
 	bc.EXPECT().ListUserBrokers(gomock.Any(), gomock.Any()).Return(&brokerpb.ListUserBrokersResponse{

@@ -96,9 +96,9 @@ export class ImportService {
 
     /**
      * Import a profile
-     * Imports a profile bundle (from ExportProfile). include selects the imported sections. Brokers are matched by name (they must exist on this instance) and added to the user\&#39;s brokers; assets are created or reused when they exist; accounts are created, or reused when the user has an account of the same name at the broker. Transactions are only created in the accounts this import created (re-importing a bundle creates no duplicate). Spending categories are matched by default category, then by name: what the user already set is kept, only what is missing is filled. Rows in error are skipped and listed in errors.
+     * Imports a profile bundle (from ExportProfile). include selects the imported sections. Brokers are matched by name (they must exist on this instance) and added to the user\&#39;s brokers; assets are created or reused when they exist; accounts are created, or reused when the user has an account of the same name at the broker. Transactions are only created in the accounts this import created (re-importing a bundle creates no duplicate). Spending categories are matched by default category, then by name: what the user already set is kept, only what is missing is filled. Properties and loans are kept as they are when the user has one of the same name and day. Rows in error are skipped and listed in errors.
      * @param profile profile bundle
-     * @param include sections: brokers, accounts, assets, spending, transactions (default: all)
+     * @param include sections: brokers, accounts, assets, spending, properties, transactions (default: all)
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */

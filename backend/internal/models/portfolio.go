@@ -283,13 +283,13 @@ type PortfolioSecuritiesTax struct {
 	Disposals []PortfolioSecuritiesDisposal `json:"disposals"`
 }
 
-// PortfolioWrapper is the information of a PEA, PEA-PME, life insurance or PER account
+// PortfolioWrapper is the information of a PEA, PEA-PME, life insurance, PER or PEE account
 type PortfolioWrapper struct {
 	AccountID string  `json:"account_id"`
 	Name      string  `json:"name"`
-	Type      string  `json:"type" enums:"pea,pea_pme,assurance_vie,per"`
+	Type      string  `json:"type" enums:"pea,pea_pme,assurance_vie,per,pee"`
 	OpenedAt  *string `json:"opened_at"`
-	// MilestoneYears: 5 (PEA, PEA-PME), 8 (life insurance), 0 (PER)
+	// MilestoneYears: 5 (PEA, PEA-PME), 8 (life insurance), 0 (PER, PEE)
 	MilestoneYears   int32   `json:"milestone_years"`
 	MilestoneDate    *string `json:"milestone_date"`
 	MilestoneReached bool    `json:"milestone_reached"`
@@ -305,7 +305,7 @@ type PortfolioForeignAccount struct {
 	AccountID string `json:"account_id"`
 	BrokerID  string `json:"broker_id"`
 	Name      string `json:"name"`
-	Type      string `json:"type" enums:"bank,brokerage,exchange,wallet,other,pea,pea_pme,cto,assurance_vie,per,savings"`
+	Type      string `json:"type" enums:"bank,brokerage,exchange,wallet,other,pea,pea_pme,cto,assurance_vie,per,pee,savings"`
 	// Kind of declaration: bank account, digital asset account (3916-bis) or insurance contract
 	Kind string `json:"kind" enums:"bank,digital_assets,insurance"`
 	// Institution is the legal name of the broker, else its name

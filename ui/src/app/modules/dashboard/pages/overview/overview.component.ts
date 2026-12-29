@@ -12,10 +12,11 @@ import {Tooltip} from 'primeng/tooltip';
 import {Menu} from 'primeng/menu';
 import {flagUrl} from '@shared/utils/country';
 import {MenuItem} from 'primeng/api';
-import {catchError, forkJoin, of, Subscription, switchMap, takeWhile, timer} from 'rxjs';
+import {catchError, forkJoin, Observable, of, Subscription, switchMap, takeWhile, timer} from 'rxjs';
 import {
   ModelsAsset,
   ModelsCashFlow,
+  ModelsNetWorth,
   ModelsPortfolioAllocation,
   ModelsPortfolioIncome,
   ModelsPortfolioPerformance,
@@ -64,7 +65,7 @@ import {LocalDatePipe} from "@shared/pipes/local-date.pipe";
 import {AssetAliasService} from "@shared/services/asset-alias.service";
 import {InfoHintComponent} from "@shared/components/info-hint/info-hint.component";
 import {TransactionTypeComponent} from "@shared/components/transaction-type/transaction-type.component";
-type SeriesGroup = 'total' | 'account' | 'asset_class' | 'country' | 'currency';
+type SeriesGroup = 'total' | 'net_worth' | 'account' | 'asset_class' | 'country' | 'currency';
 type AllocationGroup = 'asset' | 'account' | 'broker' | 'asset_class' | 'country' | 'currency';
 
 /** Allocation groups of the "group by" menu, in display order. */
@@ -106,6 +107,8 @@ export class OverviewComponent implements OnInit {
   protected readonly performance = signal<ModelsPortfolioPerformance | undefined>(undefined);
   protected readonly topFlop = signal<ModelsPortfolioTopFlop | undefined>(undefined);
   protected readonly income = signal<ModelsPortfolioIncome | undefined>(undefined);
+  /** Accounts + property - loans over the period (undefined: not loaded or failed). */
+  protected readonly netWorth = signal<ModelsNetWorth | undefined>(undefined);
   /** Monthly cash flow of the bank accounts (undefined: not loaded or failed). */
   protected readonly cashFlow = signal<ModelsCashFlow | undefined>(undefined);
 
@@ -118,7 +121,23 @@ export class OverviewComponent implements OnInit {
   protected allocationGroup: AllocationGroup = 'asset_class';
   protected benchmark: ModelsAsset | null = null;
 
-  protected seriesGroupOptions: {label: string; value: SeriesGroup}[] = [];
+  protected readonly seriesGroupOptions = signal<{label: string; value: SeriesGroup}[]>([]);
+  /** The net worth has no meaning for a part of the accounts, and no interest without property nor loan. */
+  protected readonly showNetWorth = computed(() => !!this.netWorth()?.has_property && !this.filtered());
+  protected readonly shownSeriesGroups = computed(() => this.seriesGroupOptions().filter(o => o.value !== 'net_worth' || this.showNetWorth()));
+  protected readonly currentNetWorth = computed(() => this.netWorth()?.points?.at(-1));
+  protected readonly netWorthDates = computed(() => (this.netWorth()?.points ?? []).map(p => p.date ?? ''));
+  protected readonly netWorthLines = computed<LineInput[]>(() => {
+    this.seriesGroupOptions(); // translated again with them
+    const points = this.netWorth()?.points ?? [];
+    const t = (key: string) => this.translateService.instant(key);
+    return [
+      {key: 'net_worth', label: t('dashboard.group.net_worth'), values: points.map(p => num(p.net_worth))},
+      {key: 'financial', label: t('accounts.title'), color: 'var(--p-green-500, #22c55e)', dashed: true, values: points.map(p => num(p.financial))},
+      {key: 'property', label: t('property.properties'), color: 'var(--p-amber-500, #f59e0b)', dashed: true, values: points.map(p => num(p.property))},
+      {key: 'debt', label: t('property.loans'), color: 'var(--p-red-500, #ef4444)', dashed: true, values: points.map(p => num(p.debt))},
+    ];
+  });
   protected allocationGroupItems: MenuItem[] = [];
 
   /** Granularity of the period points (date labels of the charts). */
@@ -220,6 +239,7 @@ export class OverviewComponent implements OnInit {
       positions: this.portfolioService.getPortfolioPositions(this.view().accountIds, undefined, undefined, this.view().excludeAssetIds),
       topFlop: this.portfolioService.getPortfolioTopFlop(this.view().accountIds, undefined, this.period, undefined, undefined, 5).pipe(catchError(() => of(undefined))),
       income: this.portfolioService.getPortfolioIncome(this.view().accountIds, undefined, monthsAgoStartDay(11)).pipe(catchError(() => of(undefined))),
+      netWorth: this.loadNetWorth(),
       cashFlow: this.transactionsService.getCashFlow(monthsAgoStartDay(11)).pipe(catchError(() => of(undefined))),
     }).subscribe({
       next: r => {
@@ -230,6 +250,10 @@ export class OverviewComponent implements OnInit {
         this.topFlop.set(r.topFlop);
         this.income.set(r.income);
         this.cashFlow.set(r.cashFlow);
+        this.netWorth.set(r.netWorth);
+        if (this.seriesGroup === 'net_worth' && !this.showNetWorth()) {
+          this.seriesGroup = 'total';
+        }
         this.loading.set(false);
         this.loadSeries();
         this.loadAllocation();
@@ -254,6 +278,7 @@ export class OverviewComponent implements OnInit {
     this.granularity.set(periodGranularity(period));
     this.loadSeries();
     this.loadPerformance();
+    this.loadNetWorth().subscribe(n => this.netWorth.set(n));
     this.portfolioService.getPortfolioTopFlop(this.view().accountIds, undefined, period, undefined, undefined, 5).subscribe({
       next: t => this.topFlop.set(t),
       error: () => this.topFlop.set(undefined),
@@ -327,7 +352,14 @@ export class OverviewComponent implements OnInit {
     });
   }
 
+  private loadNetWorth(): Observable<ModelsNetWorth | undefined> {
+    return this.portfolioService.getNetWorth(periodStartDay(this.period), undefined, periodGranularity(this.period)).pipe(catchError(() => of(undefined)));
+  }
+
   private loadSeries(): void {
+    if (this.seriesGroup === 'net_worth') {
+      return; // its points are already there
+    }
     this.seriesLoading.set(true);
     this.portfolioService.getPortfolioSeries(this.view().accountIds, undefined, periodStartDay(this.period), undefined, this.seriesGroup,
       periodGranularity(this.period), this.view().excludeAssetIds).subscribe({
@@ -378,8 +410,8 @@ export class OverviewComponent implements OnInit {
   }
 
   private buildOptions(): void {
-    this.seriesGroupOptions = (['total', 'asset_class', 'account', 'country', 'currency'] as SeriesGroup[])
-      .map(value => ({value, label: this.translateService.instant(`dashboard.group.${value}`)}));
+    this.seriesGroupOptions.set((['total', 'net_worth', 'asset_class', 'account', 'country', 'currency'] as SeriesGroup[])
+      .map(value => ({value, label: this.translateService.instant(`dashboard.group.${value}`)})));
     this.buildAllocationMenu();
   }
 

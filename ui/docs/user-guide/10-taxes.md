@@ -10,8 +10,8 @@ List of taxable disposals (date, asset, sale price, fees, gain or loss) and valu
 ## Securities account (form 2074)
 Disposals of the year with gains, losses and net result, as well as dividends and interest.
 
-## Wrappers (PEA, life insurance, PER)
-For each wrapper: opening date, **milestone** (5 years for a PEA, 8 years for life insurance) reached or upcoming, contributions and withdrawals, ceiling and remaining amount.
+## Wrappers (PEA, life insurance, PER, PEE)
+For each wrapper: opening date, **milestone** (5 years for a PEA, 8 years for life insurance) reached or upcoming, contributions and withdrawals, ceiling and remaining amount. A PEE has no milestone: each deposit is locked for its own 5 years.
 
 ## Accounts held outside France (forms 3916 and 3916-bis)
 French tax residents declare every year the accounts they hold abroad, digital asset accounts included. The list shows the accounts opened, held or closed during the tax year, with what the form asks for: institution, address, website, account number, opening and closing dates, kind of account. **Export (CSV)** gives the list to copy into your declaration.

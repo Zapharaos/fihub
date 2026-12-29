@@ -23,6 +23,7 @@ const (
 	RegimeAssuranceVie   = "assurance_vie"
 	RegimeAssuranceVie8Y = "assurance_vie_8y"
 	RegimePER            = "per"
+	RegimePEE            = "pee"
 	RegimeNone           = "none"
 )
 
@@ -35,6 +36,7 @@ const (
 	NoteAVUnder8Y       = "analysis.tax.av_under_8y"
 	NoteAVOver8Y        = "analysis.tax.av_over_8y" // includes the 4 600 € allowance
 	NotePERLocked       = "analysis.tax.per_locked"
+	NotePEE             = "analysis.tax.pee"
 	NoteCrypto          = "analysis.tax.crypto"
 	NoteEstimate        = "analysis.tax.estimate"
 	NoteOpenedAtUnknown = "analysis.tax.opened_at_unknown"
@@ -42,12 +44,13 @@ const (
 
 // Rates and thresholds
 const (
-	IncomeTaxRate     = 0.128 // PFU income tax part
-	SocialChargesRate = 0.172 // French social contributions
-	AV8YIncomeTaxRate = 0.075 // life insurance after 8 years (premiums ≤ 150 k€)
-	AV8YAllowance     = 4600.0
-	DefaultFeeRate    = 0.001 // 0.1 %
-	DefaultFeeMin     = 1.0
+	IncomeTaxRate         = 0.128 // PFU income tax part
+	SocialChargesRate     = 0.186 // French social contributions (see socialChargesRate)
+	SocialChargesRate2018 = 0.172 // before the 2026 rise, and still for life insurance
+	AV8YIncomeTaxRate     = 0.075 // life insurance after 8 years (premiums ≤ 150 k€)
+	AV8YAllowance         = 4600.0
+	DefaultFeeRate        = 0.001 // 0.1 %
+	DefaultFeeMin         = 1.0
 )
 
 // Errors
@@ -184,6 +187,8 @@ func Taxes(account portfolio.Account, gain float64, today time.Time) Tax {
 		t.NotesKeys = append(t.NotesKeys, NoteAVOver8Y)
 	case RegimePER:
 		t.NotesKeys = append(t.NotesKeys, NotePERLocked)
+	case RegimePEE:
+		t.NotesKeys = append(t.NotesKeys, NotePEE)
 	}
 	if !known && (isPEA(account.Type) || account.Type == models.AccountTypeAssuranceVie) {
 		t.NotesKeys = append(t.NotesKeys, NoteOpenedAtUnknown)
@@ -197,22 +202,40 @@ func Taxes(account portfolio.Account, gain float64, today time.Time) Tax {
 		return t
 	}
 
+	social := socialChargesRate(t.Regime, today)
 	switch t.Regime {
 	case RegimePFU, RegimePEA, RegimeAssuranceVie:
 		t.TaxableGain = gain
 		t.IncomeTax = round2(gain * IncomeTaxRate)
-		t.SocialCharges = round2(gain * SocialChargesRate)
+		t.SocialCharges = round2(gain * social)
 	case RegimePEA5Y:
 		t.TaxableGain = gain
-		t.SocialCharges = round2(gain * SocialChargesRate)
+		t.SocialCharges = round2(gain * social)
+	case RegimePEE:
+		t.TaxableGain = gain
+		t.SocialCharges = round2(gain * social)
 	case RegimeAssuranceVie8Y:
 		t.TaxableGain = gain
 		t.IncomeTax = round2(math.Max(0, gain-AV8YAllowance) * AV8YIncomeTaxRate)
-		t.SocialCharges = round2(gain * SocialChargesRate)
+		t.SocialCharges = round2(gain * social)
 	}
 	t.TaxableGain = round2(t.TaxableGain)
 	t.Total = round2(t.IncomeTax + t.SocialCharges)
 	return t
+}
+
+// socialChargesRate returns the rate of the social contributions on a gain realized on a day. The rise of law 2025-1403
+// (art. 12) applies to capital gains from the 2025 income, to wrappers from January 1st, 2026, and not to life insurance.
+// shortcut: PEA and PEE gains made before 2018 may keep their historical rates, split them if the gains get dated
+func socialChargesRate(regime string, day time.Time) float64 {
+	switch {
+	case regime == RegimeAssuranceVie, regime == RegimeAssuranceVie8Y:
+		return SocialChargesRate2018
+	case regime == RegimePFU && day.Year() >= 2025, day.Year() >= 2026:
+		return SocialChargesRate
+	default:
+		return SocialChargesRate2018
+	}
 }
 
 // Regime returns the tax regime of a withdrawal from an account
@@ -231,6 +254,8 @@ func Regime(account portfolio.Account, today time.Time) string {
 		return RegimeAssuranceVie
 	case models.AccountTypePER:
 		return RegimePER
+	case models.AccountTypePEE:
+		return RegimePEE
 	case models.AccountTypeSavings, models.AccountTypeBank:
 		return RegimeNone
 	default: // cto, brokerage, exchange, wallet, other
@@ -239,9 +264,9 @@ func Regime(account portfolio.Account, today time.Time) string {
 }
 
 // IsWrapper indicates whether trades inside the account are tax-free as long as nothing is withdrawn
-// (PEA, PEA-PME, life insurance arbitrage, PER)
+// (PEA, PEA-PME, life insurance arbitrage, PER, PEE)
 func IsWrapper(t models.AccountType) bool {
-	return isPEA(t) || t == models.AccountTypeAssuranceVie || t == models.AccountTypePER
+	return isPEA(t) || t == models.AccountTypeAssuranceVie || t == models.AccountTypePER || t == models.AccountTypePEE
 }
 
 func isPEA(t models.AccountType) bool {

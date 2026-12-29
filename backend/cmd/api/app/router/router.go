@@ -674,6 +674,14 @@ func buildProtectedRoutes(config server.Config) func(r chi.Router) {
 			r.Get("/accounts", handlers.GetPortfolioAccountSummaries)
 			r.Get("/accounts/{id}", handlers.GetPortfolioAccountSummary)
 			r.Get("/brokers", handlers.GetPortfolioBrokerSummaries)
+			r.Get("/net-worth", handlers.GetNetWorth)
+			r.Get("/properties", handlers.GetProperties)
+			r.Post("/properties", handlers.CreateProperty)
+			r.Put("/properties/{id}", handlers.UpdateProperty)
+			r.Delete("/properties/{id}", handlers.DeleteProperty)
+			r.Post("/loans", handlers.CreateLoan)
+			r.Put("/loans/{id}", handlers.UpdateLoan)
+			r.Delete("/loans/{id}", handlers.DeleteLoan)
 		})
 
 		// Portfolio analysis : metrics, signals, settings and benchmarks (flat paths: other /analysis routes may be
