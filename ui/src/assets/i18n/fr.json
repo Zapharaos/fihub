@@ -3344,7 +3344,6 @@
         "other-month": "Autre mois…",
         "other-year": "Autre année…",
         "versus": "vs {{other}}",
-        "distribution": "Répartition",
         "pace": "Dépenses au fil des jours",
         "view": "Affichage",
         "view-stacked": "Empilé",
@@ -3425,7 +3424,7 @@
         "average": "Moyenne sur 12 mois",
         "monthly-average": "Par mois",
         "total": "Total",
-        "hint": "Les virements internes, les investissements et les revenus ne sont pas comptés ; les remboursements par carte sont déduits de leur catégorie.",
+        "hint": "Les virements internes et les investissements ne sont pas comptés ; les remboursements par carte sont déduits de leur catégorie. L'argent reçu sans catégorie va dans « Autres revenus ».",
         "payments": "Transactions · {{period}}",
         "show-all": "Tout afficher",
         "no-payment": "Aucune transaction.",
@@ -3500,15 +3499,10 @@
         "income": {
             "evolution": "Revenus dans le temps",
             "empty": "Aucun revenu sur cette période.",
-            "chart-empty": "Aucun revenu dans ces catégories sur cette période.",
-            "pace": "Revenus au fil des jours",
-            "hint": "Les virements internes et l'argent récupéré de vos investissements ne sont pas comptés. L'argent reçu sans catégorie va dans « Autres revenus ».",
             "add-rule": "Ajouter une règle pour classer votre salaire chaque mois",
             "compare-more": "Vous avez reçu {{amount}} de plus.",
             "compare-less": "Vous avez reçu {{amount}} de moins.",
-            "compare-same": "Vous avez reçu autant.",
-            "top-payees": "D'où vient l'argent",
-            "biggest": "Plus gros montants reçus"
+            "compare-same": "Vous avez reçu autant."
         },
         "categories-title": "Catégories et règles",
         "categories-subtitle": "Comment vos revenus et dépenses sont classés, avec un budget mensuel par catégorie.",
@@ -3518,6 +3512,8 @@
         "open-year": "Ouvrir l'année entière",
         "month-uncategorized": "{{count}} à catégoriser",
         "previous": "Période précédente",
-        "next": "Période suivante"
+        "next": "Période suivante",
+        "all": "Tout",
+        "nothing": "Ni revenu ni dépense sur cette période."
     }
 }

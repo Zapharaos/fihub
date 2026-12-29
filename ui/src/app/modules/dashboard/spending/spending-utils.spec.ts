@@ -1,5 +1,5 @@
 import {TranslateService} from '@ngx-translate/core';
-import {addMonths, assignSlots, budgetAdvice, budgetAt, budgetHistory, budgetProgress, budgetSuggestion, categoryChanges, categoryOptions, chartSeries, cumulativeSpending, elapsedMonths, figures, groupedOptions, incomePayments, incomeView, monthlyAverage, monthlyCost, parsePeriod, periodBudget,
+import {addMonths, assignSlots, budgetAdvice, budgetAt, budgetHistory, budgetProgress, budgetSuggestion, categoryChanges, categoryOptions, chartSeries, cumulativeSpending, elapsedMonths, figures, groupedOptions, incomeView, isIncome, monthlyAverage, monthlyCost, parsePeriod, periodBudget,
   previousAverage, topPayees, yearLabel, yearlyAverages} from './spending-utils';
 
 describe('spending utils', () => {
@@ -15,7 +15,7 @@ describe('spending utils', () => {
     const categories = [{id: 's', key: 'salary', income: true}, {id: 'i', key: 'investments'}, {id: 'g', key: 'groceries'}];
     const payments = [{id: '1', amount: '-100', converted: '-90', category_id: 's', counted: false}, {id: '2', amount: '-5', converted: '', counted: false},
       {id: '3', amount: '20', converted: '20', category_id: 'i', counted: false}, {id: '4', amount: '-3', converted: '-3', category_id: 'g', counted: true}];
-    expect(incomePayments(payments, categories)).toEqual([{...payments[0], converted: '90', counted: true}, {...payments[1], counted: true}]);
+    expect(payments.filter(p => isIncome(p, categories)).map(p => p.id)).toEqual(['1', '2']);
     expect(incomeView({months: ['2026-01'], totals: ['10'], income: ['100'], categories: [], income_categories: [{category_id: 's', amounts: ['100']}]}))
       .toMatchObject({months: ['2026-01'], totals: ['100'], categories: [{category_id: 's', amounts: ['100']}]});
     const translate = {instant: (key: string) => key.split('.').pop()} as unknown as TranslateService;

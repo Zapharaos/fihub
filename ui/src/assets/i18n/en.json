@@ -3344,7 +3344,6 @@
         "other-month": "Another month…",
         "other-year": "Another year…",
         "versus": "vs {{other}}",
-        "distribution": "Breakdown",
         "pace": "Spending day by day",
         "view": "Display",
         "view-stacked": "Stacked",
@@ -3425,7 +3424,7 @@
         "average": "Average over 12 months",
         "monthly-average": "Per month",
         "total": "Total",
-        "hint": "Internal transfers, investments and income are left out; card refunds are deducted from their category.",
+        "hint": "Internal transfers and investments are left out; card refunds are deducted from their category. Money in without a category goes to “Other income”.",
         "payments": "Transactions · {{period}}",
         "show-all": "Show all",
         "no-payment": "No transaction.",
@@ -3500,15 +3499,10 @@
         "income": {
             "evolution": "Income over time",
             "empty": "No income over this period.",
-            "chart-empty": "No income in these categories over this period.",
-            "pace": "Income day by day",
-            "hint": "Internal transfers and money back from your investments are left out. Money in without a category goes to “Other income”.",
             "add-rule": "Add a rule to sort your salary every month",
             "compare-more": "You received {{amount}} more.",
             "compare-less": "You received {{amount}} less.",
-            "compare-same": "You received the same amount.",
-            "top-payees": "Where the money comes from",
-            "biggest": "Biggest amounts received"
+            "compare-same": "You received the same amount."
         },
         "categories-title": "Categories and rules",
         "categories-subtitle": "How your income and spending are sorted, with a monthly budget per category.",
@@ -3518,6 +3512,8 @@
         "open-year": "Open the whole year",
         "month-uncategorized": "{{count}} to categorize",
         "previous": "Previous period",
-        "next": "Next period"
+        "next": "Next period",
+        "all": "All",
+        "nothing": "No income nor spending over this period."
     }
 }

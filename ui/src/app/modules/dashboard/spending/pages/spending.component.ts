@@ -32,11 +32,15 @@ import {SpendingExportDialogComponent} from '../components/spending-export-dialo
 import {SpendingForecastComponent} from '../components/spending-forecast.component';
 import {SpendingTilesComponent} from '../components/spending-tiles.component';
 import {UncategorizedLinkComponent} from '../components/uncategorized-link.component';
-import {addMonths, categoryChanges, changeOf, categoryOptions, chartSeries, cumulativeSpending, daysOf, difference, elapsedMonths, Figures, figures, incomePayments, incomeView, isIncome, monthLabel, monthlyAverage,
+import {addMonths, categoryChanges, changeOf, categoryOptions, chartSeries, cumulativeSpending, daysOf, difference, elapsedMonths, Figures, figures, incomeView, isIncome, monthLabel, monthlyAverage,
   parsePeriod, periodBudget, previousAverage, ROLLING, ROLLING_PERIOD, SERIES, topPayees, yearLabel} from '../spending-utils';
 
 /** Value of the "automatic" choice of a payment, and key of the payments without category. */
 const NONE = '';
+/** Key of the income without category. */
+const OTHER_INCOME = 'other-income';
+const KINDS = ['income', 'spending'] as const;
+type Kind = typeof KINDS[number];
 /** Month of a whole year. */
 const ALL = 0;
 /** What a period is compared with, besides a month (YYYY-MM) or a year (YYYY): both ones move with the period. */
@@ -161,25 +165,25 @@ export class SpendingComponent implements OnInit {
   /** Tab of the URL, found again when coming back from a transaction. */
   protected readonly tab = signal(TABS.find(t => t === this.route.snapshot.queryParamMap.get('tab')) ?? TABS[0]);
 
-  /** Whether the categories, the comparison and the payments are the ones of the income, not of the spending. */
-  protected readonly income = signal(this.route.snapshot.queryParamMap.get('kind') === 'income');
+  /** Payments listed: all of them, or only the income or the spending. */
+  protected readonly kind = signal<Kind | 'all'>(KINDS.find(k => k === this.route.snapshot.queryParamMap.get('kind')) ?? 'all');
   protected readonly kinds = computed(() => {
     this.langChange();
-    return [{value: false, label: this.translate.instant('spending.tile.spending') as string}, {value: true, label: this.translate.instant('spending.tile.income') as string}];
+    return [{value: 'all', label: this.translate.instant('spending.all') as string},
+      ...['spending', 'income'].map(value => ({value, label: this.translate.instant(`spending.tile.${value}`) as string}))];
   });
 
   protected readonly loading = signal(true);
   protected readonly failed = signal(false);
   protected readonly spending = signal<ModelsSpending | undefined>(undefined);
   private readonly compared = signal<ModelsSpending | undefined>(undefined);
-  /** The displayed kind, both read the same way: the income in place of the spending. */
-  private readonly shown = computed(() => this.viewOf(this.spending()));
   private readonly analysis = signal<ModelsSpendingAnalysis | undefined>(undefined);
   protected readonly checking = signal(false);
   protected readonly exportDialog = signal(false);
-  private readonly payments = signal<ModelsSpendingPayment[]>([]);
-  /** Payments of the displayed kind. The investments are listed with the spending. */
-  protected readonly kindPayments = computed(() => this.paymentsOf(this.payments()));
+  /** Payments of the period, money in and out together. */
+  protected readonly payments = signal<ModelsSpendingPayment[]>([]);
+  /** The ones of the spending. The investments are listed with them, not counted. */
+  private readonly spendingPayments = computed(() => this.spendingOf(this.payments()));
   /** Payments of the month before, for the pace of the month. */
   private readonly previousPayments = signal<ModelsSpendingPayment[]>([]);
   protected readonly pageSizes = PAGE_SIZES;
@@ -187,7 +191,7 @@ export class SpendingComponent implements OnInit {
   /** Broker of each account, for its logo. */
   protected readonly brokers = signal(new Map<string | undefined, BrokerWithImage>());
   private readonly categories = signal<ModelsSpendingCategory[]>([]);
-  /** Category whose payments are listed (undefined: all, NONE: without category). */
+  /** Category whose payments are listed (undefined: all, NONE or OTHER_INCOME: without category). */
   protected readonly selected = signal<string | undefined>(undefined);
 
   protected readonly options = computed(() => {
@@ -201,16 +205,16 @@ export class SpendingComponent implements OnInit {
   private readonly range = computed<[number, number]>(() => this.wholeYear() ? [12, 12 + this.elapsed()] : [this.monthIndex(), this.monthIndex() + 1]);
   private readonly figuresOf = (s: ModelsSpending | undefined) => figures(s, amounts => sumOf(amounts.slice(...this.range())));
   protected readonly current = computed(() => this.figuresOf(this.spending()));
-  protected readonly reference = computed(() => {
+  /** What the income or the spending is compared with. A period with only the other one is worth comparing. */
+  private referenceOf(kind: Kind): Figures | undefined {
     const compared = this.compared();
     if (compared) {
-      // a period with payments but no income is worth comparing
-      return figures(compared) && (figures(this.viewOf(compared)) ?? NO_FIGURES);
+      return figures(compared) && (figures(this.viewOf(compared, kind)) ?? NO_FIGURES);
     }
-    const [i, totals] = [this.monthIndex(), this.shown()?.totals ?? []];
-    return this.wholeYear() ? undefined
-      : figures(this.shown(), amounts => previousAverage(amounts.slice(i - 12, i + 1), totals.slice(i - 12, i + 1)));
-  });
+    const [i, view] = [this.monthIndex(), this.viewOf(this.spending(), kind)];
+    const totals = view?.totals ?? [];
+    return this.wholeYear() ? undefined : figures(view, amounts => previousAverage(amounts.slice(i - 12, i + 1), totals.slice(i - 12, i + 1)));
+  }
   /** Periods the figures are compared with: the previous month and the same one last year, or the previous year. All are loaded. */
   protected readonly tileReferences = computed(() => {
     this.langChange();
@@ -225,17 +229,23 @@ export class SpendingComponent implements OnInit {
   });
   /** Estimated spending of the displayed month, when it is the current one. */
   protected readonly forecast = computed(() => !this.wholeYear() && this.period().month === this.currentMonth ? this.analysis()?.forecast : undefined);
+  /** The income, then the spending: how much more or less, and the categories which changed. Empty without anything to compare with. */
   protected readonly comparison = computed(() => {
-    const before = this.reference();
-    if (!before) {
-      return undefined;
+    const references = KINDS.map(kind => ({kind, before: this.referenceOf(kind)}));
+    if (!references.some(r => r.before)) {
+      return [];
     }
-    const now = this.figuresOf(this.shown()) ?? NO_FIGURES;
-    const {diff} = difference(now.spending, before.spending);
-    return {
-      total: {key: diff > 0 ? 'more' : diff < 0 ? 'less' : 'same', amount: Math.abs(diff).toFixed(2)},
-      rows: categoryChanges(now, before).map(r => ({...r, change: changeOf(r.now, r.before), now: r.now.toFixed(2), before: r.before.toFixed(2)})),
-    };
+    return references.map(({kind, before = NO_FIGURES}) => {
+      const now = this.figuresOf(this.viewOf(this.spending(), kind)) ?? NO_FIGURES;
+      const {diff} = difference(now.spending, before.spending);
+      return {
+        kind,
+        text: `spending.${kind === 'income' ? 'income.' : ''}compare-${diff > 0 ? 'more' : diff < 0 ? 'less' : 'same'}`, amount: Math.abs(diff).toFixed(2),
+        // more is good news for the income only
+        colors: kind === 'income' ? {less: 'bg-red-500', more: 'bg-green-500'} : {less: 'bg-green-500', more: 'bg-red-500'},
+        rows: categoryChanges(now, before).map(r => ({...r, id: this.keyOf(kind, r.id), change: changeOf(r.now, r.before), now: r.now.toFixed(2), before: r.before.toFixed(2)})),
+      };
+    });
   });
   /** The other period as the title of a column. */
   protected readonly comparedColumn = computed(() => {
@@ -259,36 +269,37 @@ export class SpendingComponent implements OnInit {
     return {state: !check ? 'none' : check.changed ? 'changed' : 'done', at: check?.checked_at};
   });
   protected readonly uncategorized = computed(() => this.payments().filter(p => p.counted && !p.category_id).length);
-  protected readonly payees = computed(() => topPayees(this.kindPayments()).map(p => ({...p, amount: p.amount.toFixed(2)})));
-  protected readonly biggest = computed(() => this.kindPayments().filter(p => p.counted && Number(p.converted) > 0)
+  protected readonly payees = computed(() => topPayees(this.spendingPayments()).map(p => ({...p, amount: p.amount.toFixed(2)})));
+  protected readonly biggest = computed(() => this.spendingPayments().filter(p => p.counted && Number(p.converted) > 0)
     .sort((a, b) => Number(b.converted) - Number(a.converted)).slice(0, 5));
   protected readonly canCheck = computed(() => !this.wholeYear() && !this.loading() && !!this.spending()?.account_count);
-  /** One row per category with something to show, then the total (without id). */
-  protected readonly rows = computed(() => {
-    const s = this.shown();
+  /** The income then the spending: a row for the total, then one per category with something to show. */
+  protected readonly rows = computed(() => KINDS.flatMap(kind => {
+    const s = this.viewOf(this.spending(), kind);
     const totals = s?.totals ?? [];
     const total = this.figuresOf(s)?.spending ?? 0;
     const row = (id: string | undefined, amounts: string[]) => {
       const period = amounts.slice(...this.range());
       const amount = sumOf(period);
-      return {id, amount: amount.toFixed(2), share: total > 0 && amount >= 0 ? Math.round(amount * 100 / total) : undefined,
+      return {kind, id, amount: amount.toFixed(2), share: id !== undefined && total > 0 && amount >= 0 ? Math.round(amount * 100 / total) : undefined,
         average: monthlyAverage(period, totals.slice(...this.range()))?.toFixed(2)};
     };
     const months = (s?.months ?? []).slice(...this.range());
     // the investments are never counted as spending, and the income has no budget
-    const budgets = new Map((this.income() ? [] : this.categories()).filter(c => c.key !== 'investments').map(c => [c.id, c.budgets]));
+    const budgets = new Map((kind === 'income' ? [] : this.categories()).filter(c => c.key !== 'investments').map(c => [c.id, c.budgets]));
     const spent = s?.categories ?? [];
     // a budget is listed even when nothing was ever spent on it
     const unspent = [...budgets.keys()].filter(id => !spent.some(c => c.category_id === id)).map(id => ({category_id: id, amounts: totals.map(() => '0')}));
-    const categories = [...spent, ...unspent].map(c => ({...row(c.category_id ?? NONE, c.amounts ?? []),
+    const categories = [...spent, ...unspent].map(c => ({...row(this.keyOf(kind, c.category_id), c.amounts ?? []),
       budget: periodBudget(budgets.get(c.category_id ?? NONE), months, (c.amounts ?? []).slice(...this.range()))})).filter(r => r.budget || Number(r.amount) !== 0)
       .sort((a, b) => Number(b.amount) - Number(a.amount));
-    return categories.length ? [...categories, {...row(undefined, totals), budget: undefined}] : [];
-  });
+    return categories.length ? [{...row(undefined, totals), budget: undefined}, ...categories] : [];
+  }));
   protected readonly hasBudget = computed(() => this.rows().some(r => r.budget));
-  /** Share of each category in the month. */
+  protected readonly unsortedIncome = computed(() => this.rows().some(r => r.id === OTHER_INCOME));
+  /** Share of each category in the spending of the month. */
   protected readonly distribution = computed(() => {
-    const spent = this.rows().filter(r => r.id !== undefined && Number(r.amount) > 0);
+    const spent = this.rows().filter(r => r.kind === 'spending' && r.id !== undefined && Number(r.amount) > 0);
     const total = sumOf(spent.map(r => r.amount));
     return {total: total.toFixed(2), items: spent.map(r => ({id: r.id, label: this.label(r.id!), value: r.amount, weight: `${Number(r.amount) * 100 / total}`}))};
   });
@@ -301,8 +312,8 @@ export class SpendingComponent implements OnInit {
     const line = (m: string, payments: ModelsSpendingPayment[], until?: number) => ({key: m, label: this.monthLabel(m, {month: 'long', year: 'numeric'}), values: cumulativeSpending(payments, m, until)});
     return {
       dates: Array.from({length: days}, (_, i) => `${i + 1}`),
-      lines: [{...line(month, this.kindPayments(), month === this.currentMonth ? new Date().getDate() : undefined), color: SERIES[0]},
-        {...line(previous, this.paymentsOf(this.previousPayments())), color: OTHERS_COLOR, dashed: true}],
+      lines: [{...line(month, this.spendingPayments(), month === this.currentMonth ? new Date().getDate() : undefined), color: SERIES[0]},
+        {...line(previous, this.spendingOf(this.previousPayments())), color: OTHERS_COLOR, dashed: true}],
     };
   });
   /** The chart of the year: the months stacked, or one line per category. */
@@ -322,9 +333,11 @@ export class SpendingComponent implements OnInit {
   /** Choices of the list of the chart, and those which are visible. */
   protected readonly chartOptions = computed(() => this.series().flatMap(x => x.categories).map(({id}) => ({id, label: this.label(id), icon: this.icon(id)})));
   protected readonly charted = computed(() => this.chartOptions().map(o => o.id).filter(id => !this.hidden().includes(id)));
+  /** The selected category, when it is one of the spending of the year. */
+  protected readonly chartSelected = computed(() => this.chartOptions().find(o => o.id === this.selected())?.id);
   /** Bars of the year: the visible categories, or the selected one alone. */
   protected readonly chart = computed(() => {
-    const selected = this.selected();
+    const selected = this.chartSelected();
     const series = selected === undefined ? this.series() : this.series().flatMap(x => {
       const visible = x.categories.filter(c => c.id === selected);
       return visible.length ? [{...x, visible, label: this.label(selected)}] : [];
@@ -345,8 +358,10 @@ export class SpendingComponent implements OnInit {
   });
   protected readonly chartDates = computed(() => this.chart().rows.map(row => row.label));
   protected readonly shownPayments = computed(() => {
-    const id = this.selected();
-    return id === undefined ? this.kindPayments() : this.kindPayments().filter(p => p.counted && (p.category_id ?? NONE) === id);
+    const [kind, selected] = [this.kind(), this.selected()];
+    return this.payments().map(p => ({...p, income: isIncome(p, this.categories())}))
+      .filter(p => kind === 'all' || p.income === (kind === 'income'))
+      .filter(p => selected === undefined || (p.counted || p.income) && this.keyOf(p.income ? 'income' : 'spending', p.category_id) === selected);
   });
 
   protected readonly capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
@@ -415,24 +430,24 @@ export class SpendingComponent implements OnInit {
     this.reload.next();
   }
 
-  protected onKindChange(income: boolean): void {
-    this.income.set(income);
+  protected onKind(kind: Kind | 'all'): void {
+    this.kind.set(kind);
     this.selected.set(undefined);
-    this.hidden.set([]);
-    void this.router.navigate([], {relativeTo: this.route, queryParams: {kind: income ? 'income' : null}, queryParamsHandling: 'merge', replaceUrl: true});
+    this.setQuery({kind: kind === 'all' ? null : kind});
   }
 
-  private viewOf(s: ModelsSpending | undefined): ModelsSpending | undefined {
-    return s && this.income() ? incomeView(s) : s;
+  /** The income is read in place of the spending: both work the same way. */
+  private viewOf(s: ModelsSpending | undefined, kind: Kind): ModelsSpending | undefined {
+    return s && kind === 'income' ? incomeView(s) : s;
   }
 
-  private paymentsOf(payments: ModelsSpendingPayment[]): ModelsSpendingPayment[] {
-    return this.income() ? incomePayments(payments, this.categories()) : payments.filter(p => !isIncome(p, this.categories()));
+  private spendingOf(payments: ModelsSpendingPayment[]): ModelsSpendingPayment[] {
+    return payments.filter(p => !isIncome(p, this.categories()));
   }
 
-  /** Key of a text which differs between the spending and the income. */
-  protected text(key: string): string {
-    return `spending.${this.income() ? 'income.' : ''}${key}`;
+  /** Key of a category, or of the payments without any: the ones of the income have their own. */
+  private keyOf(kind: Kind, id: string | undefined): string {
+    return id || (kind === 'income' ? OTHER_INCOME : NONE);
   }
 
   /** Opens the month or the year before or after, on the same tab. */
@@ -479,20 +494,26 @@ export class SpendingComponent implements OnInit {
 
   protected onTab(tab: string | number | undefined): void {
     this.tab.set(`${tab}`);
-    void this.router.navigate([], {relativeTo: this.route, queryParams: {tab: tab === TABS[0] ? null : tab}, queryParamsHandling: 'merge', replaceUrl: true});
+    this.setQuery({tab: tab === TABS[0] ? null : tab});
+  }
+
+  private setQuery(queryParams: Record<string, unknown>): void {
+    void this.router.navigate([], {relativeTo: this.route, queryParams, queryParamsHandling: 'merge', replaceUrl: true});
   }
 
   /** Picks a category and lists its payments, or shows them all again. */
   protected toggle(id: string): void {
     this.selected.update(current => current === id ? undefined : id);
     if (this.selected() !== undefined) {
-      this.onTab('payments');
+      this.kind.set('all');
+      this.tab.set('payments');
+      this.setQuery({tab: 'payments', kind: null});
     }
   }
 
   /** Series of the chart of the year without the hidden categories. */
   private seriesOf(hidden: string[]) {
-    const categories = (this.shown()?.categories ?? []).map(c => ({id: c.category_id ?? NONE, amounts: (c.amounts ?? []).slice(...this.chartRange())}));
+    const categories = (this.spending()?.categories ?? []).map(c => ({id: c.category_id ?? NONE, amounts: (c.amounts ?? []).slice(...this.chartRange())}));
     return chartSeries(categories, hidden).map(x => {
       const visible = x.categories.filter(c => !hidden.includes(c.id));
       return {
@@ -528,11 +549,11 @@ export class SpendingComponent implements OnInit {
   }
 
   protected label(id: string): string {
-    return this.optionsById().get(id)?.label ?? this.translate.instant(this.income() ? 'spending.other-income' : 'spending.uncategorized');
+    return this.optionsById().get(id)?.label ?? this.translate.instant(id === OTHER_INCOME ? 'spending.other-income' : 'spending.uncategorized');
   }
 
   protected icon(id: string): string {
-    return this.optionsById().get(id)?.icon ?? (this.income() ? '💰' : '❔');
+    return this.optionsById().get(id)?.icon ?? (id === OTHER_INCOME ? '💰' : '❔');
   }
 
   /** Title of the displayed period: "December 2026", "2026" or "Last 12 months". */

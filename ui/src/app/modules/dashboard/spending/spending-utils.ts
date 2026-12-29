@@ -65,11 +65,6 @@ export function incomeView(s: ModelsSpending): ModelsSpending {
   return {...s, categories: s.income_categories, totals: s.income};
 }
 
-/** The payments of the income, counted and positive. `amount` keeps its sign. */
-export function incomePayments(payments: ModelsSpendingPayment[], categories: ModelsSpendingCategory[]): ModelsSpendingPayment[] {
-  return payments.filter(p => isIncome(p, categories)).map(p => ({...p, counted: true, converted: p.converted && `${-Number(p.converted)}`}));
-}
-
 /** Number of months of a year that have started. */
 export function elapsedMonths(year: number, now = new Date()): number {
   return year === now.getFullYear() ? now.getMonth() + 1 : 12;

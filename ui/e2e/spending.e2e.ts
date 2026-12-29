@@ -94,7 +94,7 @@ test('a rule and a manual choice categorize the payments of the month', async ({
   await expect(page.getByTestId('spending-payments')).toContainText('Chosen by you');
   await tab('Summary');
   await expect(categories.getByRole('row', {name: 'Groceries'})).toContainText('€25.00');
-  await expect(categories.getByRole('row', {name: 'Total'})).toContainText('€65.00');
+  await expect(categories.getByRole('row', {name: /^Spending/})).toContainText('€65.00');
 
   // the month: its breakdown, and its pace next to the month before
   await expect(page.getByTestId('spending-distribution').getByRole('listitem').filter({hasText: 'Pets'})).toContainText('€40.00');
@@ -117,7 +117,7 @@ test('a rule and a manual choice categorize the payments of the month', async ({
   await expect(pets).toHaveAttribute('aria-pressed', 'false');
   await expect(bars).toHaveCount(1);
   await expect(chart).toContainText('1 of 2 categories');
-  await expect(categories.getByRole('row', {name: 'Total'})).toContainText('€65.00');
+  await expect(categories.getByRole('row', {name: /^Spending/})).toContainText('€65.00');
   await pets.click();
   await expect(bars).toHaveCount(2);
   await expect(chart).toContainText('All categories');
@@ -144,7 +144,7 @@ test('a rule and a manual choice categorize the payments of the month', async ({
   await months.getByRole('row', {name: /^Total/}).click();
   await expect(page).toHaveURL(/last-12-months$/);
   await expect(categories.getByRole('columnheader', {name: 'Per month'})).toBeVisible();
-  await expect(categories.getByRole('row', {name: 'Total'})).toContainText('€65.00');
+  await expect(categories.getByRole('row', {name: /^Spending/})).toContainText('€65.00');
   await tab('Transactions');
   await expect(page.getByTestId('spending-payments')).toContainText('CORNER SHOP');
 
@@ -234,13 +234,18 @@ test('a rule and a manual choice categorize the payments of the month', async ({
   await evolution.getByRole('button', {name: 'Income', exact: true}).click();
   await expect(evolution.getByRole('listitem')).toHaveText(['Other income']);
 
-  // the income: the same page, with its own categories
+  // the income, next to the spending
   const kind = (name: string) => page.getByRole('button', {name, exact: true}).click();
   await page.goto(month);
+  await expect(categories.getByRole('row', {name: /^Income/})).toContainText('€100.00');
+  await expect(categories.getByRole('row', {name: 'Pets'})).toBeVisible();
+  await categories.getByRole('button', {name: 'Other income'}).click();
+  await expect(payments).toContainText('+€100.00');
+  await expect(payments).not.toContainText('CORNER SHOP');
+  await page.getByRole('button', {name: 'Show all'}).click();
+  await expect(payments).toContainText('CORNER SHOP');
   await kind('Income');
   await expect(page).toHaveURL(/kind=income/);
-  await expect(categories.getByRole('row', {name: 'Other income'})).toContainText('€100.00');
-  await tab('Transactions');
   await expect(payments.getByRole('combobox', {name: /^Category of/})).toHaveCount(1); // not the payments
   await payments.getByRole('combobox', {name: 'Category of VETERINARY CLINIC 2'}).click();
   await expect(page.getByRole('option', {name: 'Travel'})).toBeVisible(); // a refund
@@ -250,13 +255,11 @@ test('a rule and a manual choice categorize the payments of the month', async ({
   await page.getByRole('combobox', {name: 'Compare with'}).click();
   await page.getByRole('option', {name: /^Previous month/}).click();
   await expect(comparison).toContainText('You received €100.00 more.');
+  await expect(comparison).toContainText('You spent €50.00 more.');
   await tab('Summary');
   await expect(categories.getByRole('row', {name: 'Salary'})).toContainText('€100.00');
   await page.getByRole('button', {name: 'Check again'}).click();
   await expect(check).toContainText('Checked on');
-  await kind('Spending');
-  await expect(categories.getByRole('row', {name: 'Pets'})).toBeVisible();
-  await expect(categories.getByRole('row', {name: 'Salary'})).toHaveCount(0);
   // a category of one's own, without budget
   await page.goto('/dashboard/cash-flow/categories?tab=income');
   const incomeCategories = page.getByTestId('income-categories');
