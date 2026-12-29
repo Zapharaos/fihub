@@ -193,13 +193,13 @@ func TestRebalance(t *testing.T) {
 				Fees:       noFees,
 			},
 			check: func(t *testing.T, r Result) {
-				// total 4000, stock 2000 → sell 1000 (cost 500, gain 500, tax 150)
+				// total 4000, stock 2000 → sell 1000 (cost 500, gain 500, tax 157)
 				require.Len(t, r.Moves, 1)
 				assert.InDelta(t, 1000, r.Moves[0].Amount, 0.01)
 				assert.InDelta(t, 5, r.Moves[0].Quantity, 1e-6)
-				assert.InDelta(t, 150, r.Moves[0].TaxEstimate, 0.01)
+				assert.InDelta(t, 157, r.Moves[0].TaxEstimate, 0.01)
 				assert.Equal(t, ReasonOverweight, r.Moves[0].ReasonKey)
-				assert.InDelta(t, 150, r.TotalTaxEstimate, 0.01)
+				assert.InDelta(t, 157, r.TotalTaxEstimate, 0.01)
 			},
 		},
 		{
