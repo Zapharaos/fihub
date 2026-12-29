@@ -490,26 +490,30 @@ func (s *Service) UpdateSpendingCategory(_ context.Context, req *transactionpb.U
 	return mappers.SpendingCategoryToProto(category), nil
 }
 
-// SetSpendingBudget implements the SetSpendingBudget RPC method (empty amount: no budget): from a month which started,
-// the budgets of the months before are kept
-func (s *Service) SetSpendingBudget(_ context.Context, req *transactionpb.SetSpendingBudgetRequest) (*transactionpb.SpendingCategory, error) {
+// SetSpendingBudgets implements the SetSpendingBudgets RPC method (empty amount: no budget): it replaces the history of the
+// category, whose budgets all start in a month which started
+func (s *Service) SetSpendingBudgets(_ context.Context, req *transactionpb.SetSpendingBudgetsRequest) (*transactionpb.SpendingCategory, error) {
 	userID, categoryID, err := parseSpendingIDs(req.GetUserId(), req.GetId(), models.ErrSpendingCategoryNotFound)
 	if err != nil {
 		return nil, spendingError(err)
 	}
-	amount, err := models.ParseSpendingBudget(req.GetAmount())
-	if err != nil {
-		return nil, spendingError(err)
-	}
 	now := time.Now()
-	month, err := spendingMonth(req.GetMonth(), now)
-	if err == nil && (month.After(now) || month.Year() < 1970) {
-		err = models.ErrSpendingPeriodInvalid
+	budgets := make(map[time.Time]decimal.NullDecimal, len(req.GetBudgets()))
+	for _, b := range req.GetBudgets() {
+		amount, err := models.ParseSpendingBudget(b.GetAmount())
+		if err != nil {
+			return nil, spendingError(err)
+		}
+		month, err := spendingMonth(b.GetMonth(), now)
+		if _, twice := budgets[month]; err == nil && (twice || month.After(now) || month.Year() < 1970) {
+			err = models.ErrSpendingPeriodInvalid
+		}
+		if err != nil {
+			return nil, spendingError(err)
+		}
+		budgets[month] = amount
 	}
-	if err != nil {
-		return nil, spendingError(err)
-	}
-	category, err := repositories.Spending().SetBudget(userID, categoryID, month, amount)
+	category, err := repositories.Spending().SetBudgets(userID, categoryID, budgets)
 	if err != nil {
 		return nil, spendingError(err)
 	}

@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -318,7 +319,7 @@ func positionExportRow(p models.PortfolioPosition) map[string]string {
 
 // writeExportFile writes an export file as an attachment
 func writeExportFile(w http.ResponseWriter, filename, format string, content []byte) {
-	w.Header().Set("Content-Type", exportContentTypes[format])
+	w.Header().Set("Content-Type", cmp.Or(exportContentTypes[format], reportContentTypes[format]))
 	setAttachment(w, filename)
 	w.Header().Set("Content-Length", strconv.Itoa(len(content)))
 	w.WriteHeader(http.StatusOK)

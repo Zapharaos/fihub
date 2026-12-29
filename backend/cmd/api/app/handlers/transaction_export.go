@@ -45,6 +45,12 @@ var exportContentTypes = map[string]string{
 	exportFormatJSON: "application/json; charset=utf-8",
 }
 
+// reportContentTypes are the documents, which only some exports offer
+var reportContentTypes = map[string]string{
+	exportFormatPDF:  "application/pdf",
+	exportFormatHTML: "text/html; charset=utf-8",
+}
+
 // transactionExportKeys are the keys of the exported columns, in order (their labels are translated: export.col.<key>).
 var transactionExportKeys = []string{
 	"date", "type", "broker", "account", "asset_symbol", "asset_name", "asset_type", "isin", "quantity", "price_unit", "price",

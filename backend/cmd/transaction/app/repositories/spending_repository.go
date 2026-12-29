@@ -33,8 +33,8 @@ type SpendingRepository interface {
 	// UpdateCategory changes the name (empty: back to the one of a default category) and the icon (empty: default)
 	UpdateCategory(userID, categoryID uuid.UUID, name, icon string) (models.SpendingCategory, error)
 	DeleteCategory(userID, categoryID uuid.UUID) error
-	// SetBudget stores the monthly budget of a category from a month until its next change (invalid: none)
-	SetBudget(userID, categoryID uuid.UUID, month time.Time, amount decimal.NullDecimal) (models.SpendingCategory, error)
+	// SetBudgets replaces the budgets of a category: each one applies from its month until the next one (invalid: none)
+	SetBudgets(userID, categoryID uuid.UUID, budgets map[time.Time]decimal.NullDecimal) (models.SpendingCategory, error)
 	// BudgetUsers returns the users with a budget and the budget alert turned on (only: this user)
 	BudgetUsers(only uuid.NullUUID) ([]models.BudgetUser, error)
 	// MarkBudgetAlert records an alert and tells whether it is the first one for this budget, threshold and month
@@ -222,23 +222,39 @@ func (r *PostgresSpendingRepository) DeleteCategory(userID, categoryID uuid.UUID
 	return affectedOr(result, err, models.ErrSpendingCategoryNotFound)
 }
 
-// SetBudget implements SpendingRepository
-func (r *PostgresSpendingRepository) SetBudget(userID, categoryID uuid.UUID, month time.Time, amount decimal.NullDecimal) (models.SpendingCategory, error) {
+// SetBudgets implements SpendingRepository
+func (r *PostgresSpendingRepository) SetBudgets(userID, categoryID uuid.UUID, budgets map[time.Time]decimal.NullDecimal) (models.SpendingCategory, error) {
 	var category models.SpendingCategory
-	result, err := r.conn.Exec(`INSERT INTO spending_budgets (category_id, month, amount)
-		SELECT id, $3, $4 FROM spending_categories WHERE id = $1 AND user_id = $2
-		ON CONFLICT (category_id, month) DO UPDATE SET amount = EXCLUDED.amount`, categoryID, userID, month.Format(time.DateOnly), amount)
-	if err = affectedOr(result, err, models.ErrSpendingCategoryNotFound); err != nil {
+	tx, err := r.conn.Beginx()
+	if err != nil {
 		return category, err
 	}
-	// a budget equal to the one before changes nothing: this is also how a mistake leaves the history
-	if _, err = r.conn.Exec(`DELETE FROM spending_budgets b
+	defer func() { _ = tx.Rollback() }()
+
+	// locked: two changes at the same time do not mix their budgets
+	var id uuid.UUID
+	if err = tx.Get(&id, `SELECT id FROM spending_categories WHERE id = $1 AND user_id = $2 FOR UPDATE`, categoryID, userID); err != nil {
+		return category, mapSpendingError(err, models.ErrSpendingCategoryNotFound, nil)
+	}
+	if _, err = tx.Exec(`DELETE FROM spending_budgets WHERE category_id = $1`, categoryID); err != nil {
+		return category, err
+	}
+	for month, amount := range budgets {
+		if _, err = tx.Exec(`INSERT INTO spending_budgets (category_id, month, amount) VALUES ($1, $2, $3)`,
+			categoryID, month.Format(time.DateOnly), amount); err != nil {
+			return category, err
+		}
+	}
+	// a budget equal to the one before changes nothing
+	if _, err = tx.Exec(`DELETE FROM spending_budgets b
 		USING (SELECT month, LAG(amount) OVER (ORDER BY month) AS previous FROM spending_budgets WHERE category_id = $1) h
 		WHERE b.category_id = $1 AND b.month = h.month AND b.amount IS NOT DISTINCT FROM h.previous`, categoryID); err != nil {
 		return category, err
 	}
-	err = r.conn.Get(&category, `SELECT `+spendingCategoryColumns+` FROM spending_categories WHERE id = $1 AND user_id = $2`, categoryID, userID)
-	return category, mapSpendingError(err, models.ErrSpendingCategoryNotFound, nil)
+	if err = tx.Get(&category, `SELECT `+spendingCategoryColumns+` FROM spending_categories WHERE id = $1`, categoryID); err != nil {
+		return category, err
+	}
+	return category, tx.Commit()
 }
 
 // BudgetUsers implements SpendingRepository

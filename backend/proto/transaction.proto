@@ -26,7 +26,7 @@ service TransactionService {
   rpc ListSpendingCategories(ListSpendingCategoriesRequest) returns (ListSpendingCategoriesResponse);
   rpc CreateSpendingCategory(CreateSpendingCategoryRequest) returns (SpendingCategory);
   rpc UpdateSpendingCategory(UpdateSpendingCategoryRequest) returns (SpendingCategory);
-  rpc SetSpendingBudget(SetSpendingBudgetRequest) returns (SpendingCategory);
+  rpc SetSpendingBudgets(SetSpendingBudgetsRequest) returns (SpendingCategory);
   rpc DeleteSpendingCategory(DeleteSpendingCategoryRequest) returns (DeleteSpendingCategoryResponse);
   rpc ListSpendingRules(ListSpendingRulesRequest) returns (ListSpendingRulesResponse);
   rpc CreateSpendingRule(CreateSpendingRuleRequest) returns (SpendingRule);
@@ -481,12 +481,11 @@ message UpdateSpendingCategoryRequest {
   string icon = 4;
 }
 
-// Request message for the monthly budget of a category (decimal string, empty: none)
-message SetSpendingBudgetRequest {
+// Request message replacing the budgets of a category, past ones included
+message SetSpendingBudgetsRequest {
   string user_id = 1;
   string id = 2;
-  string amount = 3;
-  string month = 4;   // first month, YYYY-MM (empty: the current one)
+  repeated SpendingBudget budgets = 3;
 }
 
 message DeleteSpendingCategoryRequest {

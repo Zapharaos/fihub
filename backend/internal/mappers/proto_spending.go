@@ -8,11 +8,16 @@ import (
 
 // SpendingCategoryToProto converts a models.SpendingCategory to a transactionpb.SpendingCategory
 func SpendingCategoryToProto(c models.SpendingCategory) *transactionpb.SpendingCategory {
-	category := &transactionpb.SpendingCategory{Id: c.ID.String(), Key: c.Key, Name: c.Name, Icon: c.Icon, Budget: c.Budget}
-	for _, b := range c.Budgets {
-		category.Budgets = append(category.Budgets, &transactionpb.SpendingBudget{Month: b.Month, Amount: b.Amount})
+	return &transactionpb.SpendingCategory{Id: c.ID.String(), Key: c.Key, Name: c.Name, Icon: c.Icon, Budget: c.Budget, Budgets: SpendingBudgetsToProto(c.Budgets)}
+}
+
+// SpendingBudgetsToProto converts the budgets of a category
+func SpendingBudgetsToProto(budgets []models.SpendingBudget) []*transactionpb.SpendingBudget {
+	var out []*transactionpb.SpendingBudget
+	for _, b := range budgets {
+		out = append(out, &transactionpb.SpendingBudget{Month: b.Month, Amount: b.Amount})
 	}
-	return category
+	return out
 }
 
 // SpendingCategoryFromProto converts a transactionpb.SpendingCategory to a models.SpendingCategory

@@ -19,8 +19,6 @@ import { Observable }                                        from 'rxjs';
 // @ts-ignore
 import { HandlersPaymentCategoryInput } from '../model/handlersPaymentCategoryInput';
 // @ts-ignore
-import { HandlersSpendingBudgetInput } from '../model/handlersSpendingBudgetInput';
-// @ts-ignore
 import { HandlersSpendingCategoryInput } from '../model/handlersSpendingCategoryInput';
 // @ts-ignore
 import { HandlersSpendingChecksInput } from '../model/handlersSpendingChecksInput';
@@ -28,6 +26,8 @@ import { HandlersSpendingChecksInput } from '../model/handlersSpendingChecksInpu
 import { HandlersSpendingRuleInput } from '../model/handlersSpendingRuleInput';
 // @ts-ignore
 import { ModelsSpending } from '../model/modelsSpending';
+// @ts-ignore
+import { ModelsSpendingBudget } from '../model/modelsSpendingBudget';
 // @ts-ignore
 import { ModelsSpendingCategory } from '../model/modelsSpendingCategory';
 // @ts-ignore
@@ -798,22 +798,22 @@ export class SpendingService {
     }
 
     /**
-     * Set the monthly budget of a spending category
-     * In the analysis currency of the user. An alert_budget notification is sent once per month when 80 % then 100 % of it is spent. It applies from month until the next change: the months before keep theirs. An empty amount removes the budget from this month.
+     * Replace the monthly budgets of a spending category
+     * In the analysis currency of the user, past budgets included: each one applies from its month (YYYY-MM, at the latest the current one) until the next one, and an empty amount means no budget from this month. An alert_budget notification is sent once per month when 80 % then 100 % of the current one is spent.
      * @param id category ID
-     * @param budget budget (json)
+     * @param budgets budgets (json)
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public setSpendingBudget(id: string, budget: HandlersSpendingBudgetInput, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<ModelsSpendingCategory>;
-    public setSpendingBudget(id: string, budget: HandlersSpendingBudgetInput, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<ModelsSpendingCategory>>;
-    public setSpendingBudget(id: string, budget: HandlersSpendingBudgetInput, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<ModelsSpendingCategory>>;
-    public setSpendingBudget(id: string, budget: HandlersSpendingBudgetInput, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+    public setSpendingBudgets(id: string, budgets: Array<ModelsSpendingBudget>, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<ModelsSpendingCategory>;
+    public setSpendingBudgets(id: string, budgets: Array<ModelsSpendingBudget>, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<ModelsSpendingCategory>>;
+    public setSpendingBudgets(id: string, budgets: Array<ModelsSpendingBudget>, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<ModelsSpendingCategory>>;
+    public setSpendingBudgets(id: string, budgets: Array<ModelsSpendingBudget>, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
         if (id === null || id === undefined) {
-            throw new Error('Required parameter id was null or undefined when calling setSpendingBudget.');
+            throw new Error('Required parameter id was null or undefined when calling setSpendingBudgets.');
         }
-        if (budget === null || budget === undefined) {
-            throw new Error('Required parameter budget was null or undefined when calling setSpendingBudget.');
+        if (budgets === null || budgets === undefined) {
+            throw new Error('Required parameter budgets was null or undefined when calling setSpendingBudgets.');
         }
 
         let localVarHeaders = this.defaultHeaders;
@@ -868,11 +868,11 @@ export class SpendingService {
             }
         }
 
-        let localVarPath = `/api/v1/spending/categories/${this.configuration.encodeParam({name: "id", value: id, in: "path", style: "simple", explode: false, dataType: "string", dataFormat: undefined})}/budget`;
+        let localVarPath = `/api/v1/spending/categories/${this.configuration.encodeParam({name: "id", value: id, in: "path", style: "simple", explode: false, dataType: "string", dataFormat: undefined})}/budgets`;
         return this.httpClient.request<ModelsSpendingCategory>('put', `${this.configuration.basePath}${localVarPath}`,
             {
                 context: localVarHttpContext,
-                body: budget,
+                body: budgets,
                 responseType: <any>responseType_,
                 withCredentials: this.configuration.withCredentials,
                 headers: localVarHeaders,

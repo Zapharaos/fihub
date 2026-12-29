@@ -9,14 +9,14 @@ import {Dialog} from 'primeng/dialog';
 import {InputNumber} from 'primeng/inputnumber';
 import {InputText} from 'primeng/inputtext';
 import {Select} from 'primeng/select';
-import {ModelsSpendingCategory, ModelsSpendingRule, SpendingService} from '@core/api';
+import {ModelsSpendingBudget, ModelsSpendingCategory, ModelsSpendingRule, SpendingService} from '@core/api';
 import {ListSkeletonComponent} from '@shared/components/list-skeleton/list-skeleton.component';
 import {AuthService} from '@core/services/auth.service';
 import {MoneyPipe} from '@shared/pipes/money.pipe';
 import {ConfirmService} from '@shared/services/confirm.service';
 import {NotificationService} from '@shared/services/notification.service';
 import {handleErrors, ResponseError} from '@shared/utils/errors';
-import {budgetAt, CATEGORY_ICONS, CategoryOption, categoryOptions, CUSTOM_ICON, fileToIcon, isImage, monthLabel} from '../spending-utils';
+import {CATEGORY_ICONS, CategoryOption, categoryOptions, CUSTOM_ICON, fileToIcon, isImage} from '../spending-utils';
 import {CategoryIconComponent} from '../components/category-icon.component';
 
 /** Refusals explained by a message of their own (spending.errors.*). */
@@ -54,9 +54,8 @@ export class SpendingCategoriesComponent implements OnInit {
   protected readonly picking = signal(false);
   protected name = '';
   protected icon = CUSTOM_ICON;
-  protected budget: number | null = null;
-  /** First month of the edited budget: the months before keep theirs. */
-  protected budgetFrom: Date | null = null;
+  /** Budgets of the edited category, the last one first: each one applies until the next one. */
+  protected budgets: {from: Date | null; amount: number | null}[] = [];
   protected readonly today = new Date();
   /** Currency of the budgets. */
   protected readonly currency = computed(() => this.auth.user()?.analysis_currency ?? 'EUR');
@@ -94,10 +93,6 @@ export class SpendingCategoriesComponent implements OnInit {
     return this.translate.getCurrentLang() ?? 'en';
   }
 
-  protected monthLabel(month: string | undefined): string {
-    return monthLabel(month ?? '', this.locale(), {month: 'long', year: 'numeric'});
-  }
-
   protected isInvestments(id: string): boolean {
     return id === this.investmentsId();
   }
@@ -106,10 +101,34 @@ export class SpendingCategoriesComponent implements OnInit {
   protected edit(category: CategoryOption = {id: '', label: '', icon: CUSTOM_ICON}): void {
     this.name = category.label;
     this.icon = category.icon;
-    this.budget = category.budget ? Number(category.budget) : null;
-    this.budgetFrom = this.today;
+    this.budgets = (category.budgets ?? []).map(b => ({from: new Date(`${b.month}-01T00:00:00`), amount: b.amount ? Number(b.amount) : null})).reverse();
+    if (!this.budgets.length) {
+      this.addBudget();
+    }
     this.picking.set(false);
     this.editing.set(category);
+  }
+
+  /** Adds a budget from this month, or from the last month without one of its own. */
+  protected addBudget(): void {
+    const from = new Date(this.today.getFullYear(), this.today.getMonth(), 1);
+    while (this.budgets.some(b => b.from && this.monthOf(b.from) === this.monthOf(from))) {
+      from.setMonth(from.getMonth() - 1);
+    }
+    this.budgets = [{from, amount: null}, ...this.budgets];
+  }
+
+  protected removeBudget(index: number): void {
+    this.budgets = this.budgets.filter((_, i) => i !== index);
+  }
+
+  /** Whether two budgets start in the same month, or one has no month. */
+  protected budgetsInvalid(): boolean {
+    return new Set(this.budgets.map(b => b.from && this.monthOf(b.from)).filter(m => m)).size < this.budgets.length;
+  }
+
+  private monthOf(date: Date): string {
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
   }
 
   protected pickIcon(icon: string): void {
@@ -135,14 +154,15 @@ export class SpendingCategoriesComponent implements OnInit {
   }
 
   protected submit(category: CategoryOption): void {
-    if (!this.name.trim() || this.saving()) {
+    if (!this.name.trim() || this.budgetsInvalid() || this.saving()) {
       return;
     }
-    const amount = this.budget ? String(this.budget) : '';
-    const from = this.budgetFrom ?? this.today;
-    const month = `${from.getFullYear()}-${String(from.getMonth() + 1).padStart(2, '0')}`;
+    const budgets = this.budgets.map(b => ({month: this.monthOf(b.from!), amount: b.amount ? String(b.amount) : ''})).sort((a, b) => a.month.localeCompare(b.month));
+    const summary = (list: ModelsSpendingBudget[]) => list.map(b => `${b.month} ${Number(b.amount)}`).join();
+    const unchanged = summary(budgets.slice(Math.max(0, budgets.findIndex(b => b.amount)))) === summary(category.budgets ?? [])
+      || !category.budgets?.length && budgets.every(b => !b.amount);
     this.save(this.saveCategory(category).pipe(
-      concatMap(({id}) => amount === budgetAt(category.budgets, month) ? of(null) : this.spendingService.setSpendingBudget(id ?? '', {amount, month}))),
+      concatMap(({id}) => unchanged ? of(null) : this.spendingService.setSpendingBudgets(id ?? '', budgets))),
       () => this.editing.set(undefined));
   }
 

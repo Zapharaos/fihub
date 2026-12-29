@@ -131,10 +131,8 @@ func importSpending(ctx context.Context, userID, currency string, bundle []Profi
 			if c.Currency != currency {
 				result.Errors = append(result.Errors, "spending category "+name+": budget in "+c.Currency+" skipped, your analysis currency is "+currency)
 			} else {
-				for _, b := range c.Budgets {
-					if _, err := client.SetSpendingBudget(ctx, &transactionpb.SetSpendingBudgetRequest{UserId: userID, Id: target.GetId(), Month: b.Month, Amount: b.Amount}); err != nil {
-						failed(" (budget "+b.Month+")", err)
-					}
+				if _, err := client.SetSpendingBudgets(ctx, &transactionpb.SetSpendingBudgetsRequest{UserId: userID, Id: target.GetId(), Budgets: mappers.SpendingBudgetsToProto(c.Budgets)}); err != nil {
+					failed(" (budgets)", err)
 				}
 			}
 		}

@@ -70,7 +70,6 @@ model/handlersProfileTransaction.ts
 model/handlersRebalanceInput.ts
 model/handlersRefreshPricesResponse.ts
 model/handlersSimulateSaleInput.ts
-model/handlersSpendingBudgetInput.ts
 model/handlersSpendingCategoryInput.ts
 model/handlersSpendingChecksInput.ts
 model/handlersSpendingRuleInput.ts

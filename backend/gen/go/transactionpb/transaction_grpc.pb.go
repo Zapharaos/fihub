@@ -35,7 +35,7 @@ const (
 	TransactionService_ListSpendingCategories_FullMethodName    = "/transaction.TransactionService/ListSpendingCategories"
 	TransactionService_CreateSpendingCategory_FullMethodName    = "/transaction.TransactionService/CreateSpendingCategory"
 	TransactionService_UpdateSpendingCategory_FullMethodName    = "/transaction.TransactionService/UpdateSpendingCategory"
-	TransactionService_SetSpendingBudget_FullMethodName         = "/transaction.TransactionService/SetSpendingBudget"
+	TransactionService_SetSpendingBudgets_FullMethodName        = "/transaction.TransactionService/SetSpendingBudgets"
 	TransactionService_DeleteSpendingCategory_FullMethodName    = "/transaction.TransactionService/DeleteSpendingCategory"
 	TransactionService_ListSpendingRules_FullMethodName         = "/transaction.TransactionService/ListSpendingRules"
 	TransactionService_CreateSpendingRule_FullMethodName        = "/transaction.TransactionService/CreateSpendingRule"
@@ -95,7 +95,7 @@ type TransactionServiceClient interface {
 	ListSpendingCategories(ctx context.Context, in *ListSpendingCategoriesRequest, opts ...grpc.CallOption) (*ListSpendingCategoriesResponse, error)
 	CreateSpendingCategory(ctx context.Context, in *CreateSpendingCategoryRequest, opts ...grpc.CallOption) (*SpendingCategory, error)
 	UpdateSpendingCategory(ctx context.Context, in *UpdateSpendingCategoryRequest, opts ...grpc.CallOption) (*SpendingCategory, error)
-	SetSpendingBudget(ctx context.Context, in *SetSpendingBudgetRequest, opts ...grpc.CallOption) (*SpendingCategory, error)
+	SetSpendingBudgets(ctx context.Context, in *SetSpendingBudgetsRequest, opts ...grpc.CallOption) (*SpendingCategory, error)
 	DeleteSpendingCategory(ctx context.Context, in *DeleteSpendingCategoryRequest, opts ...grpc.CallOption) (*DeleteSpendingCategoryResponse, error)
 	ListSpendingRules(ctx context.Context, in *ListSpendingRulesRequest, opts ...grpc.CallOption) (*ListSpendingRulesResponse, error)
 	CreateSpendingRule(ctx context.Context, in *CreateSpendingRuleRequest, opts ...grpc.CallOption) (*SpendingRule, error)
@@ -301,10 +301,10 @@ func (c *transactionServiceClient) UpdateSpendingCategory(ctx context.Context, i
 	return out, nil
 }
 
-func (c *transactionServiceClient) SetSpendingBudget(ctx context.Context, in *SetSpendingBudgetRequest, opts ...grpc.CallOption) (*SpendingCategory, error) {
+func (c *transactionServiceClient) SetSpendingBudgets(ctx context.Context, in *SetSpendingBudgetsRequest, opts ...grpc.CallOption) (*SpendingCategory, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(SpendingCategory)
-	err := c.cc.Invoke(ctx, TransactionService_SetSpendingBudget_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, TransactionService_SetSpendingBudgets_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -674,7 +674,7 @@ type TransactionServiceServer interface {
 	ListSpendingCategories(context.Context, *ListSpendingCategoriesRequest) (*ListSpendingCategoriesResponse, error)
 	CreateSpendingCategory(context.Context, *CreateSpendingCategoryRequest) (*SpendingCategory, error)
 	UpdateSpendingCategory(context.Context, *UpdateSpendingCategoryRequest) (*SpendingCategory, error)
-	SetSpendingBudget(context.Context, *SetSpendingBudgetRequest) (*SpendingCategory, error)
+	SetSpendingBudgets(context.Context, *SetSpendingBudgetsRequest) (*SpendingCategory, error)
 	DeleteSpendingCategory(context.Context, *DeleteSpendingCategoryRequest) (*DeleteSpendingCategoryResponse, error)
 	ListSpendingRules(context.Context, *ListSpendingRulesRequest) (*ListSpendingRulesResponse, error)
 	CreateSpendingRule(context.Context, *CreateSpendingRuleRequest) (*SpendingRule, error)
@@ -768,8 +768,8 @@ func (UnimplementedTransactionServiceServer) CreateSpendingCategory(context.Cont
 func (UnimplementedTransactionServiceServer) UpdateSpendingCategory(context.Context, *UpdateSpendingCategoryRequest) (*SpendingCategory, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method UpdateSpendingCategory not implemented")
 }
-func (UnimplementedTransactionServiceServer) SetSpendingBudget(context.Context, *SetSpendingBudgetRequest) (*SpendingCategory, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method SetSpendingBudget not implemented")
+func (UnimplementedTransactionServiceServer) SetSpendingBudgets(context.Context, *SetSpendingBudgetsRequest) (*SpendingCategory, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method SetSpendingBudgets not implemented")
 }
 func (UnimplementedTransactionServiceServer) DeleteSpendingCategory(context.Context, *DeleteSpendingCategoryRequest) (*DeleteSpendingCategoryResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method DeleteSpendingCategory not implemented")
@@ -1182,20 +1182,20 @@ func _TransactionService_UpdateSpendingCategory_Handler(srv interface{}, ctx con
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TransactionService_SetSpendingBudget_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(SetSpendingBudgetRequest)
+func _TransactionService_SetSpendingBudgets_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SetSpendingBudgetsRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TransactionServiceServer).SetSpendingBudget(ctx, in)
+		return srv.(TransactionServiceServer).SetSpendingBudgets(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TransactionService_SetSpendingBudget_FullMethodName,
+		FullMethod: TransactionService_SetSpendingBudgets_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TransactionServiceServer).SetSpendingBudget(ctx, req.(*SetSpendingBudgetRequest))
+		return srv.(TransactionServiceServer).SetSpendingBudgets(ctx, req.(*SetSpendingBudgetsRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -1884,8 +1884,8 @@ var TransactionService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _TransactionService_UpdateSpendingCategory_Handler,
 		},
 		{
-			MethodName: "SetSpendingBudget",
-			Handler:    _TransactionService_SetSpendingBudget_Handler,
+			MethodName: "SetSpendingBudgets",
+			Handler:    _TransactionService_SetSpendingBudgets_Handler,
 		},
 		{
 			MethodName: "DeleteSpendingCategory",

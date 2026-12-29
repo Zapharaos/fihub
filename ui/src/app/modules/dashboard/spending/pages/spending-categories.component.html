@@ -19,7 +19,14 @@
               <app-category-icon class="text-lg mr-1" [icon]="c.icon" />
               <span class="flex flex-col flex-1 min-w-0">
                 <span class="text-sm break-words">{{ c.label }}</span>
-                @if (c.budget && !isInvestments(c.id)) { <span class="text-xs text-surface-500 amount ![font-family:inherit]">{{ 'spending.budget-month' | translate: {amount: c.budget | money: currency()} }}</span> }
+                @if (c.budgets?.length && !isInvestments(c.id)) {
+                  <span class="text-xs text-surface-500">
+                    @if (c.budget) { <span class="amount ![font-family:inherit]">{{ 'spending.budget-month' | translate: {amount: c.budget | money: currency()} }}</span> }
+                    @if (c.budgets!.length > 1 || !c.budget) {
+                      <button type="button" class="border-0 bg-transparent p-0 text-xs text-primary-500 hover:underline cursor-pointer" (click)="edit(c)">{{ 'spending.budget-history' | translate: {count: c.budgets!.length} }}</button>
+                    }
+                  </span>
+                }
                 @if (isInvestments(c.id)) { <span class="text-xs text-surface-500">{{ 'spending.investments-hint' | translate }}</span> }
               </span>
               <p-button icon="pi pi-pencil" severity="secondary" [text]="true" [ariaLabel]="('spending.edit' | translate) + ' ' + c.label" (click)="edit(c)" />
@@ -100,31 +107,32 @@
         </div>
       }
       @if (!isInvestments(c.id)) {
-        <div class="grid grid-cols-[minmax(0,1fr)_8rem] gap-3">
-          <div class="flex flex-col gap-1.5">
-            <label for="category-budget" class="text-sm">{{ 'spending.monthly-budget' | translate }}</label>
-            <p-inputnumber inputId="category-budget" name="budget" class="w-full" inputStyleClass="w-full" [(ngModel)]="budget" [min]="0" [max]="1000000000" [maxFractionDigits]="2" [locale]="locale()" [suffix]="' ' + currency()" />
-          </div>
-          <div class="flex flex-col gap-1.5">
-            <label for="category-budget-from" class="text-sm">{{ 'spending.budget-from' | translate }}</label>
-            <p-datepicker inputId="category-budget-from" name="budget-from" class="w-full" inputStyleClass="w-full" view="month" dateFormat="mm/yy" appendTo="body" [maxDate]="today" [(ngModel)]="budgetFrom" />
-          </div>
-        </div>
-        @if (c.budgets?.length) {
-          <div class="flex flex-col gap-1.5 text-sm">
-            <span id="budget-history">{{ 'spending.budget-history' | translate }}</span>
-            <ul class="flex flex-col gap-0.5 m-0 pl-0 list-none text-xs text-surface-500" aria-labelledby="budget-history">
-              @for (b of c.budgets; track b.month) {
-                <li class="amount ![font-family:inherit]">{{ (b.amount ? 'spending.budget-since' : 'spending.budget-none-since') | translate: {amount: b.amount | money: currency(), month: monthLabel(b.month)} }}</li>
-              }
-            </ul>
-          </div>
-        }
+        <fieldset class="flex flex-col gap-2 m-0 p-0 border-0 min-w-0" data-testid="budgets">
+          <legend class="text-sm p-0 mb-1">{{ 'spending.monthly-budget' | translate }}</legend>
+          @if (budgets.length) {
+            <div class="grid grid-cols-[8rem_minmax(0,1fr)_2.5rem] gap-2 text-xs text-surface-500" aria-hidden="true">
+              <span>{{ 'spending.budget-from' | translate }}</span>
+              <span>{{ 'spending.budget-amount' | translate }}</span>
+            </div>
+          }
+          @for (b of budgets; track b; let i = $index) {
+            <div class="grid grid-cols-[8rem_minmax(0,1fr)_2.5rem] gap-2">
+              <p-datepicker [name]="'budget-from-' + i" class="w-full" inputStyleClass="w-full" view="month" dateFormat="M yy" appendTo="body" [maxDate]="today" [readonlyInput]="true"
+                            [ariaLabel]="'spending.budget-from' | translate" [(ngModel)]="b.from" />
+              <p-inputnumber [name]="'budget-' + i" class="w-full" inputStyleClass="w-full" [min]="0" [max]="1000000000" [maxFractionDigits]="2" [locale]="locale()" [suffix]="' ' + currency()"
+                             [placeholder]="'spending.budget-none' | translate" [ariaLabel]="'spending.budget-amount' | translate" [(ngModel)]="b.amount" />
+              <p-button type="button" icon="pi pi-trash" severity="danger" [text]="true" [ariaLabel]="('actions.delete' | translate) + ' ' + (i + 1)" (click)="removeBudget(i)" />
+            </div>
+          }
+          @if (budgetsInvalid()) { <p class="text-xs text-red-500 m-0" role="alert">{{ 'spending.budget-twice' | translate }}</p> }
+          <p-button type="button" size="small" severity="secondary" [text]="true" icon="pi pi-plus" [label]="'spending.budget-add' | translate" (click)="addBudget()" />
+          <p class="text-xs text-surface-500 m-0">{{ 'spending.budget-hint' | translate }}</p>
+        </fieldset>
       }
     </form>
   }
   <ng-template #footer>
     <p-button severity="secondary" [text]="true" [label]="'actions.cancel' | translate" (onClick)="editing.set(undefined)" />
-    <button pButton type="submit" form="category-form" [loading]="saving()" [disabled]="saving() || !name.trim()">{{ 'actions.save' | translate }}</button>
+    <button pButton type="submit" form="category-form" [loading]="saving()" [disabled]="saving() || !name.trim() || budgetsInvalid()">{{ 'actions.save' | translate }}</button>
   </ng-template>
 </p-dialog>

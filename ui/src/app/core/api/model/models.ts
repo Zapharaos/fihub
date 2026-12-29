@@ -38,7 +38,6 @@ export * from './handlersProfileTransaction';
 export * from './handlersRebalanceInput';
 export * from './handlersRefreshPricesResponse';
 export * from './handlersSimulateSaleInput';
-export * from './handlersSpendingBudgetInput';
 export * from './handlersSpendingCategoryInput';
 export * from './handlersSpendingChecksInput';
 export * from './handlersSpendingRuleInput';

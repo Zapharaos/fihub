@@ -15,6 +15,7 @@ import (
 	"github.com/Zapharaos/go-spit"
 	"github.com/google/uuid"
 	"github.com/shopspring/decimal"
+	"golang.org/x/text/language"
 )
 
 const exportMonthLayout = "2006-01"
@@ -39,24 +40,36 @@ func isMonth(key string) bool {
 // @Description 	summary (month, income, spending, saved, invested, checked), the categories (one column per month) and the payments
 // @Description 	(date, payment, description, account, category, kind, amount, currency, amount_converted; money out is negative).
 // @Description 	JSON: {"summary": [...], "categories": [...], "payments": [...]}. CSV holds a single table: the payments.
-// @Description 	Amounts are in the analysis currency of the user, except amount.
+// @Description 	Amounts are in the analysis currency of the user, except amount. PDF and HTML: a report to read, with the main
+// @Description 	figures, charts, categories and their budgets, a comparison, the top payees and the payments.
 // @Tags 			Export
+// @Produce 		application/pdf
+// @Produce 		text/html
 // @Produce 		text/csv
 // @Produce 		application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
 // @Produce 		json
-// @Param 			format 		query 	string 		true 	"csv | xlsx | json" Enums(csv, xlsx, json)
+// @Param 			format 		query 	string 		true 	"pdf | html | xlsx | csv | json" Enums(pdf, html, xlsx, csv, json)
 // @Param 			month 		query 	string 		false 	"last month of the period (YYYY-MM, default: the current one)"
-// @Param 			months 		query 	int 		false 	"number of months (1 to 240, default 1)"
+// @Param 			months 		query 	int 		false 	"number of months (1 to 240, 120 for a report, default 1)"
+// @Param 			compare 	query 	string 		false 	"report: last month of the period to compare with (YYYY-MM, default: the usual average of a month, else the year before)"
+// @Param 			payments 	query 	bool 		false 	"report: list the payments (default true)"
 // @Param 			lang 		query 	string 		false 	"language of the headers (en | fr)"
 // @Security 		Bearer
-// @Success 		200 {file} 		file 						"spending-YYYY-MM.csv|xlsx|json"
+// @Success 		200 {file} 		file 						"spending-YYYY-MM.pdf|html|xlsx|csv|json"
 // @Failure 		400 {object} 	render.ErrorResponse 		"Bad Request (spending-period-invalid, format-invalid, ...)"
 // @Failure 		401 {string} 	string 						"Permission denied"
 // @Failure 		500 {object} 	render.ErrorResponse 		"Internal Server Error"
+// @Failure 		501 {object} 	render.ErrorResponse 		"Not Implemented (export-pdf-unavailable: no PDF engine on the server)"
 // @Router /api/v1/export/spending [get]
 func ExportSpending(w http.ResponseWriter, r *http.Request) {
 	userID, _, ok := spendingRequest(w, r, false)
 	if !ok {
+		return
+	}
+	if format := strings.ToLower(r.URL.Query().Get("format")); format == exportFormatPDF || format == exportFormatHTML {
+		if month, months, ok := spendingPeriod(w, r); ok {
+			exportSpendingReport(w, r, userID, format, month, max(months, 1))
+		}
 		return
 	}
 	options, err := parseExportOptionsFor(r, spendingExportPresets, nil)
@@ -86,28 +99,39 @@ func ExportSpending(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	export := spendingExport{options: options, spending: mappers.SpendingFromProto(response), names: map[uuid.UUID]string{}}
-	for _, c := range categories.GetCategories() {
-		category := mappers.SpendingCategoryFromProto(c)
-		if category.Key == models.SpendingInvestmentsKey {
-			export.investments = category.ID
-		}
-		export.names[category.ID] = category.Name
-		if category.Name == "" {
-			export.names[category.ID] = i18n.T(options.Lang, "spending-category."+category.Key, category.Key, nil)
-		}
-	}
-	list := make([]models.SpendingPayment, 0, len(payments.GetPayments()))
-	for _, p := range payments.GetPayments() {
-		list = append(list, mappers.SpendingPaymentFromProto(p))
-	}
-	content, err := export.build(list, time.Now().UTC().Format(exportMonthLayout))
+	export := spendingExport{options: options, spending: mappers.SpendingFromProto(response)}
+	export.names, export.investments = spendingCategoryNames(categories, options.Lang)
+	content, err := export.build(spendingPayments(payments), time.Now().UTC().Format(exportMonthLayout))
 	if err != nil {
 		render.Error(w, r, err, "Export spending")
 		return
 	}
 	writeExportFile(w, exportFileName(options.Format, i18n.T(options.Lang, "export.filename.spending", "spending", nil),
 		spendingExportPeriod(export.spending.Months)), options.Format, content)
+}
+
+// spendingCategoryNames returns the displayed name of each category, and the id of the investments
+func spendingCategoryNames(categories *transactionpb.ListSpendingCategoriesResponse, lang language.Tag) (names map[uuid.UUID]string, investments uuid.UUID) {
+	names = map[uuid.UUID]string{}
+	for _, c := range categories.GetCategories() {
+		category := mappers.SpendingCategoryFromProto(c)
+		if category.Key == models.SpendingInvestmentsKey {
+			investments = category.ID
+		}
+		names[category.ID] = category.Name
+		if category.Name == "" {
+			names[category.ID] = i18n.T(lang, "spending-category."+category.Key, category.Key, nil)
+		}
+	}
+	return names, investments
+}
+
+func spendingPayments(response *transactionpb.ListSpendingPaymentsResponse) []models.SpendingPayment {
+	list := make([]models.SpendingPayment, 0, len(response.GetPayments()))
+	for _, p := range response.GetPayments() {
+		list = append(list, mappers.SpendingPaymentFromProto(p))
+	}
+	return list
 }
 
 // spendingExportPeriod names a period: a month, a whole year, else its first and last months

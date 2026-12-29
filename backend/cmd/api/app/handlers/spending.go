@@ -23,14 +23,6 @@ type SpendingCategoryInput struct {
 	Icon string `json:"icon" example:"🐾"`
 }
 
-// SpendingBudgetInput is the body of SetSpendingBudget
-type SpendingBudgetInput struct {
-	// Month is the first month of the budget (YYYY-MM, default: the current one); the months before keep theirs
-	Month string `json:"month" example:"2026-12"`
-	// Amount is the monthly budget in the analysis currency (2 decimals; empty: no budget)
-	Amount string `json:"amount" example:"250"`
-}
-
 // SpendingRuleInput is the body of CreateSpendingRule and UpdateSpendingRule
 type SpendingRuleInput struct {
 	// Pattern is the text the counterparty contains (max 100 characters; case and accents are ignored)
@@ -344,38 +336,38 @@ func UpdateSpendingCategory(w http.ResponseWriter, r *http.Request) {
 	render.JSON(w, r, mappers.SpendingCategoryFromProto(category))
 }
 
-// SetSpendingBudget godoc
+// SetSpendingBudgets godoc
 //
-// @Id 				SetSpendingBudget
+// @Id 				SetSpendingBudgets
 //
-// @Summary 		Set the monthly budget of a spending category
-// @Description 	In the analysis currency of the user. An alert_budget notification is sent once per month when 80 % then
-// @Description 	100 % of it is spent. It applies from month until the next change: the months before keep theirs. An empty amount
-// @Description 	removes the budget from this month.
+// @Summary 		Replace the monthly budgets of a spending category
+// @Description 	In the analysis currency of the user, past budgets included: each one applies from its month (YYYY-MM, at the latest
+// @Description 	the current one) until the next one, and an empty amount means no budget from this month. An alert_budget
+// @Description 	notification is sent once per month when 80 % then 100 % of the current one is spent.
 // @Tags 			Spending
 // @Accept 			json
 // @Produce 		json
 // @Param 			id path 		string true 						"category ID"
-// @Param 			budget body 	handlers.SpendingBudgetInput true 	"budget (json)"
+// @Param 			budgets body 	[]models.SpendingBudget true 		"budgets (json)"
 // @Security 		Bearer
 // @Success 		200 {object} 	models.SpendingCategory "Category"
-// @Failure 		400 {object} 	render.ErrorResponse 	"Bad Request (spending-budget-invalid, spending-period-invalid)"
+// @Failure 		400 {object} 	render.ErrorResponse 	"Bad Request (spending-budget-invalid, spending-period-invalid: also for a month listed twice)"
 // @Failure 		401 {string} 	string 					"Permission denied"
 // @Failure 		404 {string} 	string 					"Not Found"
 // @Failure 		500 {object} 	render.ErrorResponse 	"Internal Server Error"
-// @Router /api/v1/spending/categories/{id}/budget [put]
-func SetSpendingBudget(w http.ResponseWriter, r *http.Request) {
+// @Router /api/v1/spending/categories/{id}/budgets [put]
+func SetSpendingBudgets(w http.ResponseWriter, r *http.Request) {
 	userID, id, ok := spendingRequest(w, r, true)
 	if !ok {
 		return
 	}
-	var input SpendingBudgetInput
+	var input []models.SpendingBudget
 	if err := json.NewDecoder(r.Body).Decode(&input); err != nil {
 		render.BadRequest(w, r, models.ErrSpendingBudgetInvalid)
 		return
 	}
-	category, err := clients.C().Transaction().SetSpendingBudget(r.Context(), &transactionpb.SetSpendingBudgetRequest{
-		UserId: userID, Id: id.String(), Amount: input.Amount, Month: input.Month,
+	category, err := clients.C().Transaction().SetSpendingBudgets(r.Context(), &transactionpb.SetSpendingBudgetsRequest{
+		UserId: userID, Id: id.String(), Budgets: mappers.SpendingBudgetsToProto(input),
 	})
 	if err != nil {
 		spendingFailed(w, r, err)

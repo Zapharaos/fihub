@@ -261,10 +261,11 @@ func TestListTransactionsCategories(t *testing.T) {
 	assert.True(t, spending.to.After(rows[6].Date))
 }
 
-// TestSetSpendingBudgetMonth: a budget starts in a month which started (the fake refuses any stored one)
-func TestSetSpendingBudgetMonth(t *testing.T) {
-	for _, month := range []string{"2026-13", "1969-12", time.Now().AddDate(0, 2, 0).Format("2006-01")} {
-		_, err := (&Service{}).SetSpendingBudget(context.Background(), &transactionpb.SetSpendingBudgetRequest{UserId: uuid.NewString(), Id: uuid.NewString(), Amount: "5", Month: month})
+// TestSetSpendingBudgetsMonths: a budget starts in a month which started, listed once (the fake refuses any stored one)
+func TestSetSpendingBudgetsMonths(t *testing.T) {
+	for _, month := range []string{"2026-13", "1969-12", "2026-01", time.Now().AddDate(0, 2, 0).Format("2006-01")} {
+		_, err := (&Service{}).SetSpendingBudgets(context.Background(), &transactionpb.SetSpendingBudgetsRequest{UserId: uuid.NewString(), Id: uuid.NewString(),
+			Budgets: []*transactionpb.SpendingBudget{{Month: "2026-01", Amount: "5"}, {Month: month, Amount: "6"}}})
 		assert.Equal(t, codes.InvalidArgument, status.Code(err), month)
 	}
 }

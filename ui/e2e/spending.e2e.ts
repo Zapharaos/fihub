@@ -5,9 +5,6 @@ import {createUser, login, post} from './helpers';
 test('a rule and a manual choice categorize the payments of the month', async ({page, browser}) => {
   test.slow(); // one long journey
   const user = createUser();
-  await page.addInitScript(() => {
-    window.print = () => Object.assign(window.top!, {printed: document.title});
-  });
   await login(page, user);
   const account = await post<{id: string}>(page, '/account', {broker_id: user.brokerId, name: 'Current account', type: 'bank', currency: 'EUR'});
   const today = new Date().toISOString().slice(0, 10);
@@ -50,7 +47,7 @@ test('a rule and a manual choice categorize the payments of the month', async ({
   await page.getByRole('textbox', {name: 'Name'}).fill('Pets');
   await page.getByRole('button', {name: /^Icon/}).click();
   await page.getByRole('button', {name: '🐾'}).click();
-  await page.getByRole('spinbutton', {name: 'Monthly budget'}).fill('30');
+  await page.getByRole('spinbutton', {name: 'Amount per month'}).fill('30');
   await page.getByRole('button', {name: 'Save'}).click();
   await expect(page.getByTestId('categories').getByRole('listitem').filter({hasText: 'Pets'})).toContainText('€30.00 per month');
   await expect(page.getByTestId('categories').getByText('Pets', {exact: true})).toBeVisible();
@@ -141,9 +138,25 @@ test('a rule and a manual choice categorize the payments of the month', async ({
   // a budget, exceeded this month
   await page.goto('/dashboard/spending/categories'); // former address
   await page.getByRole('button', {name: 'Edit Pets'}).click();
-  await page.getByRole('spinbutton', {name: 'Monthly budget'}).fill('32.5');
+  await page.getByRole('spinbutton', {name: 'Amount per month'}).fill('32.5');
+  // its history: an amount from the month before, corrected, then deleted
+  const amounts = page.getByRole('spinbutton', {name: 'Amount per month'});
+  await page.getByRole('button', {name: 'New amount'}).click();
+  await amounts.first().fill('20');
   await page.getByRole('button', {name: 'Save'}).click();
-  await expect(page.getByTestId('categories').getByRole('listitem').filter({hasText: 'Pets'})).toContainText('€32.50 per month');
+  const petsRow = page.getByTestId('categories').getByRole('listitem').filter({hasText: 'Pets'});
+  await expect(petsRow).toContainText('€32.50 per month');
+  await petsRow.getByRole('button', {name: 'History (2)'}).click();
+  await expect(amounts.first()).toHaveValue(/32\.5/);
+  await amounts.last().fill('21');
+  await page.getByRole('button', {name: 'Save'}).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await petsRow.getByRole('button', {name: 'History (2)'}).click();
+  await expect(amounts.last()).toHaveValue(/21/);
+  await page.getByRole('dialog').getByRole('button', {name: 'Delete 2'}).click();
+  await page.getByRole('button', {name: 'Save'}).click();
+  await expect(petsRow.getByRole('button', {name: /^History/})).toHaveCount(0);
+  await expect(petsRow).toContainText('€32.50 per month');
   await page.goto('/dashboard/spending');
   await expect(categories.getByRole('row', {name: 'Pets'})).toContainText('€7.50 over €32.50');
   await expect(categories.getByRole('progressbar', {name: 'Budget of Pets'})).toHaveAttribute('aria-valuenow', '123');
@@ -195,26 +208,23 @@ test('a rule and a manual choice categorize the payments of the month', async ({
   // the export
   const exportAs = async (format: RegExp) => {
     await page.getByRole('button', {name: 'Export'}).click();
-    await page.getByRole('dialog').getByRole('button', {name: format}).click();
+    await page.getByRole('dialog').getByText(format).click();
     const download = page.waitForEvent('download');
     await page.getByRole('button', {name: 'Download'}).click();
     return download;
   };
   expect((await exportAs(/^Excel/)).suggestedFilename()).toBe(`fihub_spending_${today.slice(0, 7)}.xlsx`);
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  const html = await exportAs(/^HTML/);
-  expect(html.suggestedFilename()).toBe(`fihub_spending_${today.slice(0, 7)}.html`);
+  const pdf = await exportAs(/^PDF/);
+  expect(pdf.suggestedFilename()).toBe(`fihub_spending_${today.slice(0, 7)}.pdf`);
+  expect(readFileSync(await pdf.path(), 'latin1')).toMatch(/^%PDF-/);
+  // the page the PDF is made of
   const reader = await browser.newPage();
-  await reader.setContent(readFileSync(await html.path(), 'utf-8'));
+  await reader.setContent(await (await page.request.get(`/api/v1/export/spending?format=html&lang=en&month=${today.slice(0, 7)}`)).text());
   await expect(reader.locator('figure')).toHaveCount(2);
   await expect(reader.getByRole('row', {name: /Pets.*€7\.50 over €32\.50/})).toBeVisible();
   await expect(reader.getByRole('row', {name: /CORNER SHOP.*Current account.*Groceries.*€25\.00/})).toBeVisible();
   await reader.close();
-  // the report alone goes to the print window, not the page
-  await page.getByRole('button', {name: 'Export'}).click();
-  await page.getByRole('dialog').getByRole('button', {name: /^PDF/}).click();
-  await page.getByRole('button', {name: 'Print / save as PDF'}).click();
-  await expect.poll(() => page.evaluate(() => (window as unknown as {printed?: string}).printed)).toBe(`fihub_spending_${today.slice(0, 7)}`);
 
   // the backup, restored by another user
   const backup = await page.request.get('/api/v1/export/profile');

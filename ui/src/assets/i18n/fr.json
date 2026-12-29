@@ -1389,30 +1389,30 @@
         },
         "mcp": {
             "usage": {
-              "summary": "Appels aujourd'hui : {{today}} · sur 30 jours : {{month}}",
-              "errors": "en erreur : {{count}}",
-              "last": "dernier appel",
-              "tools": {
-                "account_list": "Comptes",
-                "position_list": "Positions",
-                "performance_get": "Performance",
-                "allocation_get": "Répartition",
-                "income_get": "Revenus",
-                "tax_report_get": "Déclaration fiscale",
-                "transaction_list": "Transactions",
-                "analysis_get": "Analyse du portefeuille",
-                "position_analysis_get": "Analyse des positions",
-                "top_flop_get": "Meilleures et pires positions",
-                "benchmark_list": "Indices disponibles",
-                "rebalance_simulate": "Simulation de rééquilibrage",
-                "cash_flow_get": "Flux de trésorerie",
-                "compare_get": "Comparaison",
-                "value_history_get": "Évolution de la valeur",
-                "position_history_get": "Historique d'une position",
-                "price_history_get": "Évolution du cours d'un actif",
-                "signal_list": "Signaux",
-                "sale_simulate": "Simulation de vente"
-              }
+                "summary": "Appels aujourd'hui : {{today}} · sur 30 jours : {{month}}",
+                "errors": "en erreur : {{count}}",
+                "last": "dernier appel",
+                "tools": {
+                    "account_list": "Comptes",
+                    "position_list": "Positions",
+                    "performance_get": "Performance",
+                    "allocation_get": "Répartition",
+                    "income_get": "Revenus",
+                    "tax_report_get": "Déclaration fiscale",
+                    "transaction_list": "Transactions",
+                    "analysis_get": "Analyse du portefeuille",
+                    "position_analysis_get": "Analyse des positions",
+                    "top_flop_get": "Meilleures et pires positions",
+                    "benchmark_list": "Indices disponibles",
+                    "rebalance_simulate": "Simulation de rééquilibrage",
+                    "cash_flow_get": "Flux de trésorerie",
+                    "compare_get": "Comparaison",
+                    "value_history_get": "Évolution de la valeur",
+                    "position_history_get": "Historique d'une position",
+                    "price_history_get": "Évolution du cours d'un actif",
+                    "signal_list": "Signaux",
+                    "sale_simulate": "Simulation de vente"
+                }
             },
             "connect": {
                 "title": "Connecter un client MCP",
@@ -3270,25 +3270,12 @@
     },
     "spending": {
         "export-title": "Exporter · {{period}}",
-        "export-report": "Rapport avec graphiques",
-        "export-data": "Données",
-        "export-print": "Imprimer / enregistrer en PDF",
-        "export-payments": "Inclure la liste des paiements",
+        "export-payments": "Ajouter la liste des paiements à la fin",
         "name": "Nom",
         "export-hint": {
-            "pdf": "Choisissez « Enregistrer au format PDF » dans la fenêtre d'impression.",
-            "html": "Une page à ouvrir dans tout navigateur, même hors ligne.",
-            "xlsx": "Synthèse, catégories et paiements.",
-            "csv": "Les paiements uniquement.",
-            "json": "Tout, pour un autre outil."
-        },
-        "report": {
-            "file": "depenses",
-            "made": "Généré le {{date}} · Montants en {{currency}}",
-            "before": "Avant",
-            "now": "Maintenant",
-            "change": "Écart",
-            "account": "Compte"
+            "pdf": "À lire, imprimer ou envoyer : chiffres clés, graphiques, catégories et budgets.",
+            "xlsx": "Pour faire vos calculs : synthèse, catégories et paiements en trois feuilles.",
+            "csv": "Pour les importer dans un autre logiciel."
         },
         "rolling": "12 derniers mois",
         "previous-rolling": "12 mois précédents",
@@ -3311,9 +3298,7 @@
         "span-36": "3 ans",
         "span-years": "Par année",
         "budget-from": "À partir de",
-        "budget-history": "Historique du budget",
-        "budget-since": "{{amount}} par mois dès {{month}}",
-        "budget-none-since": "Aucun budget dès {{month}}",
+        "budget-history": "Historique ({{count}})",
         "tabs": {
             "overview": "Aperçu",
             "comparison": "Comparer",
@@ -3412,7 +3397,8 @@
             "image-invalid": "Ce fichier n'a pas pu être lu comme une image.",
             "spending-category-exists": "Une catégorie porte déjà ce nom.",
             "spending-rule-exists": "Une règle avec ce texte existe déjà.",
-            "spending-limit-exceeded": "Vous avez atteint le nombre maximum de catégories ou de règles."
+            "spending-limit-exceeded": "Vous avez atteint le nombre maximum de catégories ou de règles.",
+            "export-pdf-unavailable": "Le PDF n'est pas disponible sur ce serveur."
         },
         "category": {
             "housing": "Logement",
@@ -3430,6 +3416,16 @@
             "cash": "Retraits d'espèces",
             "fees": "Frais bancaires",
             "investments": "Investissements"
-        }
+        },
+        "export-name": {
+            "pdf": "Rapport PDF",
+            "xlsx": "Fichier Excel",
+            "csv": "Liste des paiements (CSV)"
+        },
+        "budget-amount": "Montant par mois",
+        "budget-none": "Aucun budget",
+        "budget-add": "Nouveau montant",
+        "budget-twice": "Chaque montant doit commencer à un mois différent.",
+        "budget-hint": "Chaque montant vaut jusqu'au suivant. Pour changer de budget sans modifier les mois passés, ajoutez un nouveau montant."
     }
 }

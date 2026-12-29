@@ -70,7 +70,7 @@ func TestExportSpending(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, "10.5", value)
 
-	for _, query := range []string{"format=pdf", "format=csv&months=0"} {
+	for _, query := range []string{"format=doc", "format=html&month=13", "format=pdf&months=121", "format=csv&months=0"} {
 		assert.Equal(t, http.StatusBadRequest, serve(handlers.ExportSpending, http.MethodGet, "/api/v1/export/spending?"+query, nil, "").StatusCode)
 	}
 }

@@ -433,18 +433,20 @@ export class ExportService {
 
     /**
      * Export the spending of a period
-     * Recap of the bank accounts over a period (see GetSpending), without the months to come. XLSX: three sheets, the summary (month, income, spending, saved, invested, checked), the categories (one column per month) and the payments (date, payment, description, account, category, kind, amount, currency, amount_converted; money out is negative). JSON: {\&quot;summary\&quot;: [...], \&quot;categories\&quot;: [...], \&quot;payments\&quot;: [...]}. CSV holds a single table: the payments. Amounts are in the analysis currency of the user, except amount.
-     * @param format csv | xlsx | json
+     * Recap of the bank accounts over a period (see GetSpending), without the months to come. XLSX: three sheets, the summary (month, income, spending, saved, invested, checked), the categories (one column per month) and the payments (date, payment, description, account, category, kind, amount, currency, amount_converted; money out is negative). JSON: {\&quot;summary\&quot;: [...], \&quot;categories\&quot;: [...], \&quot;payments\&quot;: [...]}. CSV holds a single table: the payments. Amounts are in the analysis currency of the user, except amount. PDF and HTML: a report to read, with the main figures, charts, categories and their budgets, a comparison, the top payees and the payments.
+     * @param format pdf | html | xlsx | csv | json
      * @param month last month of the period (YYYY-MM, default: the current one)
-     * @param months number of months (1 to 240, default 1)
+     * @param months number of months (1 to 240, 120 for a report, default 1)
+     * @param compare report: last month of the period to compare with (YYYY-MM, default: the usual average of a month, else the year before)
+     * @param payments report: list the payments (default true)
      * @param lang language of the headers (en | fr)
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public exportSpending(format: 'csv' | 'xlsx' | 'json', month?: string, months?: number, lang?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'text/csv' | 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' | 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<Blob>;
-    public exportSpending(format: 'csv' | 'xlsx' | 'json', month?: string, months?: number, lang?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'text/csv' | 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' | 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<Blob>>;
-    public exportSpending(format: 'csv' | 'xlsx' | 'json', month?: string, months?: number, lang?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'text/csv' | 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' | 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<Blob>>;
-    public exportSpending(format: 'csv' | 'xlsx' | 'json', month?: string, months?: number, lang?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'text/csv' | 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' | 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+    public exportSpending(format: 'pdf' | 'html' | 'xlsx' | 'csv' | 'json', month?: string, months?: number, compare?: string, payments?: boolean, lang?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/pdf' | 'text/html' | 'text/csv' | 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' | 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<Blob>;
+    public exportSpending(format: 'pdf' | 'html' | 'xlsx' | 'csv' | 'json', month?: string, months?: number, compare?: string, payments?: boolean, lang?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/pdf' | 'text/html' | 'text/csv' | 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' | 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<Blob>>;
+    public exportSpending(format: 'pdf' | 'html' | 'xlsx' | 'csv' | 'json', month?: string, months?: number, compare?: string, payments?: boolean, lang?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/pdf' | 'text/html' | 'text/csv' | 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' | 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<Blob>>;
+    public exportSpending(format: 'pdf' | 'html' | 'xlsx' | 'csv' | 'json', month?: string, months?: number, compare?: string, payments?: boolean, lang?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/pdf' | 'text/html' | 'text/csv' | 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' | 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
         if (format === null || format === undefined) {
             throw new Error('Required parameter format was null or undefined when calling exportSpending.');
         }
@@ -461,6 +463,14 @@ export class ExportService {
         if (months !== undefined && months !== null) {
           localVarQueryParameters = this.addToHttpParams(localVarQueryParameters,
             <any>months, 'months');
+        }
+        if (compare !== undefined && compare !== null) {
+          localVarQueryParameters = this.addToHttpParams(localVarQueryParameters,
+            <any>compare, 'compare');
+        }
+        if (payments !== undefined && payments !== null) {
+          localVarQueryParameters = this.addToHttpParams(localVarQueryParameters,
+            <any>payments, 'payments');
         }
         if (lang !== undefined && lang !== null) {
           localVarQueryParameters = this.addToHttpParams(localVarQueryParameters,
@@ -480,6 +490,8 @@ export class ExportService {
         if (localVarHttpHeaderAcceptSelected === undefined) {
             // to determine the Accept header
             const httpHeaderAccepts: string[] = [
+                'application/pdf',
+                'text/html',
                 'text/csv',
                 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
                 'application/json'

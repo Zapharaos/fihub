@@ -3531,31 +3531,30 @@ func (x *UpdateSpendingCategoryRequest) GetIcon() string {
 	return ""
 }
 
-// Request message for the monthly budget of a category (decimal string, empty: none)
-type SetSpendingBudgetRequest struct {
+// Request message replacing the budgets of a category, past ones included
+type SetSpendingBudgetsRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
 	Id            string                 `protobuf:"bytes,2,opt,name=id,proto3" json:"id,omitempty"`
-	Amount        string                 `protobuf:"bytes,3,opt,name=amount,proto3" json:"amount,omitempty"`
-	Month         string                 `protobuf:"bytes,4,opt,name=month,proto3" json:"month,omitempty"` // first month, YYYY-MM (empty: the current one)
+	Budgets       []*SpendingBudget      `protobuf:"bytes,3,rep,name=budgets,proto3" json:"budgets,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *SetSpendingBudgetRequest) Reset() {
-	*x = SetSpendingBudgetRequest{}
+func (x *SetSpendingBudgetsRequest) Reset() {
+	*x = SetSpendingBudgetsRequest{}
 	mi := &file_transaction_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *SetSpendingBudgetRequest) String() string {
+func (x *SetSpendingBudgetsRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*SetSpendingBudgetRequest) ProtoMessage() {}
+func (*SetSpendingBudgetsRequest) ProtoMessage() {}
 
-func (x *SetSpendingBudgetRequest) ProtoReflect() protoreflect.Message {
+func (x *SetSpendingBudgetsRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_transaction_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -3567,37 +3566,30 @@ func (x *SetSpendingBudgetRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use SetSpendingBudgetRequest.ProtoReflect.Descriptor instead.
-func (*SetSpendingBudgetRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use SetSpendingBudgetsRequest.ProtoReflect.Descriptor instead.
+func (*SetSpendingBudgetsRequest) Descriptor() ([]byte, []int) {
 	return file_transaction_proto_rawDescGZIP(), []int{44}
 }
 
-func (x *SetSpendingBudgetRequest) GetUserId() string {
+func (x *SetSpendingBudgetsRequest) GetUserId() string {
 	if x != nil {
 		return x.UserId
 	}
 	return ""
 }
 
-func (x *SetSpendingBudgetRequest) GetId() string {
+func (x *SetSpendingBudgetsRequest) GetId() string {
 	if x != nil {
 		return x.Id
 	}
 	return ""
 }
 
-func (x *SetSpendingBudgetRequest) GetAmount() string {
+func (x *SetSpendingBudgetsRequest) GetBudgets() []*SpendingBudget {
 	if x != nil {
-		return x.Amount
+		return x.Budgets
 	}
-	return ""
-}
-
-func (x *SetSpendingBudgetRequest) GetMonth() string {
-	if x != nil {
-		return x.Month
-	}
-	return ""
+	return nil
 }
 
 type DeleteSpendingCategoryRequest struct {
@@ -8231,12 +8223,11 @@ const file_transaction_proto_rawDesc = "" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x0e\n" +
 	"\x02id\x18\x02 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x03 \x01(\tR\x04name\x12\x12\n" +
-	"\x04icon\x18\x04 \x01(\tR\x04icon\"q\n" +
-	"\x18SetSpendingBudgetRequest\x12\x17\n" +
+	"\x04icon\x18\x04 \x01(\tR\x04icon\"{\n" +
+	"\x19SetSpendingBudgetsRequest\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x0e\n" +
-	"\x02id\x18\x02 \x01(\tR\x02id\x12\x16\n" +
-	"\x06amount\x18\x03 \x01(\tR\x06amount\x12\x14\n" +
-	"\x05month\x18\x04 \x01(\tR\x05month\"H\n" +
+	"\x02id\x18\x02 \x01(\tR\x02id\x125\n" +
+	"\abudgets\x18\x03 \x03(\v2\x1b.transaction.SpendingBudgetR\abudgets\"H\n" +
 	"\x1dDeleteSpendingCategoryRequest\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x0e\n" +
 	"\x02id\x18\x02 \x01(\tR\x02id\" \n" +
@@ -8617,7 +8608,7 @@ const file_transaction_proto_rawDesc = "" +
 	"\x05SPLIT\x10\v\x12\f\n" +
 	"\bSAVEBACK\x10\f\x12\f\n" +
 	"\bROUND_UP\x10\r\x12\x10\n" +
-	"\fSAVINGS_PLAN\x10\x0e2\xc3&\n" +
+	"\fSAVINGS_PLAN\x10\x0e2\xc5&\n" +
 	"\x12TransactionService\x12b\n" +
 	"\x11CreateTransaction\x12%.transaction.CreateTransactionRequest\x1a&.transaction.CreateTransactionResponse\x12Y\n" +
 	"\x0eGetTransaction\x12\".transaction.GetTransactionRequest\x1a#.transaction.GetTransactionResponse\x12b\n" +
@@ -8634,8 +8625,8 @@ const file_transaction_proto_rawDesc = "" +
 	"\x15ListPaymentCategories\x12).transaction.ListPaymentCategoriesRequest\x1a*.transaction.ListPaymentCategoriesResponse\x12q\n" +
 	"\x16ListSpendingCategories\x12*.transaction.ListSpendingCategoriesRequest\x1a+.transaction.ListSpendingCategoriesResponse\x12c\n" +
 	"\x16CreateSpendingCategory\x12*.transaction.CreateSpendingCategoryRequest\x1a\x1d.transaction.SpendingCategory\x12c\n" +
-	"\x16UpdateSpendingCategory\x12*.transaction.UpdateSpendingCategoryRequest\x1a\x1d.transaction.SpendingCategory\x12Y\n" +
-	"\x11SetSpendingBudget\x12%.transaction.SetSpendingBudgetRequest\x1a\x1d.transaction.SpendingCategory\x12q\n" +
+	"\x16UpdateSpendingCategory\x12*.transaction.UpdateSpendingCategoryRequest\x1a\x1d.transaction.SpendingCategory\x12[\n" +
+	"\x12SetSpendingBudgets\x12&.transaction.SetSpendingBudgetsRequest\x1a\x1d.transaction.SpendingCategory\x12q\n" +
 	"\x16DeleteSpendingCategory\x12*.transaction.DeleteSpendingCategoryRequest\x1a+.transaction.DeleteSpendingCategoryResponse\x12b\n" +
 	"\x11ListSpendingRules\x12%.transaction.ListSpendingRulesRequest\x1a&.transaction.ListSpendingRulesResponse\x12W\n" +
 	"\x12CreateSpendingRule\x12&.transaction.CreateSpendingRuleRequest\x1a\x19.transaction.SpendingRule\x12W\n" +
@@ -8733,7 +8724,7 @@ var file_transaction_proto_goTypes = []any{
 	(*ListSpendingCategoriesResponse)(nil),    // 42: transaction.ListSpendingCategoriesResponse
 	(*CreateSpendingCategoryRequest)(nil),     // 43: transaction.CreateSpendingCategoryRequest
 	(*UpdateSpendingCategoryRequest)(nil),     // 44: transaction.UpdateSpendingCategoryRequest
-	(*SetSpendingBudgetRequest)(nil),          // 45: transaction.SetSpendingBudgetRequest
+	(*SetSpendingBudgetsRequest)(nil),         // 45: transaction.SetSpendingBudgetsRequest
 	(*DeleteSpendingCategoryRequest)(nil),     // 46: transaction.DeleteSpendingCategoryRequest
 	(*DeleteSpendingCategoryResponse)(nil),    // 47: transaction.DeleteSpendingCategoryResponse
 	(*ListSpendingRulesRequest)(nil),          // 48: transaction.ListSpendingRulesRequest
@@ -8849,141 +8840,142 @@ var file_transaction_proto_depIdxs = []int32{
 	35,  // 38: transaction.ListSpendingPaymentsResponse.payments:type_name -> transaction.SpendingPayment
 	116, // 39: transaction.ListPaymentCategoriesResponse.categories:type_name -> transaction.ListPaymentCategoriesResponse.CategoriesEntry
 	25,  // 40: transaction.ListSpendingCategoriesResponse.categories:type_name -> transaction.SpendingCategory
-	27,  // 41: transaction.ListSpendingRulesResponse.rules:type_name -> transaction.SpendingRule
-	117, // 42: transaction.Asset.created_at:type_name -> google.protobuf.Timestamp
-	117, // 43: transaction.Asset.updated_at:type_name -> google.protobuf.Timestamp
-	56,  // 44: transaction.CreateAssetRequest.input:type_name -> transaction.AssetInput
-	55,  // 45: transaction.CreateAssetResponse.asset:type_name -> transaction.Asset
-	55,  // 46: transaction.GetAssetResponse.asset:type_name -> transaction.Asset
-	56,  // 47: transaction.UpdateAssetRequest.input:type_name -> transaction.AssetInput
-	55,  // 48: transaction.UpdateAssetResponse.asset:type_name -> transaction.Asset
-	55,  // 49: transaction.ListAssetAliasesResponse.assets:type_name -> transaction.Asset
-	55,  // 50: transaction.ListAssetsResponse.assets:type_name -> transaction.Asset
-	71,  // 51: transaction.Account.broker:type_name -> transaction.AccountBroker
-	117, // 52: transaction.Account.created_at:type_name -> google.protobuf.Timestamp
-	117, // 53: transaction.Account.updated_at:type_name -> google.protobuf.Timestamp
-	117, // 54: transaction.Account.last_sync_at:type_name -> google.protobuf.Timestamp
-	73,  // 55: transaction.CreateAccountRequest.input:type_name -> transaction.AccountInput
-	73,  // 56: transaction.UpdateAccountRequest.input:type_name -> transaction.AccountInput
-	72,  // 57: transaction.AccountResponse.account:type_name -> transaction.Account
-	72,  // 58: transaction.ListAccountsResponse.accounts:type_name -> transaction.Account
-	117, // 59: transaction.AccountCredentialsResponse.updated_at:type_name -> google.protobuf.Timestamp
-	117, // 60: transaction.ImportRecord.created_at:type_name -> google.protobuf.Timestamp
-	91,  // 61: transaction.ListImportsResponse.imports:type_name -> transaction.ImportRecord
-	117, // 62: transaction.BankCredentialsResponse.updated_at:type_name -> google.protobuf.Timestamp
-	102, // 63: transaction.ListBankASPSPsResponse.aspsps:type_name -> transaction.BankASPSP
-	117, // 64: transaction.BankConnection.valid_until:type_name -> google.protobuf.Timestamp
-	117, // 65: transaction.BankConnection.last_synced_at:type_name -> google.protobuf.Timestamp
-	117, // 66: transaction.BankConnection.created_at:type_name -> google.protobuf.Timestamp
-	109, // 67: transaction.ListBankConnectionsResponse.connections:type_name -> transaction.BankConnection
-	109, // 68: transaction.SyncBankConnectionResponse.connection:type_name -> transaction.BankConnection
-	2,   // 69: transaction.TransactionService.CreateTransaction:input_type -> transaction.CreateTransactionRequest
-	4,   // 70: transaction.TransactionService.GetTransaction:input_type -> transaction.GetTransactionRequest
-	6,   // 71: transaction.TransactionService.UpdateTransaction:input_type -> transaction.UpdateTransactionRequest
-	8,   // 72: transaction.TransactionService.DeleteTransaction:input_type -> transaction.DeleteTransactionRequest
-	10,  // 73: transaction.TransactionService.DeleteTransactionByBroker:input_type -> transaction.DeleteTransactionByBrokerRequest
-	12,  // 74: transaction.TransactionService.ListTransactions:input_type -> transaction.ListTransactionsRequest
-	14,  // 75: transaction.TransactionService.GetTransactionStats:input_type -> transaction.GetTransactionStatsRequest
-	21,  // 76: transaction.TransactionService.GetCashFlow:input_type -> transaction.GetCashFlowRequest
-	28,  // 77: transaction.TransactionService.GetSpending:input_type -> transaction.GetSpendingRequest
-	32,  // 78: transaction.TransactionService.SetSpendingChecks:input_type -> transaction.SetSpendingChecksRequest
-	34,  // 79: transaction.TransactionService.ListSpendingPayments:input_type -> transaction.ListSpendingPaymentsRequest
-	37,  // 80: transaction.TransactionService.SetPaymentCategory:input_type -> transaction.SetPaymentCategoryRequest
-	39,  // 81: transaction.TransactionService.ListPaymentCategories:input_type -> transaction.ListPaymentCategoriesRequest
-	41,  // 82: transaction.TransactionService.ListSpendingCategories:input_type -> transaction.ListSpendingCategoriesRequest
-	43,  // 83: transaction.TransactionService.CreateSpendingCategory:input_type -> transaction.CreateSpendingCategoryRequest
-	44,  // 84: transaction.TransactionService.UpdateSpendingCategory:input_type -> transaction.UpdateSpendingCategoryRequest
-	45,  // 85: transaction.TransactionService.SetSpendingBudget:input_type -> transaction.SetSpendingBudgetRequest
-	46,  // 86: transaction.TransactionService.DeleteSpendingCategory:input_type -> transaction.DeleteSpendingCategoryRequest
-	48,  // 87: transaction.TransactionService.ListSpendingRules:input_type -> transaction.ListSpendingRulesRequest
-	50,  // 88: transaction.TransactionService.CreateSpendingRule:input_type -> transaction.CreateSpendingRuleRequest
-	51,  // 89: transaction.TransactionService.UpdateSpendingRule:input_type -> transaction.UpdateSpendingRuleRequest
-	52,  // 90: transaction.TransactionService.DeleteSpendingRule:input_type -> transaction.DeleteSpendingRuleRequest
-	57,  // 91: transaction.TransactionService.CreateAsset:input_type -> transaction.CreateAssetRequest
-	59,  // 92: transaction.TransactionService.GetAsset:input_type -> transaction.GetAssetRequest
-	61,  // 93: transaction.TransactionService.UpdateAsset:input_type -> transaction.UpdateAssetRequest
-	63,  // 94: transaction.TransactionService.DeleteAsset:input_type -> transaction.DeleteAssetRequest
-	69,  // 95: transaction.TransactionService.ListAssets:input_type -> transaction.ListAssetsRequest
-	65,  // 96: transaction.TransactionService.SetAssetAlias:input_type -> transaction.SetAssetAliasRequest
-	67,  // 97: transaction.TransactionService.ListAssetAliases:input_type -> transaction.ListAssetAliasesRequest
-	74,  // 98: transaction.TransactionService.CreateAccount:input_type -> transaction.CreateAccountRequest
-	75,  // 99: transaction.TransactionService.GetAccount:input_type -> transaction.GetAccountRequest
-	76,  // 100: transaction.TransactionService.UpdateAccount:input_type -> transaction.UpdateAccountRequest
-	78,  // 101: transaction.TransactionService.DeleteAccount:input_type -> transaction.DeleteAccountRequest
-	80,  // 102: transaction.TransactionService.ListAccounts:input_type -> transaction.ListAccountsRequest
-	82,  // 103: transaction.TransactionService.SetAccountCredentials:input_type -> transaction.SetAccountCredentialsRequest
-	83,  // 104: transaction.TransactionService.GetAccountCredentials:input_type -> transaction.GetAccountCredentialsRequest
-	85,  // 105: transaction.TransactionService.DeleteAccountCredentials:input_type -> transaction.DeleteAccountCredentialsRequest
-	87,  // 106: transaction.TransactionService.PreviewImport:input_type -> transaction.PreviewImportRequest
-	89,  // 107: transaction.TransactionService.CommitImport:input_type -> transaction.CommitImportRequest
-	92,  // 108: transaction.TransactionService.ListImports:input_type -> transaction.ListImportsRequest
-	94,  // 109: transaction.TransactionService.DeleteImport:input_type -> transaction.DeleteImportRequest
-	96,  // 110: transaction.TransactionService.SetBankCredentials:input_type -> transaction.SetBankCredentialsRequest
-	97,  // 111: transaction.TransactionService.GetBankCredentials:input_type -> transaction.GetBankCredentialsRequest
-	99,  // 112: transaction.TransactionService.DeleteBankCredentials:input_type -> transaction.DeleteBankCredentialsRequest
-	101, // 113: transaction.TransactionService.ListBankASPSPs:input_type -> transaction.ListBankASPSPsRequest
-	104, // 114: transaction.TransactionService.StartBankConnection:input_type -> transaction.StartBankConnectionRequest
-	105, // 115: transaction.TransactionService.RenewBankConnection:input_type -> transaction.RenewBankConnectionRequest
-	107, // 116: transaction.TransactionService.CompleteBankConnection:input_type -> transaction.CompleteBankConnectionRequest
-	110, // 117: transaction.TransactionService.ListBankConnections:input_type -> transaction.ListBankConnectionsRequest
-	112, // 118: transaction.TransactionService.SyncBankConnection:input_type -> transaction.SyncBankConnectionRequest
-	114, // 119: transaction.TransactionService.DeleteBankConnection:input_type -> transaction.DeleteBankConnectionRequest
-	3,   // 120: transaction.TransactionService.CreateTransaction:output_type -> transaction.CreateTransactionResponse
-	5,   // 121: transaction.TransactionService.GetTransaction:output_type -> transaction.GetTransactionResponse
-	7,   // 122: transaction.TransactionService.UpdateTransaction:output_type -> transaction.UpdateTransactionResponse
-	9,   // 123: transaction.TransactionService.DeleteTransaction:output_type -> transaction.DeleteTransactionResponse
-	11,  // 124: transaction.TransactionService.DeleteTransactionByBroker:output_type -> transaction.DeleteTransactionByBrokerResponse
-	13,  // 125: transaction.TransactionService.ListTransactions:output_type -> transaction.ListTransactionsResponse
-	19,  // 126: transaction.TransactionService.GetTransactionStats:output_type -> transaction.GetTransactionStatsResponse
-	24,  // 127: transaction.TransactionService.GetCashFlow:output_type -> transaction.GetCashFlowResponse
-	30,  // 128: transaction.TransactionService.GetSpending:output_type -> transaction.GetSpendingResponse
-	33,  // 129: transaction.TransactionService.SetSpendingChecks:output_type -> transaction.SetSpendingChecksResponse
-	36,  // 130: transaction.TransactionService.ListSpendingPayments:output_type -> transaction.ListSpendingPaymentsResponse
-	38,  // 131: transaction.TransactionService.SetPaymentCategory:output_type -> transaction.SetPaymentCategoryResponse
-	40,  // 132: transaction.TransactionService.ListPaymentCategories:output_type -> transaction.ListPaymentCategoriesResponse
-	42,  // 133: transaction.TransactionService.ListSpendingCategories:output_type -> transaction.ListSpendingCategoriesResponse
-	25,  // 134: transaction.TransactionService.CreateSpendingCategory:output_type -> transaction.SpendingCategory
-	25,  // 135: transaction.TransactionService.UpdateSpendingCategory:output_type -> transaction.SpendingCategory
-	25,  // 136: transaction.TransactionService.SetSpendingBudget:output_type -> transaction.SpendingCategory
-	47,  // 137: transaction.TransactionService.DeleteSpendingCategory:output_type -> transaction.DeleteSpendingCategoryResponse
-	49,  // 138: transaction.TransactionService.ListSpendingRules:output_type -> transaction.ListSpendingRulesResponse
-	27,  // 139: transaction.TransactionService.CreateSpendingRule:output_type -> transaction.SpendingRule
-	27,  // 140: transaction.TransactionService.UpdateSpendingRule:output_type -> transaction.SpendingRule
-	53,  // 141: transaction.TransactionService.DeleteSpendingRule:output_type -> transaction.DeleteSpendingRuleResponse
-	58,  // 142: transaction.TransactionService.CreateAsset:output_type -> transaction.CreateAssetResponse
-	60,  // 143: transaction.TransactionService.GetAsset:output_type -> transaction.GetAssetResponse
-	62,  // 144: transaction.TransactionService.UpdateAsset:output_type -> transaction.UpdateAssetResponse
-	64,  // 145: transaction.TransactionService.DeleteAsset:output_type -> transaction.DeleteAssetResponse
-	70,  // 146: transaction.TransactionService.ListAssets:output_type -> transaction.ListAssetsResponse
-	66,  // 147: transaction.TransactionService.SetAssetAlias:output_type -> transaction.SetAssetAliasResponse
-	68,  // 148: transaction.TransactionService.ListAssetAliases:output_type -> transaction.ListAssetAliasesResponse
-	77,  // 149: transaction.TransactionService.CreateAccount:output_type -> transaction.AccountResponse
-	77,  // 150: transaction.TransactionService.GetAccount:output_type -> transaction.AccountResponse
-	77,  // 151: transaction.TransactionService.UpdateAccount:output_type -> transaction.AccountResponse
-	79,  // 152: transaction.TransactionService.DeleteAccount:output_type -> transaction.DeleteAccountResponse
-	81,  // 153: transaction.TransactionService.ListAccounts:output_type -> transaction.ListAccountsResponse
-	84,  // 154: transaction.TransactionService.SetAccountCredentials:output_type -> transaction.AccountCredentialsResponse
-	84,  // 155: transaction.TransactionService.GetAccountCredentials:output_type -> transaction.AccountCredentialsResponse
-	86,  // 156: transaction.TransactionService.DeleteAccountCredentials:output_type -> transaction.DeleteAccountCredentialsResponse
-	88,  // 157: transaction.TransactionService.PreviewImport:output_type -> transaction.PreviewImportResponse
-	90,  // 158: transaction.TransactionService.CommitImport:output_type -> transaction.CommitImportResponse
-	93,  // 159: transaction.TransactionService.ListImports:output_type -> transaction.ListImportsResponse
-	95,  // 160: transaction.TransactionService.DeleteImport:output_type -> transaction.DeleteImportResponse
-	98,  // 161: transaction.TransactionService.SetBankCredentials:output_type -> transaction.BankCredentialsResponse
-	98,  // 162: transaction.TransactionService.GetBankCredentials:output_type -> transaction.BankCredentialsResponse
-	100, // 163: transaction.TransactionService.DeleteBankCredentials:output_type -> transaction.DeleteBankCredentialsResponse
-	103, // 164: transaction.TransactionService.ListBankASPSPs:output_type -> transaction.ListBankASPSPsResponse
-	106, // 165: transaction.TransactionService.StartBankConnection:output_type -> transaction.BankAuthResponse
-	106, // 166: transaction.TransactionService.RenewBankConnection:output_type -> transaction.BankAuthResponse
-	108, // 167: transaction.TransactionService.CompleteBankConnection:output_type -> transaction.CompleteBankConnectionResponse
-	111, // 168: transaction.TransactionService.ListBankConnections:output_type -> transaction.ListBankConnectionsResponse
-	113, // 169: transaction.TransactionService.SyncBankConnection:output_type -> transaction.SyncBankConnectionResponse
-	115, // 170: transaction.TransactionService.DeleteBankConnection:output_type -> transaction.DeleteBankConnectionResponse
-	120, // [120:171] is the sub-list for method output_type
-	69,  // [69:120] is the sub-list for method input_type
-	69,  // [69:69] is the sub-list for extension type_name
-	69,  // [69:69] is the sub-list for extension extendee
-	0,   // [0:69] is the sub-list for field type_name
+	26,  // 41: transaction.SetSpendingBudgetsRequest.budgets:type_name -> transaction.SpendingBudget
+	27,  // 42: transaction.ListSpendingRulesResponse.rules:type_name -> transaction.SpendingRule
+	117, // 43: transaction.Asset.created_at:type_name -> google.protobuf.Timestamp
+	117, // 44: transaction.Asset.updated_at:type_name -> google.protobuf.Timestamp
+	56,  // 45: transaction.CreateAssetRequest.input:type_name -> transaction.AssetInput
+	55,  // 46: transaction.CreateAssetResponse.asset:type_name -> transaction.Asset
+	55,  // 47: transaction.GetAssetResponse.asset:type_name -> transaction.Asset
+	56,  // 48: transaction.UpdateAssetRequest.input:type_name -> transaction.AssetInput
+	55,  // 49: transaction.UpdateAssetResponse.asset:type_name -> transaction.Asset
+	55,  // 50: transaction.ListAssetAliasesResponse.assets:type_name -> transaction.Asset
+	55,  // 51: transaction.ListAssetsResponse.assets:type_name -> transaction.Asset
+	71,  // 52: transaction.Account.broker:type_name -> transaction.AccountBroker
+	117, // 53: transaction.Account.created_at:type_name -> google.protobuf.Timestamp
+	117, // 54: transaction.Account.updated_at:type_name -> google.protobuf.Timestamp
+	117, // 55: transaction.Account.last_sync_at:type_name -> google.protobuf.Timestamp
+	73,  // 56: transaction.CreateAccountRequest.input:type_name -> transaction.AccountInput
+	73,  // 57: transaction.UpdateAccountRequest.input:type_name -> transaction.AccountInput
+	72,  // 58: transaction.AccountResponse.account:type_name -> transaction.Account
+	72,  // 59: transaction.ListAccountsResponse.accounts:type_name -> transaction.Account
+	117, // 60: transaction.AccountCredentialsResponse.updated_at:type_name -> google.protobuf.Timestamp
+	117, // 61: transaction.ImportRecord.created_at:type_name -> google.protobuf.Timestamp
+	91,  // 62: transaction.ListImportsResponse.imports:type_name -> transaction.ImportRecord
+	117, // 63: transaction.BankCredentialsResponse.updated_at:type_name -> google.protobuf.Timestamp
+	102, // 64: transaction.ListBankASPSPsResponse.aspsps:type_name -> transaction.BankASPSP
+	117, // 65: transaction.BankConnection.valid_until:type_name -> google.protobuf.Timestamp
+	117, // 66: transaction.BankConnection.last_synced_at:type_name -> google.protobuf.Timestamp
+	117, // 67: transaction.BankConnection.created_at:type_name -> google.protobuf.Timestamp
+	109, // 68: transaction.ListBankConnectionsResponse.connections:type_name -> transaction.BankConnection
+	109, // 69: transaction.SyncBankConnectionResponse.connection:type_name -> transaction.BankConnection
+	2,   // 70: transaction.TransactionService.CreateTransaction:input_type -> transaction.CreateTransactionRequest
+	4,   // 71: transaction.TransactionService.GetTransaction:input_type -> transaction.GetTransactionRequest
+	6,   // 72: transaction.TransactionService.UpdateTransaction:input_type -> transaction.UpdateTransactionRequest
+	8,   // 73: transaction.TransactionService.DeleteTransaction:input_type -> transaction.DeleteTransactionRequest
+	10,  // 74: transaction.TransactionService.DeleteTransactionByBroker:input_type -> transaction.DeleteTransactionByBrokerRequest
+	12,  // 75: transaction.TransactionService.ListTransactions:input_type -> transaction.ListTransactionsRequest
+	14,  // 76: transaction.TransactionService.GetTransactionStats:input_type -> transaction.GetTransactionStatsRequest
+	21,  // 77: transaction.TransactionService.GetCashFlow:input_type -> transaction.GetCashFlowRequest
+	28,  // 78: transaction.TransactionService.GetSpending:input_type -> transaction.GetSpendingRequest
+	32,  // 79: transaction.TransactionService.SetSpendingChecks:input_type -> transaction.SetSpendingChecksRequest
+	34,  // 80: transaction.TransactionService.ListSpendingPayments:input_type -> transaction.ListSpendingPaymentsRequest
+	37,  // 81: transaction.TransactionService.SetPaymentCategory:input_type -> transaction.SetPaymentCategoryRequest
+	39,  // 82: transaction.TransactionService.ListPaymentCategories:input_type -> transaction.ListPaymentCategoriesRequest
+	41,  // 83: transaction.TransactionService.ListSpendingCategories:input_type -> transaction.ListSpendingCategoriesRequest
+	43,  // 84: transaction.TransactionService.CreateSpendingCategory:input_type -> transaction.CreateSpendingCategoryRequest
+	44,  // 85: transaction.TransactionService.UpdateSpendingCategory:input_type -> transaction.UpdateSpendingCategoryRequest
+	45,  // 86: transaction.TransactionService.SetSpendingBudgets:input_type -> transaction.SetSpendingBudgetsRequest
+	46,  // 87: transaction.TransactionService.DeleteSpendingCategory:input_type -> transaction.DeleteSpendingCategoryRequest
+	48,  // 88: transaction.TransactionService.ListSpendingRules:input_type -> transaction.ListSpendingRulesRequest
+	50,  // 89: transaction.TransactionService.CreateSpendingRule:input_type -> transaction.CreateSpendingRuleRequest
+	51,  // 90: transaction.TransactionService.UpdateSpendingRule:input_type -> transaction.UpdateSpendingRuleRequest
+	52,  // 91: transaction.TransactionService.DeleteSpendingRule:input_type -> transaction.DeleteSpendingRuleRequest
+	57,  // 92: transaction.TransactionService.CreateAsset:input_type -> transaction.CreateAssetRequest
+	59,  // 93: transaction.TransactionService.GetAsset:input_type -> transaction.GetAssetRequest
+	61,  // 94: transaction.TransactionService.UpdateAsset:input_type -> transaction.UpdateAssetRequest
+	63,  // 95: transaction.TransactionService.DeleteAsset:input_type -> transaction.DeleteAssetRequest
+	69,  // 96: transaction.TransactionService.ListAssets:input_type -> transaction.ListAssetsRequest
+	65,  // 97: transaction.TransactionService.SetAssetAlias:input_type -> transaction.SetAssetAliasRequest
+	67,  // 98: transaction.TransactionService.ListAssetAliases:input_type -> transaction.ListAssetAliasesRequest
+	74,  // 99: transaction.TransactionService.CreateAccount:input_type -> transaction.CreateAccountRequest
+	75,  // 100: transaction.TransactionService.GetAccount:input_type -> transaction.GetAccountRequest
+	76,  // 101: transaction.TransactionService.UpdateAccount:input_type -> transaction.UpdateAccountRequest
+	78,  // 102: transaction.TransactionService.DeleteAccount:input_type -> transaction.DeleteAccountRequest
+	80,  // 103: transaction.TransactionService.ListAccounts:input_type -> transaction.ListAccountsRequest
+	82,  // 104: transaction.TransactionService.SetAccountCredentials:input_type -> transaction.SetAccountCredentialsRequest
+	83,  // 105: transaction.TransactionService.GetAccountCredentials:input_type -> transaction.GetAccountCredentialsRequest
+	85,  // 106: transaction.TransactionService.DeleteAccountCredentials:input_type -> transaction.DeleteAccountCredentialsRequest
+	87,  // 107: transaction.TransactionService.PreviewImport:input_type -> transaction.PreviewImportRequest
+	89,  // 108: transaction.TransactionService.CommitImport:input_type -> transaction.CommitImportRequest
+	92,  // 109: transaction.TransactionService.ListImports:input_type -> transaction.ListImportsRequest
+	94,  // 110: transaction.TransactionService.DeleteImport:input_type -> transaction.DeleteImportRequest
+	96,  // 111: transaction.TransactionService.SetBankCredentials:input_type -> transaction.SetBankCredentialsRequest
+	97,  // 112: transaction.TransactionService.GetBankCredentials:input_type -> transaction.GetBankCredentialsRequest
+	99,  // 113: transaction.TransactionService.DeleteBankCredentials:input_type -> transaction.DeleteBankCredentialsRequest
+	101, // 114: transaction.TransactionService.ListBankASPSPs:input_type -> transaction.ListBankASPSPsRequest
+	104, // 115: transaction.TransactionService.StartBankConnection:input_type -> transaction.StartBankConnectionRequest
+	105, // 116: transaction.TransactionService.RenewBankConnection:input_type -> transaction.RenewBankConnectionRequest
+	107, // 117: transaction.TransactionService.CompleteBankConnection:input_type -> transaction.CompleteBankConnectionRequest
+	110, // 118: transaction.TransactionService.ListBankConnections:input_type -> transaction.ListBankConnectionsRequest
+	112, // 119: transaction.TransactionService.SyncBankConnection:input_type -> transaction.SyncBankConnectionRequest
+	114, // 120: transaction.TransactionService.DeleteBankConnection:input_type -> transaction.DeleteBankConnectionRequest
+	3,   // 121: transaction.TransactionService.CreateTransaction:output_type -> transaction.CreateTransactionResponse
+	5,   // 122: transaction.TransactionService.GetTransaction:output_type -> transaction.GetTransactionResponse
+	7,   // 123: transaction.TransactionService.UpdateTransaction:output_type -> transaction.UpdateTransactionResponse
+	9,   // 124: transaction.TransactionService.DeleteTransaction:output_type -> transaction.DeleteTransactionResponse
+	11,  // 125: transaction.TransactionService.DeleteTransactionByBroker:output_type -> transaction.DeleteTransactionByBrokerResponse
+	13,  // 126: transaction.TransactionService.ListTransactions:output_type -> transaction.ListTransactionsResponse
+	19,  // 127: transaction.TransactionService.GetTransactionStats:output_type -> transaction.GetTransactionStatsResponse
+	24,  // 128: transaction.TransactionService.GetCashFlow:output_type -> transaction.GetCashFlowResponse
+	30,  // 129: transaction.TransactionService.GetSpending:output_type -> transaction.GetSpendingResponse
+	33,  // 130: transaction.TransactionService.SetSpendingChecks:output_type -> transaction.SetSpendingChecksResponse
+	36,  // 131: transaction.TransactionService.ListSpendingPayments:output_type -> transaction.ListSpendingPaymentsResponse
+	38,  // 132: transaction.TransactionService.SetPaymentCategory:output_type -> transaction.SetPaymentCategoryResponse
+	40,  // 133: transaction.TransactionService.ListPaymentCategories:output_type -> transaction.ListPaymentCategoriesResponse
+	42,  // 134: transaction.TransactionService.ListSpendingCategories:output_type -> transaction.ListSpendingCategoriesResponse
+	25,  // 135: transaction.TransactionService.CreateSpendingCategory:output_type -> transaction.SpendingCategory
+	25,  // 136: transaction.TransactionService.UpdateSpendingCategory:output_type -> transaction.SpendingCategory
+	25,  // 137: transaction.TransactionService.SetSpendingBudgets:output_type -> transaction.SpendingCategory
+	47,  // 138: transaction.TransactionService.DeleteSpendingCategory:output_type -> transaction.DeleteSpendingCategoryResponse
+	49,  // 139: transaction.TransactionService.ListSpendingRules:output_type -> transaction.ListSpendingRulesResponse
+	27,  // 140: transaction.TransactionService.CreateSpendingRule:output_type -> transaction.SpendingRule
+	27,  // 141: transaction.TransactionService.UpdateSpendingRule:output_type -> transaction.SpendingRule
+	53,  // 142: transaction.TransactionService.DeleteSpendingRule:output_type -> transaction.DeleteSpendingRuleResponse
+	58,  // 143: transaction.TransactionService.CreateAsset:output_type -> transaction.CreateAssetResponse
+	60,  // 144: transaction.TransactionService.GetAsset:output_type -> transaction.GetAssetResponse
+	62,  // 145: transaction.TransactionService.UpdateAsset:output_type -> transaction.UpdateAssetResponse
+	64,  // 146: transaction.TransactionService.DeleteAsset:output_type -> transaction.DeleteAssetResponse
+	70,  // 147: transaction.TransactionService.ListAssets:output_type -> transaction.ListAssetsResponse
+	66,  // 148: transaction.TransactionService.SetAssetAlias:output_type -> transaction.SetAssetAliasResponse
+	68,  // 149: transaction.TransactionService.ListAssetAliases:output_type -> transaction.ListAssetAliasesResponse
+	77,  // 150: transaction.TransactionService.CreateAccount:output_type -> transaction.AccountResponse
+	77,  // 151: transaction.TransactionService.GetAccount:output_type -> transaction.AccountResponse
+	77,  // 152: transaction.TransactionService.UpdateAccount:output_type -> transaction.AccountResponse
+	79,  // 153: transaction.TransactionService.DeleteAccount:output_type -> transaction.DeleteAccountResponse
+	81,  // 154: transaction.TransactionService.ListAccounts:output_type -> transaction.ListAccountsResponse
+	84,  // 155: transaction.TransactionService.SetAccountCredentials:output_type -> transaction.AccountCredentialsResponse
+	84,  // 156: transaction.TransactionService.GetAccountCredentials:output_type -> transaction.AccountCredentialsResponse
+	86,  // 157: transaction.TransactionService.DeleteAccountCredentials:output_type -> transaction.DeleteAccountCredentialsResponse
+	88,  // 158: transaction.TransactionService.PreviewImport:output_type -> transaction.PreviewImportResponse
+	90,  // 159: transaction.TransactionService.CommitImport:output_type -> transaction.CommitImportResponse
+	93,  // 160: transaction.TransactionService.ListImports:output_type -> transaction.ListImportsResponse
+	95,  // 161: transaction.TransactionService.DeleteImport:output_type -> transaction.DeleteImportResponse
+	98,  // 162: transaction.TransactionService.SetBankCredentials:output_type -> transaction.BankCredentialsResponse
+	98,  // 163: transaction.TransactionService.GetBankCredentials:output_type -> transaction.BankCredentialsResponse
+	100, // 164: transaction.TransactionService.DeleteBankCredentials:output_type -> transaction.DeleteBankCredentialsResponse
+	103, // 165: transaction.TransactionService.ListBankASPSPs:output_type -> transaction.ListBankASPSPsResponse
+	106, // 166: transaction.TransactionService.StartBankConnection:output_type -> transaction.BankAuthResponse
+	106, // 167: transaction.TransactionService.RenewBankConnection:output_type -> transaction.BankAuthResponse
+	108, // 168: transaction.TransactionService.CompleteBankConnection:output_type -> transaction.CompleteBankConnectionResponse
+	111, // 169: transaction.TransactionService.ListBankConnections:output_type -> transaction.ListBankConnectionsResponse
+	113, // 170: transaction.TransactionService.SyncBankConnection:output_type -> transaction.SyncBankConnectionResponse
+	115, // 171: transaction.TransactionService.DeleteBankConnection:output_type -> transaction.DeleteBankConnectionResponse
+	121, // [121:172] is the sub-list for method output_type
+	70,  // [70:121] is the sub-list for method input_type
+	70,  // [70:70] is the sub-list for extension type_name
+	70,  // [70:70] is the sub-list for extension extendee
+	0,   // [0:70] is the sub-list for field type_name
 }
 
 func init() { file_transaction_proto_init() }

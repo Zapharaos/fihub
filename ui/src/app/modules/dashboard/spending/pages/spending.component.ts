@@ -16,27 +16,22 @@ import {TableModule} from 'primeng/table';
 import {Tab, TabList, TabPanel, TabPanels, Tabs} from 'primeng/tabs';
 import {ExportService, ModelsSpending, ModelsSpendingCategory, ModelsSpendingPayment, SpendingService} from '@core/api';
 import {AllocationDonutComponent} from '@modules/dashboard/pages/overview/allocation-donut.component';
-import {buildDonutSlices} from '@modules/dashboard/pages/overview/chart-utils';
 import {PAGE_SIZES, preferredPageSize, savePageSize} from '@modules/dashboard/transactions/utils/transaction-filters';
 import {exportFilename} from '@modules/dashboard/transactions/utils/transaction-export';
 import {BarChartComponent} from '@shared/components/charts/bar-chart.component';
 import {LineChartComponent} from '@shared/components/charts/line-chart.component';
 import {ListSkeletonComponent} from '@shared/components/list-skeleton/list-skeleton.component';
 import {EntityAvatarComponent} from '@shared/components/entity-avatar/entity-avatar.component';
-import {formatChartValue} from '@shared/components/charts/chart-format';
-import {MONEY_DECIMALS, MoneyPipe} from '@shared/pipes/money.pipe';
+import {MoneyPipe} from '@shared/pipes/money.pipe';
 import {UtcDatePipe} from '@shared/pipes/utc-date.pipe';
 import {BrokerImageService, BrokerWithImage} from '@shared/services/broker-image.service';
 import {NotificationService} from '@shared/services/notification.service';
-import {formatChartDate, formatUtcDate} from '@shared/utils/date';
-import {formatDecimal} from '@shared/utils/decimal';
 import {handleErrors} from '@shared/utils/errors';
 import {CategoryIconComponent} from '../components/category-icon.component';
 import {PaymentCategoryComponent} from '../components/payment-category.component';
 import {SpendingEvolutionComponent} from '../components/spending-evolution.component';
 import {SpendingExportDialogComponent, SpendingExportFormat} from '../components/spending-export-dialog.component';
 import {UncategorizedLinkComponent} from '../components/uncategorized-link.component';
-import {barSvg, donutSvg, lineSvg, printHtml, Report, reportHtml} from '../spending-report';
 import {addMonths, categoryChanges, categoryOptions, chartSeries, cumulativeSpending, daysOf, difference, elapsedMonths, Figures, figures, monthLabel, monthlyAverage,
   periodBudget, previousAverage, SERIES, topPayees} from '../spending-utils';
 import {SpendingCategoriesComponent} from './spending-categories.component';
@@ -467,113 +462,21 @@ export class SpendingComponent implements OnInit {
   }
 
   protected export(format: SpendingExportFormat, payments: boolean): void {
-    if (format === 'pdf' || format === 'html') {
-      const months = this.reportMonths();
-      const [first, last] = [months[0], months[months.length - 1]];
-      const period = first === last ? first : this.rolling() ? `${first}_${last}` : first.slice(0, 4);
-      const name = `fihub_${this.translate.instant('spending.report.file')}_${period}`;
-      const html = reportHtml(this.report(payments));
-      this.exportDialog.set(false);
-      if (format === 'pdf') {
-        printHtml(this.document, html, name);
-      } else {
-        this.download(new Blob([html], {type: 'text/html'}), `${name}.html`);
-      }
-      return;
-    }
     this.exporting.set(true);
     // a whole year is named after it: its months to come are left out by the API
     const [month, months] = this.wholeYear() && !this.rolling() ? [`${this.year()}-12`, 12] : [this.period().month, this.period().months];
-    this.exportService.exportSpending(format, month, months, this.lang(), 'response').pipe(finalize(() => this.exporting.set(false))).subscribe({
+    this.exportService.exportSpending(format, month, months, this.comparedPeriod()?.month, payments, this.lang(), 'response').pipe(finalize(() => this.exporting.set(false))).subscribe({
       next: (response: HttpResponse<Blob>) => {
-        this.download(response.body!, exportFilename(response.headers.get('Content-Disposition'), format, undefined, 'spending'));
+        const url = URL.createObjectURL(response.body!);
+        const link = this.document.createElement('a');
+        link.href = url;
+        link.download = exportFilename(response.headers.get('Content-Disposition'), format, undefined, 'spending');
+        link.click();
+        URL.revokeObjectURL(url);
         this.exportDialog.set(false);
       },
-      error: e => handleErrors(e, this.notificationService),
+      error: e => e.status === 501 ? this.notificationService.showToastError('spending.errors.export-pdf-unavailable') : handleErrors(e, this.notificationService),
     });
-  }
-
-  private download(file: Blob, name: string): void {
-    const url = URL.createObjectURL(file);
-    const link = this.document.createElement('a');
-    link.href = url;
-    link.download = name;
-    link.click();
-    URL.revokeObjectURL(url);
-  }
-
-  private reportMonths(): string[] {
-    return (this.spending()?.months ?? []).slice(...this.range());
-  }
-
-  /** The displayed period as a document: every category, also those hidden from the chart, and the amounts even when the page masks them. */
-  private report(withPayments: boolean): Report {
-    const t = (key: string, params?: object) => this.translate.instant(`spending.${key}`, params) as string;
-    const currency = this.spending()?.currency;
-    const money = (amount: string | undefined, of = currency) => formatDecimal(amount, this.lang(), of, undefined, MONEY_DECIMALS);
-    const date = (value?: string) => formatUtcDate(value, this.lang());
-    const axis = (value: number) => formatChartValue(value, this.lang(), 'amount', currency);
-    const change = (c: {sign: string; amount: string; percent: string}) => `${c.sign}${money(c.amount)}${c.percent ? ` (${c.percent})` : ''}`;
-    const yearly = this.wholeYear();
-    const check = this.check();
-    const comparison = this.comparison();
-    const slices = buildDonutSlices(this.distribution().items, this.translate.instant('dashboard.allocation.other'), 5);
-    const series = this.seriesOf([]);
-    const pace = this.pace();
-
-    const charts: Report['charts'] = yearly ? [{
-      title: t('by-month'),
-      svg: barSvg(this.reportMonths().map((label, m) => ({label, parts: series.map(x => x.visible.reduce((sum, c) => sum + Number(c.amounts[m]), 0))})),
-        series.map(x => x.color), axis, month => formatChartDate(month, this.lang(), 'month')),
-      legend: series,
-    }] : [
-      {title: t('distribution'), svg: donutSvg(slices), legend: slices.map(s => ({color: s.color, label: `${s.label} ${Math.round(s.weight)} %`}))},
-      {title: t('pace'), svg: lineSvg(pace.dates, pace.lines, axis), legend: pace.lines.map(l => ({label: l.label, color: l.color}))},
-    ];
-    const tables: Report['tables'] = [{
-      title: t('by-category'), note: t('hint'), total: true,
-      columns: [{label: t('category-label')}, {label: t('amount'), num: true}, ...(yearly ? [{label: t('monthly-average'), num: true}] : []),
-        {label: t('share'), num: true}, ...(this.hasBudget() ? [{label: t('budget')}] : [])],
-      rows: this.rows().map(r => [r.id === undefined ? t('total') : this.label(r.id), money(r.amount), ...(yearly ? [r.average ? money(r.average) : '—'] : []),
-        r.share === undefined ? '—' : `${r.share} %`,
-        ...(this.hasBudget() ? [r.budget ? t(r.budget.state === 'over' ? 'budget-over' : 'budget-left', {amount: money(r.budget.left), budget: money(r.budget.amount)}) : ''] : [])]),
-    }];
-    if (yearly) {
-      tables.push({
-        title: t('by-month'),
-        columns: [{label: t('month')}, ...['income', 'spending', 'saved', 'invested'].map(key => ({label: t(`tile.${key}`), num: true})), {label: t('check.title')}],
-        rows: this.monthRows().map(r => [r.label, money(r.income), money(r.spending), money(r.saved), money(r.invested), r.check === 'none' ? '' : t(`check.state-${r.check}`)]),
-      });
-    }
-    if (comparison?.rows.length) {
-      tables.push({
-        title: t('comparison', {period: this.periodLabel(), other: this.comparedName()}), note: t(`compare-${comparison.total.key}`, {amount: money(comparison.total.amount)}),
-        columns: [{label: t('category-label')}, {label: t('report.before'), num: true}, {label: t('report.now'), num: true}, {label: t('report.change'), num: true}],
-        rows: comparison.rows.map(r => [this.label(r.id), money(r.before), money(r.now), change(r.change)]),
-      });
-    }
-    if (this.payees().length) {
-      tables.push({title: t('top-payees'), columns: [{label: t('payment')}, {label: t('amount'), num: true}],
-        rows: this.payees().map(p => [`${p.name}${p.payments > 1 ? ` × ${p.payments}` : ''}`, money(p.amount)])});
-    }
-    if (withPayments && this.payments().length) {
-      tables.push({
-        title: t('payments', {period: this.periodLabel()}),
-        columns: [{label: t('date')}, {label: t('payment')}, {label: t('report.account')}, {label: t('category-label')}, {label: t('amount'), num: true}],
-        rows: this.payments().map(p => [date(p.date), p.counterparty || p.description || '—', p.account_name ?? '',
-          p.category_id ? this.label(p.category_id) : p.counted ? t('uncategorized') : '',
-          // money in is negative for the API: a deduction from the spending
-          p.amount?.startsWith('-') ? `+${money(p.amount.slice(1), p.currency)}` : money(p.amount, p.currency)]),
-      });
-    }
-    return {
-      lang: this.lang(), title: `${t('title')} · ${this.periodLabel()}`,
-      subtitle: [t('report.made', {date: date(new Date().toISOString()), currency}), ...(!yearly && check.state === 'done' ? [t('check.done', {date: date(check.at)})] : [])].join(' · '),
-      tiles: this.tiles().map(tile => ({label: t(`tile.${tile.key}`), value: money(tile.amount), details: [
-        ...(tile.hint ? [t('saving-rate', {rate: tile.hint})] : []),
-        ...tile.changes.map(c => `${c.percent || `${c.sign}${money(c.amount)}`} ${t('versus', {other: c.label})}`)]})),
-      charts: this.current()?.spending ? charts : [], tables,
-    };
   }
 
   protected onTab(tab: string | number | undefined): void {

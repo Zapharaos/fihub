@@ -128,11 +128,13 @@ func TestImportProfileSpending(t *testing.T) {
 		return &transactionpb.SpendingCategory{Id: groceries, Key: "groceries", Name: "Food", Icon: "F"}, nil
 	})
 	var budgets []string
-	tc.EXPECT().SetSpendingBudget(gomock.Any(), gomock.Any()).DoAndReturn(func(_ any, req *transactionpb.SetSpendingBudgetRequest, _ ...any) (*transactionpb.SpendingCategory, error) {
+	tc.EXPECT().SetSpendingBudgets(gomock.Any(), gomock.Any()).DoAndReturn(func(_ any, req *transactionpb.SetSpendingBudgetsRequest, _ ...any) (*transactionpb.SpendingCategory, error) {
 		assert.Equal(t, groceries, req.GetId())
-		budgets = append(budgets, req.GetMonth()+" "+req.GetAmount())
+		for _, b := range req.GetBudgets() {
+			budgets = append(budgets, b.GetMonth()+" "+b.GetAmount())
+		}
 		return &transactionpb.SpendingCategory{}, nil
-	}).Times(2)
+	})
 	tc.EXPECT().CreateSpendingCategory(gomock.Any(), gomock.Any()).Return(&transactionpb.SpendingCategory{Id: pets, Name: "Pets"}, nil)
 	tc.EXPECT().CreateSpendingRule(gomock.Any(), gomock.Any()).DoAndReturn(func(_ any, req *transactionpb.CreateSpendingRuleRequest, _ ...any) (*transactionpb.SpendingRule, error) {
 		assert.Equal(t, []string{pets, "vet"}, []string{req.GetCategoryId(), req.GetPattern()})

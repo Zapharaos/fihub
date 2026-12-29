@@ -163,6 +163,9 @@ Start the databases with Docker (`docker compose --profile dev up -d` publishes 
   `config/fihub-<service>.toml`; set the `*_MICROSERVICE_HOST` variables to `localhost` since the defaults are the
   Docker service names.
 
+The PDF reports need [WeasyPrint](https://weasyprint.org) or a Chromium-based browser (Chrome, Edge) on the machine. The
+production image of the monolith has WeasyPrint; the development and microservices images do not, and answer 501.
+
 Environment variables must point to the databases on the host (`FIHUB_POSTGRES_HOST=localhost`, ...); check the
 `config/*.toml` file of what you run for the keys it needs.
 
