@@ -24,17 +24,18 @@ func TestExportSpending(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	tc := setUserClients(ctrl, uuid.New().String(), uuid.Nil)
 	clients.ReplaceGlobals(clients.NewClients(clients.WithTransactionClient(tc)))
-	groceries, investments := uuid.NewString(), uuid.NewString()
+	groceries, investments, salary := uuid.NewString(), uuid.NewString(), uuid.NewString()
 	tc.EXPECT().ListSpendingCategories(gomock.Any(), gomock.Any()).Return(&transactionpb.ListSpendingCategoriesResponse{Categories: []*transactionpb.SpendingCategory{
-		{Id: groceries, Key: "groceries"}, {Id: investments, Key: "investments"}}}, nil).AnyTimes()
+		{Id: groceries, Key: "groceries"}, {Id: investments, Key: "investments"}, {Id: salary, Key: "salary", Income: true}}}, nil).AnyTimes()
 	tc.EXPECT().GetSpending(gomock.Any(), gomock.Any()).Return(&transactionpb.GetSpendingResponse{
 		Months: []string{"2026-01", "2026-02", "2999-01"}, Totals: []string{"10", "30.5", "0"}, Income: []string{"100", "0", "0"}, Invested: []string{"0", "20", "0"},
-		Categories: []*transactionpb.SpendingCategoryTotal{{CategoryId: &groceries, Amounts: []string{"10", "0.5", "0"}}, {Amounts: []string{"0", "30", "0"}}},
-		Checks:     []*transactionpb.SpendingCheck{{Month: "2026-01"}, {Month: "2026-02", Changed: true}}}, nil).AnyTimes()
+		Categories:       []*transactionpb.SpendingCategoryTotal{{CategoryId: &groceries, Amounts: []string{"10", "0.5", "0"}}, {Amounts: []string{"0", "30", "0"}}},
+		IncomeCategories: []*transactionpb.SpendingCategoryTotal{{CategoryId: &salary, Amounts: []string{"90", "0", "0"}}, {Amounts: []string{"10", "0", "0"}}},
+		Checks:           []*transactionpb.SpendingCheck{{Month: "2026-01"}, {Month: "2026-02", Changed: true}}}, nil).AnyTimes()
 	day := timestamppb.Now()
 	tc.EXPECT().ListSpendingPayments(gomock.Any(), gomock.Any()).Return(&transactionpb.ListSpendingPaymentsResponse{Payments: []*transactionpb.SpendingPayment{
 		{Date: day, Counterparty: "=SHOP", Amount: "10", Currency: "EUR", Converted: "10", CategoryId: &groceries, Counted: true},
-		{Date: day, Counterparty: "Employer", Amount: "-100", Currency: "USD"},
+		{Date: day, Counterparty: "Employer", Amount: "-100", Currency: "USD", CategoryId: &salary},
 		{Date: day, Counterparty: "Broker", Amount: "20", Currency: "EUR", Converted: "20", CategoryId: &investments},
 	}}, nil).AnyTimes()
 	export := func(format string) []byte {
@@ -55,6 +56,9 @@ func TestExportSpending(t *testing.T) {
 	assert.Equal(t, map[string]string{"category": "groceries", "2026-01": "10", "2026-02": "0.5", "total": "10.5"}, got["categories"][0])
 	assert.Equal(t, "Uncategorized", got["categories"][1]["category"])
 	assert.Equal(t, "40.5", got["categories"][2]["total"])
+	assert.Equal(t, map[string]string{"category": "salary", "2026-01": "90", "2026-02": "0", "total": "90"}, got["income"][0])
+	assert.Equal(t, []string{"Other income", "100"}, []string{got["income"][1]["category"], got["income"][2]["total"]})
+	assert.Equal(t, "salary", got["payments"][1]["category"])
 	assert.Equal(t, "-10", got["payments"][0]["amount"])
 	assert.Equal(t, []string{"spending", "income", "investment"}, []string{got["payments"][0]["kind"], got["payments"][1]["kind"], got["payments"][2]["kind"]})
 
@@ -65,7 +69,7 @@ func TestExportSpending(t *testing.T) {
 
 	book, err := excelize.OpenReader(bytes.NewReader(export("xlsx")))
 	require.NoError(t, err)
-	assert.Equal(t, []string{"summary", "categories", "payments"}, book.GetSheetList())
+	assert.Equal(t, []string{"summary", "categories", "income", "payments"}, book.GetSheetList())
 	value, err := book.GetCellValue("categories", "D2")
 	require.NoError(t, err)
 	assert.Equal(t, "10.5", value)

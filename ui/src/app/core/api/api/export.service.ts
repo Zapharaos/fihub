@@ -433,7 +433,7 @@ export class ExportService {
 
     /**
      * Export the spending of a period
-     * Recap of the bank accounts over a period (see GetSpending), without the months to come. XLSX: three sheets, the summary (month, income, spending, saved, invested, checked), the categories (one column per month) and the payments (date, payment, description, account, category, kind, amount, currency, amount_converted; money out is negative). JSON: {\&quot;summary\&quot;: [...], \&quot;categories\&quot;: [...], \&quot;payments\&quot;: [...]}. CSV holds a single table: the payments. Amounts are in the analysis currency of the user, except amount. PDF and HTML: a report to read, with the main figures, charts, categories and their budgets, a comparison, the top payees and the payments.
+     * Recap of the bank accounts over a period (see GetSpending), without the months to come. XLSX: four sheets, the summary (month, income, spending, saved, invested, checked), the categories of the spending then of the income (one column per month) and the payments (date, payment, description, account, category, kind, amount, currency, amount_converted; money out is negative). JSON: {\&quot;summary\&quot;: [...], \&quot;categories\&quot;: [...], \&quot;income\&quot;: [...], \&quot;payments\&quot;: [...]}. CSV holds a single table: the payments. Amounts are in the analysis currency of the user, except amount. PDF and HTML: a report to read, with the main figures, charts, categories and their budgets, a comparison, the top payees and the payments.
      * @param format pdf | html | xlsx | csv | json
      * @param month last month of the period (YYYY-MM, default: the current one)
      * @param months number of months (1 to 240, 120 for a report, default 1)

@@ -356,6 +356,7 @@ message SpendingCategory {
   string icon = 4;
   string budget = 5;  // monthly amount of the current month, decimal string (empty: none)
   repeated SpendingBudget budgets = 6;  // history, oldest first (only in the list)
+  bool income = 7;  // category of the money in
 }
 
 // Monthly budget of a category from a month until the next one
@@ -397,6 +398,7 @@ message GetSpendingResponse {
   repeated string income = 9;    // per month
   repeated string invested = 10;  // per month, what came back deducted
   repeated SpendingCheck checks = 11;  // checked months of the view
+  repeated SpendingCategoryTotal income_categories = 12;  // no category id: other income
 }
 
 // Month checked by the user (changed: its payments or categories are not the same any more)
@@ -538,6 +540,7 @@ message CreateSpendingCategoryRequest {
   string user_id = 1;
   string name = 2;
   string icon = 3;
+  bool income = 4;
 }
 
 // Request message for renaming a category and changing its icon (empty name: back to the one of a default category)

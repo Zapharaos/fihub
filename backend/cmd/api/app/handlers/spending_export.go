@@ -36,10 +36,11 @@ func isMonth(key string) bool {
 // @Id 				ExportSpending
 //
 // @Summary 		Export the spending of a period
-// @Description 	Recap of the bank accounts over a period (see GetSpending), without the months to come. XLSX: three sheets, the
-// @Description 	summary (month, income, spending, saved, invested, checked), the categories (one column per month) and the payments
+// @Description 	Recap of the bank accounts over a period (see GetSpending), without the months to come. XLSX: four sheets, the
+// @Description 	summary (month, income, spending, saved, invested, checked), the categories of the spending then of the income (one
+// @Description 	column per month) and the payments
 // @Description 	(date, payment, description, account, category, kind, amount, currency, amount_converted; money out is negative).
-// @Description 	JSON: {"summary": [...], "categories": [...], "payments": [...]}. CSV holds a single table: the payments.
+// @Description 	JSON: {"summary": [...], "categories": [...], "income": [...], "payments": [...]}. CSV holds a single table: the payments.
 // @Description 	Amounts are in the analysis currency of the user, except amount. PDF and HTML: a report to read, with the main
 // @Description 	figures, charts, categories and their budgets, a comparison, the top payees and the payments.
 // @Tags 			Export
@@ -156,6 +157,22 @@ type spendingExport struct {
 	investments uuid.UUID
 }
 
+// incomeCategory names a category of the money in
+func (e spendingExport) incomeCategory(id *uuid.UUID) string {
+	if id == nil {
+		return i18n.T(e.options.Lang, "spending-category.other-income", "Other income", nil)
+	}
+	return e.names[*id]
+}
+
+// paymentCategory names the category of a payment: the ones which are not counted without category are income
+func (e spendingExport) paymentCategory(p models.SpendingPayment) string {
+	if p.Counted {
+		return e.category(p.CategoryID)
+	}
+	return e.incomeCategory(p.CategoryID)
+}
+
 func (e spendingExport) category(id *uuid.UUID) string {
 	if id == nil {
 		return i18n.T(e.options.Lang, "spending-category.none", "Uncategorized", nil)
@@ -177,11 +194,14 @@ func (e spendingExport) build(payments []models.SpendingPayment, currentMonth st
 	}
 	total := i18n.T(lang, "export.col.total", "Total", nil)
 	summary := e.summaryRows(months, total)
-	categories := make([]map[string]string, 0, len(e.spending.Categories)+1)
-	for _, c := range e.spending.Categories {
-		categories = append(categories, monthColumns(e.category(c.CategoryID), months, c.Amounts))
+	rows := func(categories []models.SpendingCategoryTotal, totals []string, name func(*uuid.UUID) string) []map[string]string {
+		out := make([]map[string]string, 0, len(categories)+1)
+		for _, c := range categories {
+			out = append(out, monthColumns(name(c.CategoryID), months, c.Amounts))
+		}
+		return append(out, monthColumns(total, months, totals))
 	}
-	categories = append(categories, monthColumns(total, months, e.spending.Totals))
+	columns := append(append([]string{"category"}, months...), "total")
 
 	tables := []struct {
 		name    string
@@ -189,7 +209,8 @@ func (e spendingExport) build(payments []models.SpendingPayment, currentMonth st
 		rows    []map[string]string
 	}{
 		{"summary", []string{"month", "income", "spending", "saved", "invested", "checked"}, summary},
-		{"categories", append(append([]string{"category"}, months...), "total"), categories},
+		{"categories", columns, rows(e.spending.Categories, e.spending.Totals, e.category)},
+		{"income", columns, rows(e.spending.IncomeCategories, e.spending.Income, e.incomeCategory)},
 		{"payments", e.options.Columns, paymentRows},
 	}
 	if e.options.Format == exportFormatJSON {
@@ -242,17 +263,14 @@ func (e spendingExport) paymentRows(payments []models.SpendingPayment) []map[str
 	negate := func(amount string) string { return decimalAt([]string{amount}, 0).Neg().String() }
 	rows := make([]map[string]string, len(payments))
 	for i, p := range payments {
-		kind, category := "income", ""
+		kind := "income"
 		if p.Counted {
 			kind = "spending"
 		} else if p.CategoryID != nil && *p.CategoryID == e.investments {
 			kind = "investment"
 		}
-		if kind != "income" {
-			category = e.category(p.CategoryID)
-		}
 		rows[i] = map[string]string{"date": p.Date.UTC().Format(time.DateOnly), "payment": p.Counterparty, "description": p.Description,
-			"account": p.AccountName, "category": category, "kind": i18n.T(e.options.Lang, "export.spending-kind."+kind, kind, nil),
+			"account": p.AccountName, "category": e.paymentCategory(p), "kind": i18n.T(e.options.Lang, "export.spending-kind."+kind, kind, nil),
 			"amount": negate(p.Amount), "currency": p.Currency}
 		if p.Converted != "" { // absent: no exchange rate, not zero
 			rows[i]["amount_converted"] = negate(p.Converted)

@@ -9,12 +9,14 @@ import (
 )
 
 func TestCategorizer(t *testing.T) {
-	groceries, dining, fees, investments, custom := id(1), id(2), id(3), id(4), id(5)
+	groceries, dining, fees, investments, custom, salary, interest := id(1), id(2), id(3), id(4), id(5), id(6), id(7)
 	c := NewCategorizer([]models.SpendingCategory{
 		{ID: groceries, Key: "groceries"}, {ID: dining, Key: "dining", Name: "Eating out"},
 		{ID: fees, Key: "fees"}, {ID: investments, Key: "investments"}, {ID: custom, Name: "Café"},
+		{ID: salary, Key: "salary", Income: true}, {ID: interest, Key: "interest", Income: true},
 	}, []models.SpendingRule{
 		{Pattern: "market", CategoryID: dining},
+		{Pattern: "employer", CategoryID: salary},
 		{Pattern: "Market  Café", CategoryID: custom},
 	}, []string{"Trade République", "Nova", "--"})
 	manual := uuid.NullUUID{UUID: fees, Valid: true}
@@ -39,7 +41,11 @@ func TestCategorizer(t *testing.T) {
 		{"fee of a broker", models.TransactionStatsRow{Type: models.FEE, Counterparty: "Nova"}, fees},
 		{"money back from a broker", models.TransactionStatsRow{Type: models.DEPOSIT, Counterparty: "Nova"}, uuid.Nil},
 		{"bank fee", models.TransactionStatsRow{Type: models.FEE}, fees},
-		{"income", models.TransactionStatsRow{Type: models.DEPOSIT, Counterparty: "market"}, uuid.Nil},
+		{"rule to an income category", models.TransactionStatsRow{Type: models.DEPOSIT, Counterparty: "My Employer Ltd"}, salary},
+		{"money out to the payer of an income", models.TransactionStatsRow{Type: models.WITHDRAWAL, Counterparty: "Employer"}, uuid.Nil},
+		{"interest", models.TransactionStatsRow{Type: models.INTEREST}, interest},
+		{"dividend", models.TransactionStatsRow{Type: models.DIVIDEND}, interest},
+		{"money in with a rule of the spending", models.TransactionStatsRow{Type: models.DEPOSIT, Counterparty: "market"}, uuid.Nil},
 		{"card refund", models.TransactionStatsRow{Type: models.DEPOSIT, MCC: "5411"}, groceries},
 		{"manual refund", models.TransactionStatsRow{Type: models.DEPOSIT, CategoryID: manual}, fees},
 	}
@@ -50,6 +56,8 @@ func TestCategorizer(t *testing.T) {
 			assert.Equal(t, tt.want, got.UUID)
 		})
 	}
+	assert.True(t, c.IsIncome(uuid.NullUUID{UUID: salary, Valid: true}))
+	assert.False(t, c.IsIncome(uuid.NullUUID{UUID: dining, Valid: true}))
 	assert.True(t, c.IsInvestment(uuid.NullUUID{UUID: investments, Valid: true}))
 	assert.False(t, c.IsInvestment(uuid.NullUUID{}))
 	assert.False(t, NewCategorizer(nil, nil, nil).IsInvestment(uuid.NullUUID{}))

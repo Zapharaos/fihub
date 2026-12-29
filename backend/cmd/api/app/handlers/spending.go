@@ -21,6 +21,8 @@ type SpendingCategoryInput struct {
 	Name string `json:"name" example:"Pets"`
 	// Icon is an emoji, or a PNG, JPEG or WebP image of 40 KB maximum as a base64 data URL (empty: the default icon)
 	Icon string `json:"icon" example:"🐾"`
+	// Income creates a category of the income instead of the spending (ignored in an update: it never changes)
+	Income bool `json:"income"`
 }
 
 // SpendingRuleInput is the body of CreateSpendingRule and UpdateSpendingRule
@@ -92,10 +94,10 @@ func spendingPeriod(w http.ResponseWriter, r *http.Request) (month string, month
 //
 // @Summary 		Monthly spending per category
 // @Description 	Spending of the bank accounts of the user, per category and month (the last month of the view and the
-// @Description 	ones before it). Internal transfers, investments and income are left out; money in with a category (a
-// @Description 	card refund) is deducted from it. Amounts are converted into the analysis currency of the user at the
+// @Description 	ones before it). Internal transfers, investments and income are left out; money in with a category of the
+// @Description 	spending (a card refund) is deducted from it. Amounts are converted into the analysis currency of the user at the
 // @Description 	daily exchange rate; payments without rate are left out (missing_rate_count).
-// @Description 	income is the money in without category; invested is what went to the investments, less what came back.
+// @Description 	income is the rest of the money in, by category in income_categories (null: other income); invested is what went to the investments, less what came back.
 // @Description 	checks lists the months checked with SetSpendingChecks, changed telling that they are different since.
 // @Description 	account_count is 0 when no bank account is linked.
 // @Tags 			Spending
@@ -308,7 +310,7 @@ func SetPaymentCategory(w http.ResponseWriter, r *http.Request) {
 //
 // @Id 				ListSpendingCategories
 //
-// @Summary 		List the spending categories
+// @Summary 		List the categories of the spending and of the income
 // @Description 	A default category has a key, and no name until the user renames it.
 // @Tags 			Spending
 // @Produce 		json
@@ -338,7 +340,7 @@ func ListSpendingCategories(w http.ResponseWriter, r *http.Request) {
 //
 // @Id 				CreateSpendingCategory
 //
-// @Summary 		Create a spending category
+// @Summary 		Create a category of the spending or of the income
 // @Tags 			Spending
 // @Accept 			json
 // @Produce 		json
@@ -361,7 +363,7 @@ func CreateSpendingCategory(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	category, err := clients.C().Transaction().CreateSpendingCategory(r.Context(), &transactionpb.CreateSpendingCategoryRequest{
-		UserId: userID, Name: input.Name, Icon: input.Icon,
+		UserId: userID, Name: input.Name, Icon: input.Icon, Income: input.Income,
 	})
 	if err != nil {
 		spendingFailed(w, r, err)
@@ -511,7 +513,8 @@ func ListSpendingRules(w http.ResponseWriter, r *http.Request) {
 //
 // @Summary 		Create a spending rule
 // @Description 	Assigns a category to the payments whose counterparty (else the remittance information) contains the
-// @Description 	pattern, past payments included. The longest matching pattern wins.
+// @Description 	pattern, past payments included. The longest matching pattern wins. A category of the income is only
+// @Description 	assigned to money in, and one of the spending to money out and card refunds.
 // @Tags 			Spending
 // @Accept 			json
 // @Produce 		json

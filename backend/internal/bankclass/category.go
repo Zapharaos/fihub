@@ -73,17 +73,20 @@ func mccKey(mcc string) string {
 type Categorizer struct {
 	byKey map[string]uuid.UUID
 	rules []models.SpendingRule // plain patterns, the longest first
+	// income holds the categories of the money in
+	income map[uuid.UUID]bool
 	// brokers holds the names of the brokers, as phrases
 	brokers []string
 }
 
 // NewCategorizer prepares the categories and the rules of a user, and the names of the brokers they invest with
 func NewCategorizer(categories []models.SpendingCategory, rules []models.SpendingRule, brokers []string) Categorizer {
-	c := Categorizer{byKey: map[string]uuid.UUID{}}
+	c := Categorizer{byKey: map[string]uuid.UUID{}, income: map[uuid.UUID]bool{}}
 	for _, category := range categories {
 		if category.Key != "" {
 			c.byKey[category.Key] = category.ID
 		}
+		c.income[category.ID] = category.Income
 	}
 	for _, rule := range rules {
 		rule.Pattern = searchable(rule.Pattern)
@@ -140,20 +143,25 @@ func PayeeKey(name string) string {
 }
 
 // Category returns the category of a bank transaction. The choice of the user wins, then their rules (the longest
-// pattern), then the investments when a broker is named, then the merchant category code, then the fees category for a bank fee. Money in is only categorized
-// automatically when it has a merchant category code, i.e. for a card refund.
+// pattern), then the investments when a broker is named, then the merchant category code, then the category of the bank
+// fees or of the interest. Money in without merchant category code is not a card refund: only the rules to a category
+// of the income apply, and these ones never apply to money out.
 func (c Categorizer) Category(row models.TransactionStatsRow) uuid.NullUUID {
 	if row.CategoryID.Valid {
 		return row.CategoryID
 	}
-	if row.Type == models.DEPOSIT && row.MCC == "" {
-		return uuid.NullUUID{}
-	}
+	moneyOut, moneyIn := row.Type == models.WITHDRAWAL || row.Type == models.FEE, row.Type == models.DEPOSIT && row.MCC == ""
 	text := searchable(PayeeName(row))
 	for _, rule := range c.rules {
+		if income := c.income[rule.CategoryID]; income && moneyOut || !income && moneyIn {
+			continue
+		}
 		if strings.Contains(text, rule.Pattern) {
 			return uuid.NullUUID{UUID: rule.CategoryID, Valid: true}
 		}
+	}
+	if moneyIn {
+		return uuid.NullUUID{}
 	}
 	if investments, ok := c.byKey[models.SpendingInvestmentsKey]; ok && row.Type != models.FEE {
 		words := phrase(text)
@@ -166,9 +174,16 @@ func (c Categorizer) Category(row models.TransactionStatsRow) uuid.NullUUID {
 	key := mccKey(row.MCC)
 	if key == "" && row.Type == models.FEE {
 		key = models.SpendingFeesKey
+	} else if key == "" && (row.Type == models.INTEREST || row.Type == models.DIVIDEND) {
+		key = models.IncomeInterestKey
 	}
 	id, ok := c.byKey[key]
 	return uuid.NullUUID{UUID: id, Valid: ok}
+}
+
+// IsIncome tells whether a category is one of the money in
+func (c Categorizer) IsIncome(category uuid.NullUUID) bool {
+	return category.Valid && c.income[category.UUID]
 }
 
 // IsInvestment tells whether a category is the one left out of the spending

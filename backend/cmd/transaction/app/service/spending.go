@@ -123,10 +123,10 @@ func spendingAmount(row models.TransactionStatsRow) (amount decimal.Decimal, ok 
 	return amount, true
 }
 
-// spendingCounted tells whether a payment is part of the spending: money in only when it has a category (a refund,
-// deducted from it), and nothing of the investments category
+// spendingCounted tells whether a payment is part of the spending: money in only when it has a category of the spending
+// (a refund, deducted from it), and nothing of the investments nor of the income
 func spendingCounted(row models.TransactionStatsRow, category uuid.NullUUID, c bankclass.Categorizer) bool {
-	return !c.IsInvestment(category) && (row.Type == models.WITHDRAWAL || row.Type == models.FEE || category.Valid)
+	return !c.IsInvestment(category) && !c.IsIncome(category) && (row.Type == models.WITHDRAWAL || row.Type == models.FEE || category.Valid)
 }
 
 // paymentsByCategory returns the payments of any date in one of the categories (never nil). models.SpendingUncategorized
@@ -294,14 +294,20 @@ func (s *Service) SetSpendingChecks(_ context.Context, req *transactionpb.SetSpe
 func ComputeSpending(rows []models.TransactionStatsRow, categorizer bankclass.Categorizer, first time.Time, count int, currency string) models.Spending {
 	currency, _ = selectStatsCurrency(rows, currency)
 	index := map[string]int{}
-	result := models.Spending{Currency: currency, Months: make([]string, count), Categories: []models.SpendingCategoryTotal{}}
+	result := models.Spending{Currency: currency, Months: make([]string, count)}
 	for i := range result.Months {
 		result.Months[i] = first.AddDate(0, i, 0).Format(monthLayout)
 		index[result.Months[i]] = i
 	}
 
 	totals, income, invested := make([]decimal.Decimal, count), make([]decimal.Decimal, count), make([]decimal.Decimal, count)
-	perCategory := map[uuid.NullUUID][]decimal.Decimal{}
+	perCategory, perIncome := map[uuid.NullUUID][]decimal.Decimal{}, map[uuid.NullUUID][]decimal.Decimal{}
+	add := func(to map[uuid.NullUUID][]decimal.Decimal, category uuid.NullUUID, month int, amount decimal.Decimal) {
+		if to[category] == nil {
+			to[category] = make([]decimal.Decimal, count)
+		}
+		to[category][month] = to[category][month].Add(amount)
+	}
 	for _, row := range rows {
 		amount, ok := spendingAmount(row)
 		month, inPeriod := index[row.Date.UTC().Format(monthLayout)]
@@ -315,42 +321,47 @@ func ComputeSpending(rows []models.TransactionStatsRow, categorizer bankclass.Ca
 		}
 		if !spendingCounted(row, category, categorizer) {
 			income[month] = income[month].Sub(amount)
+			add(perIncome, category, month, amount.Neg())
 			continue
 		}
-		if perCategory[category] == nil {
-			perCategory[category] = make([]decimal.Decimal, count)
-		}
-		perCategory[category][month] = perCategory[category][month].Add(amount)
+		add(perCategory, category, month, amount)
 		totals[month] = totals[month].Add(amount)
 	}
 
-	keys := make([]uuid.NullUUID, 0, len(perCategory))
-	for key := range perCategory {
+	result.Categories, result.IncomeCategories = categoryTotals(perCategory, count), categoryTotals(perIncome, count)
+	result.Totals, result.Income, result.Invested = moneyList(totals), moneyList(income), moneyList(invested)
+	return result
+}
+
+func moneyList(values []decimal.Decimal) []string {
+	out := make([]string, len(values))
+	for i, v := range values {
+		out[i] = money(v)
+	}
+	return out
+}
+
+// categoryTotals lists the count amounts of each category, the biggest one of the last month first (never nil)
+func categoryTotals(amounts map[uuid.NullUUID][]decimal.Decimal, count int) []models.SpendingCategoryTotal {
+	keys := make([]uuid.NullUUID, 0, len(amounts))
+	for key := range amounts {
 		keys = append(keys, key)
 	}
 	sort.Slice(keys, func(i, j int) bool {
-		a, b := perCategory[keys[i]][count-1], perCategory[keys[j]][count-1]
+		a, b := amounts[keys[i]][count-1], amounts[keys[j]][count-1]
 		if !a.Equal(b) {
 			return a.GreaterThan(b)
 		}
 		return keys[i].UUID.String() < keys[j].UUID.String()
 	})
-	amounts := func(values []decimal.Decimal) []string {
-		out := make([]string, len(values))
-		for i, v := range values {
-			out[i] = money(v)
-		}
-		return out
-	}
-	for _, key := range keys {
-		total := models.SpendingCategoryTotal{Amounts: amounts(perCategory[key])}
+	totals := make([]models.SpendingCategoryTotal, len(keys))
+	for i, key := range keys {
+		totals[i].Amounts = moneyList(amounts[key])
 		if key.Valid {
-			total.CategoryID = &key.UUID
+			totals[i].CategoryID = &key.UUID
 		}
-		result.Categories = append(result.Categories, total)
 	}
-	result.Totals, result.Income, result.Invested = amounts(totals), amounts(income), amounts(invested)
-	return result
+	return totals
 }
 
 // ListSpendingPayments implements the ListSpendingPayments RPC method: the payments of a period, the latest first
@@ -460,7 +471,7 @@ func (s *Service) CreateSpendingCategory(_ context.Context, req *transactionpb.C
 	if err != nil {
 		return nil, spendingError(err)
 	}
-	category, err := repositories.Spending().CreateCategory(userID, name, icon)
+	category, err := repositories.Spending().CreateCategory(userID, name, icon, req.GetIncome())
 	if err != nil {
 		return nil, spendingError(err)
 	}

@@ -8,7 +8,7 @@ import (
 
 // SpendingCategoryToProto converts a models.SpendingCategory to a transactionpb.SpendingCategory
 func SpendingCategoryToProto(c models.SpendingCategory) *transactionpb.SpendingCategory {
-	return &transactionpb.SpendingCategory{Id: c.ID.String(), Key: c.Key, Name: c.Name, Icon: c.Icon, Budget: c.Budget, Budgets: SpendingBudgetsToProto(c.Budgets)}
+	return &transactionpb.SpendingCategory{Id: c.ID.String(), Key: c.Key, Name: c.Name, Icon: c.Icon, Budget: c.Budget, Income: c.Income, Budgets: SpendingBudgetsToProto(c.Budgets)}
 }
 
 // SpendingBudgetsToProto converts the budgets of a category
@@ -22,7 +22,7 @@ func SpendingBudgetsToProto(budgets []models.SpendingBudget) []*transactionpb.Sp
 
 // SpendingCategoryFromProto converts a transactionpb.SpendingCategory to a models.SpendingCategory
 func SpendingCategoryFromProto(c *transactionpb.SpendingCategory) models.SpendingCategory {
-	category := models.SpendingCategory{ID: parseUUIDOrNil(c.GetId()), Key: c.GetKey(), Name: c.GetName(), Icon: c.GetIcon(), Budget: c.GetBudget()}
+	category := models.SpendingCategory{ID: parseUUIDOrNil(c.GetId()), Key: c.GetKey(), Name: c.GetName(), Icon: c.GetIcon(), Budget: c.GetBudget(), Income: c.GetIncome()}
 	for _, b := range c.GetBudgets() {
 		category.Budgets = append(category.Budgets, models.SpendingBudget{Month: b.GetMonth(), Amount: b.GetAmount()})
 	}
@@ -47,26 +47,32 @@ func SpendingToProto(s models.Spending) *transactionpb.GetSpendingResponse {
 	for _, c := range s.Checks {
 		response.Checks = append(response.Checks, &transactionpb.SpendingCheck{Month: c.Month, CheckedAt: timestamppb.New(c.CheckedAt), Changed: c.Changed})
 	}
-	for _, c := range s.Categories {
-		response.Categories = append(response.Categories, &transactionpb.SpendingCategoryTotal{
-			CategoryId: uuidPtrToString(c.CategoryID), Amounts: c.Amounts})
+	totals := func(categories []models.SpendingCategoryTotal) (out []*transactionpb.SpendingCategoryTotal) {
+		for _, c := range categories {
+			out = append(out, &transactionpb.SpendingCategoryTotal{CategoryId: uuidPtrToString(c.CategoryID), Amounts: c.Amounts})
+		}
+		return out
 	}
+	response.Categories, response.IncomeCategories = totals(s.Categories), totals(s.IncomeCategories)
 	return response
 }
 
 // SpendingFromProto converts a GetSpendingResponse to a models.Spending
 func SpendingFromProto(s *transactionpb.GetSpendingResponse) models.Spending {
 	spending := models.Spending{Currency: s.GetCurrency(), Months: s.GetMonths(), Totals: s.GetTotals(),
-		Categories:   make([]models.SpendingCategoryTotal, 0, len(s.GetCategories())),
 		AccountCount: s.GetAccountCount(), Converted: s.GetConverted(), MissingRateCount: s.GetMissingRateCount(), FirstYear: s.GetFirstYear(),
 		Income: s.GetIncome(), Invested: s.GetInvested(), Checks: make([]models.SpendingCheck, 0, len(s.GetChecks()))}
 	for _, c := range s.GetChecks() {
 		spending.Checks = append(spending.Checks, models.SpendingCheck{Month: c.GetMonth(), CheckedAt: timeFromProto(c.GetCheckedAt()), Changed: c.GetChanged()})
 	}
-	for _, c := range s.GetCategories() {
-		spending.Categories = append(spending.Categories, models.SpendingCategoryTotal{
-			CategoryID: uuidPtrFromString(c.CategoryId), Amounts: c.GetAmounts()})
+	totals := func(categories []*transactionpb.SpendingCategoryTotal) []models.SpendingCategoryTotal {
+		out := make([]models.SpendingCategoryTotal, 0, len(categories))
+		for _, c := range categories {
+			out = append(out, models.SpendingCategoryTotal{CategoryID: uuidPtrFromString(c.CategoryId), Amounts: c.GetAmounts()})
+		}
+		return out
 	}
+	spending.Categories, spending.IncomeCategories = totals(s.GetCategories()), totals(s.GetIncomeCategories())
 	return spending
 }
 

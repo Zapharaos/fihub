@@ -28,9 +28,13 @@ export interface ModelsSpending {
      */
     first_year?: number;
     /**
-     * Income is the money in without category, interest and dividends included, per month
+     * Income is the total of the income categories, per month
      */
     income?: Array<string>;
+    /**
+     * IncomeCategories is the money in (positive) by category; without category for the other income
+     */
+    income_categories?: Array<ModelsSpendingCategoryTotal>;
     /**
      * Invested is what went to the investments, less what came back, per month
      */

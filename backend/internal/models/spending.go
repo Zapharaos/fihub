@@ -37,6 +37,8 @@ const (
 	SpendingUncategorized = "none"
 	// SpendingFeesKey is the default category of the bank fees
 	SpendingFeesKey = "fees"
+	// IncomeInterestKey is the default category of the interest and dividends
+	IncomeInterestKey = "interest"
 )
 
 var (
@@ -64,6 +66,8 @@ type SpendingCategory struct {
 	Name string `json:"name" db:"name"`
 	// Icon is the emoji or the small image (data URL) chosen by the user (empty: the default one)
 	Icon string `json:"icon" db:"icon" example:"🐾"`
+	// Income tells a category of the money in from one of the spending. It never changes.
+	Income bool `json:"income" db:"income"`
 	// Budget is the monthly budget of the current month, in the analysis currency of the user (empty: none)
 	Budget string `json:"budget" db:"budget" example:"250"`
 	// Budgets is the history of the budget, oldest first (only in the list of categories)
@@ -104,8 +108,10 @@ type Spending struct {
 	Months     []string                `json:"months"`
 	Categories []SpendingCategoryTotal `json:"categories"`
 	Totals     []string                `json:"totals"`
-	// Income is the money in without category, interest and dividends included, per month
+	// Income is the total of the income categories, per month
 	Income []string `json:"income"`
+	// IncomeCategories is the money in (positive) by category; without category for the other income
+	IncomeCategories []SpendingCategoryTotal `json:"income_categories"`
 	// Invested is what went to the investments, less what came back, per month
 	Invested []string `json:"invested"`
 	// Checks lists the months of the view checked by the user

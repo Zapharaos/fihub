@@ -203,10 +203,10 @@ func reportPeriodName(lang language.Tag, months []string) string {
 	return reportMonth(lang, first.Month(), false) + " " + first.Format("2006") + " – " + name
 }
 
-// spendingFigures are the figures of a period, the spending by category included (uuid.Nil: without category)
+// spendingFigures are the figures of a period, by category included (uuid.Nil: without category)
 type spendingFigures struct {
 	income, spending, invested decimal.Decimal
-	categories                 map[uuid.UUID]decimal.Decimal
+	categories, sources        map[uuid.UUID]decimal.Decimal // of the spending, of the income
 }
 
 func (f spendingFigures) saved() decimal.Decimal { return f.income.Sub(f.spending) }
@@ -224,11 +224,15 @@ func spendingFiguresOf(s models.Spending, from, to, divisor int) spendingFigures
 		}
 		return total.Div(decimal.NewFromInt(int64(divisor)))
 	}
-	f := spendingFigures{income: sum(s.Income), spending: sum(s.Totals), invested: sum(s.Invested), categories: map[uuid.UUID]decimal.Decimal{}}
-	for _, c := range s.Categories {
-		f.categories[categoryKey(c.CategoryID)] = sum(c.Amounts)
+	byCategory := func(categories []models.SpendingCategoryTotal) map[uuid.UUID]decimal.Decimal {
+		amounts := map[uuid.UUID]decimal.Decimal{}
+		for _, c := range categories {
+			amounts[categoryKey(c.CategoryID)] = sum(c.Amounts)
+		}
+		return amounts
 	}
-	return f
+	return spendingFigures{income: sum(s.Income), spending: sum(s.Totals), invested: sum(s.Invested),
+		categories: byCategory(s.Categories), sources: byCategory(s.IncomeCategories)}
 }
 
 func categoryKey(id *uuid.UUID) uuid.UUID {
@@ -238,9 +242,9 @@ func categoryKey(id *uuid.UUID) uuid.UUID {
 	return *id
 }
 
-// firstSpending is the first of the months [from, to) with any spending: the ones before the bank was linked do not lower an average
-func (r spendingReport) firstSpending(from, to int) int {
-	for from < to && decimalAt(r.spending.Totals, from).IsZero() {
+// firstMonth is the first of the months [from, to) with any amount: the ones before the bank was linked do not lower an average
+func firstMonth(totals []string, from, to int) int {
+	for from < to && decimalAt(totals, from).IsZero() {
 		from++
 	}
 	return from
@@ -329,7 +333,7 @@ func (r spendingReport) document() *spit.HTMLDocument {
 		}
 	}
 	doc := spit.NewHTMLDocument(spit.HTMLOptions{Lang: r.options.Lang.String(), CustomCSS: reportCSS,
-		Title: r.text("title", "Spending", nil) + " · " + r.label, Description: strings.Join(about, " · ")})
+		Title: r.text("title", "Income and spending", nil) + " · " + r.label, Description: strings.Join(about, " · ")})
 
 	doc.Add(spit.RawHTML(r.tiles(now, months)))
 	rows := r.rows(now, months)
@@ -339,6 +343,9 @@ func (r spendingReport) document() *spit.HTMLDocument {
 		} else {
 			doc.Add(spit.RawHTML(r.monthCharts(rows, months[0])))
 		}
+	}
+	if len(now.sources) > 0 {
+		doc.Add(r.incomeTable(now, months))
 	}
 	doc.Add(r.categoryTable(now, rows, months))
 	if yearly {
@@ -404,18 +411,23 @@ func (r spendingReport) tiles(now spendingFigures, months []string) string {
 
 // rows are the categories with spending or a budget, the biggest first
 func (r spendingReport) rows(now spendingFigures, months []string) []reportRow {
-	rows := []reportRow{}
-	for id, amount := range now.categories {
-		if !amount.IsZero() {
-			rows = append(rows, reportRow{id, amount})
-		}
-	}
+	rows := reportRows(now.categories)
 	for id := range r.budgets {
 		if budget, _ := r.budget(id, months); budget.IsPositive() && now.categories[id].IsZero() {
 			rows = append(rows, reportRow{id: id})
 		}
 	}
 	slices.SortFunc(rows, byAmount)
+	return rows
+}
+
+func reportRows(amounts map[uuid.UUID]decimal.Decimal) []reportRow {
+	rows := []reportRow{}
+	for id, amount := range amounts {
+		if !amount.IsZero() {
+			rows = append(rows, reportRow{id, amount})
+		}
+	}
 	return rows
 }
 
@@ -501,7 +513,7 @@ func (r spendingReport) monthCharts(rows []reportRow, month string) string {
 		{label: name(first), color: reportColor(0), values: dailySpending(r.payments, until)},
 		{label: name(before), color: reportOthersColor, dashed: true, values: dailySpending(r.previous, days(before))},
 	}
-	return `<section class="charts">` + chartFigure(r.text("breakdown", "Breakdown", nil), donutChart(shares), shares) +
+	return `<section class="charts">` + chartFigure(r.text("breakdown", "Spending breakdown", nil), donutChart(shares), shares) +
 		chartFigure(r.text("pace", "Spending day by day", nil), lineChart(max(days(first), days(before)), pace, r.axis), pace) + "</section>"
 }
 
@@ -590,19 +602,16 @@ func (r spendingReport) column(key, fallback string, num bool) reportColumn {
 	return reportColumn{i18n.T(r.options.Lang, "export.col."+key, fallback, nil), num}
 }
 
-func (r spendingReport) categoryTable(now spendingFigures, rows []reportRow, months []string) spit.HTMLBlock {
-	columns := []reportColumn{r.column("category", "Category", false), r.column("amount", "Amount", true)}
-	first, end := r.firstSpending(12, 12+len(months)), 12+len(months)
+// shareTable returns the columns of the amounts by category, and how to write a line: totals are the ones of the months, total the one of the period
+func (r spendingReport) shareTable(totals []string, total decimal.Decimal, months []string) (columns []reportColumn, line func(string, decimal.Decimal) []string) {
+	columns = []reportColumn{r.column("category", "Category", false), r.column("amount", "Amount", true)}
+	first, end := firstMonth(totals, 12, 12+len(months)), 12+len(months)
 	yearly := len(months) > 1
 	if yearly {
 		columns = append(columns, reportColumn{r.text("monthly", "Per month", nil), true})
 	}
 	columns = append(columns, reportColumn{r.text("share", "Share", nil), true})
-	budgeted := slices.ContainsFunc(rows, func(row reportRow) bool { budget, _ := r.budget(row.id, months); return budget.IsPositive() })
-	if budgeted {
-		columns = append(columns, reportColumn{r.text("budget", "Budget", nil), false})
-	}
-	line := func(name string, amount decimal.Decimal) []string {
+	return columns, func(name string, amount decimal.Decimal) []string {
 		cells := []string{name, r.amount(amount)}
 		if yearly {
 			average := "—"
@@ -612,10 +621,33 @@ func (r spendingReport) categoryTable(now spendingFigures, rows []reportRow, mon
 			cells = append(cells, average)
 		}
 		share := "—"
-		if now.spending.IsPositive() && !amount.IsNegative() {
-			share = amount.Mul(decimal.NewFromInt(100)).Div(now.spending).Round(0).String() + " %"
+		if total.IsPositive() && !amount.IsNegative() {
+			share = amount.Mul(decimal.NewFromInt(100)).Div(total).Round(0).String() + " %"
 		}
 		return append(cells, share)
+	}
+}
+
+func (r spendingReport) incomeTable(now spendingFigures, months []string) spit.HTMLBlock {
+	columns, line := r.shareTable(r.spending.Income, now.income, months)
+	rows := reportRows(now.sources)
+	slices.SortFunc(rows, byAmount)
+	var cells [][]string
+	for _, row := range rows {
+		name := r.names[row.id]
+		if row.id == uuid.Nil {
+			name = r.incomeCategory(nil)
+		}
+		cells = append(cells, line(name, row.amount))
+	}
+	return r.table(r.text("income-by-category", "Income by category", nil), "", columns, append(cells, line(r.column("total", "Total", false).label, now.income)), true)
+}
+
+func (r spendingReport) categoryTable(now spendingFigures, rows []reportRow, months []string) spit.HTMLBlock {
+	columns, line := r.shareTable(r.spending.Totals, now.spending, months)
+	budgeted := slices.ContainsFunc(rows, func(row reportRow) bool { budget, _ := r.budget(row.id, months); return budget.IsPositive() })
+	if budgeted {
+		columns = append(columns, reportColumn{r.text("budget", "Budget", nil), false})
 	}
 	var cells [][]string
 	for _, row := range rows {
@@ -629,7 +661,7 @@ func (r spendingReport) categoryTable(now spendingFigures, rows []reportRow, mon
 	if budgeted {
 		total = append(total, "")
 	}
-	return r.table(r.text("by-category", "By category", nil), r.text("hint", "Internal transfers, investments and income are left out; card refunds are deducted from their category.", nil),
+	return r.table(r.text("by-category", "Spending by category", nil), r.text("hint", "Internal transfers, investments and income are left out; card refunds are deducted from their category.", nil),
 		columns, append(cells, total), true)
 }
 
@@ -670,7 +702,7 @@ func (r spendingReport) checkName(changed bool) string {
 func (r spendingReport) comparison(now spendingFigures, months []string) spit.HTMLBlock {
 	var before spendingFigures
 	var name string
-	switch first := r.firstSpending(0, 12); {
+	switch first := firstMonth(r.spending.Totals, 0, 12); {
 	case r.compared != nil:
 		before, name = spendingFiguresOf(*r.compared, 0, len(r.compared.Months), 1), reportPeriodName(r.options.Lang, r.compared.Months)
 	case len(months) > 1:
@@ -757,17 +789,13 @@ func (r spendingReport) payees() spit.HTMLBlock {
 func (r spendingReport) paymentTable() spit.HTMLBlock {
 	rows := make([][]string, len(r.payments))
 	for i, p := range r.payments {
-		category := ""
-		if p.CategoryID != nil || p.Counted {
-			category = r.category(p.CategoryID)
-		}
 		// money in is negative for the service: a deduction from the spending
 		value := decimalAt([]string{p.Amount}, 0)
 		amount := r.money(value.Abs(), p.Currency, 2)
 		if value.IsNegative() {
 			amount = "+" + amount
 		}
-		rows[i] = []string{r.date(p.Date.UTC()), cmp.Or(p.Counterparty, p.Description, "—"), p.AccountName, category, amount}
+		rows[i] = []string{r.date(p.Date.UTC()), cmp.Or(p.Counterparty, p.Description, "—"), p.AccountName, r.paymentCategory(p), amount}
 	}
 	return r.table(r.text("payments", "Payments · {{.Period}}", map[string]any{"Period": r.label}), "", []reportColumn{r.column("date", "Date", false),
 		r.column("payment", "Payment", false), r.column("account", "Account", false), r.column("category", "Category", false), r.column("amount", "Amount", true)}, rows, false)

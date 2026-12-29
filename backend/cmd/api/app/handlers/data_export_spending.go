@@ -100,8 +100,11 @@ func importSpending(ctx context.Context, userID, currency string, bundle []Profi
 		if target == nil {
 			target = byName[normalize(name)]
 		}
+		if target != nil && target.GetIncome() != c.Income {
+			target = nil // the creation is refused: the name is taken by the other kind
+		}
 		if target == nil {
-			if target, err = client.CreateSpendingCategory(ctx, &transactionpb.CreateSpendingCategoryRequest{UserId: userID, Name: name, Icon: c.Icon}); err != nil {
+			if target, err = client.CreateSpendingCategory(ctx, &transactionpb.CreateSpendingCategoryRequest{UserId: userID, Name: name, Icon: c.Icon, Income: c.Income}); err != nil {
 				failed("", err)
 				continue
 			}

@@ -29,11 +29,12 @@ type SpendingRepository interface {
 	// PaymentCategories returns the categories chosen by hand, by transaction
 	PaymentCategories(userID uuid.UUID) (map[uuid.UUID]uuid.UUID, error)
 	ListCategories(userID uuid.UUID) ([]models.SpendingCategory, error)
-	CreateCategory(userID uuid.UUID, name, icon string) (models.SpendingCategory, error)
+	// CreateCategory creates a category of the spending, or of the income
+	CreateCategory(userID uuid.UUID, name, icon string, income bool) (models.SpendingCategory, error)
 	// UpdateCategory changes the name (empty: back to the one of a default category) and the icon (empty: default)
 	UpdateCategory(userID, categoryID uuid.UUID, name, icon string) (models.SpendingCategory, error)
 	DeleteCategory(userID, categoryID uuid.UUID) error
-	// SetBudgets replaces the budgets of a category: each one applies from its month until the next one (invalid: none)
+	// SetBudgets replaces the budgets of a spending category: each one applies from its month until the next one (invalid: none)
 	SetBudgets(userID, categoryID uuid.UUID, budgets map[time.Time]decimal.NullDecimal) (models.SpendingCategory, error)
 	// BudgetUsers returns the users with a budget and the budget alert turned on (only: this user)
 	BudgetUsers(only uuid.NullUUID) ([]models.BudgetUser, error)
@@ -83,7 +84,7 @@ func NewPostgresSpendingRepository(dbClient *sqlx.DB) SpendingRepository {
 	return &PostgresSpendingRepository{conn: dbClient}
 }
 
-const spendingCategoryColumns = `id, COALESCE(key, '') AS key, COALESCE(name, '') AS name, COALESCE(icon, '') AS icon,
+const spendingCategoryColumns = `id, COALESCE(key, '') AS key, COALESCE(name, '') AS name, COALESCE(icon, '') AS icon, income,
 	COALESCE((SELECT trim_scale(b.amount)::text FROM spending_budgets b WHERE b.category_id = spending_categories.id
 		AND b.month <= (now() AT TIME ZONE 'UTC')::date ORDER BY b.month DESC LIMIT 1), '') AS budget`
 
@@ -200,11 +201,11 @@ func (r *PostgresSpendingRepository) ListCategories(userID uuid.UUID) ([]models.
 }
 
 // CreateCategory implements SpendingRepository
-func (r *PostgresSpendingRepository) CreateCategory(userID uuid.UUID, name, icon string) (models.SpendingCategory, error) {
+func (r *PostgresSpendingRepository) CreateCategory(userID uuid.UUID, name, icon string, income bool) (models.SpendingCategory, error) {
 	var category models.SpendingCategory
-	err := r.conn.Get(&category, `INSERT INTO spending_categories (user_id, name, icon)
-		SELECT $1, $2, NULLIF($4, '') WHERE (SELECT COUNT(*) FROM spending_categories WHERE user_id = $1) < $3
-		RETURNING `+spendingCategoryColumns, userID, name, models.SpendingMaxCategories, icon)
+	err := r.conn.Get(&category, `INSERT INTO spending_categories (user_id, name, icon, income)
+		SELECT $1, $2, NULLIF($4, ''), $5 WHERE (SELECT COUNT(*) FROM spending_categories WHERE user_id = $1) < $3
+		RETURNING `+spendingCategoryColumns, userID, name, models.SpendingMaxCategories, icon, income)
 	return category, mapSpendingError(err, models.ErrSpendingLimitExceeded, models.ErrSpendingCategoryExists)
 }
 
@@ -237,7 +238,7 @@ func (r *PostgresSpendingRepository) SetBudgets(userID, categoryID uuid.UUID, bu
 
 	// locked: two changes at the same time do not mix their budgets
 	var id uuid.UUID
-	if err = tx.Get(&id, `SELECT id FROM spending_categories WHERE id = $1 AND user_id = $2 FOR UPDATE`, categoryID, userID); err != nil {
+	if err = tx.Get(&id, `SELECT id FROM spending_categories WHERE id = $1 AND user_id = $2 AND NOT income FOR UPDATE`, categoryID, userID); err != nil {
 		return category, mapSpendingError(err, models.ErrSpendingCategoryNotFound, nil)
 	}
 	if _, err = tx.Exec(`DELETE FROM spending_budgets WHERE category_id = $1`, categoryID); err != nil {

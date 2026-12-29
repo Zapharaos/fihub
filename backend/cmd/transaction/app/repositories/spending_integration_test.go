@@ -2,6 +2,7 @@ package repositories
 
 import (
 	"os"
+	"slices"
 	"testing"
 	"time"
 
@@ -80,15 +81,22 @@ func TestPostgresIntegrationSpending(t *testing.T) {
 	// a new user has the default categories
 	categories, err := repo.ListCategories(owner)
 	require.NoError(t, err)
-	assert.Len(t, categories, 15)
-
-	pets, err := repo.CreateCategory(owner, "Pets", "🐾")
+	assert.Len(t, categories, 20)
+	income := slices.DeleteFunc(slices.Clone(categories), func(c models.SpendingCategory) bool { return !c.Income })
+	assert.Len(t, income, 5)
+	_, err = repo.SetBudgets(owner, income[0].ID, nil)
+	assert.ErrorIs(t, err, models.ErrSpendingCategoryNotFound) // no budget for the income
+	bonus, err := repo.CreateCategory(owner, "Bonus", "", true)
 	require.NoError(t, err)
-	_, err = repo.CreateCategory(owner, "PETS", "")
+	assert.True(t, bonus.Income)
+
+	pets, err := repo.CreateCategory(owner, "Pets", "🐾", false)
+	require.NoError(t, err)
+	_, err = repo.CreateCategory(owner, "PETS", "", true)
 	assert.ErrorIs(t, err, models.ErrSpendingCategoryExists)
 	renamed, err := repo.UpdateCategory(owner, categories[0].ID, "Mine", "🏡")
 	require.NoError(t, err)
-	assert.Equal(t, models.SpendingCategory{ID: categories[0].ID, Key: categories[0].Key, Name: "Mine", Icon: "🏡"}, renamed)
+	assert.Equal(t, models.SpendingCategory{ID: categories[0].ID, Key: categories[0].Key, Name: "Mine", Icon: "🏡", Income: categories[0].Income}, renamed)
 	reset, err := repo.UpdateCategory(owner, categories[0].ID, "", "")
 	require.NoError(t, err)
 	assert.Equal(t, categories[0], reset)

@@ -21,7 +21,9 @@ var (
 	groceriesID   = uuid.UUID{1}
 	investmentsID = uuid.UUID{2}
 	feesID        = uuid.UUID{3}
-	testSpending  = []models.SpendingCategory{{ID: groceriesID, Key: "groceries"}, {ID: investmentsID, Key: "investments"}, {ID: feesID, Key: "fees"}}
+	salaryID      = uuid.UUID{4}
+	testSpending  = []models.SpendingCategory{{ID: groceriesID, Key: "groceries"}, {ID: investmentsID, Key: "investments"}, {ID: feesID, Key: "fees"},
+		{ID: salaryID, Key: "salary", Income: true}}
 )
 
 // fakeSpending serves rows and the test categories, without rules
@@ -97,12 +99,20 @@ func TestComputeSpending(t *testing.T) {
 		spendingRow("2026-02-21", models.DEPOSIT, "50", "6211"), // back from the investments
 		models.TransactionStatsRow{Date: time.Date(2026, 2, 3, 0, 0, 0, 0, time.UTC),
 			Type: models.WITHDRAWAL, Price: decimal.NewFromInt(7), Currency: "USD"})
+	salary, correction := spendingRow("2026-02-25", models.DEPOSIT, "1500", ""), spendingRow("2026-02-26", models.WITHDRAWAL, "100", "")
+	salary.CategoryID = uuid.NullUUID{UUID: salaryID, Valid: true}
+	correction.CategoryID = salary.CategoryID // too much was paid: deducted from the income, not spending
+	rows = append(rows, salary, correction)
 	got := ComputeSpending(rows, bankclass.NewCategorizer(testSpending, nil, nil),
 		time.Date(2025, 12, 1, 0, 0, 0, 0, time.UTC), 3, "EUR")
 
 	assert.Equal(t, []string{"2025-12", "2026-01", "2026-02"}, got.Months)
 	assert.Equal(t, []string{"0", "10", "133.1"}, got.Totals)
-	assert.Equal(t, []string{"0", "0", "2005"}, got.Income)
+	assert.Equal(t, []string{"0", "0", "3405"}, got.Income)
+	assert.Equal(t, []models.SpendingCategoryTotal{
+		{Amounts: []string{"0", "0", "2005"}},
+		{CategoryID: &salaryID, Amounts: []string{"0", "0", "1400"}},
+	}, got.IncomeCategories)
 	assert.Equal(t, []string{"0", "0", "450"}, got.Invested)
 	assert.Equal(t, []models.SpendingCategoryTotal{
 		{Amounts: []string{"0", "0", "100"}},

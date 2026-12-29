@@ -19,11 +19,11 @@ import (
 // TestExportSpendingReport: the period next to the ones before it, its budgets, and no markup coming from the bank
 func TestExportSpendingReport(t *testing.T) {
 	tc := setUserClients(gomock.NewController(t), uuid.New().String(), uuid.Nil)
-	groceries, leisure, investments := uuid.NewString(), uuid.NewString(), uuid.NewString()
+	groceries, leisure, investments, salary := uuid.NewString(), uuid.NewString(), uuid.NewString(), uuid.NewString()
 	tc.EXPECT().ListSpendingCategories(gomock.Any(), gomock.Any()).Return(&transactionpb.ListSpendingCategoriesResponse{Categories: []*transactionpb.SpendingCategory{
 		{Id: groceries, Name: "Food & co", Budgets: []*transactionpb.SpendingBudget{{Month: "2025-01", Amount: "50"}, {Month: "2026-02", Amount: "20"}}},
 		{Id: leisure, Name: "Fun", Budgets: []*transactionpb.SpendingBudget{{Month: "2026-01", Amount: "15"}}},
-		{Id: investments, Key: "investments"}}}, nil).AnyTimes()
+		{Id: investments, Key: "investments"}, {Id: salary, Name: "Pay", Income: true}}}, nil).AnyTimes()
 	// 10 per month, then 1000 the last one, but in June 2025
 	tc.EXPECT().GetSpending(gomock.Any(), gomock.Any()).DoAndReturn(func(_ any, req *transactionpb.GetSpendingRequest, _ ...any) (*transactionpb.GetSpendingResponse, error) {
 		last, err := time.Parse("2006-01", req.GetMonth())
@@ -40,6 +40,7 @@ func TestExportSpendingReport(t *testing.T) {
 			response.Invested = append(response.Invested, "0")
 		}
 		response.Categories = []*transactionpb.SpendingCategoryTotal{{CategoryId: &groceries, Amounts: response.Totals}}
+		response.IncomeCategories = []*transactionpb.SpendingCategoryTotal{{CategoryId: &salary, Amounts: response.Income}}
 		return response, nil
 	}).AnyTimes()
 	tc.EXPECT().ListSpendingPayments(gomock.Any(), gomock.Any()).DoAndReturn(func(_ any, req *transactionpb.ListSpendingPaymentsRequest, _ ...any) (*transactionpb.ListSpendingPaymentsResponse, error) {
@@ -64,10 +65,10 @@ func TestExportSpendingReport(t *testing.T) {
 
 	month, filename := report("month=2026-02")
 	assert.Contains(t, filename, "2026-02.html")
-	assert.Contains(t, month, "Spending · February 2026")
+	assert.Contains(t, month, "Income and spending · February 2026")
 	assert.Equal(t, 2, strings.Count(month, "<svg"))
 	for _, want := range []string{"Food &amp; co", "€980.00 over €20.00", "€15.00 left of €15.00", "+9900 % vs Jan 2026", "50 % of the income", "&lt;img src=x",
-		"your average over 12 months", "You spent €990.00 more.", "+$2,000.00", "Feb 1, 2026"} {
+		"Income by category", ">Pay</td>", "Other income", "your average over 12 months", "You spent €990.00 more.", "+$2,000.00", "Feb 1, 2026"} {
 		assert.Contains(t, month, want)
 	}
 	month, _ = report("month=2026-02&compare=2025-06")
@@ -77,7 +78,7 @@ func TestExportSpendingReport(t *testing.T) {
 
 	year, filename := report("month=2026-12&months=12")
 	assert.Contains(t, filename, "2026.html")
-	assert.Contains(t, year, "Spending · 2026")
+	assert.Contains(t, year, "Income and spending · 2026")
 	assert.Equal(t, 1, strings.Count(year, "<svg"))
 	rolling, _ := report("month=2025-10&months=12")
 	assert.Contains(t, rolling, "November 2024 – October 2025")

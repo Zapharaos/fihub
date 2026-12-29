@@ -15,6 +15,10 @@ export interface HandlersSpendingCategoryInput {
      */
     icon?: string;
     /**
+     * Income creates a category of the income instead of the spending (ignored in an update: it never changes)
+     */
+    income?: boolean;
+    /**
      * Name is the name of the category (max 60 characters; empty in an update: back to the name of the default category)
      */
     name?: string;

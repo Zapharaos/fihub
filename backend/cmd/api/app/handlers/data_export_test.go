@@ -2,6 +2,7 @@ package handlers_test
 
 import (
 	"encoding/json"
+	"errors"
 	"io"
 	"net/http"
 	"strings"
@@ -137,7 +138,13 @@ func TestImportProfileSpending(t *testing.T) {
 		}
 		return &transactionpb.SpendingCategory{}, nil
 	})
-	tc.EXPECT().CreateSpendingCategory(gomock.Any(), gomock.Any()).Return(&transactionpb.SpendingCategory{Id: pets, Name: "Pets"}, nil)
+	tc.EXPECT().CreateSpendingCategory(gomock.Any(), gomock.Any()).DoAndReturn(func(_ any, req *transactionpb.CreateSpendingCategoryRequest, _ ...any) (*transactionpb.SpendingCategory, error) {
+		if req.GetName() == "Trips" { // a category of the income with the name of one of the spending
+			assert.True(t, req.GetIncome())
+			return nil, errors.New("spending-category-exists")
+		}
+		return &transactionpb.SpendingCategory{Id: pets, Name: "Pets"}, nil
+	}).Times(2)
 	tc.EXPECT().CreateSpendingRule(gomock.Any(), gomock.Any()).DoAndReturn(func(_ any, req *transactionpb.CreateSpendingRuleRequest, _ ...any) (*transactionpb.SpendingRule, error) {
 		assert.Equal(t, []string{pets, "vet"}, []string{req.GetCategoryId(), req.GetPattern()})
 		return &transactionpb.SpendingRule{}, nil
@@ -165,6 +172,7 @@ func TestImportProfileSpending(t *testing.T) {
 		"assets":[{"id":"` + oldAsset + `","symbol":"EUR","name":"Euro","type":"cash"}],
 		"spending":[{"id":"` + uuid.NewString() + `","key":"groceries","name":"Food","icon":"F","budgets":[{"month":"2025-01","amount":"150"},{"month":"2026-01","amount":"200"}],"currency":"EUR"},
 		            {"id":"` + uuid.NewString() + `","key":"travel","name":"Holidays","icon":"H","budgets":[{"month":"2026-01","amount":"99"}],"currency":"EUR","rules":["airline"]},
+		            {"id":"` + uuid.NewString() + `","name":"Trips","income":true},
 		            {"id":"` + spendingPets + `","name":"Pets","budgets":[{"month":"2026-01","amount":"50"}],"currency":"USD","rules":["vet"]}],
 		"transactions":[{"account_id":"` + oldAccount + `","asset_id":"` + oldAsset + `","date":"2026-02-02T00:00:00Z","transaction_type":"WITHDRAWAL","quantity":"1","price":"10","fee":"0","spending_category_id":"` + spendingPets + `"}]}`
 	response := serve(handlers.ImportProfile, http.MethodPost, "/api/v1/import/profile", strings.NewReader(body), "application/json")
@@ -175,7 +183,7 @@ func TestImportProfileSpending(t *testing.T) {
 	assert.Equal(t, 2, result.SpendingExisting)
 	assert.Equal(t, 1, result.TransactionsCreated)
 	assert.Equal(t, []string{"2025-01 150", "2026-01 200"}, budgets)
-	assert.Equal(t, []string{"spending category Pets: budget in USD skipped, your analysis currency is EUR"}, result.Errors)
+	assert.Equal(t, []string{"spending category Trips: spending-category-exists", "spending category Pets: budget in USD skipped, your analysis currency is EUR"}, result.Errors)
 }
 
 // profileExportMocks: one broker, one account with transactions on two assets

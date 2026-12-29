@@ -113,7 +113,7 @@ export class SpendingService {
     }
 
     /**
-     * Create a spending category
+     * Create a category of the spending or of the income
      * @param category category (json)
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
@@ -195,7 +195,7 @@ export class SpendingService {
 
     /**
      * Create a spending rule
-     * Assigns a category to the payments whose counterparty (else the remittance information) contains the pattern, past payments included. The longest matching pattern wins.
+     * Assigns a category to the payments whose counterparty (else the remittance information) contains the pattern, past payments included. The longest matching pattern wins. A category of the income is only assigned to money in, and one of the spending to money out and card refunds.
      * @param rule rule (json)
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
@@ -420,7 +420,7 @@ export class SpendingService {
 
     /**
      * Monthly spending per category
-     * Spending of the bank accounts of the user, per category and month (the last month of the view and the ones before it). Internal transfers, investments and income are left out; money in with a category (a card refund) is deducted from it. Amounts are converted into the analysis currency of the user at the daily exchange rate; payments without rate are left out (missing_rate_count). income is the money in without category; invested is what went to the investments, less what came back. checks lists the months checked with SetSpendingChecks, changed telling that they are different since. account_count is 0 when no bank account is linked.
+     * Spending of the bank accounts of the user, per category and month (the last month of the view and the ones before it). Internal transfers, investments and income are left out; money in with a category of the spending (a card refund) is deducted from it. Amounts are converted into the analysis currency of the user at the daily exchange rate; payments without rate are left out (missing_rate_count). income is the rest of the money in, by category in income_categories (null: other income); invested is what went to the investments, less what came back. checks lists the months checked with SetSpendingChecks, changed telling that they are different since. account_count is 0 when no bank account is linked.
      * @param month last month of the view (YYYY-MM, default: the current one)
      * @param months number of months (1 to 240, default 6)
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
@@ -568,7 +568,7 @@ export class SpendingService {
     }
 
     /**
-     * List the spending categories
+     * List the categories of the spending and of the income
      * A default category has a key, and no name until the user renames it.
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.

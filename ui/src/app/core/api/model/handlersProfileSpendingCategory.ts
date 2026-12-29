@@ -29,6 +29,10 @@ export interface HandlersProfileSpendingCategory {
     icon?: string;
     id?: string;
     /**
+     * Income tells a category of the money in from one of the spending. It never changes.
+     */
+    income?: boolean;
+    /**
      * Key identifies a default category (empty for a category created by the user)
      */
     key?: string;
