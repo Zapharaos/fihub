@@ -243,6 +243,48 @@ func TestProfileProperties(t *testing.T) {
 	assert.Equal(t, 2, result.PropertiesExisting)
 }
 
+// savingGoals: a goal on every account, a goal on one account
+func savingGoals(accountID string) *portfoliopb.GetGoalsResponse {
+	return &portfoliopb.GetGoalsResponse{Goals: []*portfoliopb.GoalDetail{
+		{Goal: &portfoliopb.Goal{Id: uuid.NewString(), Name: "Retirement", Currency: "EUR", Target: "500000", TargetDate: "2050-01-01", ReturnRate: "4", Inflation: "2", AllAccounts: true}},
+		{Goal: &portfoliopb.Goal{Id: uuid.NewString(), Name: "House", Currency: "EUR", Target: "50000", TargetDate: "2030-01-01", ReturnRate: "3", Inflation: "2", AccountIds: []string{accountID}}},
+	}}
+}
+
+// TestProfileGoals: a goal follows its accounts to their new ids, and the ones the user already has are kept
+func TestProfileGoals(t *testing.T) {
+	brokerID, accountID, _, _ := profileExportMocks(t)
+	response := serve(handlers.ExportProfile, http.MethodGet, "/api/v1/export/profile?include=accounts,goals", nil, "")
+	require.Equal(t, http.StatusOK, response.StatusCode)
+	exported, err := io.ReadAll(response.Body)
+	require.NoError(t, err)
+
+	ctrl := gomock.NewController(t)
+	tc := setUserClients(ctrl, uuid.NewString(), uuid.Nil)
+	bc, pc := mocks.NewMockBrokerServiceClient(ctrl), mocks.NewMockPortfolioServiceClient(ctrl)
+	clients.ReplaceGlobals(clients.NewClients(clients.WithTransactionClient(tc), clients.WithBrokerClient(bc), clients.WithPortfolioClient(pc)))
+	broker, imported := &brokerpb.Broker{Id: brokerID.String(), Name: "Boursorama"}, uuid.NewString()
+	bc.EXPECT().ListBrokers(gomock.Any(), gomock.Any()).Return(&brokerpb.ListBrokersResponse{Brokers: []*brokerpb.Broker{broker}}, nil).AnyTimes()
+	bc.EXPECT().ListUserBrokers(gomock.Any(), gomock.Any()).Return(&brokerpb.ListUserBrokersResponse{UserBrokers: []*brokerpb.BrokerUser{{UserId: uuid.NewString(), Broker: broker}}}, nil)
+	tc.EXPECT().ListAccounts(gomock.Any(), gomock.Any()).Return(&transactionpb.ListAccountsResponse{}, nil)
+	tc.EXPECT().CreateAccount(gomock.Any(), gomock.Any()).Return(&transactionpb.AccountResponse{Account: &transactionpb.Account{Id: imported}}, nil)
+	existing := savingGoals(accountID.String())
+	existing.Goals = existing.Goals[:1]
+	pc.EXPECT().GetGoals(gomock.Any(), gomock.Any()).Return(existing, nil)
+	pc.EXPECT().SaveGoal(gomock.Any(), gomock.Any()).DoAndReturn(func(_ any, req *portfoliopb.SaveGoalRequest, _ ...any) (*portfoliopb.Goal, error) {
+		assert.Empty(t, req.GetGoal().GetId(), "created")
+		assert.Equal(t, "House", req.GetGoal().GetName())
+		assert.Equal(t, []string{imported}, req.GetGoal().GetAccountIds())
+		return req.GetGoal(), nil
+	})
+	response = serve(handlers.ImportProfile, http.MethodPost, "/api/v1/import/profile?include=accounts,goals", bytes.NewReader(exported), "application/json")
+	require.Equal(t, http.StatusOK, response.StatusCode)
+	var result handlers.ProfileImportResult
+	require.NoError(t, json.NewDecoder(response.Body).Decode(&result))
+	assert.Empty(t, result.Errors)
+	assert.Equal(t, []int{1, 1}, []int{result.GoalsCreated, result.GoalsExisting})
+}
+
 // profileExportMocks: one broker, one account with transactions on two assets
 func profileExportMocks(t *testing.T) (brokerID, accountID, assetA, assetB uuid.UUID) {
 	ctrl := gomock.NewController(t)
@@ -252,6 +294,7 @@ func profileExportMocks(t *testing.T) (brokerID, accountID, assetA, assetB uuid.
 	pc := mocks.NewMockPortfolioServiceClient(ctrl)
 	clients.ReplaceGlobals(clients.NewClients(clients.WithTransactionClient(tc), clients.WithBrokerClient(bc), clients.WithPortfolioClient(pc)))
 	pc.EXPECT().GetProperties(gomock.Any(), gomock.Any()).Return(estate(), nil).AnyTimes()
+	pc.EXPECT().GetGoals(gomock.Any(), gomock.Any()).Return(savingGoals(accountID.String()), nil).AnyTimes()
 	broker := &brokerpb.Broker{Id: brokerID.String(), Name: "Boursorama"}
 	bc.EXPECT().ListBrokers(gomock.Any(), gomock.Any()).Return(&brokerpb.ListBrokersResponse{Brokers: []*brokerpb.Broker{broker}}, nil).AnyTimes()
 	bc.EXPECT().ListUserBrokers(gomock.Any(), gomock.Any()).Return(&brokerpb.ListUserBrokersResponse{

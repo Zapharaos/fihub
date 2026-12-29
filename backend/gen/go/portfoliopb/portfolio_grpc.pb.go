@@ -48,6 +48,9 @@ const (
 	PortfolioService_SaveLoan_FullMethodName                 = "/portfolio.PortfolioService/SaveLoan"
 	PortfolioService_DeleteLoan_FullMethodName               = "/portfolio.PortfolioService/DeleteLoan"
 	PortfolioService_GetNetWorth_FullMethodName              = "/portfolio.PortfolioService/GetNetWorth"
+	PortfolioService_GetGoals_FullMethodName                 = "/portfolio.PortfolioService/GetGoals"
+	PortfolioService_SaveGoal_FullMethodName                 = "/portfolio.PortfolioService/SaveGoal"
+	PortfolioService_DeleteGoal_FullMethodName               = "/portfolio.PortfolioService/DeleteGoal"
 )
 
 // PortfolioServiceClient is the client API for PortfolioService service.
@@ -92,6 +95,10 @@ type PortfolioServiceClient interface {
 	SaveLoan(ctx context.Context, in *SaveLoanRequest, opts ...grpc.CallOption) (*Loan, error)
 	DeleteLoan(ctx context.Context, in *DeleteLoanRequest, opts ...grpc.CallOption) (*DeleteLoanResponse, error)
 	GetNetWorth(ctx context.Context, in *GetNetWorthRequest, opts ...grpc.CallOption) (*GetNetWorthResponse, error)
+	// Goals and their projection
+	GetGoals(ctx context.Context, in *GetGoalsRequest, opts ...grpc.CallOption) (*GetGoalsResponse, error)
+	SaveGoal(ctx context.Context, in *SaveGoalRequest, opts ...grpc.CallOption) (*Goal, error)
+	DeleteGoal(ctx context.Context, in *DeleteGoalRequest, opts ...grpc.CallOption) (*DeleteGoalResponse, error)
 }
 
 type portfolioServiceClient struct {
@@ -392,6 +399,36 @@ func (c *portfolioServiceClient) GetNetWorth(ctx context.Context, in *GetNetWort
 	return out, nil
 }
 
+func (c *portfolioServiceClient) GetGoals(ctx context.Context, in *GetGoalsRequest, opts ...grpc.CallOption) (*GetGoalsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetGoalsResponse)
+	err := c.cc.Invoke(ctx, PortfolioService_GetGoals_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *portfolioServiceClient) SaveGoal(ctx context.Context, in *SaveGoalRequest, opts ...grpc.CallOption) (*Goal, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Goal)
+	err := c.cc.Invoke(ctx, PortfolioService_SaveGoal_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *portfolioServiceClient) DeleteGoal(ctx context.Context, in *DeleteGoalRequest, opts ...grpc.CallOption) (*DeleteGoalResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DeleteGoalResponse)
+	err := c.cc.Invoke(ctx, PortfolioService_DeleteGoal_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // PortfolioServiceServer is the server API for PortfolioService service.
 // All implementations must embed UnimplementedPortfolioServiceServer
 // for forward compatibility.
@@ -434,6 +471,10 @@ type PortfolioServiceServer interface {
 	SaveLoan(context.Context, *SaveLoanRequest) (*Loan, error)
 	DeleteLoan(context.Context, *DeleteLoanRequest) (*DeleteLoanResponse, error)
 	GetNetWorth(context.Context, *GetNetWorthRequest) (*GetNetWorthResponse, error)
+	// Goals and their projection
+	GetGoals(context.Context, *GetGoalsRequest) (*GetGoalsResponse, error)
+	SaveGoal(context.Context, *SaveGoalRequest) (*Goal, error)
+	DeleteGoal(context.Context, *DeleteGoalRequest) (*DeleteGoalResponse, error)
 	mustEmbedUnimplementedPortfolioServiceServer()
 }
 
@@ -530,6 +571,15 @@ func (UnimplementedPortfolioServiceServer) DeleteLoan(context.Context, *DeleteLo
 }
 func (UnimplementedPortfolioServiceServer) GetNetWorth(context.Context, *GetNetWorthRequest) (*GetNetWorthResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetNetWorth not implemented")
+}
+func (UnimplementedPortfolioServiceServer) GetGoals(context.Context, *GetGoalsRequest) (*GetGoalsResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetGoals not implemented")
+}
+func (UnimplementedPortfolioServiceServer) SaveGoal(context.Context, *SaveGoalRequest) (*Goal, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method SaveGoal not implemented")
+}
+func (UnimplementedPortfolioServiceServer) DeleteGoal(context.Context, *DeleteGoalRequest) (*DeleteGoalResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method DeleteGoal not implemented")
 }
 func (UnimplementedPortfolioServiceServer) mustEmbedUnimplementedPortfolioServiceServer() {}
 func (UnimplementedPortfolioServiceServer) testEmbeddedByValue()                          {}
@@ -1074,6 +1124,60 @@ func _PortfolioService_GetNetWorth_Handler(srv interface{}, ctx context.Context,
 	return interceptor(ctx, in, info, handler)
 }
 
+func _PortfolioService_GetGoals_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetGoalsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PortfolioServiceServer).GetGoals(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PortfolioService_GetGoals_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PortfolioServiceServer).GetGoals(ctx, req.(*GetGoalsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PortfolioService_SaveGoal_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SaveGoalRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PortfolioServiceServer).SaveGoal(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PortfolioService_SaveGoal_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PortfolioServiceServer).SaveGoal(ctx, req.(*SaveGoalRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PortfolioService_DeleteGoal_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteGoalRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PortfolioServiceServer).DeleteGoal(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PortfolioService_DeleteGoal_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PortfolioServiceServer).DeleteGoal(ctx, req.(*DeleteGoalRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // PortfolioService_ServiceDesc is the grpc.ServiceDesc for PortfolioService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -1196,6 +1300,18 @@ var PortfolioService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetNetWorth",
 			Handler:    _PortfolioService_GetNetWorth_Handler,
+		},
+		{
+			MethodName: "GetGoals",
+			Handler:    _PortfolioService_GetGoals_Handler,
+		},
+		{
+			MethodName: "SaveGoal",
+			Handler:    _PortfolioService_SaveGoal_Handler,
+		},
+		{
+			MethodName: "DeleteGoal",
+			Handler:    _PortfolioService_DeleteGoal_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

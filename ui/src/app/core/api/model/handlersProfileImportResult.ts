@@ -16,6 +16,8 @@ export interface HandlersProfileImportResult {
     assets_existing?: number;
     brokers_added?: number;
     errors?: Array<string>;
+    goals_created?: number;
+    goals_existing?: number;
     properties_created?: number;
     properties_existing?: number;
     spending_created?: number;

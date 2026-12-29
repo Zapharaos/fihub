@@ -40,7 +40,7 @@ var (
 )
 
 // profileSections are the sections of a profile bundle, in order
-var profileSections = []string{"brokers", "accounts", "assets", "spending", "properties", "transactions"}
+var profileSections = []string{"brokers", "accounts", "assets", "spending", "properties", "goals", "transactions"}
 
 // positionExportPresets are the columns of the positions export (amounts in the base currency unless stated)
 var positionExportPresets = map[string][]string{
@@ -416,7 +416,7 @@ type ProfileAsset struct {
 	models.AssetInput
 }
 
-// ProfileExport is a profile bundle: the brokers, accounts, assets, spending categories, properties, loans and transactions of a user
+// ProfileExport is a profile bundle: the brokers, accounts, assets, spending categories, properties, loans, goals and transactions of a user
 type ProfileExport struct {
 	Version      int                       `json:"version"`
 	ExportedAt   time.Time                 `json:"exported_at"`
@@ -431,6 +431,7 @@ type ProfileExport struct {
 	SpendingRecurring map[string]string `json:"spending_recurring,omitempty"`
 	Properties        []models.Property `json:"properties,omitempty"`
 	Loans             []models.Loan     `json:"loans,omitempty"`
+	Goals             []models.Goal     `json:"goals,omitempty"`
 }
 
 // parseInclude parses the include parameter (default: every section)
@@ -456,14 +457,14 @@ func parseInclude(values []string) (map[string]bool, error) {
 //
 // @Summary 		Export the profile
 // @Description 	Exports the user's profile as a JSON bundle (brokers, accounts, assets, spending categories with their
-// @Description 	budgets and rules, properties and loans, transactions, checked months) that ImportProfile reads back: a backup, or a move to another server. include selects the sections; broker_id, account_id and asset_id
+// @Description 	budgets and rules, properties and loans, goals, transactions, checked months) that ImportProfile reads back: a backup, or a move to another server. include selects the sections; broker_id, account_id and asset_id
 // @Description 	restrict each level (see GetExportTree): the accounts of the selected brokers and accounts, the transactions of
 // @Description 	these accounts on the selected assets, the assets of these transactions. Without account_id but with broker_id,
 // @Description 	the brokers are the selected ones; without both, the brokers of the exported accounts. At most 50 000 transactions.
-// @Description 	The spending categories, the properties and the loans are never restricted.
+// @Description 	The spending categories, the properties, the loans and the goals are never restricted.
 // @Tags 			Export
 // @Produce 		json
-// @Param 			include 	query 	[]string 	false 	"sections: brokers, accounts, assets, spending, properties, transactions (default: all)" collectionFormat(multi)
+// @Param 			include 	query 	[]string 	false 	"sections: brokers, accounts, assets, spending, properties, goals, transactions (default: all)" collectionFormat(multi)
 // @Param 			broker_id 	query 	[]string 	false 	"broker ids (repeatable or comma separated; default: all)" collectionFormat(multi)
 // @Param 			account_id 	query 	[]string 	false 	"account ids (repeatable or comma separated; default: all)" collectionFormat(multi)
 // @Param 			asset_id 	query 	[]string 	false 	"asset ids (repeatable or comma separated; default: all)" collectionFormat(multi)
@@ -524,6 +525,9 @@ func (p ProfileExport) only(include map[string]bool) ProfileExport {
 	}
 	if !include["properties"] {
 		p.Properties, p.Loans = nil, nil
+	}
+	if !include["goals"] {
+		p.Goals = nil
 	}
 	if !include["spending"] {
 		p.Spending, p.SpendingChecks, p.SpendingRecurring = nil, nil, nil
@@ -604,6 +608,13 @@ func buildProfileExport(ctx context.Context, userID, currency string, brokerIDs,
 		return bundle, err
 	}
 	exportProperties(estate, &bundle)
+	goals, err := clients.C().Portfolio().GetGoals(ctx, &portfoliopb.GetGoalsRequest{UserId: userID})
+	if err != nil {
+		return bundle, err
+	}
+	for _, g := range mappers.GoalsFromProto(goals).Goals {
+		bundle.Goals = append(bundle.Goals, g.Goal)
+	}
 
 	if len(selectedIDs) == 0 {
 		return bundle, nil
@@ -774,6 +785,8 @@ type ProfileImportResult struct {
 	SpendingExisting    int      `json:"spending_existing"`
 	PropertiesCreated   int      `json:"properties_created"`
 	PropertiesExisting  int      `json:"properties_existing"`
+	GoalsCreated        int      `json:"goals_created"`
+	GoalsExisting       int      `json:"goals_existing"`
 	TransactionsCreated int      `json:"transactions_created"`
 	TransactionsSkipped int      `json:"transactions_skipped"`
 	Errors              []string `json:"errors"`
@@ -789,12 +802,12 @@ type ProfileImportResult struct {
 // @Description 	accounts are created, or reused when the user has an account of the same name at the broker. Transactions are only
 // @Description 	created in the accounts this import created (re-importing a bundle creates no duplicate). Spending categories are
 // @Description 	matched by default category, then by name: what the user already set is kept, only what is missing is filled. Properties and
-// @Description 	loans are kept as they are when the user has one of the same name and day. Rows in error are skipped
+// @Description 	loans are kept as they are when the user has one of the same name and day, and so are the goals. Rows in error are skipped
 // @Description 	and listed in errors.
 // @Tags 			Import
 // @Accept 			json
 // @Produce 		json
-// @Param 			include 	query 	[]string 				false 	"sections: brokers, accounts, assets, spending, properties, transactions (default: all)" collectionFormat(multi)
+// @Param 			include 	query 	[]string 				false 	"sections: brokers, accounts, assets, spending, properties, goals, transactions (default: all)" collectionFormat(multi)
 // @Param 			profile 	body 	handlers.ProfileExport 	true 	"profile bundle"
 // @Security 		Bearer
 // @Success 		200 {object} 	handlers.ProfileImportResult 	"result"
@@ -817,7 +830,8 @@ func ImportProfile(w http.ResponseWriter, r *http.Request) {
 	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxProfileImportBytes)).Decode(&bundle); err != nil ||
 		bundle.Version != profileExportVersion || len(bundle.Transactions) > models.MaxExportRows || spendingTooLarge(bundle.Spending) ||
 		len(bundle.SpendingChecks) > maxExportIDs || len(bundle.SpendingRecurring) > models.SpendingMaxRecurring ||
-		len(bundle.Properties) > models.MaxProperties || len(bundle.Loans) > models.MaxProperties {
+		len(bundle.Properties) > models.MaxProperties || len(bundle.Loans) > models.MaxProperties ||
+		len(bundle.Goals) > models.MaxGoals {
 		render.BadRequest(w, r, errProfileInvalid)
 		return
 	}
@@ -947,6 +961,12 @@ func importProfile(ctx context.Context, userID, currency string, bundle ProfileE
 
 	if include["properties"] && len(bundle.Properties)+len(bundle.Loans) > 0 {
 		if err := importProperties(ctx, userID, bundle, &result); err != nil {
+			return result, err
+		}
+	}
+
+	if include["goals"] && len(bundle.Goals) > 0 {
+		if err := importGoals(ctx, userID, bundle.Goals, accountIDs, &result); err != nil {
 			return result, err
 		}
 	}

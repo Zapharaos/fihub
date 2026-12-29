@@ -42,6 +42,10 @@ service PortfolioService {
   rpc SaveLoan(SaveLoanRequest) returns (Loan);
   rpc DeleteLoan(DeleteLoanRequest) returns (DeleteLoanResponse);
   rpc GetNetWorth(GetNetWorthRequest) returns (GetNetWorthResponse);
+  // Goals and their projection
+  rpc GetGoals(GetGoalsRequest) returns (GetGoalsResponse);
+  rpc SaveGoal(SaveGoalRequest) returns (Goal);
+  rpc DeleteGoal(DeleteGoalRequest) returns (DeleteGoalResponse);
 }
 
 message GetStatusRequest {
@@ -961,3 +965,59 @@ message GetNetWorthResponse {
   bool has_property = 2;
   repeated NetWorthPoint points = 3;
 }
+
+// Amounts in the currency of the goal and in the money of today; the rates are yearly, in %
+message Goal {
+  // Empty to create
+  string id = 1;
+  string name = 2;
+  string currency = 3;
+  string target = 4;
+  string target_date = 5;
+  // Monthly saving (absent: the suggested one)
+  optional string monthly = 6;
+  string return_rate = 7;
+  string inflation = 8;
+  // Every account counts, else only account_ids
+  bool all_accounts = 9;
+  repeated string account_ids = 10;
+}
+
+message GoalPoint {
+  string date = 1;
+  string cautious = 2;
+  string central = 3;
+  string optimistic = 4;
+}
+
+// The figures are empty when the exchange rate is unknown
+message GoalDetail {
+  Goal goal = 1;
+  // reached | on_track | behind | overdue
+  string status = 2;
+  string value = 3;
+  string progress = 4;
+  string suggested_monthly = 5;
+  string required_monthly = 6;
+  repeated GoalPoint points = 7;
+}
+
+message GetGoalsRequest {
+  string user_id = 1;
+}
+
+message GetGoalsResponse {
+  repeated GoalDetail goals = 1;
+}
+
+message SaveGoalRequest {
+  string user_id = 1;
+  Goal goal = 2;
+}
+
+message DeleteGoalRequest {
+  string user_id = 1;
+  string id = 2;
+}
+
+message DeleteGoalResponse {}
