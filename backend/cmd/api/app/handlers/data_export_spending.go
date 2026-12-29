@@ -150,6 +150,23 @@ func importSpending(ctx context.Context, userID, currency string, bundle []Profi
 	return ids, nil
 }
 
+// importRecurring adds what a bundle says about the recurring payees. What the user already said is kept.
+func importRecurring(ctx context.Context, userID, currency string, choices map[string]bool, result *ProfileImportResult) error {
+	analysis, err := clients.C().Transaction().GetSpendingAnalysis(ctx, &transactionpb.GetSpendingAnalysisRequest{UserId: userID, Currency: currency})
+	if err != nil {
+		return err
+	}
+	for payee, recurring := range choices {
+		if _, said := analysis.GetChoices()[payee]; said {
+			continue
+		}
+		if _, err := clients.C().Transaction().SetRecurringPayee(ctx, &transactionpb.SetRecurringPayeeRequest{UserId: userID, Payee: payee, Recurring: &recurring}); err != nil {
+			result.Errors = append(result.Errors, "recurring payment "+payee+": "+err.Error())
+		}
+	}
+	return nil
+}
+
 // spendingTooLarge tells whether a bundle holds more than what a user can create
 func spendingTooLarge(categories []ProfileSpendingCategory) bool {
 	rules, budgets := 0, 0

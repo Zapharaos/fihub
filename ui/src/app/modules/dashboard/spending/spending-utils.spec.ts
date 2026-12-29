@@ -1,5 +1,5 @@
 import {TranslateService} from '@ngx-translate/core';
-import {addMonths, assignSlots, budgetAt, budgetProgress, categoryChanges, categoryOptions, chartSeries, cumulativeSpending, elapsedMonths, figures, monthlyAverage, periodBudget,
+import {addMonths, assignSlots, budgetAt, budgetHistory, budgetProgress, categoryChanges, categoryOptions, chartSeries, cumulativeSpending, elapsedMonths, figures, monthlyAverage, monthlyCost, periodBudget,
   previousAverage, topPayees, yearlyAverages} from './spending-utils';
 
 describe('spending utils', () => {
@@ -9,6 +9,26 @@ describe('spending utils', () => {
       {id: '4', key: 'taxes', name: '', icon: '🔥'}], translate))
       .toEqual([{id: '3', label: 'Pets', icon: '🏷️'}, {id: '4', label: 'taxes', icon: '🔥'}, {id: '1', label: 'travel', icon: '✈️'},
         {id: '2', label: 'Withdrawals', icon: '💶'}]);
+  });
+
+  it('tells how each budget was kept', () => {
+    const months = ['2026-01', '2026-02', '2026-03', '2026-04'];
+    const option = (id: string, ...budgets: [string, string][]) => ({id, label: id, icon: '', budgets: budgets.map(([month, amount]) => ({month, amount}))});
+    const [a, b, ...others] = budgetHistory([option('a', ['2020-01', '40'], ['2026-03', '50']),
+      option('b', ['2026-02', '100']), option('ended', ['2026-01', '10'], ['2026-04', '']), option('without')], {
+      months, totals: ['0', '100', '100', '100'],
+      categories: [{category_id: 'a', amounts: ['0', '45', '61', '50']}, {category_id: 'b', amounts: ['0', '12', '33', '0']}],
+    });
+    expect(others).toEqual([]);
+    // the months before the first payment are left out
+    expect(a.months.map(m => [m.month, m.budget, m.state])).toEqual([['2026-02', '40', 'over'], ['2026-03', '50', 'over'], ['2026-04', '50', 'kept']]);
+    expect(a).toMatchObject({kept: 1, count: 3, average: '52.00', budget: '50', advice: {key: 'raise', amount: '55'}});
+    expect(b).toMatchObject({kept: 3, count: 3, advice: {key: 'lower', amount: '35'}});
+    expect(budgetHistory([option('a', ['2020-01', '40'])], {months, totals: ['0', '0', '0', '0']})).toEqual([]);
+  });
+
+  it('adds up the recurring payments per month', () => {
+    expect(monthlyCost([{amount: '30', months: 1, state: 'active'}, {amount: '120', months: 12, state: 'late'}, {amount: '99', months: 1, state: 'stopped'}])).toBe(40);
   });
 
   it('counts the started months of a year', () => {

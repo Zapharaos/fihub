@@ -24,6 +24,10 @@ export interface HandlersProfileExport {
      * SpendingChecks are the months (YYYY-MM) checked by the user, without those which changed since
      */
     spending_checks?: Array<string>;
+    /**
+     * SpendingRecurring is what the user said about some payees: a recurring payment, or not
+     */
+    spending_recurring?: { [key: string]: boolean; };
     transactions?: Array<HandlersProfileTransaction>;
     version?: number;
 }

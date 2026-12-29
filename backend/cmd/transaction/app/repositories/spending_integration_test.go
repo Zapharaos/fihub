@@ -64,6 +64,20 @@ func TestPostgresIntegrationSpending(t *testing.T) {
 	require.NoError(t, err)
 	assert.Len(t, checks, 1)
 
+	// recurring payees
+	yes, no := true, false
+	require.NoError(t, repo.SetRecurringChoice(owner, "gym", &yes))
+	require.NoError(t, repo.SetRecurringChoice(owner, "gym", &no))
+	require.NoError(t, repo.SetRecurringChoice(owner, "baker", &yes))
+	require.NoError(t, repo.SetRecurringChoice(intruder, "baker", nil))
+	choices, err := repo.RecurringChoices(owner)
+	require.NoError(t, err)
+	assert.Equal(t, map[string]bool{"gym": false, "baker": true}, choices)
+	require.NoError(t, repo.SetRecurringChoice(owner, "baker", nil))
+	choices, err = repo.RecurringChoices(owner)
+	require.NoError(t, err)
+	assert.Equal(t, map[string]bool{"gym": false}, choices)
+
 	// a new user has the default categories
 	categories, err := repo.ListCategories(owner)
 	require.NoError(t, err)

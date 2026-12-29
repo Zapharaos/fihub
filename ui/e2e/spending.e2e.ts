@@ -205,6 +205,34 @@ test('a rule and a manual choice categorize the payments of the month', async ({
   await evolution.getByRole('button', {name: 'Pets'}).click();
   await expect(evolution.locator('app-line-chart svg path')).toHaveCount(3);
 
+  // the analysis: a recurring payment due today, hidden, found again, then one added by hand
+  const monthsAgo = (count: number) => {
+    const date = new Date(`${today.slice(0, 7)}-01T00:00:00Z`);
+    date.setUTCMonth(date.getUTCMonth() - count);
+    return date.toISOString();
+  };
+  for (const count of [3, 2, 1]) {
+    await post(page, '/transaction', {account_id: account.id, date: monthsAgo(count), transaction_type: 'WITHDRAWAL',
+      quantity: '30', price: '30', currency: 'EUR', fee: '0', fee_currency: 'EUR', notes: `CITY GYM ${count}42`});
+  }
+  await page.goto('/dashboard/spending');
+  await expect(page.getByTestId('spending-end')).toContainText('by the end of the month');
+  await tab('Analysis');
+  await expect(page).toHaveURL(/tab=analysis/);
+  await expect(page.getByTestId('spending-forecast')).toContainText('Recurring payments to come');
+  await expect(page.getByTestId('spending-budget-history')).toContainText('No full month with a budget yet'); // the one of Pets starts this month
+  const recurring = page.getByTestId('spending-recurring');
+  await expect(recurring.getByRole('row', {name: /CITY GYM/})).toContainText('every month');
+  await recurring.getByRole('button', {name: /^CITY GYM.*is not a recurring payment/}).click();
+  await expect(recurring.getByRole('row', {name: /CITY GYM/})).toHaveCount(0);
+  await recurring.getByText('Not recurring (1)').click();
+  await recurring.getByRole('button', {name: 'Detect city gym again'}).click();
+  await expect(recurring.getByRole('row', {name: /CITY GYM/})).toBeVisible();
+  await recurring.getByRole('combobox', {name: 'Add a payee…'}).click();
+  await page.getByRole('option', {name: 'CORNER SHOP'}).click();
+  await expect(recurring.getByRole('row', {name: /CORNER SHOP/})).toContainText('€25.00');
+  await tab('Overview');
+
   // the export
   const exportAs = async (format: RegExp) => {
     await page.getByRole('button', {name: 'Export'}).click();
@@ -243,6 +271,8 @@ test('a rule and a manual choice categorize the payments of the month', async ({
   await expect(restored.getByRole('row', {name: 'Pets'})).toContainText('€7.50 over €32.50');
   await expect(restored.getByRole('row', {name: 'Groceries'})).toContainText('€25.00');
   await expect(other.getByTestId('spending-check')).toContainText('Checked on');
+  await other.getByRole('tab', {name: 'Analysis'}).click();
+  await expect(other.getByTestId('spending-recurring').getByRole('button', {name: 'Remove CORNER SHOP'})).toBeVisible();
   await other.getByRole('tab', {name: 'Payments'}).click();
   await expect(other.getByTestId('spending-payments')).toContainText('Chosen by you');
   await context.close();

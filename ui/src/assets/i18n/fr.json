@@ -3269,6 +3269,54 @@
         }
     },
     "spending": {
+        "forecast": {
+            "title": "Fin de mois estimée",
+            "line": "À ce rythme, environ {{amount}} dépensés à la fin du mois.",
+            "detail": "Voir le détail",
+            "more": "{{amount}} de plus que votre mois habituel ({{average}} en moyenne sur {{count}} mois).",
+            "less": "{{amount}} de moins que votre mois habituel ({{average}} en moyenne sur {{count}} mois).",
+            "spent": "Déjà dépensé",
+            "recurring": "Paiements récurrents à venir",
+            "usual": "Dépenses habituelles pour les {{count}} jour(s) restants",
+            "budgets": "Budgets",
+            "within": "Aucun budget ne devrait être dépassé.",
+            "over-on": "Dépassé vers le {{date}} : {{total}} estimés pour un budget de {{budget}}.",
+            "already-over": "Déjà dépassé : {{total}} estimés pour un budget de {{budget}}.",
+            "empty": "L'estimation demande au moins un mois de paiements avant celui-ci."
+        },
+        "recurring": {
+            "title": "Paiements récurrents",
+            "cost": "Environ {{month}} par mois, soit {{year}} par an.",
+            "next": "Prochain paiement",
+            "add": "Ajouter un bénéficiaire…",
+            "before": "{{amount}} avant",
+            "every-1": "tous les mois",
+            "every-2": "tous les 2 mois",
+            "every-3": "tous les 3 mois",
+            "every-6": "tous les 6 mois",
+            "every-12": "tous les ans",
+            "new": "Nouveau",
+            "late": "Attendu le {{date}}",
+            "stopped": "Semble arrêté : dernier paiement le {{date}}",
+            "remove-title": "Retirer",
+            "remove": "{{name}} n'est pas un paiement récurrent",
+            "undo": "Retirer {{name}}",
+            "empty": "Aucun paiement récurrent trouvé pour l'instant : il faut 3 paiements pour un mensuel, 2 pour un annuel.",
+            "hint": "Trouvés d'après le bénéficiaire, les dates et les montants des 2 dernières années. Retirez ce qui est faux, ajoutez ce qui manque.",
+            "ignored": "Non récurrents ({{count}})",
+            "restore": "Détecter à nouveau {{name}}"
+        },
+        "kept": {
+            "title": "Budgets sur les 12 derniers mois",
+            "count": "Tenu {{kept}} mois sur {{count}}",
+            "average": "{{amount}} par mois en moyenne, pour un budget de {{budget}}.",
+            "kept": "{{month}} : {{spent}} sur {{budget}}, tenu",
+            "over": "{{month}} : {{spent}} sur {{budget}}, dépassé",
+            "none": "{{month}} : pas de budget",
+            "raise": "Souvent dépassé : {{amount}} correspondrait à votre moyenne.",
+            "lower": "Toujours largement tenu : {{amount}} aurait suffi chaque mois.",
+            "empty": "Pas encore de mois complet avec un budget. Un budget défini dans Catégories apparaît ici une fois son premier mois terminé."
+        },
         "export-title": "Exporter · {{period}}",
         "name": "Nom",
         "export-hint": {
@@ -3301,6 +3349,7 @@
         "tabs": {
             "overview": "Aperçu",
             "comparison": "Comparer",
+            "analysis": "Analyse",
             "payments": "Paiements",
             "categories": "Catégories"
         },

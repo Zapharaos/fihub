@@ -3269,6 +3269,54 @@
         }
     },
     "spending": {
+        "forecast": {
+            "title": "Estimated end of the month",
+            "line": "At this pace, about {{amount}} spent by the end of the month.",
+            "detail": "See the details",
+            "more": "{{amount}} more than your usual month ({{average}} on average over {{count}} month(s)).",
+            "less": "{{amount}} less than your usual month ({{average}} on average over {{count}} month(s)).",
+            "spent": "Already spent",
+            "recurring": "Recurring payments to come",
+            "usual": "Usual spending for the {{count}} day(s) left",
+            "budgets": "Budgets",
+            "within": "No budget should be exceeded.",
+            "over-on": "Exceeded around {{date}}: {{total}} expected for a budget of {{budget}}.",
+            "already-over": "Already exceeded: {{total}} expected for a budget of {{budget}}.",
+            "empty": "The estimate needs at least one earlier month of payments."
+        },
+        "recurring": {
+            "title": "Recurring payments",
+            "cost": "About {{month}} per month, or {{year}} per year.",
+            "next": "Next payment",
+            "add": "Add a payee…",
+            "before": "{{amount}} before",
+            "every-1": "every month",
+            "every-2": "every 2 months",
+            "every-3": "every 3 months",
+            "every-6": "every 6 months",
+            "every-12": "every year",
+            "new": "New",
+            "late": "Expected on {{date}}",
+            "stopped": "Seems stopped: last paid on {{date}}",
+            "remove-title": "Remove",
+            "remove": "{{name}} is not a recurring payment",
+            "undo": "Remove {{name}}",
+            "empty": "No recurring payment found yet: a monthly one needs 3 payments, a yearly one 2.",
+            "hint": "Found from the payee, the dates and the amounts of the last 2 years. Remove what is wrong, add what is missing.",
+            "ignored": "Not recurring ({{count}})",
+            "restore": "Detect {{name}} again"
+        },
+        "kept": {
+            "title": "Budgets over the last 12 months",
+            "count": "Kept {{kept}} month(s) out of {{count}}",
+            "average": "{{amount}} per month on average, for a budget of {{budget}}.",
+            "kept": "{{month}}: {{spent}} of {{budget}}, kept",
+            "over": "{{month}}: {{spent}} of {{budget}}, exceeded",
+            "none": "{{month}}: no budget",
+            "raise": "Often exceeded: {{amount}} would match your average.",
+            "lower": "Always well below: {{amount}} would have been enough every month.",
+            "empty": "No full month with a budget yet. A budget set in Categories shows here once its first month is over."
+        },
         "export-title": "Export · {{period}}",
         "name": "Name",
         "export-hint": {
@@ -3301,6 +3349,7 @@
         "tabs": {
             "overview": "Overview",
             "comparison": "Compare",
+            "analysis": "Analysis",
             "payments": "Payments",
             "categories": "Categories"
         },

@@ -68,6 +68,7 @@ model/handlersProfileImportResult.ts
 model/handlersProfileSpendingCategory.ts
 model/handlersProfileTransaction.ts
 model/handlersRebalanceInput.ts
+model/handlersRecurringPayeeInput.ts
 model/handlersRefreshPricesResponse.ts
 model/handlersSimulateSaleInput.ts
 model/handlersSpendingCategoryInput.ts
@@ -169,6 +170,7 @@ model/modelsPortfolioTopFlop.ts
 model/modelsPortfolioValueSeries.ts
 model/modelsPortfolioWrapper.ts
 model/modelsPriceSource.ts
+model/modelsRecurringPayment.ts
 model/modelsRequestUserOtp.ts
 model/modelsResponseRequestUserOtp.ts
 model/modelsResponseValidateUserOtp.ts
@@ -177,10 +179,14 @@ model/modelsRoleWithPermissions.ts
 model/modelsSession.ts
 model/modelsSignupSettingsInput.ts
 model/modelsSpending.ts
+model/modelsSpendingAnalysis.ts
 model/modelsSpendingBudget.ts
+model/modelsSpendingBudgetForecast.ts
 model/modelsSpendingCategory.ts
 model/modelsSpendingCategoryTotal.ts
 model/modelsSpendingCheck.ts
+model/modelsSpendingForecast.ts
+model/modelsSpendingPayee.ts
 model/modelsSpendingPayment.ts
 model/modelsSpendingRule.ts
 model/modelsSyncConfig.ts

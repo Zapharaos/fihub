@@ -91,6 +91,7 @@ func TestExportProfileSpending(t *testing.T) {
 	assert.Equal(t, []models.SpendingBudget{{Month: "2025-01", Amount: "40"}, {Month: "2026-01", Amount: "50"}}, bundle.Spending[0].Budgets)
 	assert.Equal(t, []string{"vet"}, bundle.Spending[0].Rules)
 	assert.Equal(t, []string{"2026-01"}, bundle.SpendingChecks)
+	assert.Equal(t, map[string]bool{"gym": false}, bundle.SpendingRecurring)
 	require.Len(t, bundle.Transactions, 2)
 	assert.Equal(t, spendingPets, bundle.Transactions[0].SpendingCategoryID.String())
 	assert.Nil(t, bundle.Transactions[1].SpendingCategoryID)
@@ -98,6 +99,7 @@ func TestExportProfileSpending(t *testing.T) {
 	bundle = export("?include=transactions")
 	assert.Empty(t, bundle.Spending)
 	assert.Empty(t, bundle.SpendingChecks)
+	assert.Empty(t, bundle.SpendingRecurring)
 	assert.Nil(t, bundle.Transactions[0].SpendingCategoryID)
 }
 
@@ -145,6 +147,12 @@ func TestImportProfileSpending(t *testing.T) {
 		return &transactionpb.SetPaymentCategoryResponse{}, nil
 	})
 
+	tc.EXPECT().GetSpendingAnalysis(gomock.Any(), gomock.Any()).Return(&transactionpb.GetSpendingAnalysisResponse{Choices: map[string]bool{"gym": true}}, nil)
+	tc.EXPECT().SetRecurringPayee(gomock.Any(), gomock.Any()).DoAndReturn(func(_ any, req *transactionpb.SetRecurringPayeeRequest, _ ...any) (*transactionpb.SetRecurringPayeeResponse, error) {
+		assert.Equal(t, "baker", req.GetPayee())
+		assert.True(t, req.GetRecurring())
+		return &transactionpb.SetRecurringPayeeResponse{}, nil
+	})
 	tc.EXPECT().SetSpendingChecks(gomock.Any(), gomock.Any()).DoAndReturn(func(_ any, req *transactionpb.SetSpendingChecksRequest, _ ...any) (*transactionpb.SetSpendingChecksResponse, error) {
 		assert.Equal(t, "2026-02", req.GetMonth())
 		assert.True(t, req.GetChecked())
@@ -152,7 +160,7 @@ func TestImportProfileSpending(t *testing.T) {
 	})
 
 	oldAccount, oldAsset := uuid.NewString(), uuid.NewString()
-	body := `{"version":1,"spending_checks":["2026-02"],
+	body := `{"version":1,"spending_checks":["2026-02"],"spending_recurring":{"gym":false,"baker":true},
 		"accounts":[{"id":"` + oldAccount + `","broker":"Bank","name":"Current","type":"bank"}],
 		"assets":[{"id":"` + oldAsset + `","symbol":"EUR","name":"Euro","type":"cash"}],
 		"spending":[{"id":"` + uuid.NewString() + `","key":"groceries","name":"Food","icon":"F","budgets":[{"month":"2025-01","amount":"150"},{"month":"2026-01","amount":"200"}],"currency":"EUR"},
@@ -198,6 +206,7 @@ func profileExportMocks(t *testing.T) (brokerID, accountID, assetA, assetB uuid.
 		Rules: []*transactionpb.SpendingRule{{Id: uuid.NewString(), Pattern: "vet", CategoryId: spendingPets}}}, nil).AnyTimes()
 	tc.EXPECT().GetSpending(gomock.Any(), gomock.Any()).Return(&transactionpb.GetSpendingResponse{FirstYear: 9999,
 		Checks: []*transactionpb.SpendingCheck{{Month: "2026-01"}, {Month: "2026-02", Changed: true}}}, nil).AnyTimes()
+	tc.EXPECT().GetSpendingAnalysis(gomock.Any(), gomock.Any()).Return(&transactionpb.GetSpendingAnalysisResponse{Choices: map[string]bool{"gym": false}}, nil).AnyTimes()
 	tc.EXPECT().ListPaymentCategories(gomock.Any(), gomock.Any()).Return(&transactionpb.ListPaymentCategoriesResponse{
 		Categories: map[string]string{chosenTransaction: spendingPets}}, nil).AnyTimes()
 	return

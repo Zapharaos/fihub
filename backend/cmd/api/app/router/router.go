@@ -510,6 +510,8 @@ func buildProtectedRoutes(config server.Config) func(r chi.Router) {
 		r.Route("/spending", func(r chi.Router) {
 			r.Get("/", handlers.GetSpending)
 			r.Put("/checks", handlers.SetSpendingChecks)
+			r.Get("/analysis", handlers.GetSpendingAnalysis)
+			r.Put("/recurring", handlers.SetRecurringPayee)
 			r.Get("/payments", handlers.ListSpendingPayments)
 			r.Put("/payments/{id}/category", handlers.SetPaymentCategory)
 			r.Get("/categories", handlers.ListSpendingCategories)

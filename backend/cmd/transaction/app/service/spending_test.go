@@ -30,6 +30,7 @@ type fakeSpending struct {
 	rows     []models.TransactionStatsRow
 	from, to time.Time
 	checks   []models.SpendingCheck
+	choices  map[string]bool
 }
 
 func (f *fakeSpending) Rows(_ uuid.UUID, from, to time.Time) ([]models.TransactionStatsRow, int64, error) {
@@ -54,6 +55,16 @@ func (f *fakeSpending) SaveChecks(_ uuid.UUID, checks []models.SpendingCheck) er
 
 func (f *fakeSpending) DeleteChecks(uuid.UUID, time.Time, time.Time) error {
 	f.checks = nil
+	return nil
+}
+
+func (f *fakeSpending) RecurringChoices(uuid.UUID) (map[string]bool, error) { return f.choices, nil }
+
+func (f *fakeSpending) SetRecurringChoice(_ uuid.UUID, payee string, recurring *bool) error {
+	f.choices = map[string]bool{}
+	if recurring != nil {
+		f.choices[payee] = *recurring
+	}
 	return nil
 }
 

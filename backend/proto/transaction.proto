@@ -20,6 +20,8 @@ service TransactionService {
   // Spending categories (bank accounts)
   rpc GetSpending(GetSpendingRequest) returns (GetSpendingResponse);
   rpc SetSpendingChecks(SetSpendingChecksRequest) returns (SetSpendingChecksResponse);
+  rpc GetSpendingAnalysis(GetSpendingAnalysisRequest) returns (GetSpendingAnalysisResponse);
+  rpc SetRecurringPayee(SetRecurringPayeeRequest) returns (SetRecurringPayeeResponse);
   rpc ListSpendingPayments(ListSpendingPaymentsRequest) returns (ListSpendingPaymentsResponse);
   rpc SetPaymentCategory(SetPaymentCategoryRequest) returns (SetPaymentCategoryResponse);
   rpc ListPaymentCategories(ListPaymentCategoriesRequest) returns (ListPaymentCategoriesResponse);
@@ -413,6 +415,71 @@ message SetSpendingChecksRequest {
 }
 
 message SetSpendingChecksResponse {}
+
+// Request message for the recurring payments and the forecast of the current month
+message GetSpendingAnalysisRequest {
+  string user_id = 1;
+  string currency = 2;  // empty: the most used one
+}
+
+message GetSpendingAnalysisResponse {
+  string currency = 1;
+  repeated RecurringPayment recurring = 2;
+  repeated SpendingPayee payees = 3;  // the other ones
+  map<string, bool> choices = 4;  // payees said to be recurring, or not
+  optional SpendingForecast forecast = 5;  // absent: no earlier month
+}
+
+message SpendingPayee {
+  string payee = 1;
+  string name = 2;
+}
+
+// Payment coming back at a regular pace (amounts: decimal strings, dates: YYYY-MM-DD)
+message RecurringPayment {
+  string payee = 1;
+  string name = 2;
+  optional string category_id = 3;
+  int32 months = 4;  // between two payments
+  string amount = 5;
+  string previous_amount = 6;  // before a recent change of price (empty: none)
+  string first_date = 7;
+  string last_date = 8;
+  string next_date = 9;
+  string state = 10;  // active, new, late, stopped
+  bool manual = 11;
+  string transaction_id = 12;  // last payment
+}
+
+// Estimated spending of the current month: total = spent + recurring + usual
+message SpendingForecast {
+  string month = 1;
+  string spent = 2;
+  string recurring = 3;
+  string usual = 4;
+  string total = 5;
+  string average = 6;
+  int32 months = 7;  // past months used
+  int32 days_left = 8;
+  repeated SpendingBudgetForecast budgets = 9;
+}
+
+message SpendingBudgetForecast {
+  string category_id = 1;
+  string budget = 2;
+  string spent = 3;
+  string total = 4;
+  string over_on = 5;  // YYYY-MM-DD (empty: not expected, or already over)
+}
+
+// Request message for telling whether a payee is a recurring one (absent: back to the detection)
+message SetRecurringPayeeRequest {
+  string user_id = 1;
+  string payee = 2;
+  optional bool recurring = 3;
+}
+
+message SetRecurringPayeeResponse {}
 
 message ListSpendingPaymentsRequest {
   string user_id = 1;

@@ -1,5 +1,5 @@
 import {TranslateService} from '@ngx-translate/core';
-import {ModelsSpending, ModelsSpendingBudget, ModelsSpendingCategory, ModelsSpendingPayment, ModelsTransaction} from '@core/api';
+import {ModelsRecurringPayment, ModelsSpending, ModelsSpendingBudget, ModelsSpendingCategory, ModelsSpendingPayment, ModelsTransaction} from '@core/api';
 import {SERIES_COLORS} from '@shared/utils/portfolio-charts';
 
 /** Colors of the categories in the charts, checked for color blindness in this order. */
@@ -156,6 +156,39 @@ export function periodBudget(budgets: ModelsSpendingBudget[] | undefined, months
   const budgeted = months.map((month, i) => ({budget: Number(budgetAt(budgets, month)), spent: Number(amounts[i] ?? 0)})).filter(m => m.budget > 0);
   return budgeted.length
     ? budgetProgress(budgeted.reduce((total, m) => total + m.budget, 0).toFixed(2), budgeted.reduce((total, m) => total + m.spent, 0).toFixed(2)) : undefined;
+}
+
+/** What the recurring payments cost per month, without those which seem stopped. */
+export function monthlyCost(recurring: ModelsRecurringPayment[]): number {
+  return recurring.filter(r => r.state !== 'stopped').reduce((total, r) => total + Number(r.amount) / (r.months || 1), 0);
+}
+
+/** How the budget of each category was kept over the months, from the first one with any spending. Only the categories with a budget in the last month. */
+export function budgetHistory(options: CategoryOption[], s: ModelsSpending | undefined) {
+  const first = (s?.totals ?? []).findIndex(t => Number(t) !== 0);
+  const months = first < 0 ? [] : (s?.months ?? []).slice(first);
+  return options.flatMap(({id, budgets}) => {
+    const amounts = (s?.categories?.find(c => c.category_id === id)?.amounts ?? []).slice(first);
+    const history = months.map((month, i) => {
+      const [budget, spent] = [budgetAt(budgets, month) || '0', amounts[i] ?? '0'];
+      return {month, budget, spent, state: !Number(budget) ? 'none' : Number(spent) > Number(budget) ? 'over' : 'kept'};
+    });
+    const budget = history.at(-1)?.budget ?? '0';
+    if (!Number(budget)) {
+      return [];
+    }
+    const budgeted = history.filter(m => m.state !== 'none');
+    const spent = budgeted.map(m => Number(m.spent));
+    const count = budgeted.length;
+    const kept = budgeted.filter(m => m.state === 'kept').length;
+    const average = spent.reduce((total, amount) => total + amount, 0) / count;
+    // round amounts, and nothing before 3 months
+    const [usual, highest] = [average, Math.max(...spent)].map(amount => Math.ceil(amount / 5) * 5);
+    const advice = count < 3 ? undefined
+      : kept * 2 <= count && usual > Number(budget) ? {key: 'raise', amount: `${usual}`}
+        : kept === count && highest > 0 && highest <= Number(budget) * 0.7 ? {key: 'lower', amount: `${highest}`} : undefined;
+    return [{id, months: history, budget, kept, count, average: average.toFixed(2), advice}];
+  });
 }
 
 /** Spending added up day by day over a month (YYYY-MM), one value per day until `days`. */

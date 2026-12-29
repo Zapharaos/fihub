@@ -39,6 +39,10 @@ type SpendingRepository interface {
 	BudgetUsers(only uuid.NullUUID) ([]models.BudgetUser, error)
 	// MarkBudgetAlert records an alert and tells whether it is the first one for this budget, threshold and month
 	MarkBudgetAlert(userID, categoryID uuid.UUID, budget string, threshold int64, month time.Time) (bool, error)
+	// RecurringChoices returns the payees said to be recurring (true) or not by the user
+	RecurringChoices(userID uuid.UUID) (map[string]bool, error)
+	// SetRecurringChoice stores what the user says about a payee (nil: back to the detection)
+	SetRecurringChoice(userID uuid.UUID, payee string, recurring *bool) error
 	ListRules(userID uuid.UUID) ([]models.SpendingRule, error)
 	CreateRule(userID uuid.UUID, pattern string, categoryID uuid.UUID) (models.SpendingRule, error)
 	UpdateRule(userID, ruleID uuid.UUID, pattern string, categoryID uuid.UUID) (models.SpendingRule, error)
@@ -316,6 +320,32 @@ func (r *PostgresSpendingRepository) UpdateRule(userID, ruleID uuid.UUID, patter
 func (r *PostgresSpendingRepository) DeleteRule(userID, ruleID uuid.UUID) error {
 	result, err := r.conn.Exec(`DELETE FROM spending_rules WHERE id = $1 AND user_id = $2`, ruleID, userID)
 	return affectedOr(result, err, models.ErrSpendingRuleNotFound)
+}
+
+// RecurringChoices implements SpendingRepository
+func (r *PostgresSpendingRepository) RecurringChoices(userID uuid.UUID) (map[string]bool, error) {
+	var rows []struct {
+		Payee     string `db:"payee"`
+		Recurring bool   `db:"recurring"`
+	}
+	err := r.conn.Select(&rows, `SELECT payee, recurring FROM spending_recurring WHERE user_id = $1`, userID)
+	choices := make(map[string]bool, len(rows))
+	for _, row := range rows {
+		choices[row.Payee] = row.Recurring
+	}
+	return choices, err
+}
+
+// SetRecurringChoice implements SpendingRepository
+func (r *PostgresSpendingRepository) SetRecurringChoice(userID uuid.UUID, payee string, recurring *bool) error {
+	if recurring == nil {
+		_, err := r.conn.Exec(`DELETE FROM spending_recurring WHERE user_id = $1 AND payee = $2`, userID, payee)
+		return err
+	}
+	result, err := r.conn.Exec(`INSERT INTO spending_recurring (user_id, payee, recurring)
+		SELECT $1, $2::varchar, $3 WHERE (SELECT COUNT(*) FROM spending_recurring WHERE user_id = $1 AND payee <> $2) < $4
+		ON CONFLICT (user_id, payee) DO UPDATE SET recurring = EXCLUDED.recurring`, userID, payee, *recurring, models.SpendingMaxRecurring)
+	return affectedOr(result, err, models.ErrSpendingLimitExceeded)
 }
 
 // InvestmentBrokers implements SpendingRepository

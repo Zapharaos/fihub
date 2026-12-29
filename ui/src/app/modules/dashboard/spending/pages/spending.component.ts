@@ -14,7 +14,7 @@ import {Select} from 'primeng/select';
 import {SelectButton} from 'primeng/selectbutton';
 import {TableModule} from 'primeng/table';
 import {Tab, TabList, TabPanel, TabPanels, Tabs} from 'primeng/tabs';
-import {ExportService, ModelsSpending, ModelsSpendingCategory, ModelsSpendingPayment, SpendingService} from '@core/api';
+import {ExportService, ModelsSpending, ModelsSpendingAnalysis, ModelsSpendingCategory, ModelsSpendingPayment, SpendingService} from '@core/api';
 import {AllocationDonutComponent} from '@modules/dashboard/pages/overview/allocation-donut.component';
 import {PAGE_SIZES, preferredPageSize, savePageSize} from '@modules/dashboard/transactions/utils/transaction-filters';
 import {exportFilename} from '@modules/dashboard/transactions/utils/transaction-export';
@@ -29,6 +29,7 @@ import {NotificationService} from '@shared/services/notification.service';
 import {handleErrors} from '@shared/utils/errors';
 import {CategoryIconComponent} from '../components/category-icon.component';
 import {PaymentCategoryComponent} from '../components/payment-category.component';
+import {SpendingAnalysisComponent} from '../components/spending-analysis.component';
 import {SpendingEvolutionComponent} from '../components/spending-evolution.component';
 import {SpendingExportDialogComponent, SpendingExportFormat} from '../components/spending-export-dialog.component';
 import {UncategorizedLinkComponent} from '../components/uncategorized-link.component';
@@ -49,7 +50,7 @@ const LAST_YEAR = 'last-year';
 /** Choice of a month or a year by hand. */
 const OTHER = 'other';
 
-const TABS = ['overview', 'comparison', 'payments', 'categories'];
+const TABS = ['overview', 'comparison', 'analysis', 'payments', 'categories'];
 /** Color of the small categories grouped in the chart. */
 const OTHERS_COLOR = 'var(--p-surface-400, #a1a1aa)';
 
@@ -60,8 +61,10 @@ const sumOf = (amounts: string[]) => amounts.reduce((total, a) => total + Number
 @Component({
   selector: 'app-spending',
   imports: [NgTemplateOutlet, FormsModule, RouterLink, TranslatePipe, Button, DatePicker, Message, MultiSelect, Select, SelectButton, TableModule, Tab, TabList, TabPanel, TabPanels, Tabs,
-    AllocationDonutComponent, BarChartComponent, LineChartComponent, SpendingCategoriesComponent, SpendingEvolutionComponent, SpendingExportDialogComponent, ListSkeletonComponent, EntityAvatarComponent, CategoryIconComponent, PaymentCategoryComponent, UncategorizedLinkComponent, MoneyPipe, UtcDatePipe],
+    AllocationDonutComponent, BarChartComponent, LineChartComponent, SpendingAnalysisComponent, SpendingCategoriesComponent, SpendingEvolutionComponent, SpendingExportDialogComponent, ListSkeletonComponent, EntityAvatarComponent, CategoryIconComponent, PaymentCategoryComponent, UncategorizedLinkComponent, MoneyPipe, UtcDatePipe],
   templateUrl: './spending.component.html',
+  // the tabs are narrower on a phone
+  host: {'(window:resize)': 'tabList().updateInkBar()'},
 })
 export class SpendingComponent implements OnInit {
   private readonly spendingService = inject(SpendingService);
@@ -163,6 +166,7 @@ export class SpendingComponent implements OnInit {
   protected readonly failed = signal(false);
   protected readonly spending = signal<ModelsSpending | undefined>(undefined);
   private readonly compared = signal<ModelsSpending | undefined>(undefined);
+  protected readonly analysis = signal<ModelsSpendingAnalysis | undefined>(undefined);
   protected readonly checking = signal(false);
   protected readonly exporting = signal<SpendingExportFormat | undefined>(undefined);
   protected readonly exportDialog = signal(false);
@@ -224,6 +228,8 @@ export class SpendingComponent implements OnInit {
     const rate = now && now.income > 0 ? `${Math.round(saved(now) * 100 / now.income)} %` : '';
     return [tile('income', f => f.income, 1), tile('spending', f => f.spending, -1), tile('saved', saved, 1, rate), tile('invested', f => f.invested, 0)];
   });
+  /** Estimated spending of the displayed month, when it is the current one. */
+  protected readonly forecast = computed(() => !this.wholeYear() && this.period().month === this.currentMonth ? this.analysis()?.forecast : undefined);
   protected readonly comparison = computed(() => {
     const before = this.reference();
     if (!before) {
@@ -360,7 +366,7 @@ export class SpendingComponent implements OnInit {
     return id === undefined ? this.payments() : this.payments().filter(p => p.counted && (p.category_id ?? NONE) === id);
   });
 
-  private readonly tabList = viewChild.required(TabList);
+  protected readonly tabList = viewChild.required(TabList);
 
   constructor() {
     // the count of the payments tab moves the tabs once loaded: the line under the active one has to follow
@@ -379,6 +385,8 @@ export class SpendingComponent implements OnInit {
         previous: this.wholeYear() ? of([]) : this.spendingService.listSpendingPayments(addMonths(this.period().month, -1), 1),
         compared: this.comparedPeriod() ? this.spendingService.getSpending(this.comparedPeriod()!.month, this.comparedPeriod()!.months) : of(undefined),
         categories: this.spendingService.listSpendingCategories(),
+        // the rest of the page does without it
+        analysis: this.spendingService.getSpendingAnalysis().pipe(catchError(() => of(undefined))),
       }).pipe(catchError(() => of(undefined)))),
       takeUntilDestroyed(this.destroyRef),
     ).subscribe(r => {
@@ -390,12 +398,17 @@ export class SpendingComponent implements OnInit {
         this.payments.set(r.payments);
         this.previousPayments.set(r.previous);
         this.categories.set(r.categories);
+        this.analysis.set(r.analysis);
       }
     });
     this.load();
     // the page does not wait for the logos, nor fail without them
     this.brokerImageService.getAccountsWithImages(true).pipe(catchError(() => of([])), takeUntilDestroyed(this.destroyRef))
       .subscribe(accounts => this.brokers.set(new Map(accounts.map(a => [a.id, a.broker]))));
+  }
+
+  protected refresh(): void {
+    this.reload.next();
   }
 
   protected load(): void {

@@ -1,6 +1,7 @@
 package bankclass
 
 import (
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -116,6 +117,28 @@ func phrase(text string) string {
 	return " " + strings.Join(words, " ") + " "
 }
 
+// PayeeName returns who a bank transaction was paid to: many banks only name the merchant in the remittance information
+func PayeeName(row models.TransactionStatsRow) string {
+	if searchable(row.Counterparty) == "" {
+		return strings.TrimSpace(row.Description)
+	}
+	return strings.TrimSpace(row.Counterparty)
+}
+
+// payeeMaxLength is the maximum length of the key of a payee
+const payeeMaxLength = 200
+
+// PayeeKey simplifies the name of a payee to recognize it from one payment to the next: no case, accent, punctuation,
+// nor word with a digit (dates, references), unless there is nothing else
+func PayeeKey(name string) string {
+	words := strings.Fields(phrase(name))
+	if letters := slices.DeleteFunc(slices.Clone(words), func(w string) bool { return strings.ContainsFunc(w, unicode.IsDigit) }); len(letters) > 0 {
+		words = letters
+	}
+	key := []rune(strings.Join(words, " "))
+	return strings.TrimSpace(string(key[:min(len(key), payeeMaxLength)]))
+}
+
 // Category returns the category of a bank transaction. The choice of the user wins, then their rules (the longest
 // pattern), then the investments when a broker is named, then the merchant category code, then the fees category for a bank fee. Money in is only categorized
 // automatically when it has a merchant category code, i.e. for a card refund.
@@ -126,11 +149,7 @@ func (c Categorizer) Category(row models.TransactionStatsRow) uuid.NullUUID {
 	if row.Type == models.DEPOSIT && row.MCC == "" {
 		return uuid.NullUUID{}
 	}
-	// many banks only name the merchant in the remittance information
-	text := searchable(row.Counterparty)
-	if text == "" {
-		text = searchable(row.Description)
-	}
+	text := searchable(PayeeName(row))
 	for _, rule := range c.rules {
 		if strings.Contains(text, rule.Pattern) {
 			return uuid.NullUUID{UUID: rule.CategoryID, Valid: true}

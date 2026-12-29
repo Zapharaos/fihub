@@ -30,7 +30,7 @@ const spendingDefaultMonths = 6
 func spendingError(err error) error {
 	switch {
 	case errors.Is(err, models.ErrSpendingNameInvalid), errors.Is(err, models.ErrSpendingIconInvalid), errors.Is(err, models.ErrSpendingPatternInvalid),
-		errors.Is(err, models.ErrSpendingBudgetInvalid),
+		errors.Is(err, models.ErrSpendingBudgetInvalid), errors.Is(err, models.ErrSpendingPayeeInvalid),
 		errors.Is(err, models.ErrSpendingCategoryInvalid), errors.Is(err, models.ErrSpendingPeriodInvalid),
 		errors.Is(err, models.ErrSpendingLimitExceeded), errors.Is(err, models.ErrUserIDInvalid):
 		return status.Error(codes.InvalidArgument, err.Error())

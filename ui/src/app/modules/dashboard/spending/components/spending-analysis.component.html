@@ -1,0 +1,143 @@
+@let currency = analysis().currency;
+<div class="flex flex-col gap-6 max-md:gap-4">
+  <section class="section-card p-5 flex flex-col gap-4" data-testid="spending-forecast">
+    <h2 class="text-sm font-semibold m-0">{{ 'spending.forecast.title' | translate }}</h2>
+    @if (forecast(); as f) {
+      <div class="grid lg:grid-cols-2 gap-6 max-md:gap-4">
+        <div class="flex flex-col gap-3">
+          <div class="flex flex-col gap-1">
+            <span class="text-2xl font-semibold amount ![font-family:inherit]">{{ f.total | money: currency }}</span>
+            <span class="text-sm text-surface-500">{{ 'spending.forecast.' + f.key | translate: {amount: f.diff | money: currency, average: f.average | money: currency, count: f.months} }}</span>
+          </div>
+          <dl class="m-0 flex flex-col gap-1.5 text-sm">
+            <div class="flex justify-between gap-3"><dt class="text-surface-500">{{ 'spending.forecast.spent' | translate }}</dt><dd class="m-0 amount whitespace-nowrap">{{ f.spent | money: currency }}</dd></div>
+            <div class="flex justify-between gap-3"><dt class="text-surface-500">{{ 'spending.forecast.recurring' | translate }}</dt><dd class="m-0 amount whitespace-nowrap">+ {{ f.recurring | money: currency }}</dd></div>
+            <div class="flex justify-between gap-3"><dt class="text-surface-500">{{ 'spending.forecast.usual' | translate: {count: f.days_left} }}</dt><dd class="m-0 amount whitespace-nowrap">+ {{ f.usual | money: currency }}</dd></div>
+          </dl>
+        </div>
+        @if (f.budgets?.length) {
+          <div class="flex flex-col gap-2 text-sm">
+            <h3 class="text-sm font-medium m-0">{{ 'spending.forecast.budgets' | translate }}</h3>
+            <ul class="m-0 p-0 list-none flex flex-col gap-2">
+              @for (b of f.over; track b.category_id) {
+                <li class="flex items-start gap-2">
+                  <app-category-icon [icon]="icon(b.category_id)" />
+                  <span class="flex flex-col"><span class="font-medium">{{ label(b.category_id) }}</span>
+                    <span class="text-xs text-red-600 dark:text-red-400"><i class="pi pi-exclamation-triangle !text-xs mr-1" aria-hidden="true"></i>{{ 'spending.forecast.' + b.key
+                      | translate: {date: (b.over_on | utcDate: {day: 'numeric', month: 'long'}), total: b.total | money: currency, budget: b.budget | money: currency} }}</span></span>
+                </li>
+              } @empty {
+                <li class="text-surface-500"><i class="pi pi-check-circle mr-1.5 text-green-700 dark:text-green-400" aria-hidden="true"></i>{{ 'spending.forecast.within' | translate }}</li>
+              }
+            </ul>
+          </div>
+        }
+      </div>
+    } @else {
+      <p class="text-sm text-surface-500 m-0">{{ 'spending.forecast.empty' | translate }}</p>
+    }
+  </section>
+
+  <section class="section-card p-5 flex flex-col gap-4" data-testid="spending-recurring">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-col gap-1">
+        <h2 class="text-sm font-semibold m-0">{{ 'spending.recurring.title' | translate }}</h2>
+        @if (analysis().recurring?.length) {
+          <p class="text-sm text-surface-500 m-0">{{ 'spending.recurring.cost' | translate: {month: cost().month | money: currency, year: cost().year | money: currency} }}</p>
+        }
+      </div>
+      @if (payees().length) {
+        <p-select size="small" appendTo="body" class="w-60 max-w-full" [options]="payees()" optionValue="payee" optionLabel="name" [filter]="true" filterBy="name" [disabled]="saving()"
+                  [ngModel]="picked()" (ngModelChange)="picked.set($event); add($event)" [placeholder]="'spending.recurring.add' | translate" [ariaLabel]="'spending.recurring.add' | translate" />
+      }
+    </div>
+    @if (analysis().recurring?.length) {
+      <p-table [value]="analysis().recurring!" styleClass="data-table data-table-fold data-table-compact">
+        <ng-template pTemplate="header">
+          <tr>
+            <th>{{ 'spending.payment' | translate }}</th>
+            <th class="w-64 max-md:hidden">{{ 'spending.recurring.next' | translate }}</th>
+            <th class="num w-32 max-md:!w-24">{{ 'spending.amount' | translate }}</th>
+            <th class="col-actions w-12"><span class="sr-only">{{ 'spending.recurring.remove-title' | translate }}</span></th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-r>
+          <tr [class.opacity-60]="r.state === 'stopped'">
+            <td>
+              <span class="flex items-center gap-2 min-w-0">
+                <app-category-icon [icon]="icon(r.category_id)" />
+                <span class="min-w-0">
+                  <a [routerLink]="['/dashboard/transactions', r.transaction_id]" class="font-medium no-underline text-inherit hover:text-primary-500 break-words">{{ r.name }}</a>
+                  <span class="cell-sub">{{ label(r.category_id) }} · {{ 'spending.recurring.every-' + r.months | translate }}</span>
+                  <span class="cell-sub md:!hidden"><ng-container [ngTemplateOutlet]="next" [ngTemplateOutletContext]="{$implicit: r}" /></span>
+                </span>
+              </span>
+            </td>
+            <td class="max-md:hidden"><ng-container [ngTemplateOutlet]="next" [ngTemplateOutletContext]="{$implicit: r}" /></td>
+            <td class="num">{{ r.amount | money: currency }}
+              @if (r.previous_amount) { <span class="cell-sub">{{ 'spending.recurring.before' | translate: {amount: r.previous_amount | money: currency} }}</span> }
+            </td>
+            <td class="col-actions text-right">
+              @let remove = (r.manual ? 'spending.recurring.undo' : 'spending.recurring.remove') | translate: {name: r.name};
+              <p-button size="small" severity="secondary" [text]="true" icon="pi pi-times" [ariaLabel]="remove" [title]="remove" [disabled]="saving()" (onClick)="this.remove(r)" />
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+      <ng-template #next let-r>
+        @if (r.state === 'stopped') { {{ 'spending.recurring.stopped' | translate: {date: r.last_date | utcDate} }} }
+        @else if (r.state === 'late') { <span class="text-amber-700 dark:text-amber-400">{{ 'spending.recurring.late' | translate: {date: r.next_date | utcDate} }}</span> }
+        @else { {{ r.next_date | utcDate }}@if (r.state === 'new') { <span class="ml-1.5 rounded-full px-1.5 py-0.5 text-xs bg-primary-500/10 text-primary-600 dark:text-primary-400">{{ 'spending.recurring.new' | translate }}</span> } }
+      </ng-template>
+    } @else {
+      <p class="text-sm text-surface-500 m-0">{{ 'spending.recurring.empty' | translate }}</p>
+    }
+    <p class="text-xs text-surface-500 m-0">{{ 'spending.recurring.hint' | translate }}</p>
+    @if (ignored().length) {
+      <details class="text-sm">
+        <summary class="cursor-pointer text-surface-500">{{ 'spending.recurring.ignored' | translate: {count: ignored().length} }}</summary>
+        <ul class="m-0 mt-2 p-0 list-none flex flex-wrap gap-2">
+          @for (payee of ignored(); track payee) {
+            <li class="inline-flex items-center gap-1 rounded-full border border-surface-200 dark:border-surface-700 pl-3 pr-1">
+              <span class="capitalize">{{ payee }}</span>
+              @let restore = 'spending.recurring.restore' | translate: {name: payee};
+              <p-button size="small" severity="secondary" [text]="true" [rounded]="true" icon="pi pi-undo" [ariaLabel]="restore" [title]="restore" [disabled]="saving()" (onClick)="choose(payee, null)" />
+            </li>
+          }
+        </ul>
+      </details>
+    }
+  </section>
+
+  <section class="section-card p-5 flex flex-col gap-4" data-testid="spending-budget-history">
+    <h2 class="text-sm font-semibold m-0">{{ 'spending.kept.title' | translate }}</h2>
+    @if (failed()) {
+      <p class="text-sm text-surface-500 m-0">{{ 'spending.error' | translate }}</p>
+    } @else {
+      <ul class="m-0 p-0 list-none flex flex-col gap-4">
+        @for (row of budgets(); track row.id) {
+          <li class="grid lg:grid-cols-[13rem_auto_minmax(0,1fr)] items-center gap-x-6 gap-y-1.5 text-sm">
+            <span class="flex items-center gap-2 min-w-0"><app-category-icon [icon]="icon(row.id)" /><span class="flex flex-col min-w-0"><span class="font-medium truncate">{{ label(row.id) }}</span>
+              <span class="text-xs text-surface-500">{{ 'spending.kept.count' | translate: {kept: row.kept, count: row.count} }}</span></span></span>
+            <!-- one square per month, oldest first -->
+            <ol class="m-0 p-0 list-none flex gap-1">
+              @for (m of row.months; track m.month) {
+                @let title = 'spending.kept.' + m.state | translate: {month: m.label, spent: m.spent | money: currency, budget: m.budget | money: currency};
+                <li class="w-5 h-5 rounded inline-flex items-center justify-center" [title]="title"
+                    [class]="m.state === 'over' ? 'bg-red-600 text-white' : m.state === 'kept' ? 'bg-green-600/20 text-green-800 dark:text-green-300' : 'bg-surface-200 dark:bg-surface-800'">
+                  @if (m.state !== 'none') { <i class="pi !text-[0.6rem]" [class]="m.state === 'over' ? 'pi-times' : 'pi-check'" aria-hidden="true"></i> }
+                  <span class="sr-only">{{ title }}</span>
+                </li>
+              }
+            </ol>
+            <span class="text-xs text-surface-500">{{ 'spending.kept.average' | translate: {amount: row.average | money: currency, budget: row.budget | money: currency} }}
+              @if (row.advice) { <span class="block text-surface-800 dark:text-surface-100">{{ 'spending.kept.' + row.advice.key | translate: {amount: row.advice.amount | money: currency} }}</span> }
+            </span>
+          </li>
+        } @empty {
+          <li class="text-sm text-surface-500">{{ 'spending.kept.empty' | translate }}</li>
+        }
+      </ul>
+    }
+  </section>
+</div>

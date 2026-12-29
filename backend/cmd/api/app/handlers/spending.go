@@ -45,6 +45,14 @@ type SpendingChecksInput struct {
 	Checked bool  `json:"checked"`
 }
 
+// RecurringPayeeInput is the body of SetRecurringPayee
+type RecurringPayeeInput struct {
+	// Payee is the one of a recurring payment, or of the list of payees
+	Payee string `json:"payee" example:"city gym"`
+	// Recurring is null to go back to the detection
+	Recurring *bool `json:"recurring" extensions:"x-nullable"`
+}
+
 // spendingRequest reads the user and, when the route has one, the id of a spending request
 func spendingRequest(w http.ResponseWriter, r *http.Request, withID bool) (userID string, id uuid.UUID, ok bool) {
 	if userID, ok = U().GetUserIDFromContext(r); !ok {
@@ -116,6 +124,69 @@ func GetSpending(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	render.JSON(w, r, mappers.SpendingFromProto(response))
+}
+
+// GetSpendingAnalysis godoc
+//
+// @Id 				GetSpendingAnalysis
+//
+// @Summary 		Recurring payments and forecast of the current month
+// @Description 	recurring lists the payments of the bank accounts coming back every 1, 2, 3, 6 or 12 months, found in the
+// @Description 	last 25 months or picked with SetRecurringPayee. forecast is what is spent this month, the recurring
+// @Description 	payments still to come, and the usual spending of the last months for the days left.
+// @Description 	Amounts are converted as in GetSpending.
+// @Tags 			Spending
+// @Produce 		json
+// @Security 		Bearer
+// @Success 		200 {object} 	models.SpendingAnalysis "Analysis"
+// @Failure 		401 {string} 	string 					"Permission denied"
+// @Failure 		500 {object} 	render.ErrorResponse 	"Internal Server Error"
+// @Router /api/v1/spending/analysis [get]
+func GetSpendingAnalysis(w http.ResponseWriter, r *http.Request) {
+	userID, _, ok := spendingRequest(w, r, false)
+	if !ok {
+		return
+	}
+	response, err := clients.C().Transaction().GetSpendingAnalysis(r.Context(), &transactionpb.GetSpendingAnalysisRequest{
+		UserId: userID, Currency: analysisCurrency(r, userID),
+	})
+	if err != nil {
+		spendingFailed(w, r, err)
+		return
+	}
+	render.JSON(w, r, mappers.SpendingAnalysisFromProto(response))
+}
+
+// SetRecurringPayee godoc
+//
+// @Id 				SetRecurringPayee
+//
+// @Summary 		Tell whether a payee is a recurring payment, or not
+// @Tags 			Spending
+// @Accept 			json
+// @Param 			choice body 	handlers.RecurringPayeeInput true "choice (json)"
+// @Security 		Bearer
+// @Success 		200 {string} 	string 					"OK"
+// @Failure 		400 {object} 	render.ErrorResponse 	"Bad Request (spending-payee-invalid, spending-limit-exceeded)"
+// @Failure 		401 {string} 	string 					"Permission denied"
+// @Failure 		500 {object} 	render.ErrorResponse 	"Internal Server Error"
+// @Router /api/v1/spending/recurring [put]
+func SetRecurringPayee(w http.ResponseWriter, r *http.Request) {
+	userID, _, ok := spendingRequest(w, r, false)
+	if !ok {
+		return
+	}
+	var input RecurringPayeeInput
+	if err := json.NewDecoder(r.Body).Decode(&input); err != nil {
+		render.BadRequest(w, r, models.ErrSpendingPayeeInvalid)
+		return
+	}
+	if _, err := clients.C().Transaction().SetRecurringPayee(r.Context(), &transactionpb.SetRecurringPayeeRequest{
+		UserId: userID, Payee: input.Payee, Recurring: input.Recurring}); err != nil {
+		spendingFailed(w, r, err)
+		return
+	}
+	render.OK(w, r)
 }
 
 // SetSpendingChecks godoc

@@ -427,6 +427,8 @@ type ProfileExport struct {
 	Transactions []ProfileTransaction      `json:"transactions,omitempty"`
 	// SpendingChecks are the months (YYYY-MM) checked by the user, without those which changed since
 	SpendingChecks []string `json:"spending_checks,omitempty"`
+	// SpendingRecurring is what the user said about some payees: a recurring payment, or not
+	SpendingRecurring map[string]bool `json:"spending_recurring,omitempty"`
 }
 
 // parseInclude parses the include parameter (default: every section)
@@ -519,7 +521,7 @@ func (p ProfileExport) only(include map[string]bool) ProfileExport {
 		p.Transactions = nil
 	}
 	if !include["spending"] {
-		p.Spending, p.SpendingChecks = nil, nil
+		p.Spending, p.SpendingChecks, p.SpendingRecurring = nil, nil, nil
 		for i := range p.Transactions {
 			p.Transactions[i].SpendingCategoryID = nil
 		}
@@ -581,6 +583,11 @@ func buildProfileExport(ctx context.Context, userID, currency string, brokerIDs,
 	if bundle.Spending, chosen, err = exportSpending(ctx, userID, currency); err != nil {
 		return bundle, err
 	}
+	analysis, err := clients.C().Transaction().GetSpendingAnalysis(ctx, &transactionpb.GetSpendingAnalysisRequest{UserId: userID, Currency: currency})
+	if err != nil {
+		return bundle, err
+	}
+	bundle.SpendingRecurring = analysis.GetChoices()
 	if brokerIDs == nil && accountIDs == nil && assetIDs == nil { // a part of the payments is not what was checked
 		if bundle.SpendingChecks, err = exportSpendingChecks(ctx, userID); err != nil {
 			return bundle, err
@@ -794,7 +801,7 @@ func ImportProfile(w http.ResponseWriter, r *http.Request) {
 	var bundle ProfileExport
 	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxProfileImportBytes)).Decode(&bundle); err != nil ||
 		bundle.Version != profileExportVersion || len(bundle.Transactions) > models.MaxExportRows || spendingTooLarge(bundle.Spending) ||
-		len(bundle.SpendingChecks) > maxExportIDs {
+		len(bundle.SpendingChecks) > maxExportIDs || len(bundle.SpendingRecurring) > models.SpendingMaxRecurring {
 		render.BadRequest(w, r, errProfileInvalid)
 		return
 	}
@@ -912,6 +919,12 @@ func importProfile(ctx context.Context, userID, currency string, bundle ProfileE
 	categoryIDs := map[uuid.UUID]uuid.UUID{}
 	if include["spending"] && len(bundle.Spending) > 0 {
 		if categoryIDs, err = importSpending(ctx, userID, currency, bundle.Spending, &result); err != nil {
+			return result, err
+		}
+	}
+
+	if include["spending"] && len(bundle.SpendingRecurring) > 0 {
+		if err := importRecurring(ctx, userID, currency, bundle.SpendingRecurring, &result); err != nil {
 			return result, err
 		}
 	}

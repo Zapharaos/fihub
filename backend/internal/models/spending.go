@@ -25,6 +25,8 @@ const (
 	// SpendingMaxCategories and SpendingMaxRules bound what a user can create
 	SpendingMaxCategories = 100
 	SpendingMaxRules      = 500
+	// SpendingMaxRecurring bounds the payees said to be recurring, or not
+	SpendingMaxRecurring = 1000
 	// SpendingMaxBudget is the highest monthly budget
 	SpendingMaxBudget = 1_000_000_000
 	// SpendingMaxMonths is the longest period of the spending view
@@ -47,6 +49,7 @@ var (
 	ErrSpendingCategoryExists   = errors.New("spending-category-exists")
 	ErrSpendingRuleExists       = errors.New("spending-rule-exists")
 	ErrSpendingLimitExceeded    = errors.New("spending-limit-exceeded")
+	ErrSpendingPayeeInvalid     = errors.New("spending-payee-invalid")
 	ErrSpendingPeriodInvalid    = errors.New("spending-period-invalid")
 	ErrSpendingCategoryNotFound = errors.New("spending-category-not-found")
 	ErrSpendingRuleNotFound     = errors.New("spending-rule-not-found")
@@ -144,6 +147,84 @@ type SpendingPayment struct {
 	Manual bool `json:"manual"`
 	// Counted tells whether the payment is part of the spending (false: income, investment)
 	Counted bool `json:"counted"`
+}
+
+// States of a recurring payment
+const (
+	RecurringActive  = "active"
+	RecurringNew     = "new"
+	RecurringLate    = "late"
+	RecurringStopped = "stopped"
+)
+
+// SpendingAnalysis is what the bank payments tell about the habits of a user and the end of the current month
+type SpendingAnalysis struct {
+	Currency string `json:"currency" example:"EUR"`
+	// Recurring lists the recurring payments, the next one to come first
+	Recurring []RecurringPayment `json:"recurring"`
+	// Payees lists the other ones, those paid most often first
+	Payees []SpendingPayee `json:"payees"`
+	// Choices is what the user said about some payees: recurring, or not
+	Choices map[string]bool `json:"choices"`
+	// Forecast is null without any earlier month to compare with
+	Forecast *SpendingForecast `json:"forecast"`
+}
+
+// SpendingPayee is a payee of the bank payments
+type SpendingPayee struct {
+	// Payee groups its payments
+	Payee string `json:"payee" example:"city gym"`
+	Name  string `json:"name" example:"City Gym"`
+}
+
+// RecurringPayment is a payment coming back at a regular pace
+type RecurringPayment struct {
+	Payee string `json:"payee" example:"city gym"`
+	Name  string `json:"name" example:"City Gym"`
+	// CategoryID is null when no category was found
+	CategoryID *uuid.UUID `json:"category_id"`
+	// Months is the number of months between two payments
+	Months int32 `json:"months" example:"1"`
+	// Amount is the last one paid
+	Amount string `json:"amount" example:"29.9"`
+	// PreviousAmount is the one before a recent change of price (empty: none)
+	PreviousAmount string `json:"previous_amount" example:"24.9"`
+	FirstDate      string `json:"first_date" example:"2026-01-05"`
+	LastDate       string `json:"last_date" example:"2026-12-05"`
+	NextDate       string `json:"next_date" example:"2027-01-05"`
+	State          string `json:"state" enums:"active,new,late,stopped"`
+	// Manual tells that the user picked this payee
+	Manual bool `json:"manual"`
+	// TransactionID is the last payment
+	TransactionID uuid.UUID `json:"transaction_id"`
+}
+
+// SpendingForecast estimates the spending of the current month: Total = Spent + Recurring + Usual
+type SpendingForecast struct {
+	Month string `json:"month" example:"2026-12"`
+	Spent string `json:"spent"`
+	// Recurring is the amount of the recurring payments still to come this month
+	Recurring string `json:"recurring"`
+	// Usual is the usual spending for the days left, without the recurring payments
+	Usual string `json:"usual"`
+	Total string `json:"total"`
+	// Average is the spending of a usual month
+	Average string `json:"average"`
+	// Months is the number of past months used (1 to 6)
+	Months   int32 `json:"months" example:"6"`
+	DaysLeft int32 `json:"days_left" example:"12"`
+	// Budgets has one line per category with a budget
+	Budgets []SpendingBudgetForecast `json:"budgets"`
+}
+
+// SpendingBudgetForecast is the budget of a category at the end of the current month
+type SpendingBudgetForecast struct {
+	CategoryID uuid.UUID `json:"category_id"`
+	Budget     string    `json:"budget"`
+	Spent      string    `json:"spent"`
+	Total      string    `json:"total"`
+	// OverOn is the day when the budget should be exceeded (empty: it should not, or it already is)
+	OverOn string `json:"over_on" example:"2026-12-24"`
 }
 
 // normalizeSpendingLabel trims a label and collapses its spaces; ok is false when it is empty or too long

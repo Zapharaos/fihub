@@ -4,7 +4,7 @@
       <h1 class="text-xl font-semibold tracking-tight m-0">{{ 'spending.title' | translate }}</h1>
       <p class="text-sm text-surface-500 m-0">{{ 'spending.subtitle' | translate }}</p>
     </div>
-    @if (tab() !== 'categories') {
+    @if (tab() !== 'categories' && tab() !== 'analysis') {
       <div class="flex flex-wrap items-center gap-2">
         <p-select [options]="yearOptions()" optionValue="value" optionLabel="label" [ngModel]="year()" (ngModelChange)="onYearChange($event)" [ariaLabel]="'spending.year' | translate" />
         @if (!rolling()) {
@@ -37,6 +37,7 @@
     <p-tablist>
       <p-tab class="max-md:!px-2 max-md:!text-sm" value="overview">{{ 'spending.tabs.overview' | translate }}</p-tab>
       <p-tab class="max-md:!px-2 max-md:!text-sm" value="comparison">{{ 'spending.tabs.comparison' | translate }}</p-tab>
+      <p-tab class="max-md:!px-2 max-md:!text-sm" value="analysis">{{ 'spending.tabs.analysis' | translate }}</p-tab>
       <p-tab class="max-md:!px-2 max-md:!text-sm" value="payments">{{ 'spending.tabs.payments' | translate }}
         @if (uncategorized(); as count) {
           <span class="max-md:hidden ml-1.5 rounded-full px-1.5 py-0.5 text-xs bg-surface-200 dark:bg-surface-800" [title]="'spending.without-category' | translate: {count}">{{ count }}</span>
@@ -67,7 +68,7 @@
                 <p-message severity="warn">{{ 'spending.missing-rates' | translate: {count: s.missing_rate_count} }}</p-message>
               }
 
-              @if (!wholeYear() && check().state === 'changed') {
+              @if (tab() !== 'analysis' && !wholeYear() && check().state === 'changed') {
                 <p-message severity="warn"><span class="block first-letter:uppercase">{{ 'spending.check.changed' | translate: {period: periodLabel(), date: (check().at | utcDate)} }}</span></p-message>
               }
 
@@ -85,6 +86,10 @@
                     </div>
                   }
                 </div>
+                @if (forecast(); as f) {
+                  <p class="text-sm m-0" data-testid="spending-end">{{ 'spending.forecast.line' | translate: {amount: f.total | money: s.currency} }}
+                    <button type="button" class="bg-transparent border-0 p-0 text-sm text-primary-500 cursor-pointer hover:underline" (click)="onTab('analysis')">{{ 'spending.forecast.detail' | translate }}</button></p>
+                }
                 @if (!wholeYear() && distribution().items.length) {
                   <div class="grid lg:grid-cols-2 gap-6 max-md:gap-4">
                     <section class="section-card p-5 flex flex-col gap-4" data-testid="spending-distribution">
@@ -267,6 +272,12 @@
                   }
                 </section>
                 <app-spending-evolution [firstYear]="firstYear()" [options]="options()" />
+              } @else if (tab() === 'analysis') {
+                @if (analysis(); as a) {
+                  <app-spending-analysis [analysis]="a" [options]="options()" (changed)="refresh()" />
+                } @else {
+                  <p class="text-sm text-surface-500 m-0">{{ 'spending.error' | translate }}</p>
+                }
               } @else {
                 @if (payees().length) {
                   <div class="grid lg:grid-cols-2 gap-6 max-md:gap-4">
