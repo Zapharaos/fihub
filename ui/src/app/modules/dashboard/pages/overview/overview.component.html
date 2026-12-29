@@ -37,7 +37,7 @@
       {{ 'dashboard.error' | translate }}
       <p-button size="small" severity="secondary" [outlined]="true" icon="pi pi-replay" [label]="'actions.retry' | translate" (click)="load()" />
     </div>
-  } @else if (total() === 0) {
+  } @else if (total() === 0 && !netWorth()?.has_property) {
     <div class="rounded-xl border border-dashed border-surface-300 dark:border-surface-700 p-10 flex flex-col items-center gap-3 text-center">
       <i class="pi pi-book text-3xl text-surface-400"></i>
       <h2 class="text-base font-semibold m-0">{{ 'dashboard.empty.title' | translate }}</h2>
@@ -48,6 +48,16 @@
       </div>
     </div>
   } @else {
+    @if (showNetWorth()) {
+      @if (currentNetWorth(); as net) {
+        <a routerLink="/dashboard/property" class="kpi-tile no-underline text-inherit hover:border-primary-500/50 transition-colors" data-testid="net-worth">
+          <span class="text-xs text-surface-500">{{ 'dashboard.kpi.net-worth' | translate }}</span>
+          <span class="text-xl md:text-2xl font-semibold tabular-nums">{{ net.net_worth | money: netWorth()?.base_currency }}</span>
+          <span class="text-xs text-surface-500">{{ 'dashboard.kpi.net-worth-hint' | translate: {accounts: net.financial | money: netWorth()?.base_currency, property: net.property | money: netWorth()?.base_currency, debt: net.debt | money: netWorth()?.base_currency} }}</span>
+        </a>
+      }
+    }
+
     <!-- KPI tiles -->
     @if (positions(); as pos) {
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
@@ -96,11 +106,18 @@
           <h2 class="text-sm font-semibold m-0">{{ 'dashboard.value.title' | translate }}</h2>
           <div class="chart-control">
             <span class="chart-control-label">{{ 'dashboard.value.group' | translate }}</span>
-            <p-selectbutton size="small" [options]="seriesGroupOptions" optionLabel="label" optionValue="value" [allowEmpty]="false"
+            <p-selectbutton size="small" [options]="shownSeriesGroups()" optionLabel="label" optionValue="value" [allowEmpty]="false"
                             [ngModel]="seriesGroup" (ngModelChange)="onSeriesGroupChange($event)" [ariaLabel]="'dashboard.value.group' | translate" />
           </div>
         </div>
-        @if (seriesLoading() && seriesInput().length === 0) {
+        @if (seriesGroup === 'net_worth') {
+          @if (netWorthDates().length > 1) {
+            <app-line-chart [dates]="netWorthDates()" [lines]="netWorthLines()" [includeZero]="true" [locale]="locale" [currency]="netWorth()?.base_currency" [granularity]="granularity()"
+                            [ariaLabel]="'dashboard.group.net_worth' | translate" />
+          } @else {
+            <p class="text-sm text-surface-500 m-0">{{ 'dashboard.value.empty' | translate }}</p>
+          }
+        } @else if (seriesLoading() && seriesInput().length === 0) {
           <p-skeleton height="15rem" />
         } @else if (seriesInput().length === 0 || (seriesInput()[0].points.length) === 0) {
           <p class="text-sm text-surface-500 m-0">{{ 'dashboard.value.empty' | translate }}</p>

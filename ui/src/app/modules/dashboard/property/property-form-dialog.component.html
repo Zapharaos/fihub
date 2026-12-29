@@ -1,0 +1,63 @@
+<p-dialog appendTo="body" [visible]="true" (visibleChange)="$event ? null : closed.emit()" [modal]="true" [draggable]="false" [style]="{width: '40rem'}" [breakpoints]="{'640px': '95vw'}"
+          [header]="(property().id ? 'property.edit-property' : 'property.new-property') | translate">
+  <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-5">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="flex flex-col gap-2">
+        <label for="property-name" class="font-medium">{{ 'property.form.name' | translate }}</label>
+        <input pInputText id="property-name" formControlName="name" maxlength="100" autocomplete="off" />
+        @if (invalid('name')) { <p-message severity="error" variant="simple" size="small">{{ 'error.required' | translate }}</p-message> }
+      </div>
+      <div class="flex flex-col gap-2">
+        <label for="property-currency" class="font-medium">{{ 'property.form.currency' | translate }}</label>
+        <p-select formControlName="currency" [options]="currencies" [editable]="true" inputId="property-currency" appendTo="body" [fluid]="true" />
+        @if (invalid('currency')) { <p-message severity="error" variant="simple" size="small">{{ 'property.errors.property-currency-invalid' | translate }}</p-message> }
+      </div>
+      <div class="flex flex-col gap-2">
+        <label for="property-purchased-on" class="font-medium">{{ 'property.form.purchased-on' | translate }}</label>
+        <p-datePicker formControlName="purchased_on" inputId="property-purchased-on" [showIcon]="true" [maxDate]="today" appendTo="body" fluid />
+        @if (invalid('purchased_on')) { <p-message severity="error" variant="simple" size="small">{{ 'error.required' | translate }}</p-message> }
+      </div>
+      <div class="flex flex-col gap-2">
+        <label for="property-sold-on" class="font-medium">{{ 'property.form.sold-on' | translate }}</label>
+        <p-datePicker formControlName="sold_on" inputId="property-sold-on" [showIcon]="true" [showClear]="true" [minDate]="form.value.purchased_on" [maxDate]="today" appendTo="body" fluid />
+      </div>
+      <div class="flex flex-col gap-2">
+        <label for="property-price" class="font-medium">{{ 'property.form.purchase-price' | translate }}</label>
+        <input pInputText id="property-price" formControlName="purchase_price" inputmode="decimal" autocomplete="off" />
+        @if (invalid('purchase_price')) { <p-message severity="error" variant="simple" size="small">{{ 'property.form.amount-required' | translate }}</p-message> }
+      </div>
+      <div class="flex flex-col gap-2">
+        <label for="property-fees" class="font-medium">{{ 'property.form.fees' | translate }}</label>
+        <input pInputText id="property-fees" formControlName="fees" inputmode="decimal" autocomplete="off" aria-describedby="property-fees-hint" />
+        <small id="property-fees-hint" class="text-light">{{ 'property.form.fees-hint' | translate }}</small>
+        @if (invalid('fees')) { <p-message severity="error" variant="simple" size="small">{{ 'error.decimal' | translate }}</p-message> }
+      </div>
+      <div class="flex flex-col gap-2">
+        <label for="property-share" class="font-medium">{{ 'property.form.share' | translate }}</label>
+        <input pInputText id="property-share" formControlName="share" inputmode="decimal" autocomplete="off" aria-describedby="property-share-hint" />
+        <small id="property-share-hint" class="text-light">{{ 'property.form.share-hint' | translate }}</small>
+        @if (invalid('share')) { <p-message severity="error" variant="simple" size="small">{{ 'property.errors.property-share-invalid' | translate }}</p-message> }
+      </div>
+    </div>
+
+    <fieldset class="flex flex-col gap-2 border-0 p-0 m-0 min-w-0" formArrayName="valuations">
+      <legend class="font-medium p-0">{{ 'property.form.valuations' | translate }}</legend>
+      <small class="text-light">{{ 'property.form.valuations-hint' | translate }}</small>
+      @for (v of valuations.controls; track v; let i = $index) {
+        <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] gap-2 items-start" [formGroupName]="i">
+          <p-datePicker formControlName="date" [showIcon]="true" [minDate]="form.value.purchased_on" [maxDate]="today" appendTo="body" fluid [ariaLabel]="'property.form.valuation-date' | translate" />
+          <input pInputText formControlName="value" class="min-w-0" inputmode="decimal" autocomplete="off"
+                 [placeholder]="'property.value' | translate" [attr.aria-label]="'property.form.valuation-value' | translate" />
+          <p-button type="button" icon="pi pi-trash" severity="danger" [text]="true" [ariaLabel]="'property.form.valuation-remove' | translate" (onClick)="valuations.removeAt(i)" />
+        </div>
+        @if (v.touched && v.invalid) { <p-message severity="error" variant="simple" size="small">{{ 'property.form.valuation-invalid' | translate }}</p-message> }
+      }
+      <p-button type="button" size="small" severity="secondary" [outlined]="true" icon="pi pi-plus" [label]="'property.form.valuation-add' | translate" (onClick)="addValuation()" />
+    </fieldset>
+    <button type="submit" class="hidden" tabindex="-1" aria-hidden="true"></button>
+  </form>
+  <ng-template #footer>
+    <p-button severity="secondary" [outlined]="true" [label]="'actions.cancel' | translate" (onClick)="closed.emit()" />
+    <p-button icon="pi pi-check" [loading]="saving()" (onClick)="submit()" [label]="(property().id ? 'actions.save' : 'actions.create') | translate" />
+  </ng-template>
+</p-dialog>

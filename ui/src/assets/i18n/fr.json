@@ -758,7 +758,9 @@
             "unrealized-pnl": "Plus-value latente",
             "cost-basis": "Prix de revient : {{cost}}",
             "income-fees": "Revenus {{income}} · Frais {{fees}}",
-            "twr": "Performance (TWR)"
+            "twr": "Performance (TWR)",
+            "net-worth": "Valeur nette",
+            "net-worth-hint": "Comptes {{accounts}} + immobilier {{property}} − prêts {{debt}}"
         },
         "recent": {
             "title": "Transactions récentes",
@@ -842,7 +844,8 @@
             "asset": "Actif",
             "account": "Compte",
             "asset_class": "Classe d'actifs",
-            "currency": "Devise"
+            "currency": "Devise",
+            "net_worth": "Valeur nette"
         },
         "status": {
             "pending": "Calcul en cours…",
@@ -1543,7 +1546,8 @@
                 "accounts": "Comptes",
                 "assets": "Actifs",
                 "spending": "Dépenses",
-                "transactions": "Transactions"
+                "transactions": "Transactions",
+                "properties": "Immobilier et prêts"
             },
             "export": {
                 "title": "Exporter mes données",
@@ -2349,7 +2353,8 @@
             "taxes": "Fiscalité",
             "profile-settings-notifications": "Profil, paramètres et notifications",
             "faq-troubleshooting": "FAQ et dépannage",
-            "bank-connections": "Connexions bancaires (Enable Banking)"
+            "bank-connections": "Connexions bancaires (Enable Banking)",
+            "property-and-loans": "Immobilier et prêts"
         }
     },
     "analysis": {
@@ -3521,5 +3526,82 @@
         "next": "Période suivante",
         "all": "Tout",
         "nothing": "Ni revenu ni dépense sur cette période."
+    },
+    "property": {
+        "title": "Immobilier et prêts",
+        "subtitle": "Vos biens immobiliers et vos prêts, comptés dans la valeur nette du tableau de bord.",
+        "learn-more": "Comment ça marche",
+        "error": "Impossible de charger vos biens et vos prêts.",
+        "no-rate": "Un montant manque : aucun taux de change vers {{currency}} n'est encore connu.",
+        "properties": "Biens immobiliers",
+        "loans": "Prêts",
+        "add-property": "Ajouter un bien",
+        "add-loan": "Ajouter un prêt",
+        "new-property": "Nouveau bien",
+        "edit-property": "Modifier le bien",
+        "new-loan": "Nouveau prêt",
+        "edit-loan": "Modifier le prêt",
+        "no-property": "Aucun bien pour l'instant. Ajoutez votre logement ou un bien locatif pour voir votre valeur nette.",
+        "no-loan": "Aucun prêt pour l'instant. Le capital restant dû est calculé à partir du montant, du taux et de la durée.",
+        "value": "Valeur",
+        "debt": "Reste à rembourser",
+        "equity": "Valeur nette",
+        "equity-hint": "Valeur des biens moins ce qu'il reste à rembourser sur les prêts, pour votre quote-part.",
+        "sold": "Vendu le {{date}}",
+        "estimated": "Estimé le {{date}}",
+        "bought": "Acheté le {{date}}",
+        "your-share": "votre part : {{share}}",
+        "monthly-payment": "Mensualité",
+        "plus-insurance": "+ {{amount}} d'assurance",
+        "ends-on": "Se termine le",
+        "repaid-on": "Remboursé le",
+        "delete-property": "Supprimer « {{name}} » et ses estimations ? Ses prêts sont conservés. Pour garder l'historique, indiquez plutôt la date de vente.",
+        "delete-loan": "Supprimer « {{name}} » ? Pour garder l'historique, indiquez plutôt la date de remboursement anticipé.",
+        "form": {
+            "name": "Nom",
+            "currency": "Devise",
+            "purchased-on": "Date d'achat",
+            "sold-on": "Date de vente (si vendu)",
+            "purchase-price": "Prix d'achat",
+            "fees": "Frais d'achat",
+            "fees-hint": "Notaire, agence… Pour information, non comptés dans la valeur.",
+            "share": "Votre quote-part (%)",
+            "share-hint": "Saisissez les montants entiers ; 50 si vous en possédez la moitié.",
+            "amount-required": "Saisissez un montant supérieur à 0.",
+            "valuations": "Estimations",
+            "valuations-hint": "Chaque estimation s'applique jusqu'à la suivante. Sans estimation, le prix d'achat est utilisé.",
+            "valuation-date": "Date de l'estimation",
+            "valuation-value": "Valeur estimée",
+            "valuation-remove": "Retirer l'estimation",
+            "valuation-add": "Ajouter une estimation",
+            "valuation-invalid": "Saisissez une date et une valeur.",
+            "property": "Bien financé",
+            "property-none": "Aucun",
+            "amount": "Montant emprunté",
+            "rate": "Taux annuel (%)",
+            "rate-hint": "Taux nominal, hors assurance.",
+            "months": "Durée (mois)",
+            "months-hint": "240 pour 20 ans.",
+            "started-on": "Date de début",
+            "started-on-hint": "La première mensualité tombe un mois plus tard.",
+            "payment": "Mensualité hors assurance",
+            "payment-hint": "Calculée si vide. Renseignez-la si celle de votre banque diffère.",
+            "insurance": "Assurance mensuelle",
+            "insurance-hint": "Pour information, ne fait pas partie de la dette.",
+            "closed-on": "Date de remboursement anticipé",
+            "closed-on-hint": "Prêt renégocié ? Clôturez celui-ci et ajoutez le nouveau."
+        },
+        "errors": {
+            "property-name-invalid": "Saisissez un nom de 100 caractères maximum.",
+            "property-currency-invalid": "Cette devise n'est pas prise en charge.",
+            "property-amount-invalid": "Un montant est invalide.",
+            "property-share-invalid": "La quote-part doit être supérieure à 0 et d'au plus 100 %.",
+            "property-date-invalid": "Une date est invalide : la fin ne peut pas précéder le début.",
+            "property-valuation-invalid": "Une estimation par jour, entre l'achat et aujourd'hui.",
+            "property-limit-exceeded": "Vous avez atteint le nombre maximum de biens ou de prêts.",
+            "loan-rate-invalid": "Le taux doit être compris entre 0 et 100 %.",
+            "loan-months-invalid": "La durée doit être comprise entre 1 et 600 mois.",
+            "loan-payment-invalid": "Cette mensualité ne couvre pas les intérêts."
+        }
     }
 }

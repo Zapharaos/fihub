@@ -4,6 +4,9 @@ export const CURRENCY_REGEX = /^[A-Z0-9]{2,10}$/;
 /** Currencies proposed by default in the forms (free input is also allowed). */
 export const COMMON_CURRENCIES = ['EUR', 'USD', 'GBP', 'CHF', 'USDT', 'USDC', 'BTC', 'ETH'];
 
+/** The ones of real estate and loans. */
+export const FIAT_CURRENCIES = ['EUR', 'USD', 'GBP', 'CHF'];
+
 /** Default currency when none is provided. */
 export const DEFAULT_CURRENCY = 'EUR';
 

@@ -36,6 +36,7 @@ describe('OverviewComponent', () => {
       getPortfolioSeries: jest.fn().mockReturnValue(empty),
       getPortfolioAllocation: jest.fn().mockReturnValue(empty),
       getPortfolioPerformance: jest.fn().mockReturnValue(empty),
+      getNetWorth: jest.fn().mockReturnValue(empty),
     };
     const translateService = {instant: jest.fn((k: string) => k), getCurrentLang: () => 'en', onLangChange: of()};
     const component = TestBed.runInInjectionContext(() =>
@@ -94,6 +95,7 @@ describe('OverviewComponent', () => {
       getPortfolioSeries: jest.fn().mockReturnValue(empty),
       getPortfolioAllocation: jest.fn().mockReturnValue(empty),
       getPortfolioPerformance: jest.fn().mockReturnValue(empty),
+      getNetWorth: jest.fn().mockReturnValue(empty),
     };
     const translateService = {instant: jest.fn((k: string) => k), getCurrentLang: () => 'en', onLangChange: of()};
     const component = TestBed.runInInjectionContext(() =>
@@ -109,5 +111,32 @@ describe('OverviewComponent', () => {
     expect(c.cashFlowLines().map(l => l.key)).toEqual(['income', 'expenses', 'net']);
     expect(c.cashFlowLines()[1].values).toEqual([300, 0]);
     expect(c.cashFlowEmpty()).toBe(false);
+  });
+
+  it('should show the net worth with a property, unless a part of the accounts is left out', () => {
+    const netWorth = {base_currency: 'EUR', has_property: true, points: [
+      {date: '2026-01-31', financial: '100', property: '0', debt: '0', net_worth: '100'},
+      {date: '2026-02-28', financial: '100', property: '200', debt: '150', net_worth: '150'},
+    ]};
+    const empty = of({});
+    const portfolioService = new Proxy({getNetWorth: jest.fn().mockReturnValue(of(netWorth))} as Record<string, jest.Mock>,
+      {get: (target, key: string) => target[key] ??= jest.fn().mockReturnValue(empty)});
+    const transactionsService = {getTransactions: () => of({items: [], total: 0}), getCashFlow: () => empty};
+    const translateService = {instant: (k: string) => k, getCurrentLang: () => 'en', onLangChange: of()};
+    const component = TestBed.runInInjectionContext(() =>
+      new OverviewComponent({} as never, transactionsService as never, portfolioService as never, translateService as never));
+    const c = component as unknown as {
+      ngOnInit: () => void; seriesGroup: string; shownSeriesGroups: () => {value: string}[]; currentNetWorth: () => {net_worth: string};
+      netWorthLines: () => {key: string; values: number[]}[]; onFilter: (f: unknown) => void;
+    };
+    c.ngOnInit();
+    expect(c.currentNetWorth().net_worth).toBe('150');
+    expect(c.shownSeriesGroups().map(o => o.value)).toContain('net_worth');
+    expect(c.netWorthLines().find(l => l.key === 'debt')!.values).toEqual([0, 150]);
+
+    c.seriesGroup = 'net_worth';
+    c.onFilter({brokers: [], accounts: ['a'], assets: []});
+    expect(c.shownSeriesGroups().map(o => o.value)).not.toContain('net_worth');
+    expect(c.seriesGroup).toBe('total');
   });
 });

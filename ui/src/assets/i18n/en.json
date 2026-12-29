@@ -663,7 +663,9 @@
             "unrealized-pnl": "Unrealized P&L",
             "cost-basis": "Cost basis: {{cost}}",
             "income-fees": "Income {{income}} · Fees {{fees}}",
-            "twr": "Return (TWR)"
+            "twr": "Return (TWR)",
+            "net-worth": "Net worth",
+            "net-worth-hint": "Accounts {{accounts}} + property {{property}} − loans {{debt}}"
         },
         "recent": {
             "title": "Recent transactions",
@@ -747,7 +749,8 @@
             "asset": "Asset",
             "account": "Account",
             "asset_class": "Asset class",
-            "currency": "Currency"
+            "currency": "Currency",
+            "net_worth": "Net worth"
         },
         "status": {
             "pending": "Computing…",
@@ -1600,7 +1603,8 @@
                 "accounts": "Accounts",
                 "assets": "Assets",
                 "spending": "Spending",
-                "transactions": "Transactions"
+                "transactions": "Transactions",
+                "properties": "Property and loans"
             },
             "export": {
                 "title": "Export my data",
@@ -2406,7 +2410,8 @@
             "taxes": "Tax",
             "profile-settings-notifications": "Profile, settings and notifications",
             "faq-troubleshooting": "FAQ and troubleshooting",
-            "bank-connections": "Bank connections (Enable Banking)"
+            "bank-connections": "Bank connections (Enable Banking)",
+            "property-and-loans": "Property and loans"
         }
     },
     "analysis": {
@@ -3521,5 +3526,82 @@
         "next": "Next period",
         "all": "All",
         "nothing": "No income nor spending over this period."
+    },
+    "property": {
+        "title": "Property and loans",
+        "subtitle": "Your real estate and your loans, counted in the net worth of the dashboard.",
+        "learn-more": "How it works",
+        "error": "Could not load your property and loans.",
+        "no-rate": "A figure is missing: no exchange rate to {{currency}} is known yet.",
+        "properties": "Property",
+        "loans": "Loans",
+        "add-property": "Add a property",
+        "add-loan": "Add a loan",
+        "new-property": "New property",
+        "edit-property": "Edit the property",
+        "new-loan": "New loan",
+        "edit-loan": "Edit the loan",
+        "no-property": "No property yet. Add your home or a rental to see your net worth.",
+        "no-loan": "No loan yet. Its remaining balance is computed from the amount, the rate and the duration.",
+        "value": "Value",
+        "debt": "Left to repay",
+        "equity": "Net value",
+        "equity-hint": "Value of the property minus what is left to repay on the loans, for your share.",
+        "sold": "Sold on {{date}}",
+        "estimated": "Estimated on {{date}}",
+        "bought": "Bought on {{date}}",
+        "your-share": "your share: {{share}}",
+        "monthly-payment": "Monthly payment",
+        "plus-insurance": "+ {{amount}} insurance",
+        "ends-on": "Ends on",
+        "repaid-on": "Repaid on",
+        "delete-property": "Delete \"{{name}}\" and its estimates? Its loans are kept. To keep the history, set the sale date instead.",
+        "delete-loan": "Delete \"{{name}}\"? To keep the history, set the early repayment date instead.",
+        "form": {
+            "name": "Name",
+            "currency": "Currency",
+            "purchased-on": "Purchase date",
+            "sold-on": "Sale date (if sold)",
+            "purchase-price": "Purchase price",
+            "fees": "Purchase fees",
+            "fees-hint": "Notary, agency… For information, not counted in the value.",
+            "share": "Your share (%)",
+            "share-hint": "Enter whole amounts; 50 if you own half.",
+            "amount-required": "Enter an amount above 0.",
+            "valuations": "Estimates",
+            "valuations-hint": "Each estimate applies until the next one. Without any, the purchase price is used.",
+            "valuation-date": "Date of the estimate",
+            "valuation-value": "Estimated value",
+            "valuation-remove": "Remove the estimate",
+            "valuation-add": "Add an estimate",
+            "valuation-invalid": "Enter a date and a value.",
+            "property": "Property financed",
+            "property-none": "None",
+            "amount": "Amount borrowed",
+            "rate": "Yearly rate (%)",
+            "rate-hint": "Nominal rate, without the insurance.",
+            "months": "Duration (months)",
+            "months-hint": "240 for 20 years.",
+            "started-on": "Start date",
+            "started-on-hint": "The first payment is one month later.",
+            "payment": "Monthly payment, without insurance",
+            "payment-hint": "Computed when empty. Fill it in if your bank's differs.",
+            "insurance": "Monthly insurance",
+            "insurance-hint": "For information, not part of the debt.",
+            "closed-on": "Early repayment date",
+            "closed-on-hint": "Renegotiated? Close this loan and add the new one."
+        },
+        "errors": {
+            "property-name-invalid": "Enter a name of 100 characters at most.",
+            "property-currency-invalid": "This currency is not supported.",
+            "property-amount-invalid": "An amount is invalid.",
+            "property-share-invalid": "The share must be above 0 and at most 100%.",
+            "property-date-invalid": "A date is invalid: the end cannot be before the start.",
+            "property-valuation-invalid": "One estimate per day, between the purchase and today.",
+            "property-limit-exceeded": "You have reached the maximum number of properties or loans.",
+            "loan-rate-invalid": "The rate must be between 0 and 100%.",
+            "loan-months-invalid": "The duration must be between 1 and 600 months.",
+            "loan-payment-invalid": "This payment does not cover the interest."
+        }
     }
 }
