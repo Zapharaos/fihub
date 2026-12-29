@@ -28,6 +28,7 @@ const MAX_MONTHS = 240;
           @if (span() === 'years') { <p class="text-sm text-surface-500 m-0">{{ 'spending.evolution-years' | translate }}</p> }
         </div>
         <div class="flex flex-wrap items-center gap-2">
+          <p-selectbutton size="small" [options]="kinds()" optionValue="value" optionLabel="label" [allowEmpty]="false" [ngModel]="income()" (ngModelChange)="show($event)" [ariaLabel]="'spending.kind' | translate" />
           <p-multiselect size="small" appendTo="body" class="w-56 max-w-full" [options]="choices()" optionLabel="label" optionValue="id" [filter]="true" filterBy="label" [showToggleAll]="false"
                          [selectionLimit]="limit" [maxSelectedLabels]="0" [selectedItemsLabel]="'spending.evolution-count' | translate: {count: picked().length}"
                          [ngModel]="picked()" (ngModelChange)="pick($event)" [placeholder]="'spending.chart-none' | translate" [ariaLabel]="'spending.chart-shown' | translate">
@@ -59,12 +60,20 @@ export class SpendingEvolutionComponent implements OnInit {
   /** Year of the first payment. */
   readonly firstYear = input.required<number>();
   readonly options = input.required<CategoryOption[]>();
-  /** Shows the income instead of the spending (read once). */
-  readonly income = input(false);
 
   protected readonly limit = SERIES.length;
   protected readonly failed = signal(false);
-  protected readonly spending = signal<ModelsSpending | undefined>(undefined);
+  /** Shows the income instead of the spending. */
+  protected readonly income = signal(false);
+  protected readonly kinds = computed(() => {
+    this.langChange();
+    return [false, true].map(value => ({value, label: this.translate.instant(value ? 'spending.tile.income' : 'spending.tile.spending') as string}));
+  });
+  private readonly loaded = signal<ModelsSpending | undefined>(undefined);
+  protected readonly spending = computed(() => {
+    const s = this.loaded();
+    return s && this.income() ? incomeView(s) : s;
+  });
   protected readonly span = signal<'12' | '36' | 'years'>('12');
   /** Line of each color, which it keeps when others come and go: the legend. */
   private readonly slots = signal<string[]>([]);
@@ -101,14 +110,20 @@ export class SpendingEvolutionComponent implements OnInit {
     const months = Math.min(MAX_MONTHS, Math.max(12, (now.getFullYear() - this.firstYear()) * 12 + now.getMonth() + 1));
     this.spendingService.getSpending(`${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`, months).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: loaded => {
-        const s = this.income() ? incomeView(loaded) : loaded;
-        const total = (amounts?: string[]) => (amounts ?? []).slice(-12).reduce((sum, a) => sum + Number(a), 0);
-        const biggest = [...s.categories ?? []].sort((a, b) => total(b.amounts) - total(a.amounts)).slice(0, DEFAULT_LINES);
-        this.pick(biggest.map(c => c.category_id ?? ''));
-        this.spending.set(s);
+        this.loaded.set(loaded);
+        this.show(false);
       },
       error: () => this.failed.set(true),
     });
+  }
+
+  /** Shows the spending or the income, its biggest categories first. */
+  protected show(income: boolean): void {
+    this.income.set(income);
+    const total = (amounts?: string[]) => (amounts ?? []).slice(-12).reduce((sum, a) => sum + Number(a), 0);
+    const biggest = [...this.spending()?.categories ?? []].sort((a, b) => total(b.amounts) - total(a.amounts)).slice(0, DEFAULT_LINES);
+    this.slots.set([]);
+    this.pick(biggest.map(c => c.category_id ?? ''));
   }
 
   protected pick(ids: string[] | null): void {

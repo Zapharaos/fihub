@@ -42,7 +42,6 @@ export class DashboardLayoutComponent {
         label: 'nav.group.accounting',
         items: [
           {label: 'spending.title', route: '/dashboard/cash-flow', icon: 'pi-calculator'},
-          {label: 'spending.categories-title', route: '/dashboard/categories', icon: 'pi-tags'},
           {label: 'tax.title', route: '/dashboard/tax', icon: 'pi-percentage'},
         ],
       },

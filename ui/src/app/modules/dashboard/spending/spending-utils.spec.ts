@@ -1,6 +1,6 @@
 import {TranslateService} from '@ngx-translate/core';
-import {addMonths, assignSlots, budgetAdvice, budgetAt, budgetHistory, budgetProgress, budgetSuggestion, categoryChanges, categoryOptions, chartSeries, cumulativeSpending, elapsedMonths, figures, groupedOptions, incomePayments, incomeView, monthlyAverage, monthlyCost, periodBudget,
-  previousAverage, topPayees, yearlyAverages} from './spending-utils';
+import {addMonths, assignSlots, budgetAdvice, budgetAt, budgetHistory, budgetProgress, budgetSuggestion, categoryChanges, categoryOptions, chartSeries, cumulativeSpending, elapsedMonths, figures, groupedOptions, incomePayments, incomeView, monthlyAverage, monthlyCost, parsePeriod, periodBudget,
+  previousAverage, topPayees, yearLabel, yearlyAverages} from './spending-utils';
 
 describe('spending utils', () => {
   it('names the default categories until they are renamed, and sorts them', () => {
@@ -60,6 +60,14 @@ describe('spending utils', () => {
     expect(advice('100')).toEqual({key: 'lower', amount: 65});
     // only the current budget counts: once followed, the advice is gone
     expect([advice('45', '50'), advice('100', '65'), advice('70'), advice('45', ''), advice()]).toEqual([undefined, undefined, undefined, undefined, undefined]);
+  });
+
+  it('reads the period of an address', () => {
+    const now = new Date(2026, 1, 10);
+    expect(['2026-02', '2025', '2026', 'last-12-months'].map(p => parsePeriod(p, now)))
+      .toEqual([{year: 2026, month: 2}, {year: 2025, month: 0}, {year: 2026, month: 0}, {year: 0, month: 0}]);
+    expect(['2026-03', '2027', '2026-13', 'x', '', null].map(p => parsePeriod(p, now))).toEqual(Array(6).fill(undefined));
+    expect([yearLabel(2025, 12, 'en'), yearLabel(2025, 1, 'en'), yearLabel(2025, 6, 'en')]).toEqual(['2025', 'January 2025', 'January – June 2025']);
   });
 
   it('counts the started months of a year', () => {

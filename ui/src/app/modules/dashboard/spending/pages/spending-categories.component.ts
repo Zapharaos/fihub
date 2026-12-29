@@ -19,6 +19,7 @@ import {ConfirmService} from '@shared/services/confirm.service';
 import {NotificationService} from '@shared/services/notification.service';
 import {handleErrors, ResponseError} from '@shared/utils/errors';
 import {addMonths, budgetAdvice, budgetSuggestion, CATEGORY_ICONS, CategoryOption, categoryOptions, CUSTOM_ICON, fileToIcon, groupedOptions, isImage} from '../spending-utils';
+import {BackLinkDirective} from '@shared/directives/back-link.directive';
 import {CategoryIconComponent} from '../components/category-icon.component';
 
 /** Refusals explained by a message of their own (spending.errors.*). */
@@ -29,7 +30,7 @@ const TABS = ['spending', 'income', 'rules'];
 /** Categories of the spending and of the income (add, rename, icon, budget, delete) and the rules assigning them. */
 @Component({
   selector: 'app-spending-categories',
-  imports: [FormsModule, TranslatePipe, Button, ButtonDirective, DatePicker, Dialog, InputNumber, InputText, Select, Tab, TabList, TabPanel, TabPanels, Tabs, ListSkeletonComponent, CategoryIconComponent, MoneyPipe],
+  imports: [FormsModule, BackLinkDirective, TranslatePipe, Button, ButtonDirective, DatePicker, Dialog, InputNumber, InputText, Select, Tab, TabList, TabPanel, TabPanels, Tabs, ListSkeletonComponent, CategoryIconComponent, MoneyPipe],
   templateUrl: './spending-categories.component.html',
 })
 export class SpendingCategoriesComponent implements OnInit {

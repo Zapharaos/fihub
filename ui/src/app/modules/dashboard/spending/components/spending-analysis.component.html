@@ -1,43 +1,5 @@
 @let currency = analysis().currency;
 <div class="flex flex-col gap-6 max-md:gap-4">
-  <section class="section-card p-5 flex flex-col gap-4" data-testid="spending-forecast">
-    <h2 class="text-sm font-semibold m-0">{{ 'spending.forecast.title' | translate }}</h2>
-    @if (forecast(); as f) {
-      <div class="grid lg:grid-cols-2 gap-6 max-md:gap-4">
-        <div class="flex flex-col gap-3">
-          <div class="flex flex-col gap-1">
-            <span class="text-2xl font-semibold amount ![font-family:inherit]">{{ f.total | money: currency }}</span>
-            <span class="text-sm text-surface-500">{{ 'spending.forecast.' + f.key | translate: {amount: f.diff | money: currency, average: f.average | money: currency, count: f.months} }}</span>
-          </div>
-          <dl class="m-0 flex flex-col gap-1.5 text-sm">
-            <div class="flex justify-between gap-3"><dt class="text-surface-500">{{ 'spending.forecast.spent' | translate }}</dt><dd class="m-0 amount whitespace-nowrap">{{ f.spent | money: currency }}</dd></div>
-            <div class="flex justify-between gap-3"><dt class="text-surface-500">{{ 'spending.forecast.recurring' | translate }}</dt><dd class="m-0 amount whitespace-nowrap">+ {{ f.recurring | money: currency }}</dd></div>
-            <div class="flex justify-between gap-3"><dt class="text-surface-500">{{ 'spending.forecast.usual' | translate: {count: f.days_left} }}</dt><dd class="m-0 amount whitespace-nowrap">+ {{ f.usual | money: currency }}</dd></div>
-          </dl>
-        </div>
-        @if (f.budgets?.length) {
-          <div class="flex flex-col gap-2 text-sm">
-            <h3 class="text-sm font-medium m-0">{{ 'spending.forecast.budgets' | translate }}</h3>
-            <ul class="m-0 p-0 list-none flex flex-col gap-2">
-              @for (b of f.over; track b.category_id) {
-                <li class="flex items-start gap-2">
-                  <app-category-icon [icon]="icon(b.category_id)" />
-                  <span class="flex flex-col"><span class="font-medium">{{ label(b.category_id) }}</span>
-                    <span class="text-xs text-red-600 dark:text-red-400"><i class="pi pi-exclamation-triangle !text-xs mr-1" aria-hidden="true"></i>{{ 'spending.forecast.' + b.key
-                      | translate: {date: (b.over_on | utcDate: {day: 'numeric', month: 'long'}), total: b.total | money: currency, budget: b.budget | money: currency} }}</span></span>
-                </li>
-              } @empty {
-                <li class="text-surface-500"><i class="pi pi-check-circle mr-1.5 text-green-700 dark:text-green-400" aria-hidden="true"></i>{{ 'spending.forecast.within' | translate }}</li>
-              }
-            </ul>
-          </div>
-        }
-      </div>
-    } @else {
-      <p class="text-sm text-surface-500 m-0">{{ 'spending.forecast.empty' | translate }}</p>
-    }
-  </section>
-
   <section class="section-card p-5 flex flex-col gap-4" data-testid="spending-recurring">
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div class="flex flex-col gap-1">

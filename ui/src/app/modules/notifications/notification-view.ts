@@ -87,7 +87,7 @@ export function toNotificationView(n: ModelsNotification, locale = 'en', transla
           spent: amount('spent'), budget: amount('budget'), percent: str('percent'),
           month: new Intl.DateTimeFormat(locale, {month: 'long', year: 'numeric', timeZone: 'UTC'}).format(new Date(`${str('month')}-01T00:00:00Z`)),
         }),
-        link: {path: '/dashboard/cash-flow'},
+        link: {path: `/dashboard/cash-flow/${str('month')}`},
       };
     }
     case 'bank_consent_expiring':

@@ -106,6 +106,33 @@ export function difference(now: number, before: number) {
   return {now, before, diff, percent: before > 0 ? Math.round(diff * 100 / before) : undefined};
 }
 
+/** "+12.00" and "+14 %": the sign of the amount tells more from less. */
+export function changeOf(now: number, before: number) {
+  const {diff, percent} = difference(now, before);
+  return {amount: diff.toFixed(2), sign: diff > 0 ? '+' : '', percent: percent === undefined ? '' : `${percent > 0 ? '+' : ''}${percent} %`};
+}
+
+/** Value of the "last 12 months", in an address and as a year. */
+export const ROLLING_PERIOD = 'last-12-months';
+export const ROLLING = 0;
+
+/** Period of an address: a month (YYYY-MM), a year (month: 0) or the last 12 months. undefined when it is none, or did not start. */
+export function parsePeriod(text: string | null, now = new Date()): {year: number; month: number} | undefined {
+  if (text === ROLLING_PERIOD) {
+    return {year: ROLLING, month: 0};
+  }
+  const [, year, month] = /^(\d{4})(?:-(0[1-9]|1[0-2]))?$/.exec(text ?? '')?.map(Number) ?? [];
+  const started = year < now.getFullYear() || year === now.getFullYear() && (month || 0) <= now.getMonth() + 1;
+  return year && started ? {year, month: month || 0} : undefined;
+}
+
+/** "2025", or "January – June 2025" when only its first months count. */
+export function yearLabel(year: number | string, months: number, locale: string): string {
+  const first = monthLabel(`${year}-01`, locale, {month: 'long'});
+  return months === 12 ? `${year}` : months === 1 ? `${first} ${year}`
+    : `${first} – ${monthLabel(`${year}-${String(months).padStart(2, '0')}`, locale, {month: 'long', year: 'numeric'})}`;
+}
+
 /** Categories which changed, the biggest change first; `width` is the share of the biggest one, in percent. */
 export function categoryChanges(now: Figures, before: Figures) {
   const rows = [...new Set([...now.categories.keys(), ...before.categories.keys()])]

@@ -222,15 +222,15 @@ export interface BarInput {
 }
 
 export interface BarChart {
-  bars: {label: string; x: number; width: number; total: number; segments: {y: number; height: number; color: string; value: number}[]}[];
+  bars: {label: string; x: number; width: number; total: number; segments: {x: number; width: number; y: number; height: number; color: string; value: number}[]}[];
   ticks: ChartTick[];
   labels: ChartLabel[];
 }
 
-/** Stacked vertical bars (negative parts are ignored). */
-export function buildBarChart(rows: BarInput[], colors: string[], g: ChartGeometry, tickCount = 4): BarChart {
+/** Vertical bars, their parts stacked or side by side (negative parts are ignored). */
+export function buildBarChart(rows: BarInput[], colors: string[], g: ChartGeometry, tickCount = 4, grouped = false): BarChart {
   const totals = rows.map(r => r.parts.reduce((sum, v) => sum + Math.max(v, 0), 0));
-  const scale = niceScale(0, Math.max(0, ...totals), tickCount);
+  const scale = niceScale(0, Math.max(0, ...(grouped ? rows.flatMap(r => r.parts) : totals)), tickCount);
   const plotW = g.width - g.left - g.right;
   const plotH = g.height - g.top - g.bottom;
   const y = (v: number) => g.top + plotH - (v / scale.max) * plotH;
@@ -244,8 +244,10 @@ export function buildBarChart(rows: BarInput[], colors: string[], g: ChartGeomet
       const segments = r.parts.map((v, pi) => {
         const value = Math.max(v, 0);
         const top = y(acc + value);
-        const segment = {y: top, height: y(acc) - top, color: colors[pi % colors.length], value};
-        acc += value;
+        const part = grouped ? width / r.parts.length : width;
+        // side by side, a gap of 2 between the parts
+        const segment = {x: cx(i) - width / 2 + (grouped ? part * pi + 1 : 0), width: grouped ? Math.max(1, part - 2) : part, y: top, height: y(acc) - top, color: colors[pi % colors.length], value};
+        acc += grouped ? 0 : value;
         return segment;
       }).filter(s => s.value > 0);
       return {label: r.label, x: cx(i) - width / 2, width, total: totals[i], segments};

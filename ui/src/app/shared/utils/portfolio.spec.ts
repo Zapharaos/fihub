@@ -82,4 +82,12 @@ describe('portfolio charts', () => {
     expect(chart.bars[0].segments).toHaveLength(2);
     expect(chart.bars[1].segments).toHaveLength(0);
   });
+
+  it('should put the parts of a bar side by side', () => {
+    const [{segments: [a, b]}] = buildBarChart([{label: '2026-01', parts: [10, 5]}], ['a', 'b'], G, 4, true).bars;
+
+    expect(b.x).toBeGreaterThanOrEqual(a.x + a.width);
+    expect(a.y + a.height).toBeCloseTo(b.y + b.height);
+    expect(a.height).toBeCloseTo(b.height * 2);
+  });
 });

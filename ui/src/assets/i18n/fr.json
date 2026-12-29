@@ -3284,8 +3284,6 @@
         },
         "forecast": {
             "title": "Fin de mois estimée",
-            "line": "À ce rythme, environ {{amount}} dépensés à la fin du mois.",
-            "detail": "Voir le détail",
             "more": "{{amount}} de plus que votre mois habituel ({{average}} en moyenne sur {{count}} mois).",
             "less": "{{amount}} de moins que votre mois habituel ({{average}} en moyenne sur {{count}} mois).",
             "spent": "Déjà dépensé",
@@ -3294,8 +3292,7 @@
             "budgets": "Budgets",
             "within": "Aucun budget ne devrait être dépassé.",
             "over-on": "Dépassé vers le {{date}} : {{total}} estimés pour un budget de {{budget}}.",
-            "already-over": "Déjà dépassé : {{total}} estimés pour un budget de {{budget}}.",
-            "empty": "L'estimation demande au moins un mois de paiements avant celui-ci."
+            "already-over": "Déjà dépassé : {{total}} estimés pour un budget de {{budget}}."
         },
         "recurring": {
             "period": "Fréquence",
@@ -3390,7 +3387,6 @@
             "invested": "Investi"
         },
         "check": {
-            "title": "Vérifié",
             "done": "Vérifié le {{date}}",
             "changed": "{{period}} a changé depuis votre vérification du {{date}} : des paiements ont été ajoutés, supprimés, modifiés ou reclassés.",
             "year": "{{count}} mois vérifiés sur {{total}}.",
@@ -3399,13 +3395,14 @@
             "mark-year": "Marquer tous les mois comme vérifiés",
             "undo": "Retirer la vérification",
             "state-done": "Vérifié",
-            "state-changed": "Modifié depuis"
+            "state-changed": "Modifié depuis",
+            "column": "État",
+            "state-current": "En cours"
         },
         "title": "Trésorerie",
-        "subtitle": "Ce qui entre et sort de vos comptes bancaires, par mois ou par année.",
+        "subtitle": "Ce qui entre et sort de vos comptes bancaires. Ouvrez un mois pour son détail.",
         "year": "Année",
         "month": "Mois",
-        "all-months": "Tous",
         "error": "Impossible de charger vos revenus et dépenses.",
         "no-account": "Aucun compte bancaire n'est encore lié : les revenus et dépenses sont calculés à partir de vos transactions bancaires.",
         "missing-rates": "{{count}} paiement(s) non compté(s) : aucun taux de change disponible.",
@@ -3515,6 +3512,13 @@
             "biggest": "Plus gros montants reçus"
         },
         "categories-title": "Catégories et règles",
-        "categories-subtitle": "Comment vos revenus et dépenses sont classés, avec un budget mensuel par catégorie."
+        "categories-subtitle": "Comment vos revenus et dépenses sont classés, avec un budget mensuel par catégorie.",
+        "income-spending": "Revenus et dépenses",
+        "spending-by-category": "Dépenses par catégorie",
+        "month-average": "Moyenne par mois",
+        "open-year": "Ouvrir l'année entière",
+        "month-uncategorized": "{{count}} à catégoriser",
+        "previous": "Période précédente",
+        "next": "Période suivante"
     }
 }

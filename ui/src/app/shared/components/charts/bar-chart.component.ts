@@ -8,7 +8,7 @@ import {responsiveGeometry} from './chart-size';
 
 const GEOMETRY: ChartGeometry = {width: 640, height: 200, left: 52, right: 12, top: 12, bottom: 26};
 
-/** Stacked bars (e.g. the monthly income: dividends, interest, staking). */
+/** Bars with stacked parts (e.g. the monthly income: dividends, interest, staking), or side by side. */
 @Component({
   selector: 'app-bar-chart',
   host: {class: 'flex flex-col flex-1'},
@@ -26,7 +26,7 @@ const GEOMETRY: ChartGeometry = {width: 640, height: 200, left: 52, right: 12, t
         @for (bar of chart().bars; track bar.label; let i = $index) {
           <g [attr.opacity]="hoverIndex() !== null && hoverIndex() !== i ? 0.45 : 1">
             @for (segment of bar.segments; track $index) {
-              <rect [attr.x]="bar.x" [attr.y]="segment.y" [attr.width]="bar.width" [attr.height]="segment.height" [attr.fill]="segment.color" rx="1.5" />
+              <rect [attr.x]="segment.x" [attr.y]="segment.y" [attr.width]="segment.width" [attr.height]="segment.height" [attr.fill]="segment.color" rx="1.5" />
             }
           </g>
         }
@@ -65,7 +65,9 @@ const GEOMETRY: ChartGeometry = {width: 640, height: 200, left: 52, right: 12, t
 })
 export class BarChartComponent {
   readonly rows = input.required<BarInput[]>();
-  /** Labels of the stacked parts. */
+  /** The parts are side by side instead of stacked. */
+  readonly grouped = input(false);
+  /** Labels of the parts. */
   readonly legends = input<string[]>([]);
   /** Details shown when a legend is hovered (empty: none). */
   readonly legendTitles = input<string[]>([]);
@@ -91,9 +93,9 @@ export class BarChartComponent {
   protected readonly labels = computed(() => this.rows().map(r => r.label));
   /** Built once with the default margin to get the ticks, then with a left margin fitting their labels. */
   protected readonly layout = computed(() => {
-    const base = buildBarChart(this.rows(), this.colors(), this.base());
+    const base = buildBarChart(this.rows(), this.colors(), this.base(), undefined, this.grouped());
     const g: ChartGeometry = {...this.base(), left: axisLeftMargin(base.ticks.map(t => this.fmt(t.value)))};
-    return {g, chart: buildBarChart(this.rows(), this.colors(), g)};
+    return {g, chart: buildBarChart(this.rows(), this.colors(), g, undefined, this.grouped())};
   });
   protected readonly chart = computed(() => this.layout().chart);
   protected get geometry(): ChartGeometry { return this.layout().g; }
@@ -116,7 +118,7 @@ export class BarChartComponent {
     if (!bar || i === null) {
       return null;
     }
-    const lines = [`${this.dateFmt.full(bar.label, this.labels(), this.granularity())} : ${this.fmt(bar.total)}`];
+    const lines = [`${this.dateFmt.full(bar.label, this.labels(), this.granularity())}${this.grouped() ? '' : ` : ${this.fmt(bar.total)}`}`];
     this.rows()[i]?.parts.forEach((v, pi) => {
       if (v > 0 && this.legends()[pi]) {
         lines.push(`${this.legends()[pi]} : ${this.fmt(v)}`);

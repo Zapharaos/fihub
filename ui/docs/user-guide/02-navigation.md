@@ -14,7 +14,6 @@ Once signed in, the side menu (or the **Menu** button on mobile) is organized as
 | Analytics | Analysis | `/dashboard/analysis` |
 | | Compare | `/dashboard/compare` |
 | Accounting | Cash flow | `/dashboard/cash-flow` |
-| | Categories and rules | `/dashboard/categories` |
 | | Tax | `/dashboard/tax` |
 | Synchronization | Sync history | `/dashboard/sync` |
 | — | Notifications (badge with the unread count) | `/notifications` |

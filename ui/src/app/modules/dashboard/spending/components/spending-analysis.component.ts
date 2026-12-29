@@ -20,7 +20,7 @@ import {CategoryIconComponent} from './category-icon.component';
 /** Times between two recurring payments: weeks or months. */
 const PERIODS = ['1w', '2w', '1m', '2m', '3m', '6m', '12m'];
 
-/** Estimated end of the month, recurring payments, and how the budgets were kept over the last 12 months. */
+/** Recurring payments, and how the budgets were kept over the last 12 months. */
 @Component({
   selector: 'app-spending-analysis',
   imports: [NgTemplateOutlet, FormsModule, RouterLink, TranslatePipe, Button, Select, TableModule, Tooltip, CategoryIconComponent, MoneyPipe, UtcDatePipe],
@@ -44,16 +44,6 @@ export class SpendingAnalysisComponent implements OnInit {
   private readonly year = signal<ModelsSpending | undefined>(undefined);
   private readonly optionsById = computed(() => new Map(this.options().map(o => [o.id, o])));
 
-  protected readonly forecast = computed(() => {
-    const f = this.analysis().forecast;
-    if (!f) {
-      return undefined;
-    }
-    const diff = Number(f.total) - Number(f.average);
-    return {...f, diff: Math.abs(diff).toFixed(2), key: diff > 0 ? 'more' : 'less',
-      over: (f.budgets ?? []).filter(b => Number(b.total) > Number(b.budget))
-        .map(b => ({...b, key: Number(b.spent) > Number(b.budget) ? 'already-over' : 'over-on'}))};
-  });
   /** Cost of the recurring payments which go on. */
   protected readonly cost = computed(() => {
     const month = monthlyCost(this.analysis().recurring ?? []);
@@ -74,7 +64,7 @@ export class SpendingAnalysisComponent implements OnInit {
 
   ngOnInit(): void {
     const now = new Date();
-    // full months only: the current one is in the forecast
+    // full months only
     this.spendingService.getSpending(addMonths(`${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`, -1), 12)
       .pipe(takeUntilDestroyed(this.destroyRef)).subscribe({next: s => this.year.set(s), error: () => this.failed.set(true)});
   }

@@ -43,10 +43,6 @@ export const routes: Routes = [
     loadChildren: () => import('./spending/spending.routes').then(m => m.routes),
   },
   {
-    path: 'categories',
-    loadComponent: () => import('./spending/pages/spending-categories.component').then(m => m.SpendingCategoriesComponent),
-  },
-  {
     path: 'sync',
     loadChildren: () => import('./sync/sync.routes').then(m => m.routes),
   },
