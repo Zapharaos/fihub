@@ -10,8 +10,8 @@ Liste des cessions imposables (date, actif, prix de cession, frais, plus ou moin
 ## Compte-titres (formulaire 2074)
 Cessions de l'année avec plus-values, moins-values et résultat net, ainsi que dividendes et intérêts.
 
-## Enveloppes (PEA, assurance vie, PER)
-Pour chaque enveloppe : date d'ouverture, **jalon** (5 ans PEA, 8 ans assurance vie) atteint ou à venir, versements et retraits, plafond et montant restant.
+## Enveloppes (PEA, assurance vie, PER, PEE)
+Pour chaque enveloppe : date d'ouverture, **jalon** (5 ans PEA, 8 ans assurance vie) atteint ou à venir, versements et retraits, plafond et montant restant. Un PEE n'a pas de jalon : chaque versement est bloqué pendant ses 5 ans.
 
 ## Comptes détenus hors de France (formulaires 3916 et 3916-bis)
 Les résidents fiscaux français déclarent chaque année leurs comptes à l'étranger, comptes d'actifs numériques compris. La liste montre les comptes ouverts, détenus ou clos pendant l'année fiscale, avec ce que demande le formulaire : établissement, adresse, site web, numéro de compte, dates d'ouverture et de clôture, nature du compte. **Exporter (CSV)** fournit la liste à recopier dans votre déclaration.

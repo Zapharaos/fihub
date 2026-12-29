@@ -9,7 +9,7 @@
  */
 
 
-export type ModelsAccountType = 'bank' | 'brokerage' | 'exchange' | 'wallet' | 'other' | 'pea' | 'pea_pme' | 'cto' | 'assurance_vie' | 'per' | 'savings';
+export type ModelsAccountType = 'bank' | 'brokerage' | 'exchange' | 'wallet' | 'other' | 'pea' | 'pea_pme' | 'cto' | 'assurance_vie' | 'per' | 'pee' | 'savings';
 
 export const ModelsAccountType = {
     AccountTypeBank: 'bank' as ModelsAccountType,
@@ -22,6 +22,7 @@ export const ModelsAccountType = {
     AccountTypeCTO: 'cto' as ModelsAccountType,
     AccountTypeAssuranceVie: 'assurance_vie' as ModelsAccountType,
     AccountTypePER: 'per' as ModelsAccountType,
+    AccountTypePEE: 'pee' as ModelsAccountType,
     AccountTypeSavings: 'savings' as ModelsAccountType
 };
 

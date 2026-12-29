@@ -23,6 +23,7 @@ const (
 	RegimeAssuranceVie   = "assurance_vie"
 	RegimeAssuranceVie8Y = "assurance_vie_8y"
 	RegimePER            = "per"
+	RegimePEE            = "pee"
 	RegimeNone           = "none"
 )
 
@@ -35,6 +36,7 @@ const (
 	NoteAVUnder8Y       = "analysis.tax.av_under_8y"
 	NoteAVOver8Y        = "analysis.tax.av_over_8y" // includes the 4 600 € allowance
 	NotePERLocked       = "analysis.tax.per_locked"
+	NotePEE             = "analysis.tax.pee"
 	NoteCrypto          = "analysis.tax.crypto"
 	NoteEstimate        = "analysis.tax.estimate"
 	NoteOpenedAtUnknown = "analysis.tax.opened_at_unknown"
@@ -44,10 +46,12 @@ const (
 const (
 	IncomeTaxRate     = 0.128 // PFU income tax part
 	SocialChargesRate = 0.172 // French social contributions
-	AV8YIncomeTaxRate = 0.075 // life insurance after 8 years (premiums ≤ 150 k€)
-	AV8YAllowance     = 4600.0
-	DefaultFeeRate    = 0.001 // 0.1 %
-	DefaultFeeMin     = 1.0
+	// shortcut: 18.6 % since 2026, but 17.2 % on the gains of the deposits made before 2018: split them if the deposits get dated
+	PEESocialChargesRate = 0.186
+	AV8YIncomeTaxRate    = 0.075 // life insurance after 8 years (premiums ≤ 150 k€)
+	AV8YAllowance        = 4600.0
+	DefaultFeeRate       = 0.001 // 0.1 %
+	DefaultFeeMin        = 1.0
 )
 
 // Errors
@@ -184,6 +188,8 @@ func Taxes(account portfolio.Account, gain float64, today time.Time) Tax {
 		t.NotesKeys = append(t.NotesKeys, NoteAVOver8Y)
 	case RegimePER:
 		t.NotesKeys = append(t.NotesKeys, NotePERLocked)
+	case RegimePEE:
+		t.NotesKeys = append(t.NotesKeys, NotePEE)
 	}
 	if !known && (isPEA(account.Type) || account.Type == models.AccountTypeAssuranceVie) {
 		t.NotesKeys = append(t.NotesKeys, NoteOpenedAtUnknown)
@@ -205,6 +211,9 @@ func Taxes(account portfolio.Account, gain float64, today time.Time) Tax {
 	case RegimePEA5Y:
 		t.TaxableGain = gain
 		t.SocialCharges = round2(gain * SocialChargesRate)
+	case RegimePEE:
+		t.TaxableGain = gain
+		t.SocialCharges = round2(gain * PEESocialChargesRate)
 	case RegimeAssuranceVie8Y:
 		t.TaxableGain = gain
 		t.IncomeTax = round2(math.Max(0, gain-AV8YAllowance) * AV8YIncomeTaxRate)
@@ -231,6 +240,8 @@ func Regime(account portfolio.Account, today time.Time) string {
 		return RegimeAssuranceVie
 	case models.AccountTypePER:
 		return RegimePER
+	case models.AccountTypePEE:
+		return RegimePEE
 	case models.AccountTypeSavings, models.AccountTypeBank:
 		return RegimeNone
 	default: // cto, brokerage, exchange, wallet, other
@@ -239,9 +250,9 @@ func Regime(account portfolio.Account, today time.Time) string {
 }
 
 // IsWrapper indicates whether trades inside the account are tax-free as long as nothing is withdrawn
-// (PEA, PEA-PME, life insurance arbitrage, PER)
+// (PEA, PEA-PME, life insurance arbitrage, PER, PEE)
 func IsWrapper(t models.AccountType) bool {
-	return isPEA(t) || t == models.AccountTypeAssuranceVie || t == models.AccountTypePER
+	return isPEA(t) || t == models.AccountTypeAssuranceVie || t == models.AccountTypePER || t == models.AccountTypePEE
 }
 
 func isPEA(t models.AccountType) bool {

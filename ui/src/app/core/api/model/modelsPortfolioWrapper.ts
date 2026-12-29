@@ -19,7 +19,7 @@ export interface ModelsPortfolioWrapper {
     milestone_date?: string;
     milestone_reached?: boolean;
     /**
-     * MilestoneYears: 5 (PEA, PEA-PME), 8 (life insurance), 0 (PER)
+     * MilestoneYears: 5 (PEA, PEA-PME), 8 (life insurance), 0 (PER, PEE)
      */
     milestone_years?: number;
     name?: string;
@@ -29,12 +29,13 @@ export interface ModelsPortfolioWrapper {
     withdrawals?: string;
 }
 export namespace ModelsPortfolioWrapper {
-    export type TypeEnum = 'pea' | 'pea_pme' | 'assurance_vie' | 'per';
+    export type TypeEnum = 'pea' | 'pea_pme' | 'assurance_vie' | 'per' | 'pee';
     export const TypeEnum = {
         Pea: 'pea' as TypeEnum,
         PeaPme: 'pea_pme' as TypeEnum,
         AssuranceVie: 'assurance_vie' as TypeEnum,
-        Per: 'per' as TypeEnum
+        Per: 'per' as TypeEnum,
+        Pee: 'pee' as TypeEnum
     };
 }
 

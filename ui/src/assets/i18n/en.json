@@ -1792,6 +1792,7 @@
             "cto": "Securities account (CTO)",
             "assurance_vie": "Life insurance",
             "per": "Retirement plan (PER)",
+            "pee": "Employee savings plan (PEE)",
             "savings": "Savings account"
         },
         "select": {
@@ -2583,6 +2584,7 @@
                 "assurance_vie": "Life insurance (< 8 years)",
                 "assurance_vie_8y": "Life insurance (≥ 8 years)",
                 "per": "PER",
+                "pee": "PEE",
                 "none": "Not taxable"
             },
             "pea_under_5y": "Withdrawal from a PEA under 5 years: the plan is closed and the gain is subject to the flat tax.",
@@ -2592,6 +2594,7 @@
             "av_under_8y": "Life insurance under 8 years: gains on withdrawals subject to the flat tax.",
             "av_over_8y": "Life insurance over 8 years: annual allowance of €4,600 (€9,200 for a couple) on gains.",
             "per_locked": "PER: savings locked until retirement except for early release cases.",
+            "pee": "PEE: gain exempt from income tax, only social charges apply. Each deposit is locked for 5 years except for early release cases.",
             "crypto": "Digital assets: gain taxed at the flat tax when converted into legal tender.",
             "estimate": "Estimate based on the lots held and current tax rates.",
             "opened_at_unknown": "The opening date of the wrapper is unknown: the tax is estimated with the least favourable rule."

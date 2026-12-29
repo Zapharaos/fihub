@@ -25,7 +25,7 @@ export type SignalSeverity = 'critical' | 'warning' | 'positive' | 'info';
 export type SignalRule = 'underperformance' | 'overweight' | 'deep_drawdown' | 'duplicate' | 'outperformance'
   | 'trim_candidate' | 'idle_cash' | 'target_drift' | 'stale_price';
 export type TargetDimension = 'asset_type' | 'country' | 'currency' | 'asset';
-export type TaxRegime = 'pfu' | 'pea' | 'pea_closed_5y' | 'assurance_vie' | 'assurance_vie_8y' | 'per' | 'none';
+export type TaxRegime = 'pfu' | 'pea' | 'pea_closed_5y' | 'assurance_vie' | 'assurance_vie_8y' | 'per' | 'pee' | 'none';
 
 export interface AnalysisScope {
   accountIds?: string[];

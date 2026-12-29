@@ -120,10 +120,11 @@ func TestWrapperReport(t *testing.T) {
 		{ID: uuid.New(), Type: models.AccountTypeCTO},
 		{ID: btc, Type: models.AccountTypePEAPME},
 		{ID: eth, Type: models.AccountTypePER},
+		{ID: uuid.New(), Type: models.AccountTypePEE, OpenedAt: &opened},
 	}
 	flows := map[uuid.UUID]FlowTotals{accA: {Inflows: dec("160000"), Outflows: dec("100")}, btc: {Inflows: dec("1000")}}
 	out := WrapperReport(accounts, flows, time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC))
-	require.Len(t, out, 4)
+	require.Len(t, out, 5)
 	pea := out[0]
 	assert.Equal(t, "2025-03-15", pea.MilestoneDate.Format(DateLayout))
 	assert.True(t, pea.MilestoneReached)
@@ -139,6 +140,7 @@ func TestWrapperReport(t *testing.T) {
 	assertDec(t, "224000", *pme.Remaining)
 	assert.Equal(t, models.AccountTypePER, out[3].Type)
 	assert.Equal(t, 0, out[3].MilestoneYears)
+	assert.Nil(t, out[4].MilestoneDate, "a PEE is locked per deposit")
 	// the package ceilings cannot be changed through a report
 	*pea.Ceiling = dec("1")
 	assertDec(t, "150000", PEACeiling)

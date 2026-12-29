@@ -57,6 +57,7 @@ func TestRegime(t *testing.T) {
 		{"av young", account(models.AccountTypeAssuranceVie, 7), RegimeAssuranceVie},
 		{"av old", account(models.AccountTypeAssuranceVie, 8), RegimeAssuranceVie8Y},
 		{"per", account(models.AccountTypePER, 2), RegimePER},
+		{"pee", account(models.AccountTypePEE, 2), RegimePEE},
 		{"savings", account(models.AccountTypeSavings, 2), RegimeNone},
 	}
 	for _, tt := range tests {
@@ -87,6 +88,7 @@ func TestTaxes(t *testing.T) {
 		{"av >= 8y under allowance", account(models.AccountTypeAssuranceVie, 9), 4000, RegimeAssuranceVie8Y, 0, 688, 688, []string{NoteAVOver8Y, NoteEstimate}},
 		{"av >= 8y over allowance", account(models.AccountTypeAssuranceVie, 9), 10000, RegimeAssuranceVie8Y, 405, 1720, 2125, []string{NoteAVOver8Y, NoteEstimate}},
 		{"per", account(models.AccountTypePER, 3), 1000, RegimePER, 0, 0, 0, []string{NotePERLocked, NoteEstimate}},
+		{"pee", account(models.AccountTypePEE, 3), 1000, RegimePEE, 0, 186, 186, []string{NotePEE, NoteEstimate}},
 		{"savings", account(models.AccountTypeSavings, 3), 1000, RegimeNone, 0, 0, 0, []string{NoteEstimate}},
 	}
 	for _, tt := range tests {

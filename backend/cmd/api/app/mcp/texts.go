@@ -18,6 +18,7 @@ var texts = map[string]string{
 	simulate.NoteAVUnder8Y:       "Life insurance under 8 years: gains on withdrawals subject to the flat tax.",
 	simulate.NoteAVOver8Y:        "Life insurance over 8 years: annual allowance of €4,600 (€9,200 for a couple) on gains.",
 	simulate.NotePERLocked:       "PER: savings locked until retirement except for early release cases.",
+	simulate.NotePEE:             "PEE: gain exempt from income tax, only social charges apply. Each deposit is locked for 5 years except for early release cases.",
 	simulate.NoteCrypto:          "Digital assets: gain taxed at the flat tax when converted into legal tender.",
 	simulate.NoteEstimate:        "Estimate based on the lots held and current tax rates.",
 	simulate.NoteOpenedAtUnknown: "The opening date of the wrapper is unknown: the tax is estimated with the least favourable rule.",
@@ -28,6 +29,7 @@ var texts = map[string]string{
 	simulate.RegimeAssuranceVie:   "Life insurance (under 8 years)",
 	simulate.RegimeAssuranceVie8Y: "Life insurance (8 years or more)",
 	simulate.RegimePER:            "PER",
+	simulate.RegimePEE:            "PEE",
 	simulate.RegimeNone:           "Not taxable",
 
 	rebalance.ReasonUnderweight:     "Underweight compared with the target",

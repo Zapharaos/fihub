@@ -30,6 +30,7 @@ describe('account type utils', () => {
   it('should detect the tax wrappers', () => {
     expect(isTaxWrapper('pea')).toBe(true);
     expect(isTaxWrapper('per')).toBe(true);
+    expect(isTaxWrapper('pee')).toBe(true);
     expect(isTaxWrapper('cto')).toBe(false);
   });
 });

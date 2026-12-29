@@ -1735,6 +1735,7 @@
             "cto": "Compte-titres (CTO)",
             "assurance_vie": "Assurance vie",
             "per": "Plan d'épargne retraite (PER)",
+            "pee": "Plan d'épargne entreprise (PEE)",
             "savings": "Livret / épargne"
         },
         "select": {
@@ -2526,6 +2527,7 @@
                 "assurance_vie": "Assurance vie (< 8 ans)",
                 "assurance_vie_8y": "Assurance vie (≥ 8 ans)",
                 "per": "PER",
+                "pee": "PEE",
                 "none": "Non imposable"
             },
             "pea_under_5y": "Retrait d'un PEA de moins de 5 ans : clôture du plan et gain soumis au PFU.",
@@ -2535,6 +2537,7 @@
             "av_under_8y": "Assurance vie de moins de 8 ans : gains des rachats soumis au PFU.",
             "av_over_8y": "Assurance vie de plus de 8 ans : abattement annuel de 4 600 € (9 200 € pour un couple) sur les gains.",
             "per_locked": "PER : épargne bloquée jusqu'à la retraite sauf cas de déblocage anticipé.",
+            "pee": "PEE : gain exonéré d'impôt sur le revenu, seuls les prélèvements sociaux s'appliquent. Chaque versement est bloqué 5 ans sauf cas de déblocage anticipé.",
             "crypto": "Actifs numériques : plus-value imposée au PFU lors de la conversion en monnaie ayant cours légal.",
             "estimate": "Estimation sur la base des lots détenus et des barèmes en vigueur.",
             "opened_at_unknown": "La date d'ouverture de l'enveloppe est inconnue : l'impôt est estimé avec la règle la moins favorable."
