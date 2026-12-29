@@ -56,7 +56,7 @@
         <ng-template pTemplate="header">
           <tr>
             <th>{{ 'spending.payment' | translate }}</th>
-            <th class="w-56 max-md:hidden">{{ 'spending.recurring.period' | translate }}</th>
+            <th class="w-40 max-md:hidden">{{ 'spending.recurring.period' | translate }}</th>
             <th class="w-60 max-md:hidden">{{ 'spending.recurring.next' | translate }}</th>
             <th class="num w-32 max-md:!w-24">{{ 'spending.amount' | translate }}</th>
             <th class="col-actions w-12"><span class="sr-only">{{ 'spending.recurring.remove-title' | translate }}</span></th>
@@ -88,7 +88,8 @@
         </ng-template>
       </p-table>
       <ng-template #period let-r>
-        <p-select size="small" appendTo="body" class="w-full max-md:[&_.p-select-label]:!text-xs max-md:[&_.p-select-label]:!pl-1.5 max-md:[&_.p-select-label]:!pr-0 max-md:[&_.p-select-dropdown]:!w-6" [options]="periods()" optionValue="value" optionLabel="label" [disabled]="saving()" [ngModel]="r.period" (ngModelChange)="choose(r.payee, $event)"
+        <!-- a select which reads as plain text: no box, no arrow -->
+        <p-select size="small" appendTo="body" class="!border-0 !bg-transparent !shadow-none text-inherit focus-within:!outline-2 focus-within:!outline-primary-500 [&_.p-select-dropdown]:!hidden [&_.p-select-label]:!px-0 [&_.p-select-label]:![color:inherit] [&_.p-select-label]:![font-weight:inherit] [&_.p-select-label]:!py-1 max-md:[&_.p-select-label]:!text-xs [&_.p-select-label]:underline [&_.p-select-label]:decoration-dotted [&_.p-select-label]:underline-offset-4 hover:!text-primary-500" scrollHeight="20rem" [options]="periods()" optionValue="value" optionLabel="label" [disabled]="saving()" [ngModel]="r.period" (ngModelChange)="choose(r.payee, $event)"
                   [ariaLabel]="'spending.recurring.period-of' | translate: {name: r.name}" />
       </ng-template>
       <ng-template #next let-r>
