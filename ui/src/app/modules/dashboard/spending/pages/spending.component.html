@@ -25,9 +25,9 @@
           </span>
         }
         @if (spending()?.account_count) {
-          <p-button class="max-sm:hidden" severity="secondary" [outlined]="true" icon="pi pi-download" [label]="'spending.export' | translate" [loading]="exporting()" (onClick)="exportDialog.set(true)" />
-          <p-button class="sm:hidden" severity="secondary" [outlined]="true" icon="pi pi-download" [ariaLabel]="'spending.export' | translate" [loading]="exporting()" (onClick)="exportDialog.set(true)" />
-          <app-spending-export-dialog [(visible)]="exportDialog" [period]="periodLabel()" [exporting]="exporting()" (export)="export($event.format, $event.payments)" />
+          <p-button class="max-sm:hidden" severity="secondary" [outlined]="true" icon="pi pi-download" [label]="'spending.export' | translate" [loading]="!!exporting()" (onClick)="exportDialog.set(true)" />
+          <p-button class="sm:hidden" severity="secondary" [outlined]="true" icon="pi pi-download" [ariaLabel]="'spending.export' | translate" [loading]="!!exporting()" (onClick)="exportDialog.set(true)" />
+          <app-spending-export-dialog [(visible)]="exportDialog" [period]="periodLabel()" [exporting]="exporting()" (export)="export($event)" />
         }
       </div>
     }

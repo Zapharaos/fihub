@@ -3270,10 +3270,9 @@
     },
     "spending": {
         "export-title": "Exporter · {{period}}",
-        "export-payments": "Ajouter la liste des paiements à la fin",
         "name": "Nom",
         "export-hint": {
-            "pdf": "À lire, imprimer ou envoyer : chiffres clés, graphiques, catégories et budgets.",
+            "pdf": "À lire, imprimer ou envoyer : chiffres clés, graphiques, catégories, budgets et paiements.",
             "xlsx": "Pour faire vos calculs : synthèse, catégories et paiements en trois feuilles.",
             "csv": "Pour les importer dans un autre logiciel."
         },

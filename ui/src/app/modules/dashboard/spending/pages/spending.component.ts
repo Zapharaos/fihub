@@ -164,7 +164,7 @@ export class SpendingComponent implements OnInit {
   protected readonly spending = signal<ModelsSpending | undefined>(undefined);
   private readonly compared = signal<ModelsSpending | undefined>(undefined);
   protected readonly checking = signal(false);
-  protected readonly exporting = signal(false);
+  protected readonly exporting = signal<SpendingExportFormat | undefined>(undefined);
   protected readonly exportDialog = signal(false);
   protected readonly payments = signal<ModelsSpendingPayment[]>([]);
   /** Payments of the month before, for the pace of the month. */
@@ -461,11 +461,11 @@ export class SpendingComponent implements OnInit {
     });
   }
 
-  protected export(format: SpendingExportFormat, payments: boolean): void {
-    this.exporting.set(true);
+  protected export(format: SpendingExportFormat): void {
+    this.exporting.set(format);
     // a whole year is named after it: its months to come are left out by the API
     const [month, months] = this.wholeYear() && !this.rolling() ? [`${this.year()}-12`, 12] : [this.period().month, this.period().months];
-    this.exportService.exportSpending(format, month, months, this.comparedPeriod()?.month, payments, this.lang(), 'response').pipe(finalize(() => this.exporting.set(false))).subscribe({
+    this.exportService.exportSpending(format, month, months, this.comparedPeriod()?.month, this.lang(), 'response').pipe(finalize(() => this.exporting.set(undefined))).subscribe({
       next: (response: HttpResponse<Blob>) => {
         const url = URL.createObjectURL(response.body!);
         const link = this.document.createElement('a');

@@ -208,9 +208,8 @@ test('a rule and a manual choice categorize the payments of the month', async ({
   // the export
   const exportAs = async (format: RegExp) => {
     await page.getByRole('button', {name: 'Export'}).click();
-    await page.getByRole('dialog').getByText(format).click();
     const download = page.waitForEvent('download');
-    await page.getByRole('button', {name: 'Download'}).click();
+    await page.getByRole('dialog').getByRole('button', {name: format}).click();
     return download;
   };
   expect((await exportAs(/^Excel/)).suggestedFilename()).toBe(`fihub_spending_${today.slice(0, 7)}.xlsx`);

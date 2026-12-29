@@ -3270,10 +3270,9 @@
     },
     "spending": {
         "export-title": "Export · {{period}}",
-        "export-payments": "Add the list of payments at the end",
         "name": "Name",
         "export-hint": {
-            "pdf": "To read, print or send: main figures, charts, categories and budgets.",
+            "pdf": "To read, print or send: main figures, charts, categories, budgets and payments.",
             "xlsx": "To work on the figures: summary, categories and payments in three sheets.",
             "csv": "To import them into another application."
         },

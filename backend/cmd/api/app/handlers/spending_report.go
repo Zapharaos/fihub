@@ -67,9 +67,7 @@ type spendingReport struct {
 	// compared is the period chosen for the comparison (nil: the usual average of a month, the year before for more months)
 	compared           *models.Spending
 	payments, previous []models.SpendingPayment
-	// listPayments adds every payment at the end
-	listPayments bool
-	now          time.Time
+	now                time.Time
 }
 
 // spendingReportPeriod reads the period of a report. The months to come are left out, but the year in progress keeps its name.
@@ -95,7 +93,7 @@ func spendingReportPeriod(month string, months int32, now time.Time) (last time.
 
 // exportSpendingReport answers with the report of a period, as a PDF or its HTML page
 func exportSpendingReport(w http.ResponseWriter, r *http.Request, userID, format, month string, months int32) {
-	now, query, currency, client := time.Now().UTC(), r.URL.Query(), analysisCurrency(r, userID), clients.C().Transaction()
+	now, currency, client := time.Now().UTC(), analysisCurrency(r, userID), clients.C().Transaction()
 	options := exportOptions{Format: format, Lang: i18n.Negotiate(r)}
 	last, count, name, err := spendingReportPeriod(month, months, now)
 	if err != nil {
@@ -112,13 +110,13 @@ func exportSpendingReport(w http.ResponseWriter, r *http.Request, userID, format
 		return spendingPayments(response), err
 	}
 
-	report := spendingReport{label: reportPeriodName(options.Lang, name), listPayments: query.Get("payments") != "false", now: now}
+	report := spendingReport{label: reportPeriodName(options.Lang, name), now: now}
 	report.options = options
 	if report.spending, err = spending(last.Format(exportMonthLayout), count+12); err != nil {
 		spendingFailed(w, r, err)
 		return
 	}
-	if compare := query.Get("compare"); compare != "" {
+	if compare := r.URL.Query().Get("compare"); compare != "" {
 		compared, err := spending(compare, count)
 		if err != nil {
 			spendingFailed(w, r, err)
@@ -352,7 +350,7 @@ func (r spendingReport) document() *spit.HTMLDocument {
 	if table := r.payees(); table != nil {
 		doc.Add(table)
 	}
-	if r.listPayments && len(r.payments) > 0 {
+	if len(r.payments) > 0 {
 		doc.Add(r.paymentTable())
 	}
 	return doc

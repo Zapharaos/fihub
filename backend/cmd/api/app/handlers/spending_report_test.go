@@ -70,10 +70,10 @@ func TestExportSpendingReport(t *testing.T) {
 		"your usual average", "You spent €990.00 more.", "+$2,000.00", "Feb 1, 2026"} {
 		assert.Contains(t, month, want)
 	}
-	month, _ = report("month=2026-02&compare=2025-06&payments=false")
+	month, _ = report("month=2026-02&compare=2025-06")
 	assert.Contains(t, month, "February 2026 and June 2025")
 	assert.Contains(t, month, "You spent €990.00 more.")
-	assert.NotContains(t, month, "Employer")
+	assert.Contains(t, month, "Employer")
 
 	year, filename := report("month=2026-12&months=12")
 	assert.Contains(t, filename, "2026.html")
