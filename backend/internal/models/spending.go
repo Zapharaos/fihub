@@ -92,12 +92,28 @@ type Spending struct {
 	Months     []string                `json:"months"`
 	Categories []SpendingCategoryTotal `json:"categories"`
 	Totals     []string                `json:"totals"`
+	// Income is the money in without category, interest and dividends included, per month
+	Income []string `json:"income"`
+	// Invested is what went to the investments, less what came back, per month
+	Invested []string `json:"invested"`
+	// Checks lists the months of the view checked by the user
+	Checks []SpendingCheck `json:"checks"`
 	// AccountCount is the number of bank accounts of the user (0: no bank account linked)
 	AccountCount     int64 `json:"account_count"`
 	Converted        bool  `json:"converted"`
 	MissingRateCount int64 `json:"missing_rate_count"`
 	// FirstYear is the year of the first bank transaction (0: none)
 	FirstYear int32 `json:"first_year" example:"2024"`
+}
+
+// SpendingCheck is a month checked by the user
+type SpendingCheck struct {
+	Month     string    `json:"month" db:"month" example:"2026-12"`
+	CheckedAt time.Time `json:"checked_at" db:"checked_at"`
+	// Changed tells that a payment of the month was added, removed, modified or moved to another category since
+	Changed bool `json:"changed" db:"-"`
+	// Fingerprint sums up the month when it was checked
+	Fingerprint string `json:"-" db:"fingerprint"`
 }
 
 // SpendingPayment is a bank transaction with its category
@@ -111,6 +127,8 @@ type SpendingPayment struct {
 	// Amount is positive for money out, negative for money in
 	Amount   string `json:"amount" example:"19.5"`
 	Currency string `json:"currency" example:"EUR"`
+	// Converted is the amount in the analysis currency of the user (empty: no exchange rate)
+	Converted string `json:"converted" example:"19.5"`
 	// CategoryID is null when no category was found
 	CategoryID *uuid.UUID `json:"category_id"`
 	// Manual tells that the category was chosen by the user

@@ -21,6 +21,10 @@ export interface ModelsSpendingPayment {
      */
     category_id?: string;
     /**
+     * Converted is the amount in the analysis currency of the user (empty: no exchange rate)
+     */
+    converted?: string;
+    /**
      * Counted tells whether the payment is part of the spending (false: income, investment)
      */
     counted?: boolean;

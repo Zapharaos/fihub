@@ -2,7 +2,11 @@ package service
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"errors"
+	"fmt"
+	"hash"
 	"sort"
 	"time"
 
@@ -98,12 +102,12 @@ func spendingRows(userID uuid.UUID, from, to time.Time) ([]models.TransactionSta
 }
 
 // spendingAmount returns what a bank transaction costs (negative: money in). ok is false for the operations which are
-// not payments: internal transfers, investments (buy, sell...) and their income.
+// not payments: internal transfers, purchases and sales.
 func spendingAmount(row models.TransactionStatsRow) (amount decimal.Decimal, ok bool) {
 	amount = row.Price.Abs()
 	switch row.Type {
 	case models.WITHDRAWAL:
-	case models.DEPOSIT:
+	case models.DEPOSIT, models.INTEREST, models.DIVIDEND:
 		amount = amount.Neg()
 	case models.FEE:
 		if amount.IsZero() {
@@ -122,7 +126,7 @@ func spendingAmount(row models.TransactionStatsRow) (amount decimal.Decimal, ok 
 // spendingCounted tells whether a payment is part of the spending: money in only when it has a category (a refund,
 // deducted from it), and nothing of the investments category
 func spendingCounted(row models.TransactionStatsRow, category uuid.NullUUID, c bankclass.Categorizer) bool {
-	return !c.IsInvestment(category) && (row.Type != models.DEPOSIT || category.Valid)
+	return !c.IsInvestment(category) && (row.Type == models.WITHDRAWAL || row.Type == models.FEE || category.Valid)
 }
 
 // paymentsByCategory returns the payments of any date in one of the categories (never nil). models.SpendingUncategorized
@@ -188,13 +192,19 @@ func (s *Service) GetSpending(ctx context.Context, req *transactionpb.GetSpendin
 	if err != nil {
 		return nil, spendingError(models.ErrUserIDInvalid)
 	}
-	first, _, count, err := spendingPeriod(req.GetMonth(), int(req.GetMonths()), spendingDefaultMonths)
+	first, end, count, err := spendingPeriod(req.GetMonth(), int(req.GetMonths()), spendingDefaultMonths)
 	if err != nil {
 		return nil, spendingError(err)
 	}
-	spending, err := loadSpending(ctx, userID, first, count, models.NormalizeCurrency(req.GetCurrency()))
+	spending, fingerprints, err := loadSpending(ctx, userID, first, count, models.NormalizeCurrency(req.GetCurrency()))
 	if err != nil {
 		return nil, spendingError(err)
+	}
+	if spending.Checks, err = repositories.Spending().Checks(userID, first, end); err != nil {
+		return nil, spendingError(err)
+	}
+	for i, check := range spending.Checks {
+		spending.Checks[i].Changed = check.Fingerprint != fingerprints[check.Month]
 	}
 	if spending.FirstYear, err = repositories.Spending().FirstYear(userID); err != nil {
 		return nil, spendingError(err)
@@ -203,12 +213,13 @@ func (s *Service) GetSpending(ctx context.Context, req *transactionpb.GetSpendin
 }
 
 // loadSpending computes the spending of a user over count months from first, converted into the currency (empty: the
-// most used one, without conversion)
-func loadSpending(ctx context.Context, userID uuid.UUID, first time.Time, count int, currency string) (models.Spending, error) {
+// most used one, without conversion), and the fingerprints of its months
+func loadSpending(ctx context.Context, userID uuid.UUID, first time.Time, count int, currency string) (models.Spending, map[string]string, error) {
 	rows, accounts, categorizer, err := spendingRows(userID, first, first.AddDate(0, count, 0))
 	if err != nil {
-		return models.Spending{}, err
+		return models.Spending{}, nil, err
 	}
+	fingerprints := spendingFingerprints(rows, categorizer)
 	var conversion statsConversion
 	if currency != "" {
 		rows, conversion = ConvertStatsRows(ctx, rows, currency, fx.S())
@@ -217,7 +228,65 @@ func loadSpending(ctx context.Context, userID uuid.UUID, first time.Time, count 
 	spending.AccountCount = accounts
 	spending.Converted = conversion.converted
 	spending.MissingRateCount = conversion.missing
-	return spending, nil
+	return spending, fingerprints, nil
+}
+
+// spendingFingerprints sums up the payments and the categories of each month: any change gives another value. A month
+// without payment is absent.
+func spendingFingerprints(rows []models.TransactionStatsRow, categorizer bankclass.Categorizer) map[string]string {
+	hashes := map[string]hash.Hash{}
+	for _, row := range rows {
+		month := row.Date.UTC().Format(monthLayout)
+		if hashes[month] == nil {
+			hashes[month] = sha256.New()
+		}
+		_, _ = fmt.Fprintln(hashes[month], row.ID, row.Date.UTC().Format(time.DateOnly), row.Type, row.Price, row.Currency, row.Fee, row.FeeCurrency,
+			categorizer.Category(row).UUID)
+	}
+	fingerprints := make(map[string]string, len(hashes))
+	for month, h := range hashes {
+		fingerprints[month] = hex.EncodeToString(h.Sum(nil))
+	}
+	return fingerprints
+}
+
+// SetSpendingChecks implements the SetSpendingChecks RPC method: marks the months of a period as checked, or not. The
+// months to come are left out.
+func (s *Service) SetSpendingChecks(_ context.Context, req *transactionpb.SetSpendingChecksRequest) (*transactionpb.SetSpendingChecksResponse, error) {
+	userID, err := uuid.Parse(req.GetUserId())
+	if err != nil {
+		return nil, spendingError(models.ErrUserIDInvalid)
+	}
+	first, end, _, err := spendingPeriod(req.GetMonth(), int(req.GetMonths()), 1)
+	if err != nil {
+		return nil, spendingError(err)
+	}
+	if !req.GetChecked() {
+		if err = repositories.Spending().DeleteChecks(userID, first, end); err != nil {
+			return nil, spendingError(err)
+		}
+		return &transactionpb.SetSpendingChecksResponse{}, nil
+	}
+	if next := monthStart(time.Now()).AddDate(0, 1, 0); end.After(next) {
+		end = next
+	}
+	if !first.Before(end) {
+		return nil, spendingError(models.ErrSpendingPeriodInvalid)
+	}
+	rows, _, categorizer, err := spendingRows(userID, first, end)
+	if err != nil {
+		return nil, spendingError(err)
+	}
+	fingerprints := spendingFingerprints(rows, categorizer)
+	var checks []models.SpendingCheck
+	for month := first; month.Before(end); month = month.AddDate(0, 1, 0) {
+		key := month.Format(monthLayout)
+		checks = append(checks, models.SpendingCheck{Month: key, Fingerprint: fingerprints[key]})
+	}
+	if err = repositories.Spending().SaveChecks(userID, checks); err != nil {
+		return nil, spendingError(err)
+	}
+	return &transactionpb.SetSpendingChecksResponse{}, nil
 }
 
 // ComputeSpending aggregates the payments per category and month, over count months from first. Only the rows in the
@@ -231,13 +300,21 @@ func ComputeSpending(rows []models.TransactionStatsRow, categorizer bankclass.Ca
 		index[result.Months[i]] = i
 	}
 
-	totals := make([]decimal.Decimal, count)
+	totals, income, invested := make([]decimal.Decimal, count), make([]decimal.Decimal, count), make([]decimal.Decimal, count)
 	perCategory := map[uuid.NullUUID][]decimal.Decimal{}
 	for _, row := range rows {
 		amount, ok := spendingAmount(row)
 		month, inPeriod := index[row.Date.UTC().Format(monthLayout)]
 		category := categorizer.Category(row)
-		if !ok || !inPeriod || row.Currency != currency || !spendingCounted(row, category, categorizer) {
+		if !ok || !inPeriod || row.Currency != currency {
+			continue
+		}
+		if categorizer.IsInvestment(category) {
+			invested[month] = invested[month].Add(amount)
+			continue
+		}
+		if !spendingCounted(row, category, categorizer) {
+			income[month] = income[month].Sub(amount)
 			continue
 		}
 		if perCategory[category] == nil {
@@ -272,12 +349,12 @@ func ComputeSpending(rows []models.TransactionStatsRow, categorizer bankclass.Ca
 		}
 		result.Categories = append(result.Categories, total)
 	}
-	result.Totals = amounts(totals)
+	result.Totals, result.Income, result.Invested = amounts(totals), amounts(income), amounts(invested)
 	return result
 }
 
 // ListSpendingPayments implements the ListSpendingPayments RPC method: the payments of a period, the latest first
-func (s *Service) ListSpendingPayments(_ context.Context, req *transactionpb.ListSpendingPaymentsRequest) (*transactionpb.ListSpendingPaymentsResponse, error) {
+func (s *Service) ListSpendingPayments(ctx context.Context, req *transactionpb.ListSpendingPaymentsRequest) (*transactionpb.ListSpendingPaymentsResponse, error) {
 	userID, err := uuid.Parse(req.GetUserId())
 	if err != nil {
 		return nil, spendingError(models.ErrUserIDInvalid)
@@ -290,6 +367,14 @@ func (s *Service) ListSpendingPayments(_ context.Context, req *transactionpb.Lis
 	if err != nil {
 		return nil, spendingError(err)
 	}
+	converted := map[uuid.UUID]string{}
+	if currency := models.NormalizeCurrency(req.GetCurrency()); currency != "" {
+		inCurrency, _ := ConvertStatsRows(ctx, rows, currency, fx.S())
+		for _, row := range inCurrency {
+			amount, _ := spendingAmount(row)
+			converted[row.ID] = money(amount)
+		}
+	}
 	response := &transactionpb.ListSpendingPaymentsResponse{}
 	for i := len(rows) - 1; i >= 0; i-- {
 		row := rows[i]
@@ -299,7 +384,7 @@ func (s *Service) ListSpendingPayments(_ context.Context, req *transactionpb.Lis
 		}
 		category := categorizer.Category(row)
 		payment := models.SpendingPayment{ID: row.ID, Date: row.Date, AccountID: row.AccountID, AccountName: row.AccountName, Counterparty: row.Counterparty,
-			Description: row.Description, Amount: money(amount), Currency: row.Currency, Manual: row.CategoryID.Valid,
+			Description: row.Description, Amount: money(amount), Currency: row.Currency, Converted: converted[row.ID], Manual: row.CategoryID.Valid,
 			Counted: spendingCounted(row, category, categorizer)}
 		if category.Valid {
 			payment.CategoryID = &category.UUID

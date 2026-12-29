@@ -42,6 +42,15 @@ type PaymentCategoryInput struct {
 	CategoryID string `json:"category_id"`
 }
 
+// SpendingChecksInput is the body of SetSpendingChecks
+type SpendingChecksInput struct {
+	// Month is the last month of the period (default: the current one)
+	Month string `json:"month" example:"2026-12"`
+	// Months is the number of months (1 to 24, default 1)
+	Months  int32 `json:"months" example:"1"`
+	Checked bool  `json:"checked"`
+}
+
 // spendingRequest reads the user and, when the route has one, the id of a spending request
 func spendingRequest(w http.ResponseWriter, r *http.Request, withID bool) (userID string, id uuid.UUID, ok bool) {
 	if userID, ok = U().GetUserIDFromContext(r); !ok {
@@ -83,6 +92,8 @@ func spendingPeriod(w http.ResponseWriter, r *http.Request) (month string, month
 // @Description 	ones before it). Internal transfers, investments and income are left out; money in with a category (a
 // @Description 	card refund) is deducted from it. Amounts are converted into the analysis currency of the user at the
 // @Description 	daily exchange rate; payments without rate are left out (missing_rate_count).
+// @Description 	income is the money in without category; invested is what went to the investments, less what came back.
+// @Description 	checks lists the months checked with SetSpendingChecks, changed telling that they are different since.
 // @Description 	account_count is 0 when no bank account is linked.
 // @Tags 			Spending
 // @Produce 		json
@@ -111,6 +122,41 @@ func GetSpending(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	render.JSON(w, r, mappers.SpendingFromProto(response))
+}
+
+// SetSpendingChecks godoc
+//
+// @Id 				SetSpendingChecks
+//
+// @Summary 		Mark months as checked, or not
+// @Description 	A checked month is reported as changed (GetSpending) once its payments or their categories are different.
+// @Description 	The months to come are left out.
+// @Tags 			Spending
+// @Accept 			json
+// @Param 			checks body 	handlers.SpendingChecksInput true "period (json)"
+// @Security 		Bearer
+// @Success 		200 {string} 	string 					"Status OK"
+// @Failure 		400 {object} 	render.ErrorResponse 	"Bad Request (spending-period-invalid)"
+// @Failure 		401 {string} 	string 					"Permission denied"
+// @Failure 		500 {object} 	render.ErrorResponse 	"Internal Server Error"
+// @Router /api/v1/spending/checks [put]
+func SetSpendingChecks(w http.ResponseWriter, r *http.Request) {
+	userID, _, ok := spendingRequest(w, r, false)
+	if !ok {
+		return
+	}
+	var input SpendingChecksInput
+	if err := json.NewDecoder(r.Body).Decode(&input); err != nil {
+		render.BadRequest(w, r, models.ErrSpendingPeriodInvalid)
+		return
+	}
+	if _, err := clients.C().Transaction().SetSpendingChecks(r.Context(), &transactionpb.SetSpendingChecksRequest{
+		UserId: userID, Month: input.Month, Months: input.Months, Checked: input.Checked,
+	}); err != nil {
+		spendingFailed(w, r, err)
+		return
+	}
+	render.OK(w, r)
 }
 
 // ListSpendingPayments godoc
@@ -142,7 +188,7 @@ func ListSpendingPayments(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	response, err := clients.C().Transaction().ListSpendingPayments(r.Context(), &transactionpb.ListSpendingPaymentsRequest{
-		UserId: userID, Month: month, Months: months,
+		UserId: userID, Month: month, Months: months, Currency: analysisCurrency(r, userID),
 	})
 	if err != nil {
 		spendingFailed(w, r, err)

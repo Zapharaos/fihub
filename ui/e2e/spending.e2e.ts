@@ -118,6 +118,40 @@ test('a rule and a manual choice categorize the payments of the month', async ({
   await expect(categories.getByRole('row', {name: 'Pets'})).toContainText('€7.50 over €32.50');
   await expect(categories.getByRole('progressbar', {name: 'Budget of Pets'})).toHaveAttribute('aria-valuenow', '123');
 
+  // the month checked, changed by another category, then checked again
+  const check = page.getByTestId('spending-check');
+  await check.getByRole('button', {name: 'Mark as checked'}).click();
+  await expect(check).toContainText('was checked on');
+  const payments = page.getByTestId('spending-payments');
+  await payments.getByRole('combobox', {name: 'Category of CORNER SHOP'}).click();
+  await page.getByRole('option', {name: 'Leisure'}).click();
+  await expect(check).toContainText('changed since you checked it');
+  await payments.getByRole('combobox', {name: 'Category of CORNER SHOP'}).click();
+  await page.getByRole('option', {name: 'Groceries'}).click();
+  await expect(check).toContainText('was checked on');
+
+  // figures and comparison: a payment of the previous month, and an income
+  const previous = new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth() - 1, 15)).toISOString();
+  for (const [date, type, price] of [[previous, 'WITHDRAWAL', '15'], [`${today}T00:00:00Z`, 'DEPOSIT', '100']]) {
+    await post(page, '/transaction', {account_id: account.id, date, transaction_type: type,
+      quantity: price, price, currency: 'EUR', fee: '0', fee_currency: 'EUR', notes: 'VETERINARY CLINIC 2'});
+  }
+  await page.goto('/dashboard/spending');
+  await expect(check).toContainText('changed since you checked it');
+  await check.getByRole('button', {name: 'Check again'}).click();
+  await expect(check).toContainText('was checked on');
+  await page.getByRole('combobox', {name: 'Compare with'}).click();
+  await page.getByRole('option', {name: /^Previous month/}).click();
+  const comparison = page.getByTestId('spending-comparison');
+  await expect(comparison).toContainText('You spent');
+  await expect(comparison.getByRole('listitem').filter({hasText: 'Groceries'})).toContainText('€0.00 → €25.00');
+
+  // the export
+  await page.getByRole('button', {name: 'Export'}).click();
+  const download = page.waitForEvent('download');
+  await page.getByRole('menuitem', {name: 'Excel'}).click();
+  expect((await download).suggestedFilename()).toBe(`fihub_spending_${today.slice(0, 7)}.xlsx`);
+
   // the backup, restored by another user
   const backup = await page.request.get('/api/v1/export/profile');
   expect(backup.ok()).toBe(true);
@@ -136,10 +170,11 @@ test('a rule and a manual choice categorize the payments of the month', async ({
   await expect(restored.getByRole('row', {name: 'Pets'})).toContainText('€7.50 over €32.50');
   await expect(restored.getByRole('row', {name: 'Groceries'})).toContainText('€25.00');
   await expect(other.getByTestId('spending-payments')).toContainText('Chosen by you');
+  await expect(other.getByTestId('spending-check')).toContainText('was checked on');
   await context.close();
 
   // the category on the page of the transaction
-  await page.getByRole('link', {name: 'CORNER SHOP'}).click();
+  await payments.getByRole('link', {name: 'CORNER SHOP'}).click();
   const category = page.getByTestId('transaction-category');
   await expect(category).toContainText('Groceries');
   await category.getByRole('combobox').click();

@@ -63,7 +63,7 @@ func (m *BankManager) checkUserBudgets(ctx context.Context, user models.BudgetUs
 	if err != nil {
 		return err
 	}
-	spending, err := loadSpending(ctx, user.ID, month, 1, user.Currency)
+	spending, _, err := loadSpending(ctx, user.ID, month, 1, user.Currency)
 	if err != nil {
 		return err
 	}

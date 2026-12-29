@@ -1,5 +1,5 @@
 import {TranslateService} from '@ngx-translate/core';
-import {ModelsSpendingCategory, ModelsTransaction} from '@core/api';
+import {ModelsSpending, ModelsSpendingCategory, ModelsSpendingPayment, ModelsTransaction} from '@core/api';
 
 export interface CategoryOption {
   id: string;
@@ -46,21 +46,62 @@ export function elapsedMonths(year: number, now = new Date()): number {
 }
 
 const sum = (amounts: string[]) => amounts.reduce((total, a) => total + Number(a), 0);
-const hasSpending = (amounts: string[]) => amounts.some(a => Number(a) !== 0);
 
-/**
- * Compares a year with the same months of the one before. The amounts cover both years (24 months), only the `elapsed`
- * first months count. No change without any spending the year before; the average starts at the first month with spending.
- */
-export function compareYears(amounts: string[], totals: string[], elapsed: number) {
-  const current = sum(amounts.slice(12, 12 + elapsed));
-  const previous = sum(amounts.slice(0, elapsed));
-  const first = totals.slice(12, 12 + elapsed).findIndex(t => Number(t) !== 0);
-  return {
-    current, previous,
-    average: first < 0 ? undefined : current / (elapsed - first),
-    change: hasSpending(totals.slice(0, elapsed)) ? current - previous : undefined,
-  };
+/** Average per month, from the first month with any spending. undefined without spending. */
+export function monthlyAverage(amounts: string[], totals: string[]): number | undefined {
+  const first = totals.findIndex(t => Number(t) !== 0);
+  return first < 0 ? undefined : sum(amounts) / (amounts.length - first);
+}
+
+export interface Figures {
+  income: number;
+  spending: number;
+  invested: number;
+  /** Spending by category ('': without category). */
+  categories: Map<string, number>;
+}
+
+/** Figures of a period, `value` giving the one of a list of months (default: their sum). undefined without any data. */
+export function figures(s: ModelsSpending | undefined, value: (amounts: string[]) => number | undefined = sum): Figures | undefined {
+  const of = (amounts?: string[]) => value(amounts ?? []) ?? 0;
+  const result = {income: of(s?.income), spending: of(s?.totals), invested: of(s?.invested),
+    categories: new Map((s?.categories ?? []).map(c => [c.category_id ?? '', of(c.amounts)]))};
+  return result.income || result.spending || result.invested ? result : undefined;
+}
+
+/** Difference of an amount with the one of another period. No percentage when it was not spending (nothing, a refund). */
+export function difference(now: number, before: number) {
+  const diff = Math.round((now - before) * 100) / 100;
+  return {now, before, diff, percent: before > 0 ? Math.round(diff * 100 / before) : undefined};
+}
+
+/** Categories which changed, the biggest change first; `width` is the share of the biggest one, in percent. */
+export function categoryChanges(now: Figures, before: Figures) {
+  const rows = [...new Set([...now.categories.keys(), ...before.categories.keys()])]
+    .map(id => ({id, ...difference(now.categories.get(id) ?? 0, before.categories.get(id) ?? 0)}))
+    .filter(r => r.diff !== 0)
+    .sort((a, b) => Math.abs(b.diff) - Math.abs(a.diff));
+  return rows.map(r => ({...r, width: Math.abs(r.diff) * 100 / Math.abs(rows[0].diff)}));
+}
+
+/** Payees with the most spending, their payments added up. Payments without exchange rate are left out. */
+export function topPayees(payments: ModelsSpendingPayment[], count = 5) {
+  const payees = new Map<string, {name: string; amount: number; payments: number}>();
+  for (const p of payments) {
+    const name = (p.counterparty || p.description || '').trim();
+    if (!p.counted || !name || !p.converted) {
+      continue;
+    }
+    const payee = payees.get(name.toLowerCase()) ?? {name, amount: 0, payments: 0};
+    payees.set(name.toLowerCase(), {...payee, amount: payee.amount + Number(p.converted), payments: payee.payments + 1});
+  }
+  return [...payees.values()].filter(p => p.amount > 0).sort((a, b) => b.amount - a.amount).slice(0, count);
+}
+
+/** The month (YYYY-MM) `count` months later (earlier when negative). */
+export function addMonths(month: string, count: number): string {
+  const [year, m] = month.split('-').map(Number);
+  return new Date(Date.UTC(year, m - 1 + count, 1)).toISOString().slice(0, 7);
 }
 
 /**

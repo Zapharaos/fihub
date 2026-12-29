@@ -20,6 +20,10 @@ export interface HandlersProfileExport {
     brokers?: Array<HandlersProfileBroker>;
     exported_at?: string;
     spending?: Array<HandlersProfileSpendingCategory>;
+    /**
+     * SpendingChecks are the months (YYYY-MM) checked by the user, without those which changed since
+     */
+    spending_checks?: Array<string>;
     transactions?: Array<HandlersProfileTransaction>;
     version?: number;
 }

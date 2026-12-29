@@ -8,6 +8,7 @@ import (
 	"github.com/Zapharaos/fihub-backend/internal/models"
 	"github.com/google/uuid"
 	"github.com/jmoiron/sqlx"
+	"github.com/lib/pq"
 	"github.com/shopspring/decimal"
 )
 
@@ -18,6 +19,11 @@ type SpendingRepository interface {
 	Rows(userID uuid.UUID, from, to time.Time) ([]models.TransactionStatsRow, int64, error)
 	// FirstYear returns the year of the first transaction of the bank accounts (0: none)
 	FirstYear(userID uuid.UUID) (int32, error)
+	// Checks returns the months checked by the user in [from, to)
+	Checks(userID uuid.UUID, from, to time.Time) ([]models.SpendingCheck, error)
+	// SaveChecks marks months as checked, again when they already were
+	SaveChecks(userID uuid.UUID, checks []models.SpendingCheck) error
+	DeleteChecks(userID uuid.UUID, from, to time.Time) error
 	// SetPaymentCategory stores the choice of the user (uuid.Nil: back to the automatic category)
 	SetPaymentCategory(userID, transactionID, categoryID uuid.UUID) error
 	// PaymentCategories returns the categories chosen by hand, by transaction
@@ -101,6 +107,34 @@ func (r *PostgresSpendingRepository) FirstYear(userID uuid.UUID) (int32, error) 
 	err := r.conn.Get(&year, `SELECT COALESCE(EXTRACT(YEAR FROM MIN(t.date) AT TIME ZONE 'UTC'), 0)::int FROM transactions t
 		JOIN accounts ac ON ac.id = t.account_id WHERE t.user_id = $1 AND ac.type = 'bank'`, userID)
 	return year, err
+}
+
+// Checks implements SpendingRepository
+func (r *PostgresSpendingRepository) Checks(userID uuid.UUID, from, to time.Time) ([]models.SpendingCheck, error) {
+	checks := []models.SpendingCheck{}
+	err := r.conn.Select(&checks, `SELECT to_char(month, 'YYYY-MM') AS month, checked_at, fingerprint FROM spending_checks
+		WHERE user_id = $1 AND month >= $2 AND month < $3 ORDER BY spending_checks.month`, userID, from.Format(time.DateOnly), to.Format(time.DateOnly))
+	return checks, err
+}
+
+// SaveChecks implements SpendingRepository
+func (r *PostgresSpendingRepository) SaveChecks(userID uuid.UUID, checks []models.SpendingCheck) error {
+	months, fingerprints := make([]string, len(checks)), make([]string, len(checks))
+	for i, check := range checks {
+		months[i], fingerprints[i] = check.Month+"-01", check.Fingerprint
+	}
+	_, err := r.conn.Exec(`INSERT INTO spending_checks (user_id, month, fingerprint)
+		SELECT $1, * FROM unnest($2::date[], $3::text[])
+		ON CONFLICT (user_id, month) DO UPDATE SET fingerprint = EXCLUDED.fingerprint, checked_at = EXCLUDED.checked_at`,
+		userID, pq.Array(months), pq.Array(fingerprints))
+	return err
+}
+
+// DeleteChecks implements SpendingRepository
+func (r *PostgresSpendingRepository) DeleteChecks(userID uuid.UUID, from, to time.Time) error {
+	_, err := r.conn.Exec(`DELETE FROM spending_checks WHERE user_id = $1 AND month >= $2 AND month < $3`,
+		userID, from.Format(time.DateOnly), to.Format(time.DateOnly))
+	return err
 }
 
 // SetPaymentCategory implements SpendingRepository

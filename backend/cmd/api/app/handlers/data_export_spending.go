@@ -2,7 +2,9 @@ package handlers
 
 import (
 	"context"
+	"strconv"
 	"strings"
+	"time"
 
 	"github.com/Zapharaos/fihub-backend/cmd/api/app/clients"
 	"github.com/Zapharaos/fihub-backend/gen/go/transactionpb"
@@ -153,4 +155,26 @@ func spendingTooLarge(categories []ProfileSpendingCategory) bool {
 		rules += len(c.Rules)
 	}
 	return len(categories) > models.SpendingMaxCategories || rules > models.SpendingMaxRules
+}
+
+// exportSpendingChecks returns the months checked by a user, without those which changed since
+func exportSpendingChecks(ctx context.Context, userID string) ([]string, error) {
+	var months []string
+	// two years at a time, at most 40 years
+	for last, end := time.Now().UTC().Year(), time.Now().UTC().Year()-40; last > end; last -= 2 {
+		spending, err := clients.C().Transaction().GetSpending(ctx, &transactionpb.GetSpendingRequest{UserId: userID,
+			Month: strconv.Itoa(last) + "-12", Months: models.SpendingMaxMonths})
+		if err != nil {
+			return nil, err
+		}
+		for _, check := range spending.GetChecks() {
+			if !check.GetChanged() {
+				months = append(months, check.GetMonth())
+			}
+		}
+		if int(spending.GetFirstYear()) >= last-1 || spending.GetFirstYear() == 0 {
+			break
+		}
+	}
+	return months, nil
 }

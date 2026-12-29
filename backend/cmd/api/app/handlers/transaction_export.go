@@ -64,7 +64,8 @@ var transactionExportPresets = map[string][]string{
 // exportDecimalKeys are the decimal columns (numeric cells in XLSX, decimal separator applied in CSV)
 var exportDecimalKeys = map[string]bool{"quantity": true, "price_unit": true, "price": true, "fee": true,
 	"average_cost": true, "cost_basis": true, "market_value": true, "unrealized_pnl": true, "unrealized_pnl_percent": true,
-	"realized_pnl": true, "income": true, "fees": true, "weight": true}
+	"realized_pnl": true, "income": true, "fees": true, "weight": true,
+	"spending": true, "saved": true, "invested": true, "total": true, "amount": true, "amount_converted": true}
 
 // exportOptions are the options of an export
 type exportOptions struct {
@@ -427,13 +428,16 @@ func exportTable(rows []map[string]string, options exportOptions) *spit.Table {
 	for i, values := range rows {
 		row := spit.Data{}
 		for _, key := range options.Columns {
-			value := values[key]
+			value, known := values[key]
+			decimalKey := exportDecimalKeys[key] || isMonth(key)
 			switch {
-			case exportDecimalKeys[key] && options.Format == exportFormatXLSX:
+			case !known:
+				row[key] = ""
+			case decimalKey && options.Format == exportFormatXLSX:
 				// XLSX uses numeric cells
 				number, _ := strconv.ParseFloat(value, 64)
 				row[key] = number
-			case exportDecimalKeys[key]:
+			case decimalKey:
 				// CSV keeps the exact decimal representation
 				row[key] = strings.Replace(value, ".", options.DecimalSeparator, 1)
 			case options.Format == exportFormatCSV:

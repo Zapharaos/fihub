@@ -19,6 +19,7 @@ service TransactionService {
 
   // Spending categories (bank accounts)
   rpc GetSpending(GetSpendingRequest) returns (GetSpendingResponse);
+  rpc SetSpendingChecks(SetSpendingChecksRequest) returns (SetSpendingChecksResponse);
   rpc ListSpendingPayments(ListSpendingPaymentsRequest) returns (ListSpendingPaymentsResponse);
   rpc SetPaymentCategory(SetPaymentCategoryRequest) returns (SetPaymentCategoryResponse);
   rpc ListPaymentCategories(ListPaymentCategoriesRequest) returns (ListPaymentCategoriesResponse);
@@ -384,12 +385,33 @@ message GetSpendingResponse {
   bool converted = 6;
   int64 missing_rate_count = 7;
   int32 first_year = 8;  // year of the first bank transaction (0: none)
+  repeated string income = 9;    // per month
+  repeated string invested = 10;  // per month, what came back deducted
+  repeated SpendingCheck checks = 11;  // checked months of the view
 }
+
+// Month checked by the user (changed: its payments or categories are not the same any more)
+message SpendingCheck {
+  string month = 1;  // YYYY-MM
+  google.protobuf.Timestamp checked_at = 2;
+  bool changed = 3;
+}
+
+// Request message for marking months as checked, or not
+message SetSpendingChecksRequest {
+  string user_id = 1;
+  string month = 2;  // last month, YYYY-MM (empty: the current one)
+  int32 months = 3;  // number of months (0: one)
+  bool checked = 4;
+}
+
+message SetSpendingChecksResponse {}
 
 message ListSpendingPaymentsRequest {
   string user_id = 1;
   string month = 2;  // last month, YYYY-MM (empty: the current one)
   int32 months = 3;  // number of months (0: one)
+  string currency = 4;  // of the converted amounts (empty: not converted)
 }
 
 // Bank transaction with its category (amount: decimal string, negative for money in)
@@ -405,6 +427,7 @@ message SpendingPayment {
   bool manual = 9;
   bool counted = 10;
   string account_id = 11;
+  string converted = 12;  // amount in the currency of the request (empty: no exchange rate)
 }
 
 message ListSpendingPaymentsResponse {

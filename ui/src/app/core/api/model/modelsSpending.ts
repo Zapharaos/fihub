@@ -8,6 +8,7 @@
  * Do not edit the class manually.
  */
 import { ModelsSpendingCategoryTotal } from './modelsSpendingCategoryTotal';
+import { ModelsSpendingCheck } from './modelsSpendingCheck';
 
 
 export interface ModelsSpending { 
@@ -16,12 +17,24 @@ export interface ModelsSpending {
      */
     account_count?: number;
     categories?: Array<ModelsSpendingCategoryTotal>;
+    /**
+     * Checks lists the months of the view checked by the user
+     */
+    checks?: Array<ModelsSpendingCheck>;
     converted?: boolean;
     currency?: string;
     /**
      * FirstYear is the year of the first bank transaction (0: none)
      */
     first_year?: number;
+    /**
+     * Income is the money in without category, interest and dividends included, per month
+     */
+    income?: Array<string>;
+    /**
+     * Invested is what went to the investments, less what came back, per month
+     */
+    invested?: Array<string>;
     missing_rate_count?: number;
     /**
      * Months lists the months of the view (YYYY-MM), oldest first

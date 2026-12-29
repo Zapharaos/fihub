@@ -29,7 +29,11 @@ func SpendingRuleFromProto(r *transactionpb.SpendingRule) models.SpendingRule {
 // SpendingToProto converts a models.Spending to a GetSpendingResponse
 func SpendingToProto(s models.Spending) *transactionpb.GetSpendingResponse {
 	response := &transactionpb.GetSpendingResponse{Currency: s.Currency, Months: s.Months, Totals: s.Totals,
-		AccountCount: s.AccountCount, Converted: s.Converted, MissingRateCount: s.MissingRateCount, FirstYear: s.FirstYear}
+		AccountCount: s.AccountCount, Converted: s.Converted, MissingRateCount: s.MissingRateCount, FirstYear: s.FirstYear,
+		Income: s.Income, Invested: s.Invested}
+	for _, c := range s.Checks {
+		response.Checks = append(response.Checks, &transactionpb.SpendingCheck{Month: c.Month, CheckedAt: timestamppb.New(c.CheckedAt), Changed: c.Changed})
+	}
 	for _, c := range s.Categories {
 		response.Categories = append(response.Categories, &transactionpb.SpendingCategoryTotal{
 			CategoryId: uuidPtrToString(c.CategoryID), Amounts: c.Amounts})
@@ -41,7 +45,11 @@ func SpendingToProto(s models.Spending) *transactionpb.GetSpendingResponse {
 func SpendingFromProto(s *transactionpb.GetSpendingResponse) models.Spending {
 	spending := models.Spending{Currency: s.GetCurrency(), Months: s.GetMonths(), Totals: s.GetTotals(),
 		Categories:   make([]models.SpendingCategoryTotal, 0, len(s.GetCategories())),
-		AccountCount: s.GetAccountCount(), Converted: s.GetConverted(), MissingRateCount: s.GetMissingRateCount(), FirstYear: s.GetFirstYear()}
+		AccountCount: s.GetAccountCount(), Converted: s.GetConverted(), MissingRateCount: s.GetMissingRateCount(), FirstYear: s.GetFirstYear(),
+		Income: s.GetIncome(), Invested: s.GetInvested(), Checks: make([]models.SpendingCheck, 0, len(s.GetChecks()))}
+	for _, c := range s.GetChecks() {
+		spending.Checks = append(spending.Checks, models.SpendingCheck{Month: c.GetMonth(), CheckedAt: timeFromProto(c.GetCheckedAt()), Changed: c.GetChanged()})
+	}
 	for _, c := range s.GetCategories() {
 		spending.Categories = append(spending.Categories, models.SpendingCategoryTotal{
 			CategoryID: uuidPtrFromString(c.CategoryId), Amounts: c.GetAmounts()})
@@ -53,7 +61,7 @@ func SpendingFromProto(s *transactionpb.GetSpendingResponse) models.Spending {
 func SpendingPaymentToProto(p models.SpendingPayment) *transactionpb.SpendingPayment {
 	return &transactionpb.SpendingPayment{Id: p.ID.String(), Date: timestamppb.New(p.Date), AccountId: p.AccountID.String(), AccountName: p.AccountName,
 		Counterparty: p.Counterparty, Description: p.Description, Amount: p.Amount, Currency: p.Currency,
-		CategoryId: uuidPtrToString(p.CategoryID), Manual: p.Manual, Counted: p.Counted}
+		CategoryId: uuidPtrToString(p.CategoryID), Manual: p.Manual, Counted: p.Counted, Converted: p.Converted}
 }
 
 // SpendingPaymentFromProto converts a transactionpb.SpendingPayment to a models.SpendingPayment
@@ -61,5 +69,5 @@ func SpendingPaymentFromProto(p *transactionpb.SpendingPayment) models.SpendingP
 	return models.SpendingPayment{ID: parseUUIDOrNil(p.GetId()), Date: timeFromProto(p.GetDate()),
 		AccountID: parseUUIDOrNil(p.GetAccountId()), AccountName: p.GetAccountName(),
 		Counterparty: p.GetCounterparty(), Description: p.GetDescription(), Amount: p.GetAmount(), Currency: p.GetCurrency(),
-		CategoryID: uuidPtrFromString(p.CategoryId), Manual: p.GetManual(), Counted: p.GetCounted()}
+		CategoryID: uuidPtrFromString(p.CategoryId), Manual: p.GetManual(), Counted: p.GetCounted(), Converted: p.GetConverted()}
 }

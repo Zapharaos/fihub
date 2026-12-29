@@ -89,12 +89,14 @@ func TestExportProfileSpending(t *testing.T) {
 	assert.Equal(t, "Pets", bundle.Spending[0].Name)
 	assert.Equal(t, "50", bundle.Spending[0].Budget)
 	assert.Equal(t, []string{"vet"}, bundle.Spending[0].Rules)
+	assert.Equal(t, []string{"2026-01"}, bundle.SpendingChecks)
 	require.Len(t, bundle.Transactions, 2)
 	assert.Equal(t, spendingPets, bundle.Transactions[0].SpendingCategoryID.String())
 	assert.Nil(t, bundle.Transactions[1].SpendingCategoryID)
 
 	bundle = export("?include=transactions")
 	assert.Empty(t, bundle.Spending)
+	assert.Empty(t, bundle.SpendingChecks)
 	assert.Nil(t, bundle.Transactions[0].SpendingCategoryID)
 }
 
@@ -138,8 +140,14 @@ func TestImportProfileSpending(t *testing.T) {
 		return &transactionpb.SetPaymentCategoryResponse{}, nil
 	})
 
+	tc.EXPECT().SetSpendingChecks(gomock.Any(), gomock.Any()).DoAndReturn(func(_ any, req *transactionpb.SetSpendingChecksRequest, _ ...any) (*transactionpb.SetSpendingChecksResponse, error) {
+		assert.Equal(t, "2026-02", req.GetMonth())
+		assert.True(t, req.GetChecked())
+		return &transactionpb.SetSpendingChecksResponse{}, nil
+	})
+
 	oldAccount, oldAsset := uuid.NewString(), uuid.NewString()
-	body := `{"version":1,
+	body := `{"version":1,"spending_checks":["2026-02"],
 		"accounts":[{"id":"` + oldAccount + `","broker":"Bank","name":"Current","type":"bank"}],
 		"assets":[{"id":"` + oldAsset + `","symbol":"EUR","name":"Euro","type":"cash"}],
 		"spending":[{"id":"` + uuid.NewString() + `","key":"groceries","name":"Food","icon":"F","budget":"200","currency":"EUR"},
@@ -181,6 +189,8 @@ func profileExportMocks(t *testing.T) (brokerID, accountID, assetA, assetB uuid.
 		Categories: []*transactionpb.SpendingCategory{{Id: spendingPets, Name: "Pets", Budget: "50"}}}, nil).AnyTimes()
 	tc.EXPECT().ListSpendingRules(gomock.Any(), gomock.Any()).Return(&transactionpb.ListSpendingRulesResponse{
 		Rules: []*transactionpb.SpendingRule{{Id: uuid.NewString(), Pattern: "vet", CategoryId: spendingPets}}}, nil).AnyTimes()
+	tc.EXPECT().GetSpending(gomock.Any(), gomock.Any()).Return(&transactionpb.GetSpendingResponse{FirstYear: 9999,
+		Checks: []*transactionpb.SpendingCheck{{Month: "2026-01"}, {Month: "2026-02", Changed: true}}}, nil).AnyTimes()
 	tc.EXPECT().ListPaymentCategories(gomock.Any(), gomock.Any()).Return(&transactionpb.ListPaymentCategoriesResponse{
 		Categories: map[string]string{chosenTransaction: spendingPets}}, nil).AnyTimes()
 	return

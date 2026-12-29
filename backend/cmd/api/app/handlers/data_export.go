@@ -424,6 +424,8 @@ type ProfileExport struct {
 	Assets       []ProfileAsset            `json:"assets,omitempty"`
 	Spending     []ProfileSpendingCategory `json:"spending,omitempty"`
 	Transactions []ProfileTransaction      `json:"transactions,omitempty"`
+	// SpendingChecks are the months (YYYY-MM) checked by the user, without those which changed since
+	SpendingChecks []string `json:"spending_checks,omitempty"`
 }
 
 // parseInclude parses the include parameter (default: every section)
@@ -449,7 +451,7 @@ func parseInclude(values []string) (map[string]bool, error) {
 //
 // @Summary 		Export the profile
 // @Description 	Exports the user's profile as a JSON bundle (brokers, accounts, assets, spending categories with their
-// @Description 	budgets and rules, transactions) that ImportProfile reads back: a backup, or a move to another server. include selects the sections; broker_id, account_id and asset_id
+// @Description 	budgets and rules, transactions, checked months) that ImportProfile reads back: a backup, or a move to another server. include selects the sections; broker_id, account_id and asset_id
 // @Description 	restrict each level (see GetExportTree): the accounts of the selected brokers and accounts, the transactions of
 // @Description 	these accounts on the selected assets, the assets of these transactions. Without account_id but with broker_id,
 // @Description 	the brokers are the selected ones; without both, the brokers of the exported accounts. At most 50 000 transactions.
@@ -516,7 +518,7 @@ func (p ProfileExport) only(include map[string]bool) ProfileExport {
 		p.Transactions = nil
 	}
 	if !include["spending"] {
-		p.Spending = nil
+		p.Spending, p.SpendingChecks = nil, nil
 		for i := range p.Transactions {
 			p.Transactions[i].SpendingCategoryID = nil
 		}
@@ -577,6 +579,11 @@ func buildProfileExport(ctx context.Context, userID, currency string, brokerIDs,
 	var chosen map[string]string
 	if bundle.Spending, chosen, err = exportSpending(ctx, userID, currency); err != nil {
 		return bundle, err
+	}
+	if brokerIDs == nil && accountIDs == nil && assetIDs == nil { // a part of the payments is not what was checked
+		if bundle.SpendingChecks, err = exportSpendingChecks(ctx, userID); err != nil {
+			return bundle, err
+		}
 	}
 
 	if len(selectedIDs) == 0 {
@@ -785,7 +792,8 @@ func ImportProfile(w http.ResponseWriter, r *http.Request) {
 	}
 	var bundle ProfileExport
 	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxProfileImportBytes)).Decode(&bundle); err != nil ||
-		bundle.Version != profileExportVersion || len(bundle.Transactions) > models.MaxExportRows || spendingTooLarge(bundle.Spending) {
+		bundle.Version != profileExportVersion || len(bundle.Transactions) > models.MaxExportRows || spendingTooLarge(bundle.Spending) ||
+		len(bundle.SpendingChecks) > maxExportIDs {
 		render.BadRequest(w, r, errProfileInvalid)
 		return
 	}
@@ -933,6 +941,14 @@ func importProfile(ctx context.Context, userID, currency string, bundle ProfileE
 			if _, err := clients.C().Transaction().SetPaymentCategory(ctx, &transactionpb.SetPaymentCategoryRequest{UserId: userID,
 				TransactionId: response.GetTransaction().GetId(), CategoryId: categoryIDs[*t.SpendingCategoryID].String()}); err != nil {
 				result.Errors = append(result.Errors, "category of the transaction "+t.Date.Format(time.DateOnly)+": "+err.Error())
+			}
+		}
+		// what was checked is what was exported: not when some of it is missing here
+		if include["spending"] && result.TransactionsSkipped == 0 {
+			for _, month := range bundle.SpendingChecks {
+				if _, err := clients.C().Transaction().SetSpendingChecks(ctx, &transactionpb.SetSpendingChecksRequest{UserId: userID, Month: month, Checked: true}); err != nil {
+					result.Errors = append(result.Errors, "checked month "+month+": "+err.Error())
+				}
 			}
 		}
 	}

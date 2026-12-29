@@ -1,5 +1,5 @@
 import {TranslateService} from '@ngx-translate/core';
-import {budgetProgress, categoryOptions, chartSeries, compareYears, elapsedMonths, previousAverage} from './spending-utils';
+import {addMonths, budgetProgress, categoryChanges, categoryOptions, chartSeries, elapsedMonths, figures, monthlyAverage, previousAverage, topPayees} from './spending-utils';
 
 describe('spending utils', () => {
   it('names the default categories until they are renamed, and sorts them', () => {
@@ -15,13 +15,32 @@ describe('spending utils', () => {
     expect(elapsedMonths(2025, new Date(2026, 1, 28))).toBe(12);
   });
 
-  it('compares a year with the same months of the previous one', () => {
-    const months = (previous: string[], current: string[]) =>
-      [previous, current].flatMap(year => Array.from({length: 12}, (_, i) => year[i] ?? '0'));
-    const totals = months(['10', '10', '10', '10'], ['0', '30', '50']);
-    expect(compareYears(months(['1', '2', '3', '4'], ['0', '10', '20']), totals, 3))
-      .toEqual({previous: 6, current: 30, average: 15, change: 24});
-    expect(compareYears(months([], ['5']), months([], ['5']), 1)).toEqual({previous: 0, current: 5, average: 5, change: undefined});
+  it('averages a year since its first month with spending', () => {
+    expect(monthlyAverage(['0', '10', '20'], ['0', '30', '50'])).toBe(15);
+    expect(monthlyAverage(['0'], ['0'])).toBeUndefined();
+  });
+
+  it('compares two periods', () => {
+    const now = figures({income: ['100', '100'], totals: ['30', '20'], invested: ['0', '0'],
+      categories: [{category_id: 'a', amounts: ['30', '15']}, {category_id: 'b', amounts: ['0', '5']}, {amounts: ['1.1', '2.2']}]})!;
+    const before = figures({income: ['0'], totals: ['60'], invested: ['0'], categories: [{category_id: 'a', amounts: ['60']}, {amounts: ['3.3']}]})!;
+    expect([now.income, now.spending]).toEqual([200, 50]);
+    expect(categoryChanges(now, before)).toEqual([
+      {id: 'a', now: 45, before: 60, diff: -15, percent: -25, width: 100},
+      {id: 'b', now: 5, before: 0, diff: 5, percent: undefined, width: expect.closeTo(33.3, 1)},
+    ]);
+    expect(figures({income: ['0'], totals: ['0'], invested: ['0'], categories: []})).toBeUndefined();
+    expect(figures(undefined)).toBeUndefined();
+  });
+
+  it('adds up the payments of a payee, refunds deducted', () => {
+    const payment = (counterparty: string, converted: string, counted = true) => ({counterparty, converted, counted});
+    expect(topPayees([payment('Shop', '10'), payment('SHOP ', '5'), payment('Vet', '40'), payment('Vet', '-30'), payment('Employer', '-2000', false),
+      payment('Abroad', ''), payment('Refund', '-3')])).toEqual([{name: 'Shop', amount: 15, payments: 2}, {name: 'Vet', amount: 10, payments: 2}]);
+  });
+
+  it('moves a month', () => {
+    expect([addMonths('2026-01', -1), addMonths('2026-12', 1), addMonths('2026-03', -12)]).toEqual(['2025-12', '2027-01', '2025-03']);
   });
 
   it('gives a color to the biggest categories of a chart and groups the others', () => {

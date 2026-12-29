@@ -23,6 +23,8 @@ import { HandlersSpendingBudgetInput } from '../model/handlersSpendingBudgetInpu
 // @ts-ignore
 import { HandlersSpendingCategoryInput } from '../model/handlersSpendingCategoryInput';
 // @ts-ignore
+import { HandlersSpendingChecksInput } from '../model/handlersSpendingChecksInput';
+// @ts-ignore
 import { HandlersSpendingRuleInput } from '../model/handlersSpendingRuleInput';
 // @ts-ignore
 import { ModelsSpending } from '../model/modelsSpending';
@@ -414,7 +416,7 @@ export class SpendingService {
 
     /**
      * Monthly spending per category
-     * Spending of the bank accounts of the user, per category and month (the last month of the view and the ones before it). Internal transfers, investments and income are left out; money in with a category (a card refund) is deducted from it. Amounts are converted into the analysis currency of the user at the daily exchange rate; payments without rate are left out (missing_rate_count). account_count is 0 when no bank account is linked.
+     * Spending of the bank accounts of the user, per category and month (the last month of the view and the ones before it). Internal transfers, investments and income are left out; money in with a category (a card refund) is deducted from it. Amounts are converted into the analysis currency of the user at the daily exchange rate; payments without rate are left out (missing_rate_count). income is the money in without category; invested is what went to the investments, less what came back. checks lists the months checked with SetSpendingChecks, changed telling that they are different since. account_count is 0 when no bank account is linked.
      * @param month last month of the view (YYYY-MM, default: the current one)
      * @param months number of months (1 to 24, default 6)
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
@@ -871,6 +873,88 @@ export class SpendingService {
             {
                 context: localVarHttpContext,
                 body: budget,
+                responseType: <any>responseType_,
+                withCredentials: this.configuration.withCredentials,
+                headers: localVarHeaders,
+                observe: observe,
+                transferCache: localVarTransferCache,
+                reportProgress: reportProgress
+            }
+        );
+    }
+
+    /**
+     * Mark months as checked, or not
+     * A checked month is reported as changed (GetSpending) once its payments or their categories are different. The months to come are left out.
+     * @param checks period (json)
+     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
+     * @param reportProgress flag to report request and response progress.
+     */
+    public setSpendingChecks(checks: HandlersSpendingChecksInput, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: '*/*', context?: HttpContext, transferCache?: boolean}): Observable<string>;
+    public setSpendingChecks(checks: HandlersSpendingChecksInput, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: '*/*', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<string>>;
+    public setSpendingChecks(checks: HandlersSpendingChecksInput, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: '*/*', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<string>>;
+    public setSpendingChecks(checks: HandlersSpendingChecksInput, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: '*/*', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+        if (checks === null || checks === undefined) {
+            throw new Error('Required parameter checks was null or undefined when calling setSpendingChecks.');
+        }
+
+        let localVarHeaders = this.defaultHeaders;
+
+        let localVarCredential: string | undefined;
+        // authentication (Bearer) required
+        localVarCredential = this.configuration.lookupCredential('Bearer');
+        if (localVarCredential) {
+            localVarHeaders = localVarHeaders.set('Authorization', localVarCredential);
+        }
+
+        let localVarHttpHeaderAcceptSelected: string | undefined = options && options.httpHeaderAccept;
+        if (localVarHttpHeaderAcceptSelected === undefined) {
+            // to determine the Accept header
+            const httpHeaderAccepts: string[] = [
+                '*/*'
+            ];
+            localVarHttpHeaderAcceptSelected = this.configuration.selectHeaderAccept(httpHeaderAccepts);
+        }
+        if (localVarHttpHeaderAcceptSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
+        }
+
+        let localVarHttpContext: HttpContext | undefined = options && options.context;
+        if (localVarHttpContext === undefined) {
+            localVarHttpContext = new HttpContext();
+        }
+
+        let localVarTransferCache: boolean | undefined = options && options.transferCache;
+        if (localVarTransferCache === undefined) {
+            localVarTransferCache = true;
+        }
+
+
+        // to determine the Content-Type header
+        const consumes: string[] = [
+            'application/json'
+        ];
+        const httpContentTypeSelected: string | undefined = this.configuration.selectHeaderContentType(consumes);
+        if (httpContentTypeSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Content-Type', httpContentTypeSelected);
+        }
+
+        let responseType_: 'text' | 'json' | 'blob' = 'json';
+        if (localVarHttpHeaderAcceptSelected) {
+            if (localVarHttpHeaderAcceptSelected.startsWith('text')) {
+                responseType_ = 'text';
+            } else if (this.configuration.isJsonMime(localVarHttpHeaderAcceptSelected)) {
+                responseType_ = 'json';
+            } else {
+                responseType_ = 'blob';
+            }
+        }
+
+        let localVarPath = `/api/v1/spending/checks`;
+        return this.httpClient.request<string>('put', `${this.configuration.basePath}${localVarPath}`,
+            {
+                context: localVarHttpContext,
+                body: checks,
                 responseType: <any>responseType_,
                 withCredentials: this.configuration.withCredentials,
                 headers: localVarHeaders,

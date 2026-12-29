@@ -902,6 +902,26 @@ func (mr *MockTransactionServiceClientMockRecorder) SetSpendingBudget(ctx, in an
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SetSpendingBudget", reflect.TypeOf((*MockTransactionServiceClient)(nil).SetSpendingBudget), varargs...)
 }
 
+// SetSpendingChecks mocks base method.
+func (m *MockTransactionServiceClient) SetSpendingChecks(ctx context.Context, in *transactionpb.SetSpendingChecksRequest, opts ...grpc.CallOption) (*transactionpb.SetSpendingChecksResponse, error) {
+	m.ctrl.T.Helper()
+	varargs := []any{ctx, in}
+	for _, a := range opts {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "SetSpendingChecks", varargs...)
+	ret0, _ := ret[0].(*transactionpb.SetSpendingChecksResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// SetSpendingChecks indicates an expected call of SetSpendingChecks.
+func (mr *MockTransactionServiceClientMockRecorder) SetSpendingChecks(ctx, in any, opts ...any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]any{ctx, in}, opts...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SetSpendingChecks", reflect.TypeOf((*MockTransactionServiceClient)(nil).SetSpendingChecks), varargs...)
+}
+
 // StartBankConnection mocks base method.
 func (m *MockTransactionServiceClient) StartBankConnection(ctx context.Context, in *transactionpb.StartBankConnectionRequest, opts ...grpc.CallOption) (*transactionpb.BankAuthResponse, error) {
 	m.ctrl.T.Helper()
@@ -1709,6 +1729,21 @@ func (m *MockTransactionServiceServer) SetSpendingBudget(arg0 context.Context, a
 func (mr *MockTransactionServiceServerMockRecorder) SetSpendingBudget(arg0, arg1 any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SetSpendingBudget", reflect.TypeOf((*MockTransactionServiceServer)(nil).SetSpendingBudget), arg0, arg1)
+}
+
+// SetSpendingChecks mocks base method.
+func (m *MockTransactionServiceServer) SetSpendingChecks(arg0 context.Context, arg1 *transactionpb.SetSpendingChecksRequest) (*transactionpb.SetSpendingChecksResponse, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "SetSpendingChecks", arg0, arg1)
+	ret0, _ := ret[0].(*transactionpb.SetSpendingChecksResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// SetSpendingChecks indicates an expected call of SetSpendingChecks.
+func (mr *MockTransactionServiceServerMockRecorder) SetSpendingChecks(arg0, arg1 any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SetSpendingChecks", reflect.TypeOf((*MockTransactionServiceServer)(nil).SetSpendingChecks), arg0, arg1)
 }
 
 // StartBankConnection mocks base method.

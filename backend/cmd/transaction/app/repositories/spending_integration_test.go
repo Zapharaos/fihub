@@ -48,6 +48,22 @@ func TestPostgresIntegrationSpending(t *testing.T) {
 	require.NoError(t, err)
 	assert.Zero(t, year)
 
+	// checked months
+	january, march := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC), time.Date(2026, 3, 1, 0, 0, 0, 0, time.UTC)
+	require.NoError(t, repo.SaveChecks(owner, []models.SpendingCheck{{Month: "2026-01"}, {Month: "2026-02", Fingerprint: "a"}, {Month: "2026-03"}}))
+	require.NoError(t, repo.SaveChecks(owner, []models.SpendingCheck{{Month: "2026-02", Fingerprint: "b"}}))
+	require.NoError(t, repo.DeleteChecks(intruder, january, march))
+	checks, err := repo.Checks(owner, january, march)
+	require.NoError(t, err)
+	require.Len(t, checks, 2)
+	assert.Equal(t, "2026-01", checks[0].Month)
+	assert.Equal(t, "b", checks[1].Fingerprint)
+	assert.WithinDuration(t, time.Now(), checks[1].CheckedAt, time.Minute)
+	require.NoError(t, repo.DeleteChecks(owner, january, march))
+	checks, err = repo.Checks(owner, january, march.AddDate(0, 1, 0))
+	require.NoError(t, err)
+	assert.Len(t, checks, 1)
+
 	// a new user has the default categories
 	categories, err := repo.ListCategories(owner)
 	require.NoError(t, err)

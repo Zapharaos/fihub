@@ -29,6 +29,7 @@ type fakeSpending struct {
 	repositories.SpendingRepository
 	rows     []models.TransactionStatsRow
 	from, to time.Time
+	checks   []models.SpendingCheck
 }
 
 func (f *fakeSpending) Rows(_ uuid.UUID, from, to time.Time) ([]models.TransactionStatsRow, int64, error) {
@@ -41,6 +42,20 @@ func (f *fakeSpending) ListCategories(uuid.UUID) ([]models.SpendingCategory, err
 func (f *fakeSpending) ListRules(uuid.UUID) ([]models.SpendingRule, error) { return nil, nil }
 
 func (f *fakeSpending) InvestmentBrokers(uuid.UUID) ([]string, error) { return nil, nil }
+
+func (f *fakeSpending) Checks(uuid.UUID, time.Time, time.Time) ([]models.SpendingCheck, error) {
+	return append([]models.SpendingCheck{}, f.checks...), nil
+}
+
+func (f *fakeSpending) SaveChecks(_ uuid.UUID, checks []models.SpendingCheck) error {
+	f.checks = checks
+	return nil
+}
+
+func (f *fakeSpending) DeleteChecks(uuid.UUID, time.Time, time.Time) error {
+	f.checks = nil
+	return nil
+}
 
 func (f *fakeSpending) FirstYear(uuid.UUID) (int32, error) { return 2025, nil }
 
@@ -67,13 +82,17 @@ func spendingFixture() []models.TransactionStatsRow {
 }
 
 func TestComputeSpending(t *testing.T) {
-	rows := append(spendingFixture(), models.TransactionStatsRow{Date: time.Date(2026, 2, 3, 0, 0, 0, 0, time.UTC),
-		Type: models.WITHDRAWAL, Price: decimal.NewFromInt(7), Currency: "USD"})
+	rows := append(spendingFixture(), spendingRow("2026-02-20", models.INTEREST, "5", ""),
+		spendingRow("2026-02-21", models.DEPOSIT, "50", "6211"), // back from the investments
+		models.TransactionStatsRow{Date: time.Date(2026, 2, 3, 0, 0, 0, 0, time.UTC),
+			Type: models.WITHDRAWAL, Price: decimal.NewFromInt(7), Currency: "USD"})
 	got := ComputeSpending(rows, bankclass.NewCategorizer(testSpending, nil, nil),
 		time.Date(2025, 12, 1, 0, 0, 0, 0, time.UTC), 3, "EUR")
 
 	assert.Equal(t, []string{"2025-12", "2026-01", "2026-02"}, got.Months)
 	assert.Equal(t, []string{"0", "10", "133.1"}, got.Totals)
+	assert.Equal(t, []string{"0", "0", "2005"}, got.Income)
+	assert.Equal(t, []string{"0", "0", "450"}, got.Invested)
 	assert.Equal(t, []models.SpendingCategoryTotal{
 		{Amounts: []string{"0", "0", "100"}},
 		{CategoryID: &groceriesID, Amounts: []string{"0", "10", "30.1"}},
@@ -101,10 +120,50 @@ func TestGetSpending(t *testing.T) {
 	}
 }
 
+func TestSetSpendingChecks(t *testing.T) {
+	repo := &fakeSpending{rows: spendingFixture()}
+	defer repositories.ReplaceSpendingGlobals(repo)()
+	user := uuid.NewString()
+	set := func(month string, months int32, checked bool) error {
+		_, err := (&Service{}).SetSpendingChecks(context.Background(), &transactionpb.SetSpendingChecksRequest{UserId: user, Month: month, Months: months, Checked: checked})
+		return err
+	}
+	changed := func() map[string]bool {
+		response, err := (&Service{}).GetSpending(context.Background(), &transactionpb.GetSpendingRequest{UserId: user, Month: "2026-02", Months: 24})
+		require.NoError(t, err)
+		got := map[string]bool{}
+		for _, check := range response.GetChecks() {
+			got[check.GetMonth()] = check.GetChanged()
+		}
+		return got
+	}
+
+	require.NoError(t, set("2026-02", 3, true))
+	assert.Equal(t, map[string]bool{"2025-12": false, "2026-01": false, "2026-02": false}, changed())
+	// a payment of another amount, one chosen in another category, and one in a month without any
+	repo.rows[0].Price = decimal.NewFromInt(11)
+	assert.Equal(t, map[string]bool{"2025-12": false, "2026-01": true, "2026-02": false}, changed())
+	repo.rows[4].CategoryID = uuid.NullUUID{UUID: groceriesID, Valid: true}
+	repo.rows = append([]models.TransactionStatsRow{spendingRow("2025-12-31", models.WITHDRAWAL, "1", "")}, repo.rows...)
+	assert.Equal(t, map[string]bool{"2025-12": true, "2026-01": true, "2026-02": true}, changed())
+	require.NoError(t, set("2026-02", 3, true))
+	assert.Equal(t, map[string]bool{"2025-12": false, "2026-01": false, "2026-02": false}, changed())
+	require.NoError(t, set("2026-02", 3, false))
+	assert.Empty(t, changed())
+
+	// the months to come are left out
+	now := monthStart(time.Now())
+	require.NoError(t, set(now.AddDate(0, 2, 0).Format(monthLayout), 4, true))
+	require.Len(t, repo.checks, 2)
+	assert.Equal(t, now.Format(monthLayout), repo.checks[1].Month)
+	assert.Equal(t, codes.InvalidArgument, status.Code(set(now.AddDate(0, 2, 0).Format(monthLayout), 1, true)))
+	assert.Equal(t, codes.InvalidArgument, status.Code(set("x", 1, true)))
+}
+
 func TestListSpendingPayments(t *testing.T) {
 	repo := &fakeSpending{rows: spendingFixture()[1:]}
 	defer repositories.ReplaceSpendingGlobals(repo)()
-	response, err := (&Service{}).ListSpendingPayments(context.Background(), &transactionpb.ListSpendingPaymentsRequest{UserId: uuid.NewString(), Month: "2026-02"})
+	response, err := (&Service{}).ListSpendingPayments(context.Background(), &transactionpb.ListSpendingPaymentsRequest{UserId: uuid.NewString(), Month: "2026-02", Currency: "EUR"})
 	require.NoError(t, err)
 
 	type line struct {
@@ -114,6 +173,7 @@ func TestListSpendingPayments(t *testing.T) {
 	var got []line
 	for _, p := range response.GetPayments() {
 		got = append(got, line{p.GetAmount(), p.GetCounted()})
+		assert.Equal(t, p.GetAmount(), p.GetConverted())
 	}
 	// the latest first, without the transfer and the purchase of securities
 	assert.Equal(t, []line{{"3", true}, {"500", false}, {"100", true}, {"-2000", false}, {"-20", true}, {"50.1", true}}, got)
