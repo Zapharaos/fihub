@@ -27,6 +27,7 @@ export class DashboardLayoutComponent {
           {label: 'assets.list.title', route: '/dashboard/assets', icon: 'pi-chart-pie'},
           {label: 'accounts.title', route: '/dashboard/accounts', icon: 'pi-wallet'},
           {label: 'property.title', route: '/dashboard/property', icon: 'pi-warehouse'},
+          {label: 'goals.title', route: '/dashboard/goals', icon: 'pi-flag'},
           {label: 'brokers.title', route: '/dashboard/brokers', icon: 'pi-building'},
         ],
       },

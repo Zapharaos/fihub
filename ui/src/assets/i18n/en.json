@@ -1613,7 +1613,8 @@
                 "assets": "Assets",
                 "spending": "Spending",
                 "transactions": "Transactions",
-                "properties": "Property and loans"
+                "properties": "Property and loans",
+                "goals": "Goals"
             },
             "export": {
                 "title": "Export my data",
@@ -2420,7 +2421,8 @@
             "profile-settings-notifications": "Profile, settings and notifications",
             "faq-troubleshooting": "FAQ and troubleshooting",
             "bank-connections": "Bank connections (Enable Banking)",
-            "property-and-loans": "Property and loans"
+            "property-and-loans": "Property and loans",
+            "goals": "Goals"
         }
     },
     "analysis": {
@@ -3625,6 +3627,66 @@
             "loan-months-invalid": "The duration must be between 1 and 600 months.",
             "loan-payment-invalid": "This payment does not cover the interest.",
             "loan-change-invalid": "One change per day, before the end of the loan, for no more than what is left to repay, and with a payment that covers the interest."
+        }
+    },
+    "goals": {
+        "title": "Goals",
+        "subtitle": "The amounts you want to reach, and whether you are on track.",
+        "learn-more": "How it works",
+        "error": "Could not load your goals.",
+        "empty": "No goal yet. Add an amount to reach by a date to see your progress and a projection.",
+        "add": "Add a goal",
+        "new": "New goal",
+        "edit": "Edit the goal",
+        "delete": "Delete the goal \"{{name}}\"?",
+        "no-rate": "No exchange rate to {{currency}} is known yet.",
+        "by": "{{amount}} by {{date}}",
+        "all-accounts": "All accounts",
+        "no-account": "No account left: edit the goal to choose others",
+        "value": "Current value",
+        "progress": "Progress",
+        "monthly": "Monthly saving",
+        "monthly-suggested": "Monthly saving (recent average)",
+        "required": "Monthly saving needed",
+        "projection": "Projection of {{name}}",
+        "assumptions": "Assumptions, not a forecast: {{return}} a year, 2 points less or more in the other scenarios, and {{inflation}} inflation. Amounts in today's money, with a saving that follows the inflation.",
+        "status": {
+            "reached": "Reached",
+            "on_track": "On track",
+            "behind": "Behind",
+            "overdue": "Date passed"
+        },
+        "scenario": {
+            "cautious": "Cautious",
+            "central": "Central",
+            "optimistic": "Optimistic",
+            "target": "Target"
+        },
+        "form": {
+            "name": "Name",
+            "currency": "Currency",
+            "target": "Target amount",
+            "target-hint": "In today's money.",
+            "target-date": "Target date",
+            "amount-required": "Enter an amount above 0.",
+            "monthly": "Monthly saving",
+            "monthly-hint": "Leave empty to use the average of your recent deposits minus withdrawals.",
+            "monthly-suggested": "Currently {{amount}}.",
+            "return": "Expected yearly return (%)",
+            "return-hint": "An assumption, before inflation. Your past performance is not used.",
+            "inflation": "Yearly inflation (%)",
+            "inflation-hint": "Removed from the return.",
+            "all-accounts": "Count all my accounts, including future ones",
+            "accounts": "Choose the accounts"
+        },
+        "errors": {
+            "goal-name-invalid": "Enter a name of 100 characters at most.",
+            "goal-currency-invalid": "This currency is not supported.",
+            "goal-amount-invalid": "An amount is invalid.",
+            "goal-date-invalid": "The target date is invalid or more than 60 years away.",
+            "goal-rate-invalid": "The rate must be between 0 and 30%.",
+            "goal-accounts-invalid": "Choose at least one account.",
+            "goal-limit-exceeded": "You have reached the maximum number of goals."
         }
     }
 }

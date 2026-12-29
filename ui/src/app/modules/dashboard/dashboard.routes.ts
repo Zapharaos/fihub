@@ -47,6 +47,10 @@ export const routes: Routes = [
     loadChildren: () => import('./property/property.routes').then(m => m.routes),
   },
   {
+    path: 'goals',
+    loadChildren: () => import('./goals/goals.routes').then(m => m.routes),
+  },
+  {
     path: 'sync',
     loadChildren: () => import('./sync/sync.routes').then(m => m.routes),
   },

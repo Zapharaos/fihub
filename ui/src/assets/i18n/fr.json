@@ -1556,7 +1556,8 @@
                 "assets": "Actifs",
                 "spending": "Dépenses",
                 "transactions": "Transactions",
-                "properties": "Immobilier et prêts"
+                "properties": "Immobilier et prêts",
+                "goals": "Objectifs"
             },
             "export": {
                 "title": "Exporter mes données",
@@ -2363,7 +2364,8 @@
             "profile-settings-notifications": "Profil, paramètres et notifications",
             "faq-troubleshooting": "FAQ et dépannage",
             "bank-connections": "Connexions bancaires (Enable Banking)",
-            "property-and-loans": "Immobilier et prêts"
+            "property-and-loans": "Immobilier et prêts",
+            "goals": "Objectifs"
         }
     },
     "analysis": {
@@ -3625,6 +3627,66 @@
             "loan-months-invalid": "La durée doit être comprise entre 1 et 600 mois.",
             "loan-payment-invalid": "Cette mensualité ne couvre pas les intérêts.",
             "loan-change-invalid": "Une modification par jour, avant la fin du prêt, sans dépasser le reste à rembourser, et avec une mensualité qui couvre les intérêts."
+        }
+    },
+    "goals": {
+        "title": "Objectifs",
+        "subtitle": "Les montants que vous voulez atteindre, et si vous êtes en bonne voie.",
+        "learn-more": "Comment ça marche",
+        "error": "Impossible de charger vos objectifs.",
+        "empty": "Aucun objectif pour l'instant. Ajoutez un montant à atteindre avant une date pour voir votre progression et une projection.",
+        "add": "Ajouter un objectif",
+        "new": "Nouvel objectif",
+        "edit": "Modifier l'objectif",
+        "delete": "Supprimer l'objectif « {{name}} » ?",
+        "no-rate": "Aucun taux de change vers {{currency}} n'est encore connu.",
+        "by": "{{amount}} d'ici le {{date}}",
+        "all-accounts": "Tous les comptes",
+        "no-account": "Plus aucun compte : modifiez l'objectif pour en choisir d'autres",
+        "value": "Valeur actuelle",
+        "progress": "Progression",
+        "monthly": "Épargne mensuelle",
+        "monthly-suggested": "Épargne mensuelle (moyenne récente)",
+        "required": "Épargne mensuelle nécessaire",
+        "projection": "Projection de {{name}}",
+        "assumptions": "Hypothèses, et non une prévision : {{return}} par an, 2 points de moins ou de plus dans les autres scénarios, et {{inflation}} d'inflation. Montants en monnaie d'aujourd'hui, avec une épargne qui suit l'inflation.",
+        "status": {
+            "reached": "Atteint",
+            "on_track": "En bonne voie",
+            "behind": "En retard",
+            "overdue": "Date dépassée"
+        },
+        "scenario": {
+            "cautious": "Prudent",
+            "central": "Central",
+            "optimistic": "Optimiste",
+            "target": "Cible"
+        },
+        "form": {
+            "name": "Nom",
+            "currency": "Devise",
+            "target": "Montant cible",
+            "target-hint": "En monnaie d'aujourd'hui.",
+            "target-date": "Date cible",
+            "amount-required": "Saisissez un montant supérieur à 0.",
+            "monthly": "Épargne mensuelle",
+            "monthly-hint": "Laissez vide pour utiliser la moyenne récente de vos versements moins vos retraits.",
+            "monthly-suggested": "Actuellement {{amount}}.",
+            "return": "Rendement annuel attendu (%)",
+            "return-hint": "Une hypothèse, avant inflation. Vos performances passées ne sont pas utilisées.",
+            "inflation": "Inflation annuelle (%)",
+            "inflation-hint": "Retirée du rendement.",
+            "all-accounts": "Compter tous mes comptes, y compris les futurs",
+            "accounts": "Choisissez les comptes"
+        },
+        "errors": {
+            "goal-name-invalid": "Saisissez un nom de 100 caractères maximum.",
+            "goal-currency-invalid": "Cette devise n'est pas prise en charge.",
+            "goal-amount-invalid": "Un montant est invalide.",
+            "goal-date-invalid": "La date cible est invalide ou à plus de 60 ans.",
+            "goal-rate-invalid": "Le taux doit être compris entre 0 et 30 %.",
+            "goal-accounts-invalid": "Choisissez au moins un compte.",
+            "goal-limit-exceeded": "Vous avez atteint le nombre maximum d'objectifs."
         }
     }
 }

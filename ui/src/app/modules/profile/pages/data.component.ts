@@ -169,6 +169,7 @@ export class DataComponent {
       {key: 'assets', icon: 'pi-chart-line', created: r.assets_created ?? 0, secondLabel: 'reused', second: r.assets_existing ?? 0},
       {key: 'spending', icon: 'pi-tags', created: r.spending_created ?? 0, secondLabel: 'reused', second: r.spending_existing ?? 0},
       {key: 'properties', icon: 'pi-warehouse', created: r.properties_created ?? 0, secondLabel: 'reused', second: r.properties_existing ?? 0},
+      {key: 'goals', icon: 'pi-flag', created: r.goals_created ?? 0, secondLabel: 'reused', second: r.goals_existing ?? 0},
       {key: 'transactions', icon: 'pi-arrow-right-arrow-left', created: r.transactions_created ?? 0, secondLabel: 'skipped', second: r.transactions_skipped ?? 0},
     ];
   }
