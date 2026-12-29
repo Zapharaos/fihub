@@ -277,7 +277,7 @@ export class SpendingService {
 
     /**
      * Delete a spending category
-     * Its rules are deleted and its payments go back to their automatic category.
+     * Its rules are deleted and its payments go back to their automatic category. The investments cannot be deleted.
      * @param id category ID
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.

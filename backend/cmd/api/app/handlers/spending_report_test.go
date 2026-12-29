@@ -1,6 +1,7 @@
 package handlers_test
 
 import (
+	"fmt"
 	"io"
 	"net/http"
 	"strings"
@@ -46,6 +47,13 @@ func TestExportSpendingReport(t *testing.T) {
 	tc.EXPECT().ListSpendingPayments(gomock.Any(), gomock.Any()).DoAndReturn(func(_ any, req *transactionpb.ListSpendingPaymentsRequest, _ ...any) (*transactionpb.ListSpendingPaymentsResponse, error) {
 		day, err := time.Parse("2006-01", req.GetMonth())
 		require.NoError(t, err)
+		if req.GetMonth() == "2024-03" { // more than a report lists
+			response := &transactionpb.ListSpendingPaymentsResponse{}
+			for i := range 2001 {
+				response.Payments = append(response.Payments, &transactionpb.SpendingPayment{Date: timestamppb.New(day), Counterparty: fmt.Sprintf("Shop %d.", i), Amount: "1", Currency: "EUR"})
+			}
+			return response, nil
+		}
 		return &transactionpb.ListSpendingPaymentsResponse{Payments: []*transactionpb.SpendingPayment{
 			{Date: timestamppb.New(day), Counterparty: `<img src=x onerror="alert(1)">`, Amount: "1000", Currency: "EUR", Converted: "1000", CategoryId: &groceries, Counted: true},
 			{Date: timestamppb.New(day), Counterparty: "Employer", Amount: "-2000", Currency: "USD"},
@@ -82,4 +90,14 @@ func TestExportSpendingReport(t *testing.T) {
 	assert.Equal(t, 1, strings.Count(year, "<svg"))
 	rolling, _ := report("month=2025-10&months=12")
 	assert.Contains(t, rolling, "November 2024 – October 2025")
+
+	// 10 the month before, 1000 so far this month, which is not over
+	current, _ := report("months=2&month=" + time.Now().UTC().Format("2006-01"))
+	assert.Contains(t, current, "€1,010.00")
+	assert.NotContains(t, current, "€505.00")
+
+	long, _ := report("month=2024-03")
+	assert.Contains(t, long, "The 2000 latest payments out of 2001.")
+	assert.Contains(t, long, "Shop 1999.")
+	assert.NotContains(t, long, "Shop 2000.")
 }

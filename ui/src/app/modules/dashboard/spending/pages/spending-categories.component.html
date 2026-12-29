@@ -172,7 +172,7 @@
   }
   <ng-template #footer>
     @if (editing(); as c) {
-      @if (c.id) { <p-button class="mr-auto" severity="danger" [text]="true" icon="pi pi-trash" [label]="'actions.delete' | translate" (onClick)="deleteCategory($event, c)" /> }
+      @if (c.id && !isInvestments(c.id)) { <p-button class="mr-auto" severity="danger" [text]="true" icon="pi pi-trash" [label]="'actions.delete' | translate" (onClick)="deleteCategory($event, c)" /> }
     }
     <p-button severity="secondary" [text]="true" [label]="'actions.cancel' | translate" (onClick)="editing.set(undefined)" />
     <button pButton type="submit" form="category-form" [loading]="saving()" [disabled]="saving() || !name.trim() || budgetsInvalid()">{{ 'actions.save' | translate }}</button>

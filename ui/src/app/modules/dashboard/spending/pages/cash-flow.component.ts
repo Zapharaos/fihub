@@ -105,10 +105,10 @@ export class CashFlowComponent implements OnInit {
     const now = this.current();
     return this.row(now?.income ?? 0, now?.spending ?? 0, now?.invested ?? 0);
   });
-  /** Per month, since the first one with any spending. */
+  /** Per full month, since the first one with any spending. */
   protected readonly average = computed(() => {
     const s = this.spending();
-    const of = (amounts?: string[]) => monthlyAverage(this.ofYear(amounts), this.ofYear(s?.totals));
+    const of = (amounts?: string[]) => monthlyAverage(this.ofYear(s?.months), this.ofYear(amounts), this.ofYear(s?.totals));
     const spending = of(s?.totals);
     return spending === undefined ? undefined : this.row(of(s?.income) ?? 0, spending, of(s?.invested) ?? 0);
   });

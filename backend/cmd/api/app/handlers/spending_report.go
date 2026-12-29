@@ -58,6 +58,9 @@ th, td { border-bottom: 1px solid #e4e4e7; text-align: left; overflow-wrap: brea
 @media print { body { padding: 0; max-width: none } }
 `
 
+// reportMaxPayments limits the payments of a report: the PDF engine needs memory for each line
+const reportMaxPayments = 2000
+
 // spendingReport is the recap of a period as a document. Its spending starts 12 months before the period.
 type spendingReport struct {
 	spendingExport
@@ -602,21 +605,26 @@ func (r spendingReport) column(key, fallback string, num bool) reportColumn {
 	return reportColumn{i18n.T(r.options.Lang, "export.col."+key, fallback, nil), num}
 }
 
-// shareTable returns the columns of the amounts by category, and how to write a line: totals are the ones of the months, total the one of the period
-func (r spendingReport) shareTable(totals []string, total decimal.Decimal, months []string) (columns []reportColumn, line func(string, decimal.Decimal) []string) {
+// shareTable returns the columns of the amounts by category, and how to write a line: totals are the ones of the months, total the one of the period.
+// partial holds the figures of the month in progress, which would lower the averages: a line leaves its own out (empty: every month counts).
+func (r spendingReport) shareTable(totals []string, total decimal.Decimal, months []string) (columns []reportColumn, partial spendingFigures, line func(string, decimal.Decimal, decimal.Decimal) []string) {
 	columns = []reportColumn{r.column("category", "Category", false), r.column("amount", "Amount", true)}
 	first, end := firstMonth(totals, 12, 12+len(months)), 12+len(months)
 	yearly := len(months) > 1
+	if yearly && end-first > 1 && months[len(months)-1] == r.now.Format(exportMonthLayout) {
+		partial = spendingFiguresOf(r.spending, end-1, end, 1)
+		end--
+	}
 	if yearly {
 		columns = append(columns, reportColumn{r.text("monthly", "Per month", nil), true})
 	}
 	columns = append(columns, reportColumn{r.text("share", "Share", nil), true})
-	return columns, func(name string, amount decimal.Decimal) []string {
+	return columns, partial, func(name string, amount, inProgress decimal.Decimal) []string {
 		cells := []string{name, r.amount(amount)}
 		if yearly {
 			average := "—"
 			if first < end {
-				average = r.amount(amount.Div(decimal.NewFromInt(int64(end - first))))
+				average = r.amount(amount.Sub(inProgress).Div(decimal.NewFromInt(int64(end - first))))
 			}
 			cells = append(cells, average)
 		}
@@ -629,7 +637,7 @@ func (r spendingReport) shareTable(totals []string, total decimal.Decimal, month
 }
 
 func (r spendingReport) incomeTable(now spendingFigures, months []string) spit.HTMLBlock {
-	columns, line := r.shareTable(r.spending.Income, now.income, months)
+	columns, partial, line := r.shareTable(r.spending.Income, now.income, months)
 	rows := reportRows(now.sources)
 	slices.SortFunc(rows, byAmount)
 	var cells [][]string
@@ -638,26 +646,26 @@ func (r spendingReport) incomeTable(now spendingFigures, months []string) spit.H
 		if row.id == uuid.Nil {
 			name = r.incomeCategory(nil)
 		}
-		cells = append(cells, line(name, row.amount))
+		cells = append(cells, line(name, row.amount, partial.sources[row.id]))
 	}
-	return r.table(r.text("income-by-category", "Income by category", nil), "", columns, append(cells, line(r.column("total", "Total", false).label, now.income)), true)
+	return r.table(r.text("income-by-category", "Income by category", nil), "", columns, append(cells, line(r.column("total", "Total", false).label, now.income, partial.income)), true)
 }
 
 func (r spendingReport) categoryTable(now spendingFigures, rows []reportRow, months []string) spit.HTMLBlock {
-	columns, line := r.shareTable(r.spending.Totals, now.spending, months)
+	columns, partial, line := r.shareTable(r.spending.Totals, now.spending, months)
 	budgeted := slices.ContainsFunc(rows, func(row reportRow) bool { budget, _ := r.budget(row.id, months); return budget.IsPositive() })
 	if budgeted {
 		columns = append(columns, reportColumn{r.text("budget", "Budget", nil), false})
 	}
 	var cells [][]string
 	for _, row := range rows {
-		c := line(r.categoryName(row.id), row.amount)
+		c := line(r.categoryName(row.id), row.amount, partial.categories[row.id])
 		if budgeted {
 			c = append(c, r.budgetText(r.budget(row.id, months)))
 		}
 		cells = append(cells, c)
 	}
-	total := line(r.column("total", "Total", false).label, now.spending)
+	total := line(r.column("total", "Total", false).label, now.spending, partial.spending)
 	if budgeted {
 		total = append(total, "")
 	}
@@ -787,8 +795,14 @@ func (r spendingReport) payees() spit.HTMLBlock {
 }
 
 func (r spendingReport) paymentTable() spit.HTMLBlock {
-	rows := make([][]string, len(r.payments))
-	for i, p := range r.payments {
+	payments, note := r.payments, ""
+	if len(payments) > reportMaxPayments {
+		payments = payments[:reportMaxPayments]
+		note = r.text("payments-limit", "The {{.Count}} latest payments out of {{.Total}}. The Excel file has them all.",
+			map[string]any{"Count": reportMaxPayments, "Total": len(r.payments)})
+	}
+	rows := make([][]string, len(payments))
+	for i, p := range payments {
 		// money in is negative for the service: a deduction from the spending
 		value := decimalAt([]string{p.Amount}, 0)
 		amount := r.money(value.Abs(), p.Currency, 2)
@@ -797,6 +811,6 @@ func (r spendingReport) paymentTable() spit.HTMLBlock {
 		}
 		rows[i] = []string{r.date(p.Date.UTC()), cmp.Or(p.Counterparty, p.Description, "—"), p.AccountName, r.paymentCategory(p), amount}
 	}
-	return r.table(r.text("payments", "Payments · {{.Period}}", map[string]any{"Period": r.label}), "", []reportColumn{r.column("date", "Date", false),
+	return r.table(r.text("payments", "Payments · {{.Period}}", map[string]any{"Period": r.label}), note, []reportColumn{r.column("date", "Date", false),
 		r.column("payment", "Payment", false), r.column("account", "Account", false), r.column("category", "Category", false), r.column("amount", "Amount", true)}, rows, false)
 }

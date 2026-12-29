@@ -18,6 +18,7 @@ func TestCategorizer(t *testing.T) {
 		{Pattern: "market", CategoryID: dining},
 		{Pattern: "employer", CategoryID: salary},
 		{Pattern: "Market  Café", CategoryID: custom},
+		{Pattern: "\u0301", CategoryID: custom}, // a lone accent matches nothing
 	}, []string{"Trade République", "Nova", "--"})
 	manual := uuid.NullUUID{UUID: fees, Valid: true}
 	tests := []struct {

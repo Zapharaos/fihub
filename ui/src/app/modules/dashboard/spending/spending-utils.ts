@@ -73,10 +73,17 @@ export function elapsedMonths(year: number, now = new Date()): number {
 const sumNumbers = (amounts: number[]) => amounts.reduce((total, a) => total + a, 0);
 const sum = (amounts: string[]) => amounts.reduce((total, a) => total + Number(a), 0);
 
-/** Average per month, from the first month with any spending. undefined without spending. */
-export function monthlyAverage(amounts: string[], totals: string[]): number | undefined {
+/** The months without the one in progress, which would lower an average, unless it is alone. */
+function fullMonths<T>(months: string[], values: T[], now: Date): T[] {
+  const current = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  return values.length > 1 && months.at(-1) === current ? values.slice(0, -1) : values;
+}
+
+/** Average per full month, from the first month with any spending. undefined without spending. */
+export function monthlyAverage(months: string[], amounts: string[], totals: string[], now = new Date()): number | undefined {
   const first = totals.findIndex(t => Number(t) !== 0);
-  return first < 0 ? undefined : sum(amounts) / (amounts.length - first);
+  const counted = first < 0 ? [] : fullMonths(months, amounts.slice(first), now);
+  return counted.length ? sum(counted) / counted.length : undefined;
 }
 
 export interface Figures {
@@ -285,7 +292,7 @@ export function daysOf(month: string): number {
 }
 
 /** Average per month of each year, from the first month with any spending: a year in progress compares with the others. */
-export function yearlyAverages(months: string[], amounts: string[], totals: string[]) {
+export function yearlyAverages(months: string[], amounts: string[], totals: string[], now = new Date()) {
   const first = Math.max(0, totals.findIndex(t => Number(t) !== 0));
   const years = new Map<string, number[]>();
   months.forEach((month, i) => {
@@ -293,7 +300,10 @@ export function yearlyAverages(months: string[], amounts: string[], totals: stri
       years.set(month.slice(0, 4), [...years.get(month.slice(0, 4)) ?? [], Number(amounts[i])]);
     }
   });
-  return [...years].map(([year, values]) => ({year, average: values.reduce((total, v) => total + v, 0) / values.length}));
+  return [...years].map(([year, values]) => {
+    const counted = months.at(-1)?.startsWith(year) ? fullMonths(months, values, now) : values;
+    return {year, average: sumNumbers(counted) / counted.length};
+  });
 }
 
 /** Slots (at most `SERIES.length`) after a change of the picked ids. An id keeps its slot once unpicked, until a new one needs it. */

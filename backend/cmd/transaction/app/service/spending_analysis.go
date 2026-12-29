@@ -65,6 +65,8 @@ type recurringSeries struct {
 	category uuid.NullUUID
 	period   recurringPeriod
 	next     time.Time
+	// rest is what is still expected at the next date, when a part is already paid (zero: the whole amount)
+	rest     decimal.Decimal
 	payments []payeePayment
 }
 
@@ -145,7 +147,7 @@ func ComputeSpendingAnalysis(rows []models.TransactionStatsRow, original map[uui
 		choice, chosen := choices[payee]
 		var found []recurringSeries
 		if chosen && choice != models.RecurringNone {
-			found = []recurringSeries{chosenSeries(list, choice)}
+			found = []recurringSeries{chosenSeries(list, choice, now)}
 		} else if !chosen {
 			found = findSeries(list)
 		}
@@ -247,11 +249,11 @@ func latestRun(payments []payeePayment, period recurringPeriod, ratio float64) [
 }
 
 // chosenSeries is the recurring payment of a payee picked by the user, with its period or the closest one
-func chosenSeries(payments []payeePayment, choice string) recurringSeries {
+func chosenSeries(payments []payeePayment, choice string, now time.Time) recurringSeries {
 	if i := slices.IndexFunc(recurringPeriods, func(p recurringPeriod) bool { return p.key == choice }); i >= 0 && recurringPeriods[i].weeks > 0 {
 		return newSeries(payments, recurringPeriods[i], payments)
 	} else if i >= 0 {
-		return newSeries(byMonth(payments), recurringPeriods[i], payments)
+		return monthlySeries(byMonth(payments), recurringPeriods[i], payments, now)
 	}
 	gap := medianGap(payments)
 	for _, period := range recurringPeriods {
@@ -267,7 +269,24 @@ func chosenSeries(payments []payeePayment, choice string) recurringSeries {
 			best = period
 		}
 	}
-	return newSeries(run, best, payments)
+	return monthlySeries(run, best, payments, now)
+}
+
+// monthlySeries describes payments added up by month. Those of the current month may not all be there: the month before
+// then gives the amount, and the rest is expected by the end of the month.
+func monthlySeries(run []payeePayment, period recurringPeriod, payments []payeePayment, now time.Time) recurringSeries {
+	r, last := newSeries(run, period, payments), len(run)-1
+	end := monthStart(now).AddDate(0, 1, -1)
+	if period.months != 1 || last < 1 || len(run) == len(payments) || !monthStart(run[last].date).Equal(monthStart(now)) || now.Day() == end.Day() {
+		return r
+	}
+	rest := run[last-1].amount.Sub(run[last].amount)
+	if !rest.IsPositive() {
+		return r
+	}
+	before := newSeries(run[:last], period, payments)
+	r.Amount, r.PreviousAmount, r.next, r.NextDate, r.rest = before.Amount, before.PreviousAmount, end, end.Format(time.DateOnly), rest
+	return r
 }
 
 // byMonth counts the payments of a month as one, for a payee paid several times a month: a monthly payment can come on
@@ -373,8 +392,12 @@ func forecastMonth(payments []payeePayment, series []recurringSeries, categories
 			if next.After(today) {
 				day = next.Day()
 			}
-			due[r.category][day] = due[r.category][day].Add(amount)
-			dueTotal = dueTotal.Add(amount)
+			expected := amount
+			if r.rest.IsPositive() && next.Equal(r.next) {
+				expected = r.rest
+			}
+			due[r.category][day] = due[r.category][day].Add(expected)
+			dueTotal = dueTotal.Add(expected)
 		}
 	}
 

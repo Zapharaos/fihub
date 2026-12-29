@@ -156,10 +156,11 @@ export class SpendingCategoriesComponent implements OnInit {
 
   /** Fills the budget starting this month, added if needed: the past ones are kept. */
   protected useAmount(amount: number): void {
-    if (!this.budgets[0]?.from || this.monthOf(this.budgets[0].from) !== this.monthOf(this.today)) {
+    const current = () => this.budgets.find(b => b.from && this.monthOf(b.from) === this.monthOf(this.today));
+    if (!current()) {
       this.addBudget();
     }
-    this.budgets[0].amount = amount;
+    current()!.amount = amount;
   }
 
   protected removeBudget(index: number): void {

@@ -63,7 +63,7 @@ func TestRecurringPayments(t *testing.T) {
 	require.NotNil(t, picked)
 	assert.True(t, picked.Manual)
 	assert.Equal(t, "1m", picked.Period)
-	assert.Equal(t, "2", picked.Amount)
+	assert.Equal(t, "7", picked.Amount, "the month before: this one is not over")
 
 	// a subscription next to purchases, a yearly bill, a bill which varies
 	mixed := one("2026-11-10", nil, [4]string{"2026-08-05", "Store", "7", ""}, [4]string{"2026-08-20", "Store", "54", ""}, [4]string{"2026-09-05", "Store", "7", ""},
@@ -125,6 +125,26 @@ func TestForecastMonth(t *testing.T) {
 	assert.Equal(t, "0", analyse(t, "2026-12-15", nil, "", payments...).Forecast.Spent)
 	assert.Nil(t, analyse(t, "2026-11-10", nil, "", payments[7]).Forecast, "no earlier month")
 	assert.Nil(t, analyse(t, "2026-11-10", nil, "").Forecast)
+}
+
+// a payee paid several times a month: what is not paid yet this month is still expected
+func TestForecastSeveralPaymentsAMonth(t *testing.T) {
+	payments := [][4]string{{"2026-01-10", "Market", "100", "5411"}, {"2026-01-17", "Market", "100", "5411"}, {"2026-01-24", "Market", "100", "5411"},
+		{"2026-02-10", "Market", "100", "5411"}, {"2026-02-17", "Market", "100", "5411"}, {"2026-02-24", "Market", "100", "5411"},
+		{"2026-03-10", "Market", "100", "5411"}}
+	choices := map[string]string{"market": "1m"}
+	got := analyse(t, "2026-03-12", choices, "250", payments...)
+	require.Len(t, got.Recurring, 1)
+	assert.Equal(t, []string{"300", "2026-03-31", models.RecurringActive}, []string{got.Recurring[0].Amount, got.Recurring[0].NextDate, got.Recurring[0].State})
+	assert.Equal(t, []string{"100", "200", "0", "300"}, []string{got.Forecast.Spent, got.Forecast.Recurring, got.Forecast.Usual, got.Forecast.Total})
+	assert.Equal(t, "300", got.Forecast.Budgets[0].Total)
+
+	// the month is over, or more is already paid: nothing left to expect
+	assert.Equal(t, "0", analyse(t, "2026-03-31", choices, "", payments...).Forecast.Recurring)
+	paid := append(payments, [4]string{"2026-03-11", "Market", "250", "5411"})
+	got = analyse(t, "2026-03-12", choices, "", paid...)
+	assert.Equal(t, []string{"0", "350"}, []string{got.Forecast.Recurring, got.Forecast.Total})
+	assert.Equal(t, "2026-04-10", got.Recurring[0].NextDate)
 }
 
 func TestSetRecurringPayee(t *testing.T) {

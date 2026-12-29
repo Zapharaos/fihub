@@ -278,13 +278,13 @@ export class SpendingComponent implements OnInit {
     const s = this.viewOf(this.spending(), kind);
     const totals = s?.totals ?? [];
     const total = this.figuresOf(s)?.spending ?? 0;
+    const months = (s?.months ?? []).slice(...this.range());
     const row = (id: string, amounts: string[]) => {
       const period = amounts.slice(...this.range());
       const amount = sumOf(period);
       return {id, amount: amount.toFixed(2), share: total > 0 && amount >= 0 ? Math.round(amount * 100 / total) : undefined,
-        average: monthlyAverage(period, totals.slice(...this.range()))?.toFixed(2)};
+        average: monthlyAverage(months, period, totals.slice(...this.range()))?.toFixed(2)};
     };
-    const months = (s?.months ?? []).slice(...this.range());
     // the investments are never counted as spending, and the income has no budget
     const budgets = new Map((kind === 'income' ? [] : this.categories()).filter(c => c.key !== 'investments').map(c => [c.id, c.budgets]));
     const spent = s?.categories ?? [];

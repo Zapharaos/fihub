@@ -221,8 +221,17 @@ func (r *PostgresSpendingRepository) UpdateCategory(userID, categoryID uuid.UUID
 	return category, mapSpendingError(err, models.ErrSpendingCategoryNotFound, models.ErrSpendingCategoryExists)
 }
 
-// DeleteCategory implements SpendingRepository (its rules and the choices made with it go with it)
+// DeleteCategory implements SpendingRepository (its rules and the choices made with it go with it). The investments stay:
+// without their key, which a new category does not have, the transfers to the brokers would count as spending.
 func (r *PostgresSpendingRepository) DeleteCategory(userID, categoryID uuid.UUID) error {
+	var investments bool
+	if err := r.conn.Get(&investments, `SELECT EXISTS (SELECT 1 FROM spending_categories WHERE id = $1 AND user_id = $2 AND key = $3)`,
+		categoryID, userID, models.SpendingInvestmentsKey); err != nil {
+		return err
+	}
+	if investments {
+		return models.ErrSpendingCategoryInvalid
+	}
 	result, err := r.conn.Exec(`DELETE FROM spending_categories WHERE id = $1 AND user_id = $2`, categoryID, userID)
 	return affectedOr(result, err, models.ErrSpendingCategoryNotFound)
 }

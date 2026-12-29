@@ -455,11 +455,12 @@ func SetSpendingBudgets(w http.ResponseWriter, r *http.Request) {
 // @Id 				DeleteSpendingCategory
 //
 // @Summary 		Delete a spending category
-// @Description 	Its rules are deleted and its payments go back to their automatic category.
+// @Description 	Its rules are deleted and its payments go back to their automatic category. The investments cannot be deleted.
 // @Tags 			Spending
 // @Param 			id path 		string true 			"category ID"
 // @Security 		Bearer
 // @Success 		200 {string} 	string 					"Status OK"
+// @Failure 		400 {object} 	render.ErrorResponse 	"Bad Request (spending-category-invalid)"
 // @Failure 		401 {string} 	string 					"Permission denied"
 // @Failure 		404 {string} 	string 					"Not Found"
 // @Failure 		500 {object} 	render.ErrorResponse 	"Internal Server Error"

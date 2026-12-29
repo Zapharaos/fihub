@@ -76,8 +76,13 @@ describe('spending utils', () => {
   });
 
   it('averages a year since its first month with spending', () => {
-    expect(monthlyAverage(['0', '10', '20'], ['0', '30', '50'])).toBe(15);
-    expect(monthlyAverage(['0'], ['0'])).toBeUndefined();
+    const months = ['2025-12', '2026-01', '2026-02'];
+    const after = new Date(2026, 2, 3);
+    expect(monthlyAverage(months, ['0', '10', '20'], ['0', '30', '50'], after)).toBe(15);
+    expect(monthlyAverage(['2026-01'], ['0'], ['0'], after)).toBeUndefined();
+    // the month in progress is left out, unless it is alone
+    expect(monthlyAverage(months, ['0', '10', '20'], ['0', '30', '50'], new Date(2026, 1, 3))).toBe(10);
+    expect(monthlyAverage(months, ['0', '0', '20'], ['0', '0', '50'], new Date(2026, 1, 3))).toBe(20);
   });
 
   it('compares two periods', () => {
@@ -150,6 +155,8 @@ describe('spending utils', () => {
   it('averages the months of each year, from the first one with spending', () => {
     expect(yearlyAverages(['2025-10', '2025-11', '2025-12', '2026-01'], ['0', '10', '30', '8'], ['0', '10', '40', '9']))
       .toEqual([{year: '2025', average: 20}, {year: '2026', average: 8}]);
+    const started = [['2025-12', '2026-01', '2026-02'], ['30', '10', '1'], ['30', '10', '1']] as const;
+    expect(yearlyAverages([...started[0]], [...started[1]], [...started[2]], new Date(2026, 1, 3))).toEqual([{year: '2025', average: 30}, {year: '2026', average: 10}]);
   });
 
   it('keeps the color of a line when others come and go', () => {

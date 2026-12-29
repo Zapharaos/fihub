@@ -229,6 +229,13 @@ func TestPostgresIntegrationSpending(t *testing.T) {
 	require.NoError(t, err)
 	assert.Empty(t, brokers)
 
+	// the investments cannot be deleted
+	owned, err := repo.ListCategories(owner)
+	require.NoError(t, err)
+	investments := slices.IndexFunc(owned, func(c models.SpendingCategory) bool { return c.Key == models.SpendingInvestmentsKey })
+	require.GreaterOrEqual(t, investments, 0)
+	assert.ErrorIs(t, repo.DeleteCategory(owner, owned[investments].ID), models.ErrSpendingCategoryInvalid)
+
 	// a deleted category takes its rules and choices with it
 	require.NoError(t, repo.SetPaymentCategory(owner, paymentID, pets.ID))
 	require.NoError(t, repo.DeleteCategory(owner, pets.ID))

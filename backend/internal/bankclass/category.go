@@ -89,8 +89,10 @@ func NewCategorizer(categories []models.SpendingCategory, rules []models.Spendin
 		c.income[category.ID] = category.Income
 	}
 	for _, rule := range rules {
-		rule.Pattern = searchable(rule.Pattern)
-		c.rules = append(c.rules, rule)
+		// nothing left to look for (a lone accent): it would match every payment
+		if rule.Pattern = searchable(rule.Pattern); rule.Pattern != "" {
+			c.rules = append(c.rules, rule)
+		}
 	}
 	for _, name := range brokers {
 		if name = phrase(name); name != "" {
