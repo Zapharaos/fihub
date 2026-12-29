@@ -89,5 +89,6 @@ export const PROFILE_LEVELS = [
   {key: 'assets', icon: 'pi-chart-line'},
   {key: 'spending', icon: 'pi-tags'},
   {key: 'properties', icon: 'pi-warehouse'},
+  {key: 'goals', icon: 'pi-flag'},
   {key: 'transactions', icon: 'pi-arrow-right-arrow-left'},
 ];

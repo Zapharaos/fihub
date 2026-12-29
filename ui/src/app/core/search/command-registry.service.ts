@@ -66,6 +66,7 @@ export class CommandRegistryService {
       nav('transactions', 'nav', 'pi pi-book', 'transactions.title', '/dashboard/transactions', 'transaction'),
       nav('accounts', 'nav', 'pi pi-wallet', 'accounts.title', '/dashboard/accounts', 'account compte pea cto'),
       nav('property', 'nav', 'pi pi-warehouse', 'property.title', '/dashboard/property', 'property real estate house loan mortgage immobilier maison pret credit net worth patrimoine'),
+      nav('goals', 'nav', 'pi pi-flag', 'goals.title', '/dashboard/goals', 'goal target projection saving retirement objectif cible epargne retraite'),
       nav('compare', 'nav', 'pi pi-arrows-h', 'analysis.compare.title', '/dashboard/compare', 'compare comparer comparaison vs'),
       nav('tax', 'nav', 'pi pi-percentage', 'tax.title', '/dashboard/tax', 'tax impots fiscalite 2086 2074'),
       nav('spending', 'nav', 'pi pi-calculator', 'spending.title', '/dashboard/cash-flow', 'tresorerie cash flow income spending expenses salary revenus depenses salaire comptabilite accounting'),

@@ -36,6 +36,7 @@ export class DashboardLayoutComponent {
         items: [
           {label: 'analysis.nav', route: '/dashboard/analysis', icon: 'pi-chart-line'},
           {label: 'analysis.compare.title', route: '/dashboard/compare', icon: 'pi-arrows-h'},
+          {label: 'goals.title', route: '/dashboard/goals', icon: 'pi-flag'},
         ],
       },
       {

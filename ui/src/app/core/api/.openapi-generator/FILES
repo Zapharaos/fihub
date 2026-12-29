@@ -115,6 +115,12 @@ model/modelsEmailChangeRequestInput.ts
 model/modelsEmailChangeRequestResponse.ts
 model/modelsEmailSettings.ts
 model/modelsEmailSettingsInput.ts
+model/modelsGoal.ts
+model/modelsGoalDetail.ts
+model/modelsGoalInput.ts
+model/modelsGoalMonth.ts
+model/modelsGoalPoint.ts
+model/modelsGoals.ts
 model/modelsImportCommitInput.ts
 model/modelsImportPresetColumn.ts
 model/modelsImportPresetInfo.ts

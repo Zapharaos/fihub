@@ -62,6 +62,7 @@ var tools = map[string]args{
 	"compare_get":           {"a": "account:" + id, "b": "asset:" + id},
 	"value_history_get":     {"group_by": "account", "broker_ids": []string{id}},
 	"net_worth_get":         {"from": "2026-01-01"},
+	"goals_get":             {},
 	"position_history_get":  {"asset_id": id},
 	"price_history_get":     {"asset_id": id, "granularity": "week"},
 	"cash_flow_get":         {"from": "2026-01-01", "to": "2026-01-31"},
@@ -149,6 +150,7 @@ func start(t *testing.T) *backend {
 	})).AnyTimes()
 	p.EXPECT().CompareAnalysis(one, one).DoAndReturn(answer[*portfoliopb.CompareAnalysisRequest](b, empty[portfoliopb.CompareAnalysisResponse])).AnyTimes()
 	p.EXPECT().GetValueSeries(one, one).DoAndReturn(answer[*portfoliopb.GetValueSeriesRequest](b, empty[portfoliopb.GetValueSeriesResponse])).AnyTimes()
+	p.EXPECT().GetGoals(one, one).DoAndReturn(answer[*portfoliopb.GetGoalsRequest](b, empty[portfoliopb.GetGoalsResponse])).AnyTimes()
 	p.EXPECT().GetNetWorth(one, one).DoAndReturn(answer[*portfoliopb.GetNetWorthRequest](b, empty[portfoliopb.GetNetWorthResponse])).AnyTimes()
 	p.EXPECT().GetAssetPosition(one, one).DoAndReturn(answer[*portfoliopb.GetAssetPositionRequest](b, empty[portfoliopb.GetAssetPositionResponse])).AnyTimes()
 	prices := mocks.NewMockPricingServiceClient(ctrl)

@@ -1,0 +1,66 @@
+<p-dialog appendTo="body" [visible]="true" (visibleChange)="$event ? null : closed.emit()" [modal]="true" [draggable]="false" [style]="{width: '40rem'}" [breakpoints]="{'640px': '95vw'}"
+          [header]="(goal().id ? 'goals.edit' : 'goals.new') | translate">
+  <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-5">
+    <fieldset class="flex flex-col gap-3 border-0 m-0 p-0 min-w-0">
+      <legend class="font-medium p-0 mb-2">{{ 'goals.form.kind' | translate }}</legend>
+      @for (kind of kinds; track kind) {
+        <div class="flex items-start gap-2">
+          <p-radiobutton formControlName="kind" [value]="kind" [inputId]="'goal-kind-' + kind" />
+          <label [for]="'goal-kind-' + kind" class="flex flex-col cursor-pointer">{{ 'goals.kind.' + kind | translate }}
+            <small class="text-light">{{ 'goals.form.kind-' + kind | translate }}</small></label>
+        </div>
+      }
+    </fieldset>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="flex flex-col gap-2">
+        <label for="goal-name" class="font-medium">{{ 'goals.form.name' | translate }}</label>
+        <input pInputText id="goal-name" formControlName="name" maxlength="100" autocomplete="off" />
+        @if (invalid('name')) { <p-message severity="error" variant="simple" size="small">{{ 'error.required' | translate }}</p-message> }
+      </div>
+      <div class="flex flex-col gap-2">
+        <label for="goal-currency" class="font-medium">{{ 'goals.form.currency' | translate }}</label>
+        <p-select formControlName="currency" [options]="currencies" [editable]="true" inputId="goal-currency" appendTo="body" [fluid]="true" />
+        @if (invalid('currency')) { <p-message severity="error" variant="simple" size="small">{{ 'goals.errors.goal-currency-invalid' | translate }}</p-message> }
+      </div>
+      <div class="flex flex-col gap-2">
+        <label for="goal-target" class="font-medium">{{ 'goals.form.target' | translate }}</label>
+        <input pInputText id="goal-target" formControlName="target" inputmode="decimal" autocomplete="off" />
+        @if (invalid('target')) { <p-message severity="error" variant="simple" size="small">{{ 'goals.form.amount-required' | translate }}</p-message> }
+      </div>
+      <div class="flex flex-col gap-2">
+        <label for="goal-share" class="font-medium">{{ 'goals.form.share' | translate }}</label>
+        <input pInputText id="goal-share" formControlName="share" inputmode="decimal" autocomplete="off" aria-describedby="goal-share-hint" />
+        <small id="goal-share-hint" class="text-light">{{ 'goals.form.share-hint' | translate }}</small>
+        @if (invalid('share')) { <p-message severity="error" variant="simple" size="small">{{ 'goals.errors.goal-share-invalid' | translate }}</p-message> }
+      </div>
+      <div class="flex flex-col gap-2">
+        <label for="goal-start" class="font-medium">{{ 'goals.form.start-date' | translate }}</label>
+        <p-datePicker formControlName="start_date" inputId="goal-start" [showIcon]="true" [maxDate]="today" appendTo="body" fluid />
+        <small class="text-light">{{ 'goals.form.start-hint' | translate }}</small>
+        @if (invalid('start_date')) { <p-message severity="error" variant="simple" size="small">{{ 'error.required' | translate }}</p-message> }
+      </div>
+      <div class="flex flex-col gap-2">
+        <label for="goal-date" class="font-medium">{{ 'goals.form.target-date' | translate }}</label>
+        <p-datePicker formControlName="target_date" inputId="goal-date" [showIcon]="true" [showClear]="true" [minDate]="minDate" [maxDate]="maxDate" appendTo="body" fluid />
+        <small class="text-light">{{ 'goals.form.target-date-hint' | translate }}</small>
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-2">
+      <div class="flex items-center gap-2">
+        <p-checkbox formControlName="all_accounts" [binary]="true" inputId="goal-all-accounts" />
+        <label for="goal-all-accounts">{{ 'goals.form.all-accounts' | translate }}</label>
+      </div>
+      @if (!form.value.all_accounts) {
+        <p-multiselect formControlName="account_ids" inputId="goal-accounts" appendTo="body" [options]="accounts()" optionLabel="name" optionValue="id" [filter]="true" filterBy="name"
+                       [placeholder]="'goals.form.accounts' | translate" [ariaLabel]="'goals.form.accounts' | translate" [fluid]="true" />
+        @if (form.hasError('accounts') && form.touched) { <p-message severity="error" variant="simple" size="small">{{ 'goals.errors.goal-accounts-invalid' | translate }}</p-message> }
+      }
+    </div>
+    <button type="submit" class="hidden" tabindex="-1" aria-hidden="true"></button>
+  </form>
+  <ng-template #footer>
+    <p-button severity="secondary" [outlined]="true" [label]="'actions.cancel' | translate" (onClick)="closed.emit()" />
+    <p-button icon="pi pi-check" [loading]="saving()" (onClick)="submit()" [label]="(goal().id ? 'actions.save' : 'actions.create') | translate" />
+  </ng-template>
+</p-dialog>

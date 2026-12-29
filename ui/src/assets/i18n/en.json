@@ -1231,7 +1231,7 @@
     },
     "home": {
         "title": "Your portfolio and finances, on your own server",
-        "sub-title": "Fihub is an open-source, self-hosted tracker that gathers your brokers and bank accounts in one place.",
+        "sub-title": "Fihub is an open-source, self-hosted tracker that gathers your investments, bank accounts, property and loans in one place.",
         "github": "View on GitHub",
         "features": {
             "title": "What it does",
@@ -1241,7 +1241,7 @@
             },
             "tax": {
                 "title": "Tax report",
-                "text": "Realised gains and income, ready for your yearly declaration."
+                "text": "Realised gains, income and accounts held abroad, ready for your yearly declaration."
             },
             "simulation": {
                 "title": "Sale simulation and rebalancing",
@@ -1258,6 +1258,18 @@
             "security": {
                 "title": "Security",
                 "text": "Two-factor login with recovery codes, single sign-on through your OIDC provider, and an audit log of sensitive actions."
+            },
+            "cash-flow": {
+                "title": "Cash flow and budgets",
+                "text": "See your income and spending by category, set budgets, and spot recurring payments."
+            },
+            "net-worth": {
+                "title": "Property, loans and net worth",
+                "text": "Add your home and its loan to see what you really own, not only your investments."
+            },
+            "goals": {
+                "title": "Goals",
+                "text": "Set an amount to reach, follow what you save each month, and see when you will get there."
             }
         },
         "privacy": {
@@ -1282,8 +1294,9 @@
             "terms": "Terms"
         },
         "shots": {
-            "dashboard": "Fihub dashboard: market value, profit and loss, value over time and allocation",
-            "analysis": "Fihub portfolio analysis: performance, risk, concentration and target allocation"
+            "dashboard": "Fihub dashboard: net worth, market value, profit and loss, value over time and allocation",
+            "analysis": "Fihub portfolio analysis: performance, risk, concentration and target allocation",
+            "cash-flow": "Fihub cash flow: income and spending of each month, and the share of each category"
         }
     },
     "assets": {
@@ -1613,7 +1626,8 @@
                 "assets": "Assets",
                 "spending": "Spending",
                 "transactions": "Transactions",
-                "properties": "Property and loans"
+                "properties": "Property and loans",
+                "goals": "Goals"
             },
             "export": {
                 "title": "Export my data",
@@ -2420,7 +2434,8 @@
             "profile-settings-notifications": "Profile, settings and notifications",
             "faq-troubleshooting": "FAQ and troubleshooting",
             "bank-connections": "Bank connections (Enable Banking)",
-            "property-and-loans": "Property and loans"
+            "property-and-loans": "Property and loans",
+            "goals": "Goals"
         }
     },
     "analysis": {
@@ -3625,6 +3640,77 @@
             "loan-months-invalid": "The duration must be between 1 and 600 months.",
             "loan-payment-invalid": "This payment does not cover the interest.",
             "loan-change-invalid": "One change per day, before the end of the loan, for no more than what is left to repay, and with a payment that covers the interest."
+        }
+    },
+    "goals": {
+        "title": "Goals",
+        "subtitle": "The amounts you want to reach, what you save each month, and when you will get there.",
+        "learn-more": "How it works",
+        "error": "Could not load your goals.",
+        "empty": "No goal yet. Add an amount to reach to follow your progress month by month.",
+        "add": "Add a goal",
+        "new": "New goal",
+        "edit": "Edit the goal",
+        "delete": "Delete the goal \"{{name}}\"?",
+        "no-rate": "No exchange rate to {{currency}} is known yet.",
+        "by": "{{amount}} by {{date}}",
+        "all-accounts": "All accounts",
+        "no-account": "No account left: edit the goal to choose others",
+        "value": "Current value",
+        "progress": "Progress",
+        "monthly": "Average monthly saving",
+        "required": "Monthly saving needed",
+        "status": {
+            "reached": "Reached",
+            "on_track": "On track",
+            "behind": "Behind",
+            "overdue": "Date passed",
+            "in_progress": "In progress"
+        },
+        "form": {
+            "name": "Name",
+            "kind": "Type of goal",
+            "kind-value": "What the chosen accounts are worth, market gains and losses included.",
+            "kind-saving": "Your deposits minus your withdrawals since the start date. The market does not count.",
+            "currency": "Currency",
+            "target": "Target amount",
+            "amount-required": "Enter an amount above 0.",
+            "share": "Share for this goal (%)",
+            "share-hint": "Share of these accounts and of what you save on them. Split it when several goals use the same accounts.",
+            "start-date": "Followed since",
+            "start-hint": "Can be in the past.",
+            "target-date": "Target date (optional)",
+            "target-date-hint": "To know whether you are on time.",
+            "all-accounts": "Count all my accounts, including future ones",
+            "accounts": "Choose the accounts"
+        },
+        "errors": {
+            "goal-name-invalid": "Enter a name of 100 characters at most.",
+            "goal-currency-invalid": "This currency is not supported.",
+            "goal-amount-invalid": "An amount is invalid.",
+            "goal-date-invalid": "The target date must come after the start, within 60 years.",
+            "goal-accounts-invalid": "Choose at least one account.",
+            "goal-limit-exceeded": "You have reached the maximum number of goals.",
+            "goal-share-invalid": "The share must be more than 0 and at most 100%."
+        },
+        "saved": "Saved since the start",
+        "estimate": "At {{amount}} a month, reached around {{date}}.",
+        "no-estimate": "At this pace, no date can be estimated.",
+        "no-history": "Not enough history yet: a full month is needed for an estimate.",
+        "average-since": "Average since {{date}}.",
+        "by-month": "Saved each month",
+        "progress-of": "Progress of {{name}}",
+        "overbooked": "More than 100% of these accounts is kept for your goals, so the same money counts more than once: {{accounts}}. Lower the share of some goals.",
+        "kind": {
+            "value": "Reach an amount",
+            "saving": "Save an amount"
+        },
+        "chart": {
+            "history": "So far",
+            "projection": "At your average saving",
+            "target": "Target",
+            "saved": "Saved",
+            "withdrawn": "Withdrawn"
         }
     }
 }

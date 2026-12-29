@@ -682,6 +682,10 @@ func buildProtectedRoutes(config server.Config) func(r chi.Router) {
 			r.Post("/loans", handlers.CreateLoan)
 			r.Put("/loans/{id}", handlers.UpdateLoan)
 			r.Delete("/loans/{id}", handlers.DeleteLoan)
+			r.Get("/goals", handlers.GetGoals)
+			r.Post("/goals", handlers.CreateGoal)
+			r.Put("/goals/{id}", handlers.UpdateGoal)
+			r.Delete("/goals/{id}", handlers.DeleteGoal)
 		})
 
 		// Portfolio analysis : metrics, signals, settings and benchmarks (flat paths: other /analysis routes may be

@@ -23,7 +23,7 @@ L'historique quotidien du portefeuille est calculé côté serveur. Un indicateu
 - **Transactions récentes** avec un lien **Tout voir** (les transactions d'un même jour triées par date de création).
 
 Le bouton **Filtres**, à côté de la période, exclut des comptes, des courtiers ou des actifs de toutes les sections du tableau de bord, pour la visite en cours seulement.
-- **Flux bancaires** : section annoncée « Bientôt ».
+- **Flux bancaires** : revenus, dépenses et solde de vos comptes bancaires sur 12 mois. Le détail par catégorie est sur la page [Trésorerie](04b-bank-connections.md).
 
 ## Comprendre TWR et XIRR
 

@@ -23,7 +23,7 @@ The daily portfolio history is computed on the server. An indicator shows **Comp
 - **Recent transactions** with a **View all** link (transactions of a same day ordered by creation date).
 
 The **Filters** button, next to the period, excludes accounts, brokers or assets from every section of the dashboard for the current visit only.
-- **Bank flows**: section marked "Coming soon".
+- **Bank cash flow**: income, expenses and net of your bank accounts over 12 months. The detail by category is on the [Cash flow](04b-bank-connections.md) page.
 
 ## Understanding TWR and XIRR
 

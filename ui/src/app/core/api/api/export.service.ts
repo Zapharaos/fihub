@@ -334,8 +334,8 @@ export class ExportService {
 
     /**
      * Export the profile
-     * Exports the user\&#39;s profile as a JSON bundle (brokers, accounts, assets, spending categories with their budgets and rules, properties and loans, transactions, checked months) that ImportProfile reads back: a backup, or a move to another server. include selects the sections; broker_id, account_id and asset_id restrict each level (see GetExportTree): the accounts of the selected brokers and accounts, the transactions of these accounts on the selected assets, the assets of these transactions. Without account_id but with broker_id, the brokers are the selected ones; without both, the brokers of the exported accounts. At most 50 000 transactions. The spending categories, the properties and the loans are never restricted.
-     * @param include sections: brokers, accounts, assets, spending, properties, transactions (default: all)
+     * Exports the user\&#39;s profile as a JSON bundle (brokers, accounts, assets, spending categories with their budgets and rules, properties and loans, goals, transactions, checked months) that ImportProfile reads back: a backup, or a move to another server. include selects the sections; broker_id, account_id and asset_id restrict each level (see GetExportTree): the accounts of the selected brokers and accounts, the transactions of these accounts on the selected assets, the assets of these transactions. Without account_id but with broker_id, the brokers are the selected ones; without both, the brokers of the exported accounts. At most 50 000 transactions. The spending categories, the properties, the loans and the goals are never restricted.
+     * @param include sections: brokers, accounts, assets, spending, properties, goals, transactions (default: all)
      * @param brokerId broker ids (repeatable or comma separated; default: all)
      * @param accountId account ids (repeatable or comma separated; default: all)
      * @param assetId asset ids (repeatable or comma separated; default: all)

@@ -1556,7 +1556,8 @@
                 "assets": "Actifs",
                 "spending": "Dépenses",
                 "transactions": "Transactions",
-                "properties": "Immobilier et prêts"
+                "properties": "Immobilier et prêts",
+                "goals": "Objectifs"
             },
             "export": {
                 "title": "Exporter mes données",
@@ -2363,7 +2364,8 @@
             "profile-settings-notifications": "Profil, paramètres et notifications",
             "faq-troubleshooting": "FAQ et dépannage",
             "bank-connections": "Connexions bancaires (Enable Banking)",
-            "property-and-loans": "Immobilier et prêts"
+            "property-and-loans": "Immobilier et prêts",
+            "goals": "Objectifs"
         }
     },
     "analysis": {
@@ -3149,7 +3151,7 @@
     },
     "home": {
         "title": "Votre portefeuille et vos finances, sur votre propre serveur",
-        "sub-title": "Fihub est un outil open source et auto-hébergé qui rassemble vos courtiers et vos comptes bancaires en un seul endroit.",
+        "sub-title": "Fihub est un outil open source et auto-hébergé qui rassemble vos placements, comptes bancaires, biens immobiliers et prêts en un seul endroit.",
         "github": "Voir sur GitHub",
         "features": {
             "title": "Fonctionnalités",
@@ -3159,7 +3161,7 @@
             },
             "tax": {
                 "title": "Rapport fiscal",
-                "text": "Plus-values réalisées et revenus, prêts pour votre déclaration annuelle."
+                "text": "Plus-values réalisées, revenus et comptes à l'étranger, à reporter dans votre déclaration annuelle."
             },
             "simulation": {
                 "title": "Simulation de vente et rééquilibrage",
@@ -3176,6 +3178,18 @@
             "security": {
                 "title": "Sécurité",
                 "text": "Double authentification avec codes de secours, connexion unique via votre fournisseur OIDC, et journal d'audit des actions sensibles."
+            },
+            "cash-flow": {
+                "title": "Trésorerie et budgets",
+                "text": "Voyez vos revenus et vos dépenses par catégorie, fixez des budgets et repérez les paiements récurrents."
+            },
+            "net-worth": {
+                "title": "Immobilier, prêts et valeur nette",
+                "text": "Ajoutez votre logement et son prêt pour voir ce que vous possédez vraiment, au-delà de vos placements."
+            },
+            "goals": {
+                "title": "Objectifs",
+                "text": "Fixez un montant à atteindre, suivez ce que vous épargnez chaque mois, et voyez quand vous y serez."
             }
         },
         "privacy": {
@@ -3200,8 +3214,9 @@
             "terms": "Conditions"
         },
         "shots": {
-            "dashboard": "Tableau de bord Fihub : valeur de marché, plus-values, évolution et allocation",
-            "analysis": "Analyse de portefeuille Fihub : performance, risque, concentration et allocation cible"
+            "dashboard": "Tableau de bord Fihub : valeur nette, valeur de marché, plus-values, évolution et allocation",
+            "analysis": "Analyse de portefeuille Fihub : performance, risque, concentration et allocation cible",
+            "cash-flow": "Trésorerie Fihub : revenus et dépenses de chaque mois, et part de chaque catégorie"
         }
     },
     "legal": {
@@ -3625,6 +3640,77 @@
             "loan-months-invalid": "La durée doit être comprise entre 1 et 600 mois.",
             "loan-payment-invalid": "Cette mensualité ne couvre pas les intérêts.",
             "loan-change-invalid": "Une modification par jour, avant la fin du prêt, sans dépasser le reste à rembourser, et avec une mensualité qui couvre les intérêts."
+        }
+    },
+    "goals": {
+        "title": "Objectifs",
+        "subtitle": "Les montants que vous voulez atteindre, ce que vous épargnez chaque mois, et quand vous y serez.",
+        "learn-more": "Comment ça marche",
+        "error": "Impossible de charger vos objectifs.",
+        "empty": "Aucun objectif pour l'instant. Ajoutez un montant à atteindre pour suivre votre progression mois par mois.",
+        "add": "Ajouter un objectif",
+        "new": "Nouvel objectif",
+        "edit": "Modifier l'objectif",
+        "delete": "Supprimer l'objectif « {{name}} » ?",
+        "no-rate": "Aucun taux de change vers {{currency}} n'est encore connu.",
+        "by": "{{amount}} d'ici le {{date}}",
+        "all-accounts": "Tous les comptes",
+        "no-account": "Plus aucun compte : modifiez l'objectif pour en choisir d'autres",
+        "value": "Valeur actuelle",
+        "progress": "Progression",
+        "monthly": "Épargne mensuelle moyenne",
+        "required": "Épargne mensuelle nécessaire",
+        "status": {
+            "reached": "Atteint",
+            "on_track": "En bonne voie",
+            "behind": "En retard",
+            "overdue": "Date dépassée",
+            "in_progress": "En cours"
+        },
+        "form": {
+            "name": "Nom",
+            "kind": "Type d'objectif",
+            "kind-value": "Ce que valent les comptes choisis, hausses et baisses des cours comprises.",
+            "kind-saving": "Vos versements moins vos retraits depuis la date de début. La bourse ne compte pas.",
+            "currency": "Devise",
+            "target": "Montant cible",
+            "amount-required": "Saisissez un montant supérieur à 0.",
+            "share": "Part réservée à cet objectif (%)",
+            "share-hint": "Part de ces comptes et de ce que vous y épargnez. Répartissez-la quand plusieurs objectifs utilisent les mêmes comptes.",
+            "start-date": "Suivi depuis",
+            "start-hint": "Peut être dans le passé.",
+            "target-date": "Date cible (facultative)",
+            "target-date-hint": "Pour savoir si vous êtes dans les temps.",
+            "all-accounts": "Compter tous mes comptes, y compris les futurs",
+            "accounts": "Choisissez les comptes"
+        },
+        "errors": {
+            "goal-name-invalid": "Saisissez un nom de 100 caractères maximum.",
+            "goal-currency-invalid": "Cette devise n'est pas prise en charge.",
+            "goal-amount-invalid": "Un montant est invalide.",
+            "goal-date-invalid": "La date cible doit venir après le début, à 60 ans au plus.",
+            "goal-accounts-invalid": "Choisissez au moins un compte.",
+            "goal-limit-exceeded": "Vous avez atteint le nombre maximum d'objectifs.",
+            "goal-share-invalid": "La part doit être supérieure à 0 et de 100 % au plus."
+        },
+        "saved": "Épargné depuis le début",
+        "estimate": "À {{amount}} par mois, objectif atteint vers {{date}}.",
+        "no-estimate": "À ce rythme, aucune date ne peut être estimée.",
+        "no-history": "Pas encore assez d'historique : il faut un mois complet pour une estimation.",
+        "average-since": "Moyenne depuis {{date}}.",
+        "by-month": "Épargné chaque mois",
+        "progress-of": "Progression de {{name}}",
+        "overbooked": "Plus de 100 % de ces comptes est réservé à vos objectifs, le même argent compte donc plusieurs fois : {{accounts}}. Baissez la part de certains objectifs.",
+        "kind": {
+            "value": "Atteindre un montant",
+            "saving": "Épargner un montant"
+        },
+        "chart": {
+            "history": "Jusqu'ici",
+            "projection": "À votre épargne moyenne",
+            "target": "Cible",
+            "saved": "Épargné",
+            "withdrawn": "Retiré"
         }
     }
 }

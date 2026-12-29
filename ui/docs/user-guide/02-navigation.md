@@ -12,8 +12,9 @@ Once signed in, the side menu (or the **Menu** button on mobile) is organized as
 | | Brokers | `/dashboard/brokers` |
 | | Property and loans | `/dashboard/property` |
 | | Transactions | `/dashboard/transactions` |
-| Analytics | Analysis | `/dashboard/analysis` |
+| Analysis | Analysis | `/dashboard/analysis` |
 | | Compare | `/dashboard/compare` |
+| | Goals | `/dashboard/goals` |
 | Accounting | Cash flow | `/dashboard/cash-flow` |
 | | Tax | `/dashboard/tax` |
 | Synchronization | Sync history | `/dashboard/sync` |

@@ -26,6 +26,8 @@ test('the public pages arrive complete, in the language of the visitor', async (
     expect(page).toContain('data-primeng-style-id="button-style"');
     expect(page).toContain('Se connecter');
   }
+  expect(await html('/', {'Accept-Language': 'fr-FR'})).toContain('assets/screenshots/dashboard-dark-fr.webp');
   // The language chosen in the app comes before the one of the browser
   expect(await html('/', {'Accept-Language': 'fr-FR', Cookie: 'language=en'})).toContain('Sign in');
+  expect(await html('/', {'Accept-Language': 'fr-FR', Cookie: 'language=en'})).toContain('assets/screenshots/dashboard-dark.webp');
 });

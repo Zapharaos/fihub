@@ -1,6 +1,6 @@
 # Guide utilisateur Fihub
 
-Fihub rassemble les transactions de tous vos courtiers, banques, plateformes crypto et portefeuilles en un seul endroit, puis calcule la valeur, la performance, l'allocation et des synthèses fiscales de votre patrimoine.
+Fihub rassemble les transactions de tous vos courtiers, banques, plateformes crypto et portefeuilles en un seul endroit, puis calcule la valeur, la performance, l'allocation et des synthèses fiscales de votre patrimoine. Il suit aussi vos revenus, dépenses et budgets, votre immobilier et vos prêts, et vos objectifs.
 
 Ce guide décrit les fonctionnalités telles qu'elles existent dans l'interface web (`fihub-ui`).
 
@@ -10,8 +10,9 @@ Ce guide décrit les fonctionnalités telles qu'elles existent dans l'interface 
 2. [Se repérer dans l'application](02-navigation.md) (menu, recherche rapide, masquage des montants)
 3. [Tableau de bord](03-dashboard.md)
 4. [Comptes et courtiers](04-accounts-and-brokers.md)
-4 bis. [Connexions bancaires (Enable Banking)](04b-bank-connections.md)
+4 bis. [Connexions bancaires (Enable Banking)](04b-bank-connections.md), revenus, dépenses et budgets
 4 ter. [Immobilier et prêts](04c-property-and-loans.md)
+4 quater. [Objectifs](04d-goals.md)
 5. [Transactions](05-transactions.md) (saisie, filtres, export)
 6. [Imports de fichiers CSV / XLSX](06-imports.md)
 7. [Synchronisation automatique](07-sync.md)
@@ -28,6 +29,7 @@ Ce guide décrit les fonctionnalités telles qu'elles existent dans l'interface 
 2. Dans **Paramètres**, choisissez votre **devise d'analyse**, la langue et le thème ([chapitre 11](11-profile-settings-notifications.md)).
 3. Créez un **compte** pour chaque enveloppe réelle (PEA, CTO, assurance vie, plateforme crypto…) en renseignant son type et sa date d'ouverture ([chapitre 4](04-accounts-and-brokers.md)).
 4. Alimentez chaque compte : **import de fichier** ([chapitre 6](06-imports.md)), **synchronisation** ([chapitre 7](07-sync.md)) ou **saisie manuelle** ([chapitre 5](05-transactions.md)).
-5. Consultez le **tableau de bord**, l'**analyse** et la **fiscalité**.
+5. Ajoutez votre [immobilier et vos prêts](04c-property-and-loans.md) pour voir votre valeur nette, et fixez vos [objectifs](04d-goals.md).
+6. Consultez le **tableau de bord**, l'**analyse** et la **fiscalité**.
 
 > Fihub fournit des indicateurs calculés à partir de vos données. Ce ne sont ni des conseils en investissement ni des conseils fiscaux : vérifiez toujours les montants avant de déclarer ou d'agir.

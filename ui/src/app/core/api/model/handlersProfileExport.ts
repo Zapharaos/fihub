@@ -9,6 +9,7 @@
  */
 import { HandlersProfileSpendingCategory } from './handlersProfileSpendingCategory';
 import { HandlersProfileTransaction } from './handlersProfileTransaction';
+import { ModelsGoal } from './modelsGoal';
 import { HandlersProfileAccount } from './handlersProfileAccount';
 import { HandlersProfileBroker } from './handlersProfileBroker';
 import { ModelsLoan } from './modelsLoan';
@@ -21,6 +22,7 @@ export interface HandlersProfileExport {
     assets?: Array<HandlersProfileAsset>;
     brokers?: Array<HandlersProfileBroker>;
     exported_at?: string;
+    goals?: Array<ModelsGoal>;
     loans?: Array<ModelsLoan>;
     properties?: Array<ModelsProperty>;
     spending?: Array<HandlersProfileSpendingCategory>;

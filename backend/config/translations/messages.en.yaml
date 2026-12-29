@@ -234,6 +234,16 @@ error.loan-months-invalid: "The duration must be between 1 and 600 months."
 error.loan-change-invalid: "A change of the loan is invalid: one per day, before its end, for no more than what is left to repay, and with a payment that covers the interest."
 error.loan-payment-invalid: "The monthly payment does not cover the interest."
 
+# Goals
+error.goal-invalid: "The goal is invalid."
+error.goal-name-invalid: "The name is required (100 characters maximum)."
+error.goal-currency-invalid: "The currency is not supported."
+error.goal-amount-invalid: "An amount is invalid."
+error.goal-date-invalid: "A date is invalid: the start is today at the latest, and the target date comes after it, within 60 years."
+error.goal-share-invalid: "The share must be more than 0 and at most 100%."
+error.goal-accounts-invalid: "Choose at least one of your accounts."
+error.goal-limit-exceeded: "You have reached the maximum number of goals."
+
 # Spending
 error.spending-icon-invalid: "The icon must be an emoji or a small PNG, JPEG or WebP image."
 error.spending-budget-invalid: "The budget must be an amount greater than 0."
