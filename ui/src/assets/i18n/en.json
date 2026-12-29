@@ -3269,6 +3269,15 @@
         }
     },
     "spending": {
+        "more": "More actions",
+        "tabs": {
+            "overview": "Overview",
+            "comparison": "Comparison",
+            "payments": "Payments"
+        },
+        "compared-with": "Compared with {{other}}",
+        "without-category": "{{count}} payment(s) without category",
+        "compare-empty": "No earlier data to compare with.",
         "share": "Share",
         "compare-with": "Compare with",
         "previous-month": "Previous month",
@@ -3291,17 +3300,13 @@
         },
         "check": {
             "title": "Checked",
-            "none": "{{period}} is not checked yet.",
-            "done": "{{period}} was checked on {{date}}.",
+            "done": "Checked on {{date}}",
             "changed": "{{period}} changed since you checked it on {{date}}: payments were added, removed, modified or moved to another category.",
-            "uncategorized": "{{count}} payment(s) without category.",
             "year": "{{count}} of {{total}} months checked.",
-            "year-done": "Every month is checked.",
-            "year-changed": "Some changed since.",
             "mark": "Mark as checked",
             "again": "Check again",
             "mark-year": "Mark every month as checked",
-            "undo": "Undo",
+            "undo": "Remove the check",
             "state-done": "Checked",
             "state-changed": "Changed since"
         },

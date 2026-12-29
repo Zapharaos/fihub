@@ -3,7 +3,7 @@ import {HttpResponse} from '@angular/common/http';
 import {Component, computed, DestroyRef, DOCUMENT, inject, OnInit, signal} from '@angular/core';
 import {takeUntilDestroyed, toSignal} from '@angular/core/rxjs-interop';
 import {FormsModule} from '@angular/forms';
-import {RouterLink} from '@angular/router';
+import {ActivatedRoute, Router, RouterLink} from '@angular/router';
 import {TranslatePipe, TranslateService} from '@ngx-translate/core';
 import {catchError, finalize, forkJoin, of, Subject, switchMap} from 'rxjs';
 import {MenuItem} from 'primeng/api';
@@ -13,6 +13,7 @@ import {Message} from 'primeng/message';
 import {MultiSelect} from 'primeng/multiselect';
 import {Select} from 'primeng/select';
 import {TableModule} from 'primeng/table';
+import {Tab, TabList, TabPanel, TabPanels, Tabs} from 'primeng/tabs';
 import {ExportService, ModelsSpending, ModelsSpendingCategory, ModelsSpendingPayment, SpendingService} from '@core/api';
 import {exportFilename, ExportFormat} from '@modules/dashboard/transactions/utils/transaction-export';
 import {BarChartComponent} from '@shared/components/charts/bar-chart.component';
@@ -37,6 +38,8 @@ const ALL = 0;
 const AVERAGE = 'average';
 const PREVIOUS = 'previous';
 const LAST_YEAR = 'last-year';
+
+const TABS = ['overview', 'comparison', 'payments'];
 /** Color of the small categories grouped in the chart. */
 /** Checked for color blindness in this order. */
 const COLORS = [...SERIES_COLORS.slice(0, 5), '#84cc16', '#d946ef'];
@@ -48,7 +51,7 @@ const sumOf = (amounts: string[]) => amounts.reduce((total, a) => total + Number
 /** Recap of a month or a year: income, spending per category, comparison with another period, and payments. Each month can be marked as checked. */
 @Component({
   selector: 'app-spending',
-  imports: [NgTemplateOutlet, FormsModule, RouterLink, TranslatePipe, Button, Menu, Message, MultiSelect, Select, TableModule, BarChartComponent, ListSkeletonComponent, EntityAvatarComponent, CategoryIconComponent, PaymentCategoryComponent, UncategorizedLinkComponent, MoneyPipe, UtcDatePipe],
+  imports: [NgTemplateOutlet, FormsModule, RouterLink, TranslatePipe, Button, Menu, Message, MultiSelect, Select, TableModule, Tab, TabList, TabPanel, TabPanels, Tabs, BarChartComponent, ListSkeletonComponent, EntityAvatarComponent, CategoryIconComponent, PaymentCategoryComponent, UncategorizedLinkComponent, MoneyPipe, UtcDatePipe],
   templateUrl: './spending.component.html',
 })
 export class SpendingComponent implements OnInit {
@@ -58,6 +61,8 @@ export class SpendingComponent implements OnInit {
   private readonly notificationService = inject(NotificationService);
   private readonly document = inject(DOCUMENT);
   private readonly translate = inject(TranslateService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private readonly langChange = toSignal(this.translate.onLangChange);
   private readonly reload = new Subject<void>();
@@ -119,6 +124,9 @@ export class SpendingComponent implements OnInit {
     return {month: compare === PREVIOUS ? addMonths(month, -1) : compare === LAST_YEAR ? addMonths(month, -12) : compare, months};
   });
 
+  /** Tab of the URL, found again when coming back from a transaction. */
+  protected readonly tab = signal(TABS.find(t => t === this.route.snapshot.queryParamMap.get('tab')) ?? TABS[0]);
+
   protected readonly loading = signal(true);
   protected readonly failed = signal(false);
   protected readonly spending = signal<ModelsSpending | undefined>(undefined);
@@ -142,7 +150,7 @@ export class SpendingComponent implements OnInit {
   /** Months of the period in the spending. */
   private readonly range = computed<[number, number]>(() => this.wholeYear() ? [12, 12 + elapsedMonths(this.year())] : [this.monthIndex(), this.monthIndex() + 1]);
   private readonly current = computed(() => figures(this.spending(), amounts => sumOf(amounts.slice(...this.range()))));
-  private readonly reference = computed(() => {
+  protected readonly reference = computed(() => {
     if (this.compared()) {
       return figures(this.compared());
     }
@@ -205,8 +213,19 @@ export class SpendingComponent implements OnInit {
   protected readonly payees = computed(() => topPayees(this.payments()).map(p => ({...p, amount: p.amount.toFixed(2)})));
   protected readonly biggest = computed(() => this.payments().filter(p => p.counted && Number(p.converted) > 0)
     .sort((a, b) => Number(b.converted) - Number(a.converted)).slice(0, 5));
-  protected readonly exportItems: MenuItem[] = ([['xlsx', 'Excel'], ['csv', 'CSV'], ['json', 'JSON']] as [ExportFormat, string][])
-    .map(([format, label]) => ({label, command: () => this.export(format)}));
+  /** A month is checked from the header, a year from its table. */
+  protected readonly canCheck = computed(() => !this.wholeYear() && !this.loading() && !!this.spending()?.account_count);
+  protected readonly moreItems = computed<MenuItem[]>(() => {
+    this.langChange();
+    const formats: [ExportFormat, string][] = [['xlsx', 'Excel'], ['csv', 'CSV'], ['json', 'JSON']];
+    const t = (key: string) => this.translate.instant(`spending.${key}`) as string;
+    return [
+      ...formats.map(([format, name]) => ({label: `${t('export')} (${name})`, icon: 'pi pi-download', command: () => this.export(format)})),
+      {separator: true},
+      {label: t('manage'), icon: 'pi pi-tags', routerLink: '/dashboard/spending/categories'},
+      ...(this.canCheck() && this.check().state !== 'none' ? [{label: t('check.undo'), icon: 'pi pi-undo', command: () => this.setChecked(false)}] : []),
+    ];
+  });
   /** Monthly budgets by category: none for a whole year, nor for the investments, never counted as spending. */
   private readonly budgets = computed(() => new Map(this.wholeYear() ? [] : this.categories().filter(c => c.budget && c.key !== 'investments').map(c => [c.id!, c.budget!])));
   protected readonly hasBudget = computed(() => this.budgets().size > 0);
@@ -361,8 +380,17 @@ export class SpendingComponent implements OnInit {
     });
   }
 
+  protected onTab(tab: string | number | undefined): void {
+    this.tab.set(`${tab}`);
+    void this.router.navigate([], {relativeTo: this.route, queryParams: {tab: tab === TABS[0] ? null : tab}, queryParamsHandling: 'merge', replaceUrl: true});
+  }
+
+  /** Picks a category and lists its payments, or shows them all again. */
   protected toggle(id: string): void {
     this.selected.update(current => current === id ? undefined : id);
+    if (this.selected() !== undefined) {
+      this.onTab('payments');
+    }
   }
 
   /** From the list of the chart. The categories absent from this year stay as they were. */

@@ -13,6 +13,7 @@ test('a rule and a manual choice categorize the payments of the month', async ({
 
   await page.goto('/dashboard/spending');
   const categories = page.getByTestId('spending-categories');
+  const tab = (name: string) => page.getByRole('tab', {name}).click();
   await expect(categories.getByRole('row', {name: 'Uncategorized'})).toContainText('€65.00');
 
   // every payment without category, also from the page of the account
@@ -35,10 +36,12 @@ test('a rule and a manual choice categorize the payments of the month', async ({
   await expect(page).toHaveURL(/category_id=[0-9a-f-]{36}/);
   await expect(page.locator('tbody').getByRole('row', {name: /VETERINARY CLINIC/})).toHaveCount(0);
   await page.goto('/dashboard/spending');
+  await tab('Payments');
   await expect(page.getByRole('button', {name: 'To categorize (1)'})).toBeVisible();
 
   // a category of one's own, assigned by a rule
-  await page.getByRole('button', {name: 'Categories and rules'}).click();
+  await page.getByRole('button', {name: 'More actions'}).click();
+  await page.getByRole('menuitem', {name: 'Categories and rules'}).click();
   await page.getByPlaceholder('New category').fill('Pets');
   await page.getByRole('button', {name: /^Icon/}).click();
   await page.getByRole('button', {name: '🐾'}).click();
@@ -71,13 +74,15 @@ test('a rule and a manual choice categorize the payments of the month', async ({
   await page.goto('/dashboard/spending');
   await expect(categories.getByRole('row', {name: 'Pets'})).toContainText('€40.00');
   await expect(categories.getByRole('row', {name: 'Pets'})).toContainText('🐾');
+  await tab('Payments');
   await expect(page.getByTestId('spending-payments').locator('app-entity-avatar').first()).toBeVisible();
 
   // the other payment by hand
   await page.getByRole('combobox', {name: 'Category of CORNER SHOP'}).click();
   await page.getByRole('option', {name: 'Groceries'}).click();
-  await expect(categories.getByRole('row', {name: 'Groceries'})).toContainText('€25.00');
   await expect(page.getByTestId('spending-payments')).toContainText('Chosen by you');
+  await tab('Overview');
+  await expect(categories.getByRole('row', {name: 'Groceries'})).toContainText('€25.00');
   await expect(categories.getByRole('row', {name: 'Total'})).toContainText('€65.00');
 
   // the chart follows the selected category
@@ -99,6 +104,10 @@ test('a rule and a manual choice categorize the payments of the month', async ({
   await expect(bars).toHaveCount(2);
   await expect(chart).toContainText('All categories');
   await categories.getByRole('button', {name: 'Groceries'}).click();
+  await expect(page).toHaveURL(/tab=payments/);
+  await expect(page.getByTestId('spending-payments')).toContainText('CORNER SHOP');
+  await expect(page.getByTestId('spending-payments')).not.toContainText('VETERINARY CLINIC');
+  await tab('Overview');
   await expect(chart.getByRole('listitem')).toHaveText(['Groceries']);
 
   // the whole year
@@ -106,6 +115,7 @@ test('a rule and a manual choice categorize the payments of the month', async ({
   await page.getByRole('option', {name: 'All', exact: true}).click();
   await expect(categories.getByRole('columnheader', {name: 'Per month'})).toBeVisible();
   await expect(categories.getByRole('row', {name: 'Total'})).toContainText('€65.00');
+  await tab('Payments');
   await expect(page.getByTestId('spending-payments')).toContainText('CORNER SHOP');
 
   // a budget, exceeded this month
@@ -121,14 +131,15 @@ test('a rule and a manual choice categorize the payments of the month', async ({
   // the month checked, changed by another category, then checked again
   const check = page.getByTestId('spending-check');
   await check.getByRole('button', {name: 'Mark as checked'}).click();
-  await expect(check).toContainText('was checked on');
+  await expect(check).toContainText('Checked on');
+  await tab('Payments');
   const payments = page.getByTestId('spending-payments');
   await payments.getByRole('combobox', {name: 'Category of CORNER SHOP'}).click();
   await page.getByRole('option', {name: 'Leisure'}).click();
-  await expect(check).toContainText('changed since you checked it');
+  await expect(page.getByText('changed since you checked it')).toBeVisible();
   await payments.getByRole('combobox', {name: 'Category of CORNER SHOP'}).click();
   await page.getByRole('option', {name: 'Groceries'}).click();
-  await expect(check).toContainText('was checked on');
+  await expect(check).toContainText('Checked on');
 
   // figures and comparison: a payment of the previous month, and an income
   const previous = new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth() - 1, 15)).toISOString();
@@ -137,9 +148,9 @@ test('a rule and a manual choice categorize the payments of the month', async ({
       quantity: price, price, currency: 'EUR', fee: '0', fee_currency: 'EUR', notes: 'VETERINARY CLINIC 2'});
   }
   await page.goto('/dashboard/spending');
-  await expect(check).toContainText('changed since you checked it');
   await check.getByRole('button', {name: 'Check again'}).click();
-  await expect(check).toContainText('was checked on');
+  await expect(check).toContainText('Checked on');
+  await tab('Comparison');
   await page.getByRole('combobox', {name: 'Compare with'}).click();
   await page.getByRole('option', {name: /^Previous month/}).click();
   const comparison = page.getByTestId('spending-comparison');
@@ -147,9 +158,9 @@ test('a rule and a manual choice categorize the payments of the month', async ({
   await expect(comparison.getByRole('listitem').filter({hasText: 'Groceries'})).toContainText('€0.00 → €25.00');
 
   // the export
-  await page.getByRole('button', {name: 'Export'}).click();
+  await page.getByRole('button', {name: 'More actions'}).click();
   const download = page.waitForEvent('download');
-  await page.getByRole('menuitem', {name: 'Excel'}).click();
+  await page.getByRole('menuitem', {name: 'Export (Excel)'}).click();
   expect((await download).suggestedFilename()).toBe(`fihub_spending_${today.slice(0, 7)}.xlsx`);
 
   // the backup, restored by another user
@@ -169,11 +180,13 @@ test('a rule and a manual choice categorize the payments of the month', async ({
   const restored = other.getByTestId('spending-categories');
   await expect(restored.getByRole('row', {name: 'Pets'})).toContainText('€7.50 over €32.50');
   await expect(restored.getByRole('row', {name: 'Groceries'})).toContainText('€25.00');
+  await expect(other.getByTestId('spending-check')).toContainText('Checked on');
+  await other.getByRole('tab', {name: 'Payments'}).click();
   await expect(other.getByTestId('spending-payments')).toContainText('Chosen by you');
-  await expect(other.getByTestId('spending-check')).toContainText('was checked on');
   await context.close();
 
   // the category on the page of the transaction
+  await tab('Payments');
   await payments.getByRole('link', {name: 'CORNER SHOP'}).click();
   const category = page.getByTestId('transaction-category');
   await expect(category).toContainText('Groceries');

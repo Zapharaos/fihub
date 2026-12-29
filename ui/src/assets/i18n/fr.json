@@ -3269,6 +3269,15 @@
         }
     },
     "spending": {
+        "more": "Plus d'actions",
+        "tabs": {
+            "overview": "Aperçu",
+            "comparison": "Comparaison",
+            "payments": "Paiements"
+        },
+        "compared-with": "Par rapport à {{other}}",
+        "without-category": "{{count}} paiement(s) sans catégorie",
+        "compare-empty": "Aucune donnée antérieure à comparer.",
         "share": "Part",
         "compare-with": "Comparer avec",
         "previous-month": "Mois précédent",
@@ -3291,17 +3300,13 @@
         },
         "check": {
             "title": "Vérifié",
-            "none": "{{period}} : pas encore vérifié.",
-            "done": "{{period}} : vérifié le {{date}}.",
+            "done": "Vérifié le {{date}}",
             "changed": "{{period}} a changé depuis votre vérification du {{date}} : des paiements ont été ajoutés, supprimés, modifiés ou reclassés.",
-            "uncategorized": "{{count}} paiement(s) sans catégorie.",
             "year": "{{count}} mois vérifiés sur {{total}}.",
-            "year-done": "Tous les mois sont vérifiés.",
-            "year-changed": "Certains ont changé depuis.",
             "mark": "Marquer comme vérifié",
             "again": "Vérifier à nouveau",
             "mark-year": "Marquer tous les mois comme vérifiés",
-            "undo": "Annuler",
+            "undo": "Retirer la vérification",
             "state-done": "Vérifié",
             "state-changed": "Modifié depuis"
         },
