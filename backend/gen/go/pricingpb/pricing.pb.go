@@ -35,8 +35,10 @@ type Asset struct {
 	PriceSourceId *string                `protobuf:"bytes,9,opt,name=price_source_id,json=priceSourceId,proto3,oneof" json:"price_source_id,omitempty"`
 	LastPriceDate *string                `protobuf:"bytes,10,opt,name=last_price_date,json=lastPriceDate,proto3,oneof" json:"last_price_date,omitempty"`
 	LogoUrl       *string                `protobuf:"bytes,11,opt,name=logo_url,json=logoUrl,proto3,oneof" json:"logo_url,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	// Multiplier of the provider closes (decimal)
+	PriceCoefficient string `protobuf:"bytes,12,opt,name=price_coefficient,json=priceCoefficient,proto3" json:"price_coefficient,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *Asset) Reset() {
@@ -142,6 +144,13 @@ func (x *Asset) GetLastPriceDate() string {
 func (x *Asset) GetLogoUrl() string {
 	if x != nil && x.LogoUrl != nil {
 		return *x.LogoUrl
+	}
+	return ""
+}
+
+func (x *Asset) GetPriceCoefficient() string {
+	if x != nil {
+		return x.PriceCoefficient
 	}
 	return ""
 }
@@ -826,7 +835,7 @@ var File_pricing_proto protoreflect.FileDescriptor
 
 const file_pricing_proto_rawDesc = "" +
 	"\n" +
-	"\rpricing.proto\x12\apricing\"\xb8\x03\n" +
+	"\rpricing.proto\x12\apricing\"\xe5\x03\n" +
 	"\x05Asset\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x16\n" +
 	"\x06symbol\x18\x02 \x01(\tR\x06symbol\x12\x12\n" +
@@ -839,7 +848,8 @@ const file_pricing_proto_rawDesc = "" +
 	"\x0fprice_source_id\x18\t \x01(\tH\x03R\rpriceSourceId\x88\x01\x01\x12+\n" +
 	"\x0flast_price_date\x18\n" +
 	" \x01(\tH\x04R\rlastPriceDate\x88\x01\x01\x12\x1e\n" +
-	"\blogo_url\x18\v \x01(\tH\x05R\alogoUrl\x88\x01\x01B\a\n" +
+	"\blogo_url\x18\v \x01(\tH\x05R\alogoUrl\x88\x01\x01\x12+\n" +
+	"\x11price_coefficient\x18\f \x01(\tR\x10priceCoefficientB\a\n" +
 	"\x05_isinB\x11\n" +
 	"\x0f_quote_currencyB\v\n" +
 	"\t_exchangeB\x12\n" +

@@ -592,11 +592,15 @@
             "title": "Nouvel actif"
         },
         "form": {
+            "hint": {
+                "quote": "Pour un actif non coté, par ex. un fonds d’actionnariat salarié qui suit une action cotée."
+            },
             "label": {
                 "symbol": "Symbole",
                 "name": "Nom",
                 "type": "Type",
-                "isin": "ISIN (facultatif)"
+                "isin": "ISIN (facultatif)",
+                "quote": "Suivre le cours de (facultatif)"
             },
             "error": {
                 "isin": "ISIN invalide (12 caractères, ex. US0378331005).",
@@ -637,6 +641,11 @@
             "clear": "Retirer le logo",
             "saved": "Logo mis à jour.",
             "cleared": "Logo retiré."
+        },
+        "coefficient": {
+            "label": "Coefficient de prix",
+            "hint": "Valeur d’une part ÷ cours de {{symbol}} le même jour, les deux dans la même devise. 1 : le cours tel quel.",
+            "invalid": "Saisissez un nombre supérieur à 0, avec 10 décimales au maximum."
         },
         "country": {
             "label": "Pays (ISO 3166-1, ex. FR)",

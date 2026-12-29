@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/shopspring/decimal"
 )
 
 // AssetType is the category of an asset
@@ -123,6 +124,9 @@ type Asset struct {
 	PriceSource PriceSource `json:"price_source" db:"price_source" enums:"yahoo,coingecko,manual,none"`
 	// PriceSourceID is the identifier of the asset at its provider (e.g. CW8.PA, bitcoin)
 	PriceSourceID *string `json:"price_source_id" db:"price_source_id" example:"CW8.PA"`
+	// PriceCoefficient multiplies the closes of the provider: units of the quoted security held by one unit of the
+	// asset (an unlisted fund following a listed share); 1 for an asset quoted itself
+	PriceCoefficient decimal.Decimal `json:"price_coefficient" db:"price_coefficient" swaggertype:"string" example:"0.494"`
 	// LastPriceDate is the day of the last known close
 	LastPriceDate *time.Time `json:"last_price_date" db:"last_price_date" swaggertype:"string" format:"date"`
 	// LogoURL is the logo of the asset (null: the UI shows the initials)
@@ -148,6 +152,9 @@ type AssetInput struct {
 	PriceSource   PriceSource `json:"price_source,omitempty" enums:"yahoo,coingecko,manual,none"`
 	// PriceSourceID is required for the yahoo and coingecko price sources
 	PriceSourceID *string `json:"price_source_id,omitempty" example:"CW8.PA"`
+	// PriceCoefficient multiplies the closes of the provider (default 1; more than 0, at most 1000000, 10 decimals).
+	// On update: absent keeps the coefficient.
+	PriceCoefficient *decimal.Decimal `json:"price_coefficient,omitempty" swaggertype:"string" example:"0.494"`
 	// LogoURL (https URL, max 500 characters). On update: absent keeps the logo, an empty string clears it.
 	// On creation, only a CoinGecko image is accepted (the administrators set the other logos).
 	LogoURL *string `json:"logo_url,omitempty" example:"https://coin-images.coingecko.com/coins/images/1/large/bitcoin.png"`
@@ -258,6 +265,14 @@ func (a *AssetInput) IsValid() (bool, error) {
 	return a.isPriceMappingValid()
 }
 
+// maxPriceCoefficient bounds the price coefficient of an asset
+var maxPriceCoefficient = decimal.NewFromInt(1_000_000)
+
+// isPriceCoefficientValid checks a price coefficient: positive, bounded, at most 10 decimals (as stored)
+func isPriceCoefficientValid(c decimal.Decimal) bool {
+	return c.IsPositive() && c.LessThanOrEqual(maxPriceCoefficient) && c.Equal(c.Round(10))
+}
+
 // isPriceMappingValid checks the price mapping of an AssetInput (an empty source means none)
 func (a *AssetInput) isPriceMappingValid() (bool, error) {
 	source := a.PriceSource
@@ -274,6 +289,10 @@ func (a *AssetInput) isPriceMappingValid() (bool, error) {
 		return false, ErrAssetPriceMappingInvalid
 	}
 	if a.PriceSourceID != nil && len(*a.PriceSourceID) > AssetPriceSourceIDMaxLength {
+		return false, ErrAssetPriceMappingInvalid
+	}
+	if a.PriceCoefficient != nil && (!isPriceCoefficientValid(*a.PriceCoefficient) ||
+		!source.IsProvider() && !a.PriceCoefficient.Equal(decimal.NewFromInt(1))) {
 		return false, ErrAssetPriceMappingInvalid
 	}
 	if source.IsProvider() && a.PriceSourceID == nil {

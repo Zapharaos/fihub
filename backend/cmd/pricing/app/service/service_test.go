@@ -124,6 +124,15 @@ func TestSearchAssets(t *testing.T) {
 	require.Len(t, resp.GetCandidates(), 1, "the candidate known locally is omitted")
 	assert.Equal(t, "CW8.MI", resp.GetCandidates()[0].GetSourceId())
 
+	// An asset following the quote with a coefficient does not hide the quoted asset
+	fund := f.yahoo
+	fund.PriceCoefficient = decimal.RequireFromString("0.494")
+	f.memory.Assets[fund.ID] = fund
+	resp, err = f.svc.SearchAssets(context.Background(), &pricingpb.SearchAssetsRequest{Query: "cw8"})
+	require.NoError(t, err)
+	assert.Equal(t, "0.494", resp.GetAssets()[0].GetPriceCoefficient())
+	assert.Len(t, resp.GetCandidates(), 2)
+
 	// A provider failure only removes the candidates
 	f.prices.err = errors.New("down")
 	resp, err = f.svc.SearchAssets(context.Background(), &pricingpb.SearchAssetsRequest{Query: "cw8"})

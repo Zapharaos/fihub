@@ -49,7 +49,7 @@ func (r *Postgres) PortfolioDays(ctx context.Context, userID uuid.UUID, from tim
 // splitRatio is the SQL product of the split ratios of an asset after a day (exclusive) and up to another one: the
 // price of the first day divided by it is comparable with the price of the second one
 func splitRatio(assetID, after, until string) string {
-	return `COALESCE((SELECT EXP(SUM(LN(sp.ratio))) FROM asset_splits sp WHERE sp.asset_id = ` + assetID +
+	return `COALESCE((SELECT EXP(SUM(LN(sp.ratio))) FROM asset_unit_splits sp WHERE sp.asset_id = ` + assetID +
 		` AND sp.split_date > ` + after + ` AND sp.split_date <= ` + until + `), 1)`
 }
 
@@ -113,7 +113,7 @@ func (r *Postgres) UnrecordedSplits(ctx context.Context) ([]UnrecordedSplit, err
 	var list []UnrecordedSplit
 	err := r.conn.SelectContext(ctx, &list, `SELECT p.user_id, p.account_id, acc.name AS account_name, p.asset_id,
 			a.symbol, a.name, s.split_date, s.ratio, p.quantity
-		FROM asset_splits s
+		FROM asset_unit_splits s
 		JOIN position_snapshots p ON p.asset_id = s.asset_id AND p.snapshot_date = s.split_date - 1 AND p.quantity > 0
 		JOIN accounts acc ON acc.id = p.account_id AND NOT acc.archived
 		JOIN assets a ON a.id = s.asset_id

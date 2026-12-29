@@ -196,6 +196,31 @@ func TestService_Closes_Split(t *testing.T) {
 	assert.Equal(t, calls+1, provider.calls)
 }
 
+// TestService_Closes_Coefficient tests an asset following a quote with a coefficient, before and after a split of it
+func TestService_Closes_Coefficient(t *testing.T) {
+	price := decimal.RequireFromString
+	provider := &splitProvider{fakeProvider: fakeProvider{published: map[string]decimal.Decimal{"2024-05-01": price("80"), "2024-05-02": price("90")}}}
+	repository := newMemoryRepository()
+	now := day("2024-05-02")
+	service := pricing.NewServiceWithClock(repository, map[models.PriceSource]pricing.PriceProvider{models.PriceSourceYahoo: provider},
+		func() time.Time { return now })
+	asset := yahooAsset()
+	asset.PriceCoefficient = price("0.494")
+	closes, err := service.Closes(context.Background(), asset, day("2024-05-01"), now)
+	require.NoError(t, err)
+	assert.Equal(t, "39.52", closes["2024-05-01"].String())
+	assert.Equal(t, "44.46", closes["2024-05-02"].String(), "today, not cached")
+	assert.Equal(t, "39.52", repository.closes["2024-05-01"].String())
+
+	provider.published = map[string]decimal.Decimal{"2024-05-01": price("40"), "2024-05-02": price("45"), "2024-05-03": price("46")}
+	provider.splits = []pricing.Split{{Date: day("2024-05-03"), Ratio: price("2")}}
+	now = day("2024-05-03")
+	closes, err = service.Closes(context.Background(), asset, day("2024-05-01"), now)
+	require.NoError(t, err)
+	assert.Equal(t, "19.76", closes["2024-05-01"].String(), "the whole history is adjusted alike")
+	assert.Equal(t, "22.724", closes["2024-05-03"].String())
+}
+
 func clock(s string) func() time.Time {
 	return func() time.Time { return day(s).Add(15 * time.Hour) }
 }

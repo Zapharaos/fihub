@@ -36,6 +36,16 @@ type Asset struct {
 	PriceSource   models.PriceSource `db:"price_source"`
 	PriceSourceID *string            `db:"price_source_id"`
 	QuoteCurrency *string            `db:"quote_currency"`
+	// PriceCoefficient multiplies the closes of the provider (see models.Asset)
+	PriceCoefficient decimal.Decimal `db:"price_coefficient"`
+}
+
+// Coefficient returns the multiplier of the provider closes (1 when not set)
+func (a Asset) Coefficient() decimal.Decimal {
+	if a.PriceCoefficient.IsZero() {
+		return decimal.NewFromInt(1)
+	}
+	return a.PriceCoefficient
 }
 
 // Currency returns the quote currency of the asset (empty when unknown)

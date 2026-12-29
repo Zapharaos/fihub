@@ -37,6 +37,10 @@ export interface ModelsAsset {
     logo_url?: string;
     name?: string;
     /**
+     * PriceCoefficient multiplies the closes of the provider: units of the quoted security held by one unit of the asset (an unlisted fund following a listed share); 1 for an asset quoted itself
+     */
+    price_coefficient?: string;
+    /**
      * PriceSource is the provider of the daily closes
      */
     price_source?: ModelsPriceSource;

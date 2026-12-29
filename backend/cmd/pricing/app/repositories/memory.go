@@ -88,6 +88,7 @@ func (m *Memory) HeldAssets(_ context.Context) ([]HeldAsset, error) {
 		}
 		held := HeldAsset{FirstDate: first}
 		held.ID, held.PriceSource, held.PriceSourceID, held.QuoteCurrency = a.ID, a.PriceSource, a.PriceSourceID, a.QuoteCurrency
+		held.PriceCoefficient = a.PriceCoefficient
 		result = append(result, held)
 	}
 	return result, nil

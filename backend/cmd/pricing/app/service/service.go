@@ -15,6 +15,7 @@ import (
 	"github.com/Zapharaos/fihub-backend/internal/models"
 	"github.com/Zapharaos/fihub-backend/internal/pricing"
 	"github.com/google/uuid"
+	"github.com/shopspring/decimal"
 	"go.uber.org/zap"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -68,7 +69,8 @@ func getAsset(ctx context.Context, id string) (models.Asset, error) {
 }
 
 func pricingAsset(a models.Asset) pricing.Asset {
-	return pricing.Asset{ID: a.ID, PriceSource: a.PriceSource, PriceSourceID: a.PriceSourceID, QuoteCurrency: a.QuoteCurrency}
+	return pricing.Asset{ID: a.ID, PriceSource: a.PriceSource, PriceSourceID: a.PriceSourceID, QuoteCurrency: a.QuoteCurrency,
+		PriceCoefficient: a.PriceCoefficient}
 }
 
 func currency(a models.Asset) string {
@@ -91,7 +93,8 @@ func (s *Service) SearchAssets(ctx context.Context, req *pricingpb.SearchAssetsR
 	}
 	known := map[string]bool{}
 	for _, a := range assets {
-		if a.PriceSourceID != nil {
+		// an asset following a quote with a coefficient does not replace the quoted asset itself
+		if a.PriceSourceID != nil && pricingAsset(a).Coefficient().Equal(decimal.NewFromInt(1)) {
 			known[string(a.PriceSource)+":"+*a.PriceSourceID] = true
 		}
 	}

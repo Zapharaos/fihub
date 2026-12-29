@@ -620,6 +620,8 @@ message Asset {
   optional string country = 14;
   // Custom name given by the user (alias endpoints only)
   optional string alias = 15;
+  // Multiplier of the provider closes (decimal)
+  string price_coefficient = 16;
 }
 
 // AssetInput carries the writable fields of an asset
@@ -636,6 +638,8 @@ message AssetInput {
   optional string logo_url = 9;
   // Update: absent keeps the country, empty clears it
   optional string country = 10;
+  // Multiplier of the provider closes (decimal). Update: absent keeps it
+  optional string price_coefficient = 11;
 }
 
 message CreateAssetRequest {

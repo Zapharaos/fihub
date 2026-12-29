@@ -24,6 +24,10 @@ export interface HandlersProfileAsset {
      */
     logo_url?: string;
     name?: string;
+    /**
+     * PriceCoefficient multiplies the closes of the provider (default 1; more than 0, at most 1000000, 10 decimals). On update: absent keeps the coefficient.
+     */
+    price_coefficient?: string;
     price_source?: ModelsPriceSource;
     /**
      * PriceSourceID is required for the yahoo and coingecko price sources

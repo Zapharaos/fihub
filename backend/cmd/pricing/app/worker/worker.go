@@ -273,7 +273,7 @@ func (e *Engine) RefreshAsset(ctx context.Context, assetID uuid.UUID) error {
 		start = *first
 	}
 	_, err = e.Prices().Closes(ctx, pricing.Asset{ID: asset.ID, PriceSource: asset.PriceSource,
-		PriceSourceID: asset.PriceSourceID, QuoteCurrency: asset.QuoteCurrency}, start, today)
+		PriceSourceID: asset.PriceSourceID, QuoteCurrency: asset.QuoteCurrency, PriceCoefficient: asset.PriceCoefficient}, start, today)
 	return err
 }
 

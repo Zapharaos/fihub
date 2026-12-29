@@ -20,6 +20,11 @@ func TestPriceSource(t *testing.T) {
 	assert.False(t, PriceSourceNone.IsProvider())
 }
 
+func withCoefficient(source PriceSource, value string) AssetInput {
+	coefficient := decimal.RequireFromString(value)
+	return AssetInput{PriceSource: source, PriceSourceID: strPtr("GIB"), QuoteCurrency: strPtr("USD"), PriceCoefficient: &coefficient}
+}
+
 func TestAssetInputPriceMapping(t *testing.T) {
 	a := AssetInput{Symbol: "BTC", Name: "Bitcoin", Type: AssetCrypto, PriceSource: " CoinGecko ", PriceSourceID: strPtr(" bitcoin ")}
 	a.Normalize()
@@ -46,6 +51,13 @@ func TestAssetInputPriceMapping(t *testing.T) {
 		{"yahoo", AssetInput{PriceSource: PriceSourceYahoo, PriceSourceID: strPtr("CW8.PA"), QuoteCurrency: strPtr("EUR"), Exchange: strPtr("PAR")}, true},
 		{"manual", AssetInput{PriceSource: PriceSourceManual, QuoteCurrency: strPtr("EUR")}, true},
 		{"none", AssetInput{}, true},
+		{"coefficient", withCoefficient(PriceSourceYahoo, "0.494"), true},
+		{"coefficient 1 without provider", withCoefficient(PriceSourceManual, "1"), true},
+		{"coefficient without provider", withCoefficient(PriceSourceManual, "0.494"), false},
+		{"zero coefficient", withCoefficient(PriceSourceYahoo, "0"), false},
+		{"negative coefficient", withCoefficient(PriceSourceYahoo, "-1"), false},
+		{"coefficient too large", withCoefficient(PriceSourceYahoo, "1000001"), false},
+		{"coefficient too precise", withCoefficient(PriceSourceYahoo, "0.12345678901"), false},
 		{"unknown source", AssetInput{PriceSource: "bloomberg"}, false},
 		{"yahoo without id", AssetInput{PriceSource: PriceSourceYahoo, QuoteCurrency: strPtr("EUR")}, false},
 		{"yahoo without currency", AssetInput{PriceSource: PriceSourceYahoo, PriceSourceID: strPtr("CW8.PA")}, false},
