@@ -13,8 +13,9 @@ Once signed in, the side menu (or the **Menu** button on mobile) is organized as
 | | Transactions | `/dashboard/transactions` |
 | Analytics | Analysis | `/dashboard/analysis` |
 | | Compare | `/dashboard/compare` |
+| Accounting | Income and spending | `/dashboard/spending` |
+| | Categories and rules | `/dashboard/categories` |
 | | Tax | `/dashboard/tax` |
-| | Income and spending | `/dashboard/spending` |
 | Synchronization | Sync history | `/dashboard/sync` |
 | — | Notifications (badge with the unread count) | `/notifications` |
 | — | Administration (if you have the permission) | `/dashboard/admin` |

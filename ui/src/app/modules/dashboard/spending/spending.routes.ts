@@ -6,8 +6,4 @@ export const routes: Routes = [
     path: '',
     component: SpendingComponent,
   },
-  {
-    path: 'categories',
-    redirectTo: '/dashboard/spending?tab=categories',
-  },
 ];

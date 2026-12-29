@@ -36,7 +36,6 @@ import {SpendingExportDialogComponent, SpendingExportFormat} from '../components
 import {UncategorizedLinkComponent} from '../components/uncategorized-link.component';
 import {addMonths, categoryChanges, categoryOptions, chartSeries, cumulativeSpending, daysOf, difference, elapsedMonths, Figures, figures, incomePayments, incomeView, isIncome, monthLabel, monthlyAverage,
   periodBudget, previousAverage, SERIES, topPayees} from '../spending-utils';
-import {SpendingCategoriesComponent} from './spending-categories.component';
 
 /** Value of the "automatic" choice of a payment, and key of the payments without category. */
 const NONE = '';
@@ -51,7 +50,7 @@ const LAST_YEAR = 'last-year';
 /** Choice of a month or a year by hand. */
 const OTHER = 'other';
 
-const TABS = ['overview', 'comparison', 'analysis', 'payments', 'categories'];
+const TABS = ['overview', 'comparison', 'analysis', 'payments'];
 /** Color of the small categories grouped in the chart. */
 const OTHERS_COLOR = 'var(--p-surface-400, #a1a1aa)';
 
@@ -64,7 +63,7 @@ const sumOf = (amounts: string[]) => amounts.reduce((total, a) => total + Number
 @Component({
   selector: 'app-spending',
   imports: [NgTemplateOutlet, FormsModule, RouterLink, TranslatePipe, Button, DatePicker, Message, MultiSelect, Select, SelectButton, TableModule, Tooltip, Tab, TabList, TabPanel, TabPanels, Tabs,
-    AllocationDonutComponent, BarChartComponent, LineChartComponent, SpendingAnalysisComponent, SpendingCategoriesComponent, SpendingEvolutionComponent, SpendingExportDialogComponent, ListSkeletonComponent, EntityAvatarComponent, CategoryIconComponent, PaymentCategoryComponent, UncategorizedLinkComponent, MoneyPipe, UtcDatePipe],
+    AllocationDonutComponent, BarChartComponent, LineChartComponent, SpendingAnalysisComponent, SpendingEvolutionComponent, SpendingExportDialogComponent, ListSkeletonComponent, EntityAvatarComponent, CategoryIconComponent, PaymentCategoryComponent, UncategorizedLinkComponent, MoneyPipe, UtcDatePipe],
   templateUrl: './spending.component.html',
   // the tabs are narrower on a phone
   host: {'(window:resize)': 'tabList().updateInkBar()'},
@@ -537,9 +536,6 @@ export class SpendingComponent implements OnInit {
   }
 
   protected onTab(tab: string | number | undefined): void {
-    if (this.tab() === 'categories' && tab !== 'categories') {
-      this.reload.next(); // the categories, the rules or the budgets may have changed
-    }
     this.tab.set(`${tab}`);
     void this.router.navigate([], {relativeTo: this.route, queryParams: {tab: tab === TABS[0] ? null : tab}, queryParamsHandling: 'merge', replaceUrl: true});
   }

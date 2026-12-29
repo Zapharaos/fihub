@@ -1324,7 +1324,8 @@
             "administration": "Administration",
             "wealth": "Patrimoine",
             "analysis": "Analyses",
-            "sync": "Synchronisation"
+            "sync": "Synchronisation",
+            "accounting": "Comptabilité"
         },
         "short": {
             "dashboard": "Accueil",
@@ -3336,7 +3337,7 @@
         "name": "Nom",
         "export-hint": {
             "pdf": "À lire, imprimer ou envoyer : chiffres clés, graphiques, catégories, budgets et paiements.",
-            "xlsx": "Pour faire vos calculs : synthèse, catégories et paiements en trois feuilles.",
+            "xlsx": "Pour faire vos calculs : une feuille pour la synthèse, les dépenses, les revenus et les paiements.",
             "csv": "Pour les importer dans un autre logiciel."
         },
         "rolling": "12 derniers mois",
@@ -3362,11 +3363,10 @@
         "budget-from": "À partir de",
         "budget-history": "Historique ({{count}})",
         "tabs": {
-            "overview": "Aperçu",
+            "overview": "Résumé",
             "comparison": "Comparer",
             "analysis": "Analyse",
-            "payments": "Paiements",
-            "categories": "Catégories"
+            "payments": "Transactions"
         },
         "without-category": "{{count}} paiement(s) sans catégorie",
         "compare-empty": "Aucune donnée antérieure à comparer.",
@@ -3430,11 +3430,12 @@
         "monthly-average": "Par mois",
         "total": "Total",
         "hint": "Les virements internes, les investissements et les revenus ne sont pas comptés ; les remboursements par carte sont déduits de leur catégorie.",
-        "payments": "Paiements · {{period}}",
+        "payments": "Transactions · {{period}}",
         "show-all": "Tout afficher",
-        "no-payment": "Aucun paiement.",
+        "no-payment": "Aucune transaction.",
         "date": "Date",
         "payment": "Paiement",
+        "transaction": "Transaction",
         "amount": "Montant",
         "not-counted": "Non compté",
         "uncategorized": "Sans catégorie",
@@ -3512,6 +3513,8 @@
             "compare-same": "Vous avez reçu autant.",
             "top-payees": "D'où vient l'argent",
             "biggest": "Plus gros montants reçus"
-        }
+        },
+        "categories-title": "Catégories et règles",
+        "categories-subtitle": "Comment vos revenus et dépenses sont classés, avec un budget mensuel par catégorie."
     }
 }

@@ -1381,7 +1381,8 @@
             "administration": "Administration",
             "wealth": "Wealth",
             "analysis": "Analysis",
-            "sync": "Synchronization"
+            "sync": "Synchronization",
+            "accounting": "Accounting"
         },
         "short": {
             "dashboard": "Dashboard",
@@ -3336,7 +3337,7 @@
         "name": "Name",
         "export-hint": {
             "pdf": "To read, print or send: main figures, charts, categories, budgets and payments.",
-            "xlsx": "To work on the figures: summary, categories and payments in three sheets.",
+            "xlsx": "To work on the figures: a sheet each for the summary, the spending, the income and the payments.",
             "csv": "To import them into another application."
         },
         "rolling": "Last 12 months",
@@ -3362,11 +3363,10 @@
         "budget-from": "From",
         "budget-history": "History ({{count}})",
         "tabs": {
-            "overview": "Overview",
+            "overview": "Summary",
             "comparison": "Compare",
             "analysis": "Analysis",
-            "payments": "Payments",
-            "categories": "Categories"
+            "payments": "Transactions"
         },
         "without-category": "{{count}} payment(s) without category",
         "compare-empty": "No earlier data to compare with.",
@@ -3430,11 +3430,12 @@
         "monthly-average": "Per month",
         "total": "Total",
         "hint": "Internal transfers, investments and income are left out; card refunds are deducted from their category.",
-        "payments": "Payments · {{period}}",
+        "payments": "Transactions · {{period}}",
         "show-all": "Show all",
-        "no-payment": "No payment.",
+        "no-payment": "No transaction.",
         "date": "Date",
         "payment": "Payment",
+        "transaction": "Transaction",
         "amount": "Amount",
         "not-counted": "Not counted",
         "uncategorized": "Uncategorized",
@@ -3512,6 +3513,8 @@
             "compare-same": "You received the same amount.",
             "top-payees": "Where the money comes from",
             "biggest": "Biggest amounts received"
-        }
+        },
+        "categories-title": "Categories and rules",
+        "categories-subtitle": "How your income and spending are sorted, with a monthly budget per category."
     }
 }

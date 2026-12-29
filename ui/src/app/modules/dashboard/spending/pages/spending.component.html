@@ -4,7 +4,7 @@
       <h1 class="text-xl font-semibold tracking-tight m-0">{{ 'spending.title' | translate }}</h1>
       <p class="text-sm text-surface-500 m-0">{{ 'spending.subtitle' | translate }}</p>
     </div>
-    @if (tab() !== 'categories' && tab() !== 'analysis') {
+    @if (tab() !== 'analysis') {
       <div class="flex flex-wrap items-center gap-2">
         <p-selectbutton [options]="kinds()" optionValue="value" optionLabel="label" [allowEmpty]="false" [ngModel]="income()" (ngModelChange)="onKindChange($event)" [ariaLabel]="'spending.kind' | translate" />
         <p-select [options]="yearOptions()" optionValue="value" optionLabel="label" [ngModel]="year()" (ngModelChange)="onYearChange($event)" [ariaLabel]="'spending.year' | translate" />
@@ -44,13 +44,10 @@
           <span class="max-md:hidden ml-1.5 rounded-full px-1.5 py-0.5 text-xs bg-surface-200 dark:bg-surface-800" [title]="'spending.without-category' | translate: {count}">{{ count }}</span>
         }
       </p-tab>
-      <p-tab class="max-md:!px-2 max-md:!text-sm" value="categories">{{ 'spending.tabs.categories' | translate }}</p-tab>
     </p-tablist>
     <p-tabpanels class="!px-0 !pb-0 !bg-transparent">
       <p-tabpanel [value]="tab()">
-        @if (tab() === 'categories') {
-          <app-spending-categories />
-        } @else if (loading()) {
+        @if (loading()) {
           <app-list-skeleton [rows]="8" />
         } @else if (failed()) {
           <div class="rounded-xl border border-dashed border-surface-300 dark:border-surface-700 p-10 flex flex-col items-center gap-3 text-center text-sm text-surface-500">
@@ -185,10 +182,10 @@
                   }
                   @if (!income() && !wholeYear() && !hasBudget()) {
                     <p class="text-xs text-surface-500 m-0">{{ 'spending.no-budget' | translate }}
-                      <button type="button" class="bg-transparent border-0 p-0 text-xs text-primary-500 cursor-pointer hover:underline" (click)="onTab('categories')">{{ 'spending.tabs.categories' | translate }}</button>.</p>
+                      <a routerLink="/dashboard/categories" class="text-xs text-primary-500 no-underline hover:underline">{{ 'spending.categories-title' | translate }}</a>.</p>
                   }
                   <p class="text-xs text-surface-500 m-0">{{ text('hint') | translate }}
-                    @if (income()) { <button type="button" class="bg-transparent border-0 p-0 text-xs text-primary-500 cursor-pointer hover:underline" (click)="onTab('categories')">{{ 'spending.income.add-rule' | translate }}</button> }</p>
+                    @if (income()) { <a routerLink="/dashboard/categories" class="text-xs text-primary-500 no-underline hover:underline">{{ 'spending.income.add-rule' | translate }}</a> }</p>
                 </section>
 
                 @if (wholeYear()) {
@@ -341,7 +338,7 @@
                       <ng-template pTemplate="header">
                         <tr>
                           <th class="max-md:hidden">{{ 'spending.date' | translate }}</th>
-                          <th>{{ 'spending.payment' | translate }}</th>
+                          <th>{{ 'spending.transaction' | translate }}</th>
                           <th class="num max-md:hidden">{{ 'spending.amount' | translate }}</th>
                           <th>{{ 'spending.category-label' | translate }}</th>
                         </tr>

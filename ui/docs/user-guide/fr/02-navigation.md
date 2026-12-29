@@ -13,8 +13,9 @@ Une fois connecté, le menu latéral (ou le bouton **Menu** sur mobile) est orga
 | | Transactions | `/dashboard/transactions` |
 | Analyses | Analyse | `/dashboard/analysis` |
 | | Comparer | `/dashboard/compare` |
+| Comptabilité | Revenus et dépenses | `/dashboard/spending` |
+| | Catégories et règles | `/dashboard/categories` |
 | | Fiscalité | `/dashboard/tax` |
-| | Revenus et dépenses | `/dashboard/spending` |
 | Synchronisation | Historique des synchros | `/dashboard/sync` |
 | — | Notifications (badge du nombre de non lues) | `/notifications` |
 | — | Administration (si vous avez la permission) | `/dashboard/admin` |
