@@ -8,10 +8,9 @@
       @if (tab() === 'overview') {
         <p-select [options]="years()" optionValue="value" optionLabel="label" [ngModel]="year()" (ngModelChange)="onYear($event)" [ariaLabel]="'spending.year' | translate" />
       }
-      <p-button class="max-md:hidden" severity="secondary" [outlined]="true" icon="pi pi-tags" [label]="'spending.categories-title' | translate" routerLink="/dashboard/cash-flow/categories" />
-      <p-button class="md:hidden" severity="secondary" [outlined]="true" icon="pi pi-tags" [ariaLabel]="'spending.categories-title' | translate" routerLink="/dashboard/cash-flow/categories" />
+      <p-button severity="secondary" [outlined]="true" icon="pi pi-tags" styleClass="phone-icon-only" [label]="'spending.categories-title' | translate" routerLink="/dashboard/cash-flow/categories" />
       @if (tab() === 'overview' && spending()?.account_count) {
-        <app-row-menu [items]="actions()" />
+        <p-button severity="secondary" [outlined]="true" icon="pi pi-download" styleClass="phone-icon-only" [label]="'spending.export' | translate" (onClick)="exportDialog.set(true)" />
         <app-spending-export-dialog [(visible)]="exportDialog" [period]="rolling() ? ('spending.rolling' | translate) : address()" [month]="exportedMonth()" [months]="12" />
       }
     </div>

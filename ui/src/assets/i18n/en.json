@@ -3392,7 +3392,6 @@
             "year": "{{count}} of {{total}} months checked.",
             "mark": "Mark as checked",
             "again": "Check again",
-            "mark-year": "Mark every month as checked",
             "undo": "Remove the check",
             "state-done": "Checked",
             "state-changed": "Changed since",

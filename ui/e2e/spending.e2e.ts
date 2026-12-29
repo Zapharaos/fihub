@@ -176,11 +176,7 @@ test('a rule and a manual choice categorize the payments of the month', async ({
 
   // the month checked, changed by another category, then checked again
   const check = page.getByTestId('spending-check');
-  const action = async (name: string) => {
-    await page.locator('header.page-header').getByRole('button', {name: 'Actions'}).click();
-    await page.getByRole('menuitem', {name}).click();
-  };
-  await action('Mark as checked');
+  await page.getByRole('button', {name: 'Mark as checked'}).click();
   await expect(check).toContainText('Checked on');
   await tab('Transactions');
   const payments = page.getByTestId('spending-payments');
@@ -189,6 +185,11 @@ test('a rule and a manual choice categorize the payments of the month', async ({
   await expect(page.getByText('changed since you checked it')).toBeVisible();
   await payments.getByRole('combobox', {name: 'Category of CORNER SHOP'}).click();
   await page.getByRole('option', {name: 'Groceries'}).click();
+  await expect(check).toContainText('Checked on');
+
+  await check.getByRole('button', {name: 'Remove the check'}).click();
+  await expect(check).toHaveCount(0);
+  await page.getByRole('button', {name: 'Mark as checked'}).click();
   await expect(check).toContainText('Checked on');
 
   // figures and comparison: a payment of the previous month, and an income
@@ -283,8 +284,6 @@ test('a rule and a manual choice categorize the payments of the month', async ({
   await page.goto(month);
   await expect(page.getByTestId('spending-forecast')).toContainText('Recurring payments to come');
   await page.goto('/dashboard/cash-flow');
-  // the check of the year is in the menu
-  await action('Mark every month as checked');
   await expect(months.getByRole('row', {name: /In progress/})).toHaveCount(0);
   await expect(months.locator('tbody').getByRole('row').first()).toContainText('Checked');
   await tab('Analysis');
@@ -307,7 +306,7 @@ test('a rule and a manual choice categorize the payments of the month', async ({
 
   // the export
   const exportAs = async (format: RegExp) => {
-    await action('Export');
+    await page.getByRole('button', {name: /Export$/}).click();
     const download = page.waitForEvent('download');
     await page.getByRole('dialog').getByRole('button', {name: format}).click();
     return download;

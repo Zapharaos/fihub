@@ -5,7 +5,6 @@ import {FormsModule} from '@angular/forms';
 import {ActivatedRoute, Router, RouterLink} from '@angular/router';
 import {TranslatePipe, TranslateService} from '@ngx-translate/core';
 import {catchError, forkJoin, of, Subject, switchMap} from 'rxjs';
-import {MenuItem} from 'primeng/api';
 import {Button} from 'primeng/button';
 import {Message} from 'primeng/message';
 import {Select} from 'primeng/select';
@@ -15,10 +14,7 @@ import {ModelsSpending, ModelsSpendingAnalysis, ModelsSpendingCategory, ModelsSp
 import {AllocationDonutComponent} from '@modules/dashboard/pages/overview/allocation-donut.component';
 import {BarChartComponent} from '@shared/components/charts/bar-chart.component';
 import {ListSkeletonComponent} from '@shared/components/list-skeleton/list-skeleton.component';
-import {RowMenuComponent} from '@shared/components/row-menu/row-menu.component';
 import {MoneyPipe} from '@shared/pipes/money.pipe';
-import {NotificationService} from '@shared/services/notification.service';
-import {handleErrors} from '@shared/utils/errors';
 import {SpendingAnalysisComponent} from '../components/spending-analysis.component';
 import {SpendingEvolutionComponent} from '../components/spending-evolution.component';
 import {SpendingExportDialogComponent} from '../components/spending-export-dialog.component';
@@ -33,12 +29,11 @@ const sumOf = (amounts: string[]) => amounts.reduce((total, a) => total + Number
 @Component({
   selector: 'app-cash-flow',
   imports: [NgTemplateOutlet, FormsModule, RouterLink, TranslatePipe, Button, Message, Select, TableModule, Tab, TabList, TabPanel, TabPanels, Tabs, AllocationDonutComponent, BarChartComponent, ListSkeletonComponent,
-    RowMenuComponent, SpendingAnalysisComponent, SpendingEvolutionComponent, SpendingExportDialogComponent, SpendingTilesComponent, MoneyPipe],
+    SpendingAnalysisComponent, SpendingEvolutionComponent, SpendingExportDialogComponent, SpendingTilesComponent, MoneyPipe],
   templateUrl: './cash-flow.component.html',
 })
 export class CashFlowComponent implements OnInit {
   private readonly spendingService = inject(SpendingService);
-  private readonly notificationService = inject(NotificationService);
   private readonly translate = inject(TranslateService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -134,16 +129,6 @@ export class CashFlowComponent implements OnInit {
     return {total: total.toFixed(2), items: items.map(([id, amount]) => ({id, label: options.get(id) ?? this.translate.instant('spending.uncategorized') as string,
       value: amount.toFixed(2), weight: `${amount * 100 / total}`}))};
   });
-  /** Menu of the header. */
-  protected readonly actions = computed<MenuItem[]>(() => {
-    this.langChange();
-    const item = (key: string, icon: string, command: () => void) => ({label: this.translate.instant(`spending.${key}`) as string, icon: `pi ${icon}`, command});
-    return [
-      ...this.checked() < this.rows().length ? [item('check.mark-year', 'pi-check', () => this.checkAll())] : [],
-      item('export', 'pi-download', () => this.exportDialog.set(true)),
-    ];
-  });
-
   ngOnInit(): void {
     this.reload.pipe(
       switchMap(() => forkJoin({
@@ -189,13 +174,6 @@ export class CashFlowComponent implements OnInit {
 
   protected open(period: string): void {
     void this.router.navigate(['/dashboard/cash-flow', period]);
-  }
-
-  private checkAll(): void {
-    this.spendingService.setSpendingChecks({...this.period(), checked: true}).subscribe({
-      next: () => this.reload.next(),
-      error: e => handleErrors(e, this.notificationService),
-    });
   }
 
   protected lang(): string {

@@ -3392,7 +3392,6 @@
             "year": "{{count}} mois vérifiés sur {{total}}.",
             "mark": "Marquer comme vérifié",
             "again": "Vérifier à nouveau",
-            "mark-year": "Marquer tous les mois comme vérifiés",
             "undo": "Retirer la vérification",
             "state-done": "Vérifié",
             "state-changed": "Modifié depuis",

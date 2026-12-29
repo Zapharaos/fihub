@@ -12,12 +12,18 @@
         }
       </div>
       @if (canCheck() && check().state === 'done') {
-        <span class="inline-flex items-center gap-1.5 text-sm text-green-700 dark:text-green-400" data-testid="spending-check"><i class="pi pi-check-circle" aria-hidden="true"></i>{{ 'spending.check.done' | translate: {date: (check().at | utcDate)} }}</span>
+        <span class="inline-flex items-center gap-1.5 text-sm text-green-700 dark:text-green-400" data-testid="spending-check"><i class="pi pi-check-circle" aria-hidden="true"></i>{{ 'spending.check.done' | translate: {date: (check().at | utcDate)} }}
+          <p-button size="small" severity="secondary" [text]="true" icon="pi pi-times" styleClass="!p-0 !w-6 !h-6" [ariaLabel]="'spending.check.undo' | translate" [title]="'spending.check.undo' | translate" [disabled]="checking()" (onClick)="setChecked(false)" /></span>
       }
     </div>
     @if (spending()?.account_count) {
-      <div class="flex items-center"><app-row-menu [items]="actions()" />
-      <app-spending-export-dialog [(visible)]="exportDialog" [period]="periodLabel()" [month]="exported().month" [months]="exported().months" [compared]="comparedPeriod()?.month" /></div>
+      <div class="flex items-center gap-2">
+        @if (canCheck() && check().state === 'none') {
+          <p-button severity="secondary" [outlined]="true" icon="pi pi-check" styleClass="phone-icon-only" [label]="'spending.check.mark' | translate" [loading]="checking()" (onClick)="setChecked(true)" />
+        }
+        <p-button severity="secondary" [outlined]="true" icon="pi pi-download" styleClass="phone-icon-only" [label]="'spending.export' | translate" (onClick)="exportDialog.set(true)" />
+        <app-spending-export-dialog [(visible)]="exportDialog" [period]="periodLabel()" [month]="exported().month" [months]="exported().months" [compared]="comparedPeriod()?.month" />
+      </div>
     }
   </header>
 
@@ -57,7 +63,10 @@
 
               @if (check().state === 'changed') {
                 <p-message severity="warn"><span class="block first-letter:uppercase">{{ 'spending.check.changed' | translate: {period: periodLabel(), date: (check().at | utcDate)} }}</span>
-                  <p-button class="block mt-2" size="small" severity="secondary" [outlined]="true" icon="pi pi-check" [label]="'spending.check.again' | translate" [loading]="checking()" (onClick)="setChecked(true)" /></p-message>
+                  <span class="flex flex-wrap gap-2 mt-2">
+                    <p-button size="small" severity="secondary" [outlined]="true" icon="pi pi-check" [label]="'spending.check.again' | translate" [loading]="checking()" (onClick)="setChecked(true)" />
+                    <p-button size="small" severity="secondary" [text]="true" [label]="'spending.check.undo' | translate" [disabled]="checking()" (onClick)="setChecked(false)" />
+                  </span></p-message>
               }
 
               @if (tab() === 'overview') {
