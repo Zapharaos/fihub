@@ -588,15 +588,15 @@ func GetOIDCSettings(w http.ResponseWriter, r *http.Request) {
 //	@Id				SetOIDCSettings
 //
 //	@Summary		Update the single sign-on settings
-//	@Description	Replaces the settings. An empty client_secret keeps the stored one. Superadmin only: these settings can
-//	@Description	give any role to any account.
+//	@Description	Replaces the settings. An empty client_secret keeps the stored one, unless the issuer changes.
+//	@Description	Superadmin only: these settings can give any role to any account.
 //	@Tags			Admin
 //	@Accept			json
 //	@Produce		json
 //	@Param			settings	body	models.OIDCSettings	true	"single sign-on settings"
 //	@Security		Bearer
 //	@Success		200	{object}	models.OIDCSettings
-//	@Failure		400	{object}	render.ErrorResponse	"oidc-settings-incomplete, oidc-role-mapping-invalid"
+//	@Failure		400	{object}	render.ErrorResponse	"oidc-settings-incomplete, oidc-role-mapping-invalid, oidc-client-secret-required"
 //	@Failure		403	{string}	string	"Permission denied"
 //	@Router			/api/v1/admin/settings/oidc [put]
 func SetOIDCSettings(w http.ResponseWriter, r *http.Request) {

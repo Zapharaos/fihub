@@ -83,13 +83,38 @@ func TestOIDCSettings_SaveEncryptsAndKeepsSecret(t *testing.T) {
 	assert.False(t, strings.Contains(store[oidcSettingKey], "s3cret"), "secret stored encrypted")
 
 	// Saved again without a secret: the stored one is kept
-	_, err = s.SetOIDCSettings(ctx, &authpb.OIDCSettings{Enabled: true, IssuerUrl: "https://auth.example", ClientId: "fihub",
+	_, err = s.SetOIDCSettings(ctx, &authpb.OIDCSettings{Enabled: true, IssuerUrl: "https://auth.example/", ClientId: "fihub",
 		RedirectUrl: "http://localhost:8080/api/v1/auth/oidc/callback", ProviderName: "Tinyauth"})
 	require.NoError(t, err)
 	internal, err := s.GetOIDCSettings(ctx, nil)
 	require.NoError(t, err)
 	assert.Equal(t, "s3cret", internal.GetClientSecret())
 	assert.Equal(t, "Tinyauth", internal.GetProviderName())
+}
+
+// The token exchange sends the secret to the issuer: a changed issuer must not receive the stored one
+func TestOIDCSettings_NewIssuerNeedsItsSecret(t *testing.T) {
+	memorySettings(t)
+	s := NewAuthService(nil)
+	ctx := context.Background()
+	save := func(issuer, secret string) error {
+		_, err := s.SetOIDCSettings(ctx, &authpb.OIDCSettings{IssuerUrl: issuer, ClientSecret: secret})
+		return err
+	}
+	require.NoError(t, save("https://auth.example", ""), "no stored secret to protect")
+	require.NoError(t, save("https://auth.example", "s3cret"))
+
+	err := save("https://other.example", "")
+	assert.Equal(t, codes.InvalidArgument, status.Code(err))
+	assert.Equal(t, "oidc-client-secret-required", status.Convert(err).Message())
+	stored, err := s.GetOIDCSettings(ctx, nil)
+	require.NoError(t, err)
+	assert.Equal(t, "https://auth.example", stored.GetIssuerUrl(), "nothing saved")
+
+	require.NoError(t, save("https://other.example", "new"))
+	stored, err = s.GetOIDCSettings(ctx, nil)
+	require.NoError(t, err)
+	assert.Equal(t, "new", stored.GetClientSecret())
 }
 
 func TestOIDCSettings_Validation(t *testing.T) {
