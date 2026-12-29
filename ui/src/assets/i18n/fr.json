@@ -3364,7 +3364,7 @@
         "budget-history": "Historique ({{count}})",
         "tabs": {
             "overview": "Résumé",
-            "comparison": "Comparer",
+            "comparison": "Comparaison",
             "analysis": "Analyse",
             "payments": "Transactions"
         },
@@ -3401,7 +3401,7 @@
             "state-done": "Vérifié",
             "state-changed": "Modifié depuis"
         },
-        "title": "Revenus et dépenses",
+        "title": "Trésorerie",
         "subtitle": "Ce qui entre et sort de vos comptes bancaires, par mois ou par année.",
         "year": "Année",
         "month": "Mois",

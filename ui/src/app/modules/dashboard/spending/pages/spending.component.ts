@@ -6,6 +6,7 @@ import {FormsModule} from '@angular/forms';
 import {ActivatedRoute, Router, RouterLink} from '@angular/router';
 import {TranslatePipe, TranslateService} from '@ngx-translate/core';
 import {catchError, finalize, forkJoin, of, Subject, switchMap} from 'rxjs';
+import {MenuItem} from 'primeng/api';
 import {Button} from 'primeng/button';
 import {DatePicker} from 'primeng/datepicker';
 import {Message} from 'primeng/message';
@@ -21,6 +22,7 @@ import {PAGE_SIZES, preferredPageSize, savePageSize} from '@modules/dashboard/tr
 import {exportFilename} from '@modules/dashboard/transactions/utils/transaction-export';
 import {BarChartComponent} from '@shared/components/charts/bar-chart.component';
 import {LineChartComponent} from '@shared/components/charts/line-chart.component';
+import {RowMenuComponent} from '@shared/components/row-menu/row-menu.component';
 import {ListSkeletonComponent} from '@shared/components/list-skeleton/list-skeleton.component';
 import {EntityAvatarComponent} from '@shared/components/entity-avatar/entity-avatar.component';
 import {MoneyPipe} from '@shared/pipes/money.pipe';
@@ -63,7 +65,7 @@ const sumOf = (amounts: string[]) => amounts.reduce((total, a) => total + Number
 @Component({
   selector: 'app-spending',
   imports: [NgTemplateOutlet, FormsModule, RouterLink, TranslatePipe, Button, DatePicker, Message, MultiSelect, Select, SelectButton, TableModule, Tooltip, Tab, TabList, TabPanel, TabPanels, Tabs,
-    AllocationDonutComponent, BarChartComponent, LineChartComponent, SpendingAnalysisComponent, SpendingEvolutionComponent, SpendingExportDialogComponent, ListSkeletonComponent, EntityAvatarComponent, CategoryIconComponent, PaymentCategoryComponent, UncategorizedLinkComponent, MoneyPipe, UtcDatePipe],
+    AllocationDonutComponent, BarChartComponent, LineChartComponent, SpendingAnalysisComponent, SpendingEvolutionComponent, SpendingExportDialogComponent, ListSkeletonComponent, RowMenuComponent, EntityAvatarComponent, CategoryIconComponent, PaymentCategoryComponent, UncategorizedLinkComponent, MoneyPipe, UtcDatePipe],
   templateUrl: './spending.component.html',
   // the tabs are narrower on a phone
   host: {'(window:resize)': 'tabList().updateInkBar()'},
@@ -300,8 +302,19 @@ export class SpendingComponent implements OnInit {
   protected readonly payees = computed(() => topPayees(this.kindPayments()).map(p => ({...p, amount: p.amount.toFixed(2)})));
   protected readonly biggest = computed(() => this.kindPayments().filter(p => p.counted && Number(p.converted) > 0)
     .sort((a, b) => Number(b.converted) - Number(a.converted)).slice(0, 5));
-  /** A month is checked from the header, a year from its table. */
+  /** A month is checked from the menu of the header, a year from its table. */
   protected readonly canCheck = computed(() => !this.wholeYear() && !this.loading() && !!this.spending()?.account_count);
+  /** Menu of the header. */
+  protected readonly actions = computed<MenuItem[]>(() => {
+    this.langChange();
+    const state = this.check().state;
+    const item = (key: string, icon: string, command: () => void) => ({label: this.translate.instant(`spending.${key}`) as string, icon: `pi ${icon}`, command});
+    return [
+      ...this.canCheck() && state !== 'done' ? [item(state === 'changed' ? 'check.again' : 'check.mark', 'pi-check', () => this.setChecked(true))] : [],
+      ...this.canCheck() && state !== 'none' ? [item('check.undo', 'pi-times', () => this.setChecked(false))] : [],
+      item('export', 'pi-download', () => this.exportDialog.set(true)),
+    ];
+  });
   /** One row per category with something to show, then the total (without id). */
   protected readonly rows = computed(() => {
     const s = this.shown();

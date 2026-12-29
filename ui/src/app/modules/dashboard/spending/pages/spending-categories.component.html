@@ -25,37 +25,45 @@
               <h2 class="text-sm font-semibold m-0">{{ 'spending.rules' | translate }}</h2>
               <p class="text-xs text-surface-500 m-0">{{ 'spending.rules-hint' | translate }}</p>
             </div>
-            <form class="flex flex-wrap gap-2" (ngSubmit)="addRule()">
-              <input pInputText name="pattern" class="flex-1 min-w-40" maxlength="100" [(ngModel)]="pattern"
+            <!-- the form, the list and the edited rule share their columns -->
+            <form class="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_7rem] gap-2" (ngSubmit)="addRule()">
+              <input pInputText name="pattern" class="min-w-0" maxlength="100" [(ngModel)]="pattern"
                      [placeholder]="'spending.pattern' | translate" [attr.aria-label]="'spending.pattern' | translate" />
-              <p-select name="category" class="flex-1 min-w-40" [options]="ruleOptions()" [group]="true" optionValue="id" optionLabel="label" [filter]="true" filterBy="label" appendTo="body"
+              <p-select name="category" class="min-w-0" [options]="ruleOptions()" [group]="true" optionValue="id" optionLabel="label" [filter]="true" filterBy="label" appendTo="body"
                         [(ngModel)]="ruleCategory" [placeholder]="'spending.category-label' | translate" [ariaLabel]="'spending.category-label' | translate">
                 <ng-template #selectedItem let-o><app-category-icon class="mr-2" [icon]="o.icon" />{{ o.label }}</ng-template>
                 <ng-template #item let-o><app-category-icon class="mr-2" [icon]="o.icon" />{{ o.label }}</ng-template>
               </p-select>
-              <p-button type="submit" icon="pi pi-plus" [label]="'spending.add' | translate" [loading]="saving()" [disabled]="!pattern.trim() || !ruleCategory" />
+              <p-button type="submit" [fluid]="true" icon="pi pi-plus" [label]="'spending.add' | translate" [loading]="saving()" [disabled]="!pattern.trim() || !ruleCategory" />
             </form>
             @if (rules().length === 0) {
               <p class="text-sm text-surface-500 m-0">{{ 'spending.no-rule' | translate }}</p>
             } @else {
               <ul class="flex flex-col m-0 p-0 list-none divide-y divide-surface-200 dark:divide-surface-800">
                 @for (r of rules(); track r.id) {
-                  <li class="flex items-center gap-2 py-1.5 text-sm">
+                  <li class="flex md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_7rem] items-center gap-2 py-1.5 text-sm">
                     @if (editingRule() === r.id) {
-                      <form class="flex flex-1 flex-wrap min-w-0 gap-1" (ngSubmit)="updateRule(r)">
-                        <input pInputText name="edited-pattern" class="flex-1 min-w-32" maxlength="100" [(ngModel)]="editedPattern" [attr.aria-label]="'spending.pattern' | translate" />
-                        <p-select name="edited-category" class="flex-1 min-w-32" [options]="ruleOptions()" [group]="true" optionValue="id" optionLabel="label" [filter]="true" filterBy="label" appendTo="body"
+                      <form class="grid flex-1 min-w-0 md:col-span-3 grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_7rem] gap-2" (ngSubmit)="updateRule(r)">
+                        <input pInputText name="edited-pattern" class="min-w-0" maxlength="100" [(ngModel)]="editedPattern" [attr.aria-label]="'spending.pattern' | translate" />
+                        <p-select name="edited-category" class="min-w-0" [options]="ruleOptions()" [group]="true" optionValue="id" optionLabel="label" [filter]="true" filterBy="label" appendTo="body"
                                   [(ngModel)]="editedRuleCategory" [ariaLabel]="'spending.category-label' | translate">
                           <ng-template #selectedItem let-o><app-category-icon class="mr-2" [icon]="o.icon" />{{ o.label }}</ng-template>
                           <ng-template #item let-o><app-category-icon class="mr-2" [icon]="o.icon" />{{ o.label }}</ng-template>
                         </p-select>
+                        <span class="flex justify-end">
                         <p-button type="submit" icon="pi pi-check" [text]="true" [ariaLabel]="'actions.save' | translate" [disabled]="saving() || !editedPattern.trim() || !editedRuleCategory" />
                         <p-button type="button" icon="pi pi-times" severity="secondary" [text]="true" [ariaLabel]="'actions.cancel' | translate" (click)="editingRule.set(undefined)" />
+                        </span>
                       </form>
                     } @else {
-                      <span class="flex-1 min-w-0 break-words">“{{ r.pattern }}” <i class="pi pi-arrow-right !text-[10px] text-surface-400 mx-1" aria-hidden="true"></i> @if (option(r.category_id); as o) { <app-category-icon [icon]="o.icon" /> {{ o.label }} }</span>
+                      <span class="flex flex-col flex-1 min-w-0 md:contents">
+                        <span class="md:px-3 min-w-0 break-words">{{ r.pattern }}</span>
+                        <span class="md:px-3 min-w-0 break-words max-md:text-xs max-md:text-surface-500">@if (option(r.category_id); as o) { <app-category-icon class="mr-2" [icon]="o.icon" />{{ o.label }} }</span>
+                      </span>
+                      <span class="flex justify-end">
                       <p-button icon="pi pi-pencil" severity="secondary" [text]="true" [ariaLabel]="('spending.edit' | translate) + ' ' + r.pattern" (click)="editRule(r)" />
                       <p-button icon="pi pi-trash" severity="danger" [text]="true" [ariaLabel]="('actions.delete' | translate) + ' ' + r.pattern" (click)="deleteRule(r)" />
+                      </span>
                     }
                   </li>
                 }

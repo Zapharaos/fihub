@@ -39,7 +39,7 @@ export const routes: Routes = [
     loadChildren: () => import('./tax/tax.routes').then(m => m.routes),
   },
   {
-    path: 'spending',
+    path: 'cash-flow',
     loadChildren: () => import('./spending/spending.routes').then(m => m.routes),
   },
   {

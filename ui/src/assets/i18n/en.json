@@ -3364,7 +3364,7 @@
         "budget-history": "History ({{count}})",
         "tabs": {
             "overview": "Summary",
-            "comparison": "Compare",
+            "comparison": "Comparison",
             "analysis": "Analysis",
             "payments": "Transactions"
         },
@@ -3401,7 +3401,7 @@
             "state-done": "Checked",
             "state-changed": "Changed since"
         },
-        "title": "Income and spending",
+        "title": "Cash flow",
         "subtitle": "What came in and went out of your bank accounts, by month or by year.",
         "year": "Year",
         "month": "Month",

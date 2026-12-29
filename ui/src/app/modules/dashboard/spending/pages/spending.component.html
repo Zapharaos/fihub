@@ -2,32 +2,21 @@
   <header class="page-header flex flex-wrap items-end justify-between gap-3">
     <div class="flex flex-col gap-1">
       <h1 class="text-xl font-semibold tracking-tight m-0">{{ 'spending.title' | translate }}</h1>
-      <p class="text-sm text-surface-500 m-0">{{ 'spending.subtitle' | translate }}</p>
+      @if (canCheck() && check().state === 'done') {
+        <span class="inline-flex items-center gap-1.5 text-sm text-green-700 dark:text-green-400" data-testid="spending-check"><i class="pi pi-check-circle" aria-hidden="true"></i>{{ 'spending.check.done' | translate: {date: (check().at | utcDate)} }}</span>
+      } @else {
+        <p class="text-sm text-surface-500 m-0">{{ 'spending.subtitle' | translate }}</p>
+      }
     </div>
     @if (tab() !== 'analysis') {
-      <div class="flex flex-wrap items-center gap-2">
-        <p-selectbutton [options]="kinds()" optionValue="value" optionLabel="label" [allowEmpty]="false" [ngModel]="income()" (ngModelChange)="onKindChange($event)" [ariaLabel]="'spending.kind' | translate" />
+      <div class="flex items-center gap-2">
         <p-select [options]="yearOptions()" optionValue="value" optionLabel="label" [ngModel]="year()" (ngModelChange)="onYearChange($event)" [ariaLabel]="'spending.year' | translate" />
         @if (!rolling()) {
           <p-select [options]="months()" optionValue="value" optionLabel="label" scrollHeight="20rem" [ngModel]="month()" (ngModelChange)="onMonthChange($event)"
                     [ariaLabel]="'spending.month' | translate" />
         }
-        @if (canCheck()) {
-          @let c = check();
-          <span class="inline-flex items-center" data-testid="spending-check">
-            @if (c.state === 'done') {
-              <span class="inline-flex items-center gap-1.5 text-sm text-green-700 dark:text-green-400"><i class="pi pi-check-circle" aria-hidden="true"></i>{{ 'spending.check.done' | translate: {date: (c.at | utcDate)} }}</span>
-            } @else {
-              <p-button severity="secondary" [outlined]="true" icon="pi pi-check" [label]="(c.state === 'changed' ? 'spending.check.again' : 'spending.check.mark') | translate" [loading]="checking()" (onClick)="setChecked(true)" />
-            }
-            @if (c.state !== 'none') {
-              <p-button size="small" severity="secondary" [text]="true" icon="pi pi-times" [ariaLabel]="'spending.check.undo' | translate" [title]="'spending.check.undo' | translate" [disabled]="checking()" (onClick)="setChecked(false)" />
-            }
-          </span>
-        }
         @if (spending()?.account_count) {
-          <p-button class="max-sm:hidden" severity="secondary" [outlined]="true" icon="pi pi-download" [label]="'spending.export' | translate" [loading]="!!exporting()" (onClick)="exportDialog.set(true)" />
-          <p-button class="sm:hidden" severity="secondary" [outlined]="true" icon="pi pi-download" [ariaLabel]="'spending.export' | translate" [loading]="!!exporting()" (onClick)="exportDialog.set(true)" />
+          <app-row-menu [items]="actions()" />
           <app-spending-export-dialog [(visible)]="exportDialog" [period]="periodLabel()" [exporting]="exporting()" (export)="export($event)" />
         }
       </div>
@@ -35,16 +24,21 @@
   </header>
 
   <p-tabs [value]="tab()" (valueChange)="onTab($event)">
-    <p-tablist>
-      <p-tab class="max-md:!px-2 max-md:!text-sm" value="overview">{{ 'spending.tabs.overview' | translate }}</p-tab>
-      <p-tab class="max-md:!px-2 max-md:!text-sm" value="comparison">{{ 'spending.tabs.comparison' | translate }}</p-tab>
-      <p-tab class="max-md:!px-2 max-md:!text-sm" value="analysis">{{ 'spending.tabs.analysis' | translate }}</p-tab>
-      <p-tab class="max-md:!px-2 max-md:!text-sm" value="payments">{{ 'spending.tabs.payments' | translate }}
-        @if (uncategorized(); as count) {
-          <span class="max-md:hidden ml-1.5 rounded-full px-1.5 py-0.5 text-xs bg-surface-200 dark:bg-surface-800" [title]="'spending.without-category' | translate: {count}">{{ count }}</span>
-        }
-      </p-tab>
-    </p-tablist>
+    <div class="flex flex-wrap items-center gap-3">
+      <p-tablist class="flex-1 min-w-0 max-md:basis-full">
+        <p-tab class="max-md:!px-2 max-md:!text-sm" value="overview">{{ 'spending.tabs.overview' | translate }}</p-tab>
+        <p-tab class="max-md:!px-2 max-md:!text-sm" value="payments">{{ 'spending.tabs.payments' | translate }}
+          @if (uncategorized(); as count) {
+            <span class="max-md:hidden ml-1.5 rounded-full px-1.5 py-0.5 text-xs bg-surface-200 dark:bg-surface-800" [title]="'spending.without-category' | translate: {count}">{{ count }}</span>
+          }
+        </p-tab>
+        <p-tab class="max-md:!px-2 max-md:!text-sm" value="analysis">{{ 'spending.tabs.analysis' | translate }}</p-tab>
+        <p-tab class="max-md:!px-2 max-md:!text-sm" value="comparison">{{ 'spending.tabs.comparison' | translate }}</p-tab>
+      </p-tablist>
+      @if (tab() !== 'analysis') {
+        <p-selectbutton size="small" [options]="kinds()" optionValue="value" optionLabel="label" [allowEmpty]="false" [ngModel]="income()" (ngModelChange)="onKindChange($event)" [ariaLabel]="'spending.kind' | translate" />
+      }
+    </div>
     <p-tabpanels class="!px-0 !pb-0 !bg-transparent">
       <p-tabpanel [value]="tab()">
         @if (loading()) {
@@ -67,7 +61,8 @@
               }
 
               @if (tab() !== 'analysis' && !wholeYear() && check().state === 'changed') {
-                <p-message severity="warn"><span class="block first-letter:uppercase">{{ 'spending.check.changed' | translate: {period: periodLabel(), date: (check().at | utcDate)} }}</span></p-message>
+                <p-message severity="warn"><span class="block first-letter:uppercase">{{ 'spending.check.changed' | translate: {period: periodLabel(), date: (check().at | utcDate)} }}</span>
+                  <p-button class="block mt-2" size="small" severity="secondary" [outlined]="true" icon="pi pi-check" [label]="'spending.check.again' | translate" [loading]="checking()" (onClick)="setChecked(true)" /></p-message>
               }
 
               @if (tab() === 'overview') {

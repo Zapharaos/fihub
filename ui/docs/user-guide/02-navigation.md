@@ -13,7 +13,7 @@ Once signed in, the side menu (or the **Menu** button on mobile) is organized as
 | | Transactions | `/dashboard/transactions` |
 | Analytics | Analysis | `/dashboard/analysis` |
 | | Compare | `/dashboard/compare` |
-| Accounting | Income and spending | `/dashboard/spending` |
+| Accounting | Cash flow | `/dashboard/cash-flow` |
 | | Categories and rules | `/dashboard/categories` |
 | | Tax | `/dashboard/tax` |
 | Synchronization | Sync history | `/dashboard/sync` |
