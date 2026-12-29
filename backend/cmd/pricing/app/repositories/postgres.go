@@ -14,7 +14,7 @@ import (
 )
 
 const assetSelect = `SELECT id, symbol, name, type, isin, quote_currency, exchange, price_source, price_source_id,
-       last_price_date, logo_url, created_at, updated_at FROM assets`
+       price_coefficient, last_price_date, logo_url, created_at, updated_at FROM assets`
 
 // Postgres is the postgres implementation of Repository
 type Postgres struct {
@@ -61,14 +61,14 @@ func (r *Postgres) SearchAssets(ctx context.Context, query string, limit int) ([
 // HeldAssets implements Repository
 func (r *Postgres) HeldAssets(ctx context.Context) ([]HeldAsset, error) {
 	assets := []HeldAsset{}
-	err := r.conn.SelectContext(ctx, &assets, `SELECT a.id, a.price_source, a.price_source_id, a.quote_currency,
+	err := r.conn.SelectContext(ctx, &assets, `SELECT a.id, a.price_source, a.price_source_id, a.price_coefficient, a.quote_currency,
 			MIN(t.date) AS first_date
 		FROM assets a JOIN transactions t ON t.asset_id = a.id
 		WHERE a.price_source IN ('yahoo', 'coingecko') AND a.price_source_id IS NOT NULL
-		GROUP BY a.id, a.price_source, a.price_source_id, a.quote_currency
+		GROUP BY a.id, a.price_source, a.price_source_id, a.price_coefficient, a.quote_currency
 		UNION ALL
 		-- benchmark indices (portfolio analysis) without transactions: 5 years of history
-		SELECT a.id, a.price_source, a.price_source_id, a.quote_currency,
+		SELECT a.id, a.price_source, a.price_source_id, a.price_coefficient, a.quote_currency,
 			(CURRENT_DATE - INTERVAL '5 years')::timestamptz AS first_date
 		FROM assets a
 		WHERE a.is_benchmark AND a.price_source IN ('yahoo', 'coingecko') AND a.price_source_id IS NOT NULL

@@ -122,6 +122,7 @@ func (s *service) fetch(ctx context.Context, asset Asset, first, last time.Time,
 	if err != nil {
 		return err
 	}
+	published = applyCoefficient(asset, published)
 	today := Day(s.now())
 
 	var toStore []Price
@@ -140,6 +141,19 @@ func (s *service) fetch(ctx context.Context, asset Asset, first, last time.Time,
 		zap.L().Warn("pricing: cannot cache the closes", zap.String("asset_id", asset.ID.String()), zap.Error(err))
 	}
 	return nil
+}
+
+// applyCoefficient converts the closes of the quoted security into closes of the asset, rounded as they are stored
+func applyCoefficient(asset Asset, closes map[string]decimal.Decimal) map[string]decimal.Decimal {
+	coefficient := asset.Coefficient()
+	if coefficient.Equal(decimal.NewFromInt(1)) {
+		return closes
+	}
+	result := make(map[string]decimal.Decimal, len(closes))
+	for day, value := range closes {
+		result[day] = value.Mul(coefficient).Round(10)
+	}
+	return result
 }
 
 // eachDay calls f for every calendar day of the published closes, the days without close carrying the last one
@@ -184,6 +198,7 @@ func (s *service) syncSplits(ctx context.Context, provider SplitProvider, asset 
 		if err != nil {
 			return err
 		}
+		published = applyCoefficient(asset, published)
 		eachDay(published, func(d time.Time, value decimal.Decimal) { closes[d.Format(DateLayout)] = value })
 		splits = append(history, splits...)
 	}

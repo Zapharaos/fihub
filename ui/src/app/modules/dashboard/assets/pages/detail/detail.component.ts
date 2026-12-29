@@ -24,6 +24,7 @@ import {DecimalAmountPipe} from '@shared/pipes/decimal-amount.pipe';
 import {MoneyPipe} from '@shared/pipes/money.pipe';
 import {UtcDatePipe} from '@shared/pipes/utc-date.pipe';
 import {NotificationService} from '@shared/services/notification.service';
+import {hasPriceCoefficient, normalizePriceCoefficient} from '@shared/utils/asset-search';
 import {toIsoDay} from '@shared/utils/date';
 import {normalizeDecimal} from '@shared/utils/decimal';
 import {handleErrors, ResponseError} from '@shared/utils/errors';
@@ -95,6 +96,9 @@ export class AssetDetailComponent implements OnInit {
   protected logoUrl = '';
   /** ISO 3166-1 alpha-2 country of the asset ('' clears it). */
   protected countryCode = '';
+  /** Multiplier of the provider closes (assets priced by a provider only). */
+  protected coefficient = '';
+  protected readonly hasPriceCoefficient = hasPriceCoefficient;
   protected readonly isLogoUrl = isLogoUrl;
 
   /** Custom name of the asset for the user (alias). */
@@ -208,12 +212,17 @@ export class AssetDetailComponent implements OnInit {
   protected editLogo(): void {
     this.logoUrl = this.asset()?.logo_url ?? '';
     this.countryCode = this.asset()?.country ?? '';
+    this.coefficient = this.asset()?.price_coefficient ?? '1';
     this.logoEditing.set(true);
   }
 
   /** Whether a country input is empty or an ISO 3166-1 alpha-2 code. */
   protected isCountry(value: string): boolean {
     return /^([A-Za-z]{2})?$/.test(value.trim());
+  }
+
+  protected isCoefficient(value: string): boolean {
+    return normalizePriceCoefficient(value) !== null;
   }
 
   /** Flag and localized name of a country code. */
@@ -223,14 +232,14 @@ export class AssetDetailComponent implements OnInit {
   }
 
   /**
-   * Saves the logo (https URL; `clear` removes it, empty keeps it) and the country ('' clears it); the other
-   * fields are sent unchanged.
+   * Saves the logo (https URL; `clear` removes it, empty keeps it), the country ('' clears it) and the price
+   * coefficient (the API rescales the price history); the other fields are sent unchanged.
    */
   protected saveLogo(clear = false): void {
     const asset = this.asset();
     const url = clear ? '' : this.logoUrl.trim();
     const country = this.countryCode.trim().toUpperCase();
-    if (!asset || (url && !isLogoUrl(url)) || !this.isCountry(country)) {
+    if (!asset || (url && !isLogoUrl(url)) || !this.isCountry(country) || (this.hasProvider() && !this.isCoefficient(this.coefficient))) {
       return;
     }
     this.logoSaving.set(true);
@@ -238,10 +247,14 @@ export class AssetDetailComponent implements OnInit {
       symbol: asset.symbol, name: asset.name, isin: asset.isin, exchange: asset.exchange, quote_currency: asset.quote_currency,
       type: asset.type, price_source: asset.price_source, price_source_id: asset.price_source_id,
       logo_url: clear || url ? url : undefined, country,
+      price_coefficient: this.hasProvider() ? normalizePriceCoefficient(this.coefficient) ?? undefined : undefined,
     }).pipe(finalize(() => this.logoSaving.set(false))).subscribe({
       next: updated => {
         this.asset.set({...asset, ...updated, logo_url: updated.logo_url ?? (url || undefined), country: updated.country ?? (country || undefined)});
         this.logoEditing.set(false);
+        if (updated.price_coefficient !== asset.price_coefficient) {
+          this.load();
+        }
         this.notificationService.showToastSuccess(clear ? 'assets.logo.cleared' : 'assets.logo.saved');
       },
       error: (error: ResponseError) => handleErrors(error, this.notificationService),

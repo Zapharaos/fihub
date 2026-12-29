@@ -1303,11 +1303,15 @@
             "title": "New asset"
         },
         "form": {
+            "hint": {
+                "quote": "For an unlisted asset, e.g. an employee share fund following a listed share."
+            },
             "label": {
                 "symbol": "Symbol",
                 "name": "Name",
                 "type": "Type",
-                "isin": "ISIN (optional)"
+                "isin": "ISIN (optional)",
+                "quote": "Follow the price of (optional)"
             },
             "error": {
                 "isin": "Invalid ISIN (12 characters, e.g. US0378331005).",
@@ -1348,6 +1352,11 @@
             "clear": "Remove the logo",
             "saved": "Logo updated.",
             "cleared": "Logo removed."
+        },
+        "coefficient": {
+            "label": "Price coefficient",
+            "hint": "Value of one unit ÷ price of {{symbol}} on the same day, both in the same currency. 1: the price as is.",
+            "invalid": "Enter a number greater than 0, with at most 10 decimals."
         },
         "country": {
             "label": "Country (ISO 3166-1, e.g. FR)",

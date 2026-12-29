@@ -134,4 +134,21 @@ func TestPostgresIntegration_Splits(t *testing.T) {
 	require.NoError(t, err)
 	require.Len(t, recap, 1)
 	assert.InDelta(t, 120, recap[0].StartPrice, 0.01)
+
+	// the asset now follows the quote with a coefficient: its cached closes are rescaled, its units are not split
+	exec(`DELETE FROM portfolio_dirty WHERE user_id = $1`, userID)
+	exec(`UPDATE assets SET price_coefficient = 0.5 WHERE id = $1`, assetID)
+	require.NoError(t, db.Get(&stored, `SELECT close FROM asset_prices WHERE asset_id = $1 AND price_date = '2024-06-06'`, assetID))
+	assert.Equal(t, "60.5", stored.String())
+	require.NoError(t, db.Get(&dirty, `SELECT from_date FROM portfolio_dirty WHERE account_id = $1`, accountID))
+	assert.Equal(t, "2024-06-05", dirty.Format(pricing.DateLayout))
+	exec(`DELETE FROM transactions WHERE account_id = $1 AND transaction_type = 'SPLIT'`, accountID)
+	assert.Empty(t, unrecorded(), "no split to record")
+	accounts, err = repo.AccountSnapshots(ctx, repositories.SnapshotFilter{UserID: userID})
+	require.NoError(t, err)
+	require.NotEmpty(t, accounts)
+	assert.Equal(t, "600", accounts[0].MarketValue.String(), "10 units at 120 x 0.5, before the split too")
+	exec(`UPDATE assets SET price_coefficient = 1 WHERE id = $1`, assetID)
+	require.NoError(t, db.Get(&stored, `SELECT close FROM asset_prices WHERE asset_id = $1 AND price_date = '2024-06-06'`, assetID))
+	assert.Equal(t, "121", stored.String())
 }

@@ -623,9 +623,10 @@ func buildProfileExport(ctx context.Context, userID, currency string, brokerIDs,
 		return bundle, err
 	}
 	for _, a := range assets {
+		coefficient := a.PriceCoefficient
 		bundle.Assets = append(bundle.Assets, ProfileAsset{ID: a.ID, AssetInput: models.AssetInput{
 			Symbol: a.Symbol, Name: a.Name, Type: a.Type, ISIN: a.ISIN, QuoteCurrency: a.QuoteCurrency, Exchange: a.Exchange,
-			PriceSource: a.PriceSource, PriceSourceID: a.PriceSourceID, Country: a.Country,
+			PriceSource: a.PriceSource, PriceSourceID: a.PriceSourceID, PriceCoefficient: &coefficient, Country: a.Country,
 		}})
 	}
 	return bundle, nil

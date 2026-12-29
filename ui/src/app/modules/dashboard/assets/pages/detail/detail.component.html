@@ -52,7 +52,7 @@
           </p>
           <p class="text-xs text-surface-500 m-0">
             {{ 'assets.detail.source' | translate }} : {{ ('assets.sources.' + (a.price_source || 'none')) | translate }}
-            @if (a.price_source_id) { ({{ a.price_source_id }}) }
+            @if (a.price_source_id) { ({{ a.price_source_id }}@if (hasPriceCoefficient(a)) { × {{ a.price_coefficient }}}) }
             @if (a.last_price_date) { · {{ 'assets.detail.last-price' | translate: {date: (a.last_price_date | utcDate)} }} }
           </p>
         </div>
@@ -83,12 +83,19 @@
             </div>
             <small class="text-xs" [class]="isCountry(countryCode) ? 'text-surface-500' : 'text-red-500'">{{ 'assets.country.hint' | translate }}</small>
           </div>
+          @if (hasProvider()) {
+            <div class="flex flex-col gap-1">
+              <label for="asset-coefficient" class="text-sm font-medium">{{ 'assets.coefficient.label' | translate }}</label>
+              <input pInputText id="asset-coefficient" pSize="small" inputmode="decimal" [(ngModel)]="coefficient" autocomplete="off" class="w-32 font-mono" />
+              <small class="text-xs" [class]="isCoefficient(coefficient) ? 'text-surface-500' : 'text-red-500'">{{ 'assets.coefficient.hint' | translate: {symbol: a.price_source_id} }}</small>
+            </div>
+          }
           <div class="flex flex-wrap justify-end gap-2">
             @if (a.logo_url) {
               <p-button size="small" severity="danger" [text]="true" icon="pi pi-trash" [label]="'assets.logo.clear' | translate" [loading]="logoSaving()" (click)="saveLogo(true)" />
             }
             <p-button size="small" severity="secondary" [text]="true" [label]="'actions.cancel' | translate" (click)="logoEditing.set(false)" />
-            <p-button size="small" icon="pi pi-check" [label]="'actions.save' | translate" [disabled]="(!!logoUrl && !isLogoUrl(logoUrl)) || !isCountry(countryCode)" [loading]="logoSaving()" (click)="saveLogo()" />
+            <p-button size="small" icon="pi pi-check" [label]="'actions.save' | translate" [disabled]="(!!logoUrl && !isLogoUrl(logoUrl)) || !isCountry(countryCode) || (hasProvider() && !isCoefficient(coefficient))" [loading]="logoSaving()" (click)="saveLogo()" />
           </div>
         </section>
       }

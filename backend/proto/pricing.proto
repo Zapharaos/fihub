@@ -27,6 +27,8 @@ message Asset {
   optional string price_source_id = 9;
   optional string last_price_date = 10;
   optional string logo_url = 11;
+  // Multiplier of the provider closes (decimal)
+  string price_coefficient = 12;
 }
 
 // Asset proposed by a price provider

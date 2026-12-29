@@ -100,7 +100,7 @@ func Test_TransactionProtoRoundTrip(t *testing.T) {
 	isin := "US0378331005"
 	notes := "n"
 	now := time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC)
-	asset := models.Asset{ID: uuid.New(), Symbol: "AAPL", Name: "Apple", Type: models.AssetStock, ISIN: &isin, CreatedAt: now, UpdatedAt: now}
+	asset := models.Asset{ID: uuid.New(), Symbol: "AAPL", PriceCoefficient: decimal.RequireFromString("0.494"), Name: "Apple", Type: models.AssetStock, ISIN: &isin, CreatedAt: now, UpdatedAt: now}
 	transaction := models.Transaction{
 		ID:          uuid.New(),
 		UserID:      uuid.New(),
@@ -153,7 +153,7 @@ func Test_AssetProto(t *testing.T) {
 	input := models.AssetInput{Symbol: "CW8", Name: "Amundi MSCI World", Type: models.AssetETF, ISIN: &isin}
 	assert.Equal(t, input, AssetInputFromProto(AssetInputToProto(input)))
 
-	assets := []models.Asset{{ID: uuid.New(), Symbol: "BTC", Name: "Bitcoin", Type: models.AssetCrypto, CreatedAt: time.Unix(0, 0).UTC(), UpdatedAt: time.Unix(0, 0).UTC()}}
+	assets := []models.Asset{{ID: uuid.New(), Symbol: "BTC", PriceCoefficient: decimal.RequireFromString("0.494"), Name: "Bitcoin", Type: models.AssetCrypto, CreatedAt: time.Unix(0, 0).UTC(), UpdatedAt: time.Unix(0, 0).UTC()}}
 	assert.Equal(t, assets, AssetsFromProto(AssetsToProto(assets)))
 }
 

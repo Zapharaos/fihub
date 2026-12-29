@@ -17,7 +17,7 @@ func strPtr(s string) *string { return &s }
 func TestAssetSearchResultRoundTrip(t *testing.T) {
 	lastPrice := time.Date(2025, 1, 3, 0, 0, 0, 0, time.UTC)
 	result := models.AssetSearchResult{
-		Assets: []models.Asset{{ID: uuid.New(), Symbol: "CW8", Name: "Amundi", Type: models.AssetETF, QuoteCurrency: strPtr("EUR"),
+		Assets: []models.Asset{{ID: uuid.New(), Symbol: "CW8", Name: "Amundi", PriceCoefficient: decimal.RequireFromString("0.494"), Type: models.AssetETF, QuoteCurrency: strPtr("EUR"),
 			Exchange: strPtr("PAR"), PriceSource: models.PriceSourceYahoo, PriceSourceID: strPtr("CW8.PA"), LastPriceDate: &lastPrice}},
 		Candidates: []models.AssetCandidate{{Symbol: "BTC", Name: "Bitcoin", QuoteCurrency: strPtr("USD"), Type: models.AssetCrypto,
 			Source: models.PriceSourceCoinGecko, SourceID: "bitcoin"}},
@@ -36,7 +36,7 @@ func TestAssetPricesRoundTrip(t *testing.T) {
 
 func TestAssetPriceMappingRoundTrip(t *testing.T) {
 	lastPrice := time.Date(2025, 1, 3, 0, 0, 0, 0, time.UTC)
-	asset := models.Asset{ID: uuid.New(), Symbol: "CW8", PriceSource: models.PriceSourceYahoo, PriceSourceID: strPtr("CW8.PA"),
+	asset := models.Asset{ID: uuid.New(), Symbol: "CW8", PriceCoefficient: decimal.RequireFromString("0.494"), PriceSource: models.PriceSourceYahoo, PriceSourceID: strPtr("CW8.PA"),
 		QuoteCurrency: strPtr("EUR"), Exchange: strPtr("PAR"), LastPriceDate: &lastPrice}
 	back := AssetFromProto(AssetToProto(asset))
 	assert.Equal(t, asset.PriceSourceID, back.PriceSourceID)

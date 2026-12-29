@@ -1,3 +1,4 @@
+import {decimalScale, isDecimalPositive, normalizeDecimal} from "@shared/utils/decimal";
 import {ModelsAsset, ModelsAssetCandidate, ModelsAssetInput, ModelsAssetSearchResult} from "@core/api";
 
 /** An option of the asset picker: a local asset, or a provider candidate to create on selection. */
@@ -59,6 +60,36 @@ export function buildAssetOptionGroups(result: ModelsAssetSearchResult | null | 
     {label: 'assets.select.group-providers', items: (result?.candidates ?? []).map(candidateToOption)},
   ];
   return groups.filter(g => g.items.length > 0);
+}
+
+/** Whether the closes of an asset are the ones of its provider multiplied by a coefficient. */
+export function hasPriceCoefficient(asset: ModelsAsset | null | undefined): boolean {
+  return !!asset?.price_coefficient && Number(asset.price_coefficient) !== 1;
+}
+
+/** API value of a price coefficient typed by the user, null when invalid (more than 0, at most 1000000, 10 decimals). */
+export function normalizePriceCoefficient(value: unknown): string | null {
+  const normalized = normalizeDecimal(value);
+  return normalized !== null && isDecimalPositive(normalized) && Number(normalized) <= 1_000_000 && decimalScale(normalized) <= 10
+    ? normalized : null;
+}
+
+/** Options whose quote another asset can follow: priced by a provider, without coefficient. */
+export function buildQuoteOptionGroups(result: ModelsAssetSearchResult | null | undefined): AssetOptionGroup[] {
+  return buildAssetOptionGroups({
+    ...result,
+    assets: (result?.assets ?? []).filter(a => !!a.price_source_id && !!a.quote_currency && !hasPriceCoefficient(a)),
+    candidates: (result?.candidates ?? []).filter(c => !!c.quote_currency),
+  });
+}
+
+/** Price mapping of an asset following the quote of an option. */
+export function quoteToPriceMapping(option: AssetOption): Partial<ModelsAssetInput> {
+  return {
+    price_source: option.asset?.price_source ?? option.candidate?.source,
+    price_source_id: option.asset?.price_source_id ?? option.candidate?.source_id,
+    quote_currency: option.currency,
+  };
 }
 
 /** Asset to create from a provider candidate, with its price mapping. */

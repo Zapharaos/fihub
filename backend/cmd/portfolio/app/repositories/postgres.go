@@ -175,7 +175,7 @@ func (r *Postgres) Splits(ctx context.Context, assetIDs []uuid.UUID) ([]Split, e
 	if len(assetIDs) == 0 {
 		return splits, nil
 	}
-	err := r.conn.SelectContext(ctx, &splits, `SELECT asset_id, split_date, ratio FROM asset_splits
+	err := r.conn.SelectContext(ctx, &splits, `SELECT asset_id, split_date, ratio FROM asset_unit_splits
 		WHERE asset_id = ANY($1::uuid[])`, pq.Array(uuidStrings(assetIDs)))
 	return splits, err
 }

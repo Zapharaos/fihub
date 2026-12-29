@@ -9,34 +9,45 @@ import (
 // PricingAssetToProto converts a models.Asset to a pricingpb.Asset
 func PricingAssetToProto(a models.Asset) *pricingpb.Asset {
 	return &pricingpb.Asset{
-		Id:            a.ID.String(),
-		Symbol:        a.Symbol,
-		Name:          a.Name,
-		Type:          string(a.Type),
-		Isin:          a.ISIN,
-		QuoteCurrency: a.QuoteCurrency,
-		Exchange:      a.Exchange,
-		PriceSource:   string(a.PriceSource),
-		PriceSourceId: a.PriceSourceID,
-		LastPriceDate: DateToProto(a.LastPriceDate),
-		LogoUrl:       a.LogoURL,
+		Id:               a.ID.String(),
+		Symbol:           a.Symbol,
+		Name:             a.Name,
+		Type:             string(a.Type),
+		Isin:             a.ISIN,
+		QuoteCurrency:    a.QuoteCurrency,
+		Exchange:         a.Exchange,
+		PriceSource:      string(a.PriceSource),
+		PriceSourceId:    a.PriceSourceID,
+		PriceCoefficient: a.PriceCoefficient.String(),
+		LastPriceDate:    DateToProto(a.LastPriceDate),
+		LogoUrl:          a.LogoURL,
 	}
+}
+
+// PriceCoefficientFromProto converts the price coefficient of an asset (1 when absent)
+func PriceCoefficientFromProto(value string) decimal.Decimal {
+	coefficient, err := decimal.NewFromString(value)
+	if err != nil || !coefficient.IsPositive() {
+		return decimal.NewFromInt(1)
+	}
+	return coefficient
 }
 
 // PricingAssetFromProto converts a pricingpb.Asset to a models.Asset
 func PricingAssetFromProto(a *pricingpb.Asset) models.Asset {
 	return models.Asset{
-		ID:            parseUUIDOrNil(a.GetId()),
-		Symbol:        a.GetSymbol(),
-		Name:          a.GetName(),
-		Type:          models.AssetType(a.GetType()),
-		ISIN:          a.Isin,
-		QuoteCurrency: a.QuoteCurrency,
-		Exchange:      a.Exchange,
-		PriceSource:   models.PriceSource(a.GetPriceSource()),
-		PriceSourceID: a.PriceSourceId,
-		LastPriceDate: DateFromProto(a.LastPriceDate),
-		LogoURL:       a.LogoUrl,
+		ID:               parseUUIDOrNil(a.GetId()),
+		Symbol:           a.GetSymbol(),
+		Name:             a.GetName(),
+		Type:             models.AssetType(a.GetType()),
+		ISIN:             a.Isin,
+		QuoteCurrency:    a.QuoteCurrency,
+		Exchange:         a.Exchange,
+		PriceSource:      models.PriceSource(a.GetPriceSource()),
+		PriceSourceID:    a.PriceSourceId,
+		PriceCoefficient: PriceCoefficientFromProto(a.GetPriceCoefficient()),
+		LastPriceDate:    DateFromProto(a.LastPriceDate),
+		LogoURL:          a.LogoUrl,
 	}
 }
 

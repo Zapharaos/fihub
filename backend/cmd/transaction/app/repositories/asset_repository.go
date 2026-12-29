@@ -10,7 +10,7 @@ import (
 )
 
 const assetSelect = `SELECT id, symbol, name, type, isin, quote_currency, exchange, price_source, price_source_id,
-       last_price_date, logo_url, country, created_at, updated_at FROM assets`
+       price_coefficient, last_price_date, logo_url, country, created_at, updated_at FROM assets`
 
 // logoValue returns the logo to store (nil: none)
 func logoValue(logo *string) *string {
@@ -34,9 +34,11 @@ func NewPostgresAssetRepository(dbClient *sqlx.DB) AssetRepository {
 func (r PostgresAssetRepository) Create(input models.AssetInput) (uuid.UUID, error) {
 	var id uuid.UUID
 	err := r.conn.QueryRowx(`INSERT INTO assets (id, symbol, name, type, isin, quote_currency, exchange, price_source,
-			price_source_id, logo_url, country) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING id`,
+			price_source_id, logo_url, country, price_coefficient)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, COALESCE($12::numeric, 1)) RETURNING id`,
 		uuid.New(), input.Symbol, input.Name, input.Type, input.ISIN, input.QuoteCurrency, input.Exchange,
-		priceSource(input.PriceSource), input.PriceSourceID, logoValue(input.LogoURL), logoValue(input.Country)).Scan(&id)
+		priceSource(input.PriceSource), input.PriceSourceID, logoValue(input.LogoURL), logoValue(input.Country),
+		input.PriceCoefficient).Scan(&id)
 	if err != nil {
 		if isPgError(err, pgUniqueViolation) {
 			return uuid.Nil, models.ErrAssetExists
@@ -63,10 +65,11 @@ func (r PostgresAssetRepository) Update(assetID uuid.UUID, input models.AssetInp
 	result, err := r.conn.Exec(`UPDATE assets SET symbol = $2, name = $3, type = $4, isin = $5, quote_currency = $6,
 		exchange = $7, price_source = $8, price_source_id = $9,
 		logo_url = CASE WHEN $10::boolean THEN $11 ELSE logo_url END,
-		country = CASE WHEN $12::boolean THEN $13 ELSE country END, updated_at = NOW() WHERE id = $1`,
+		country = CASE WHEN $12::boolean THEN $13 ELSE country END,
+		price_coefficient = COALESCE($14::numeric, price_coefficient), updated_at = NOW() WHERE id = $1`,
 		assetID, input.Symbol, input.Name, input.Type, input.ISIN, input.QuoteCurrency, input.Exchange,
 		priceSource(input.PriceSource), input.PriceSourceID, input.LogoURL != nil, logoValue(input.LogoURL),
-		input.Country != nil, logoValue(input.Country))
+		input.Country != nil, logoValue(input.Country), input.PriceCoefficient)
 	if err != nil {
 		if isPgError(err, pgUniqueViolation) {
 			return models.ErrAssetExists
@@ -80,8 +83,8 @@ func (r PostgresAssetRepository) Update(assetID uuid.UUID, input models.AssetInp
 // is unknown or already mapped)
 func (r PostgresAssetRepository) SetPriceMapping(assetID uuid.UUID, input models.AssetInput) (bool, error) {
 	result, err := r.conn.Exec(`UPDATE assets SET quote_currency = $2, exchange = COALESCE($3, exchange), price_source = $4,
-		price_source_id = $5, updated_at = NOW() WHERE id = $1 AND price_source = 'none'`,
-		assetID, input.QuoteCurrency, input.Exchange, priceSource(input.PriceSource), input.PriceSourceID)
+		price_source_id = $5, price_coefficient = COALESCE($6::numeric, 1), updated_at = NOW() WHERE id = $1 AND price_source = 'none'`,
+		assetID, input.QuoteCurrency, input.Exchange, priceSource(input.PriceSource), input.PriceSourceID, input.PriceCoefficient)
 	if err != nil {
 		return false, err
 	}
@@ -183,7 +186,7 @@ func (r PostgresAssetRepository) SetAlias(userID, assetID uuid.UUID, alias strin
 // ListAliases returns the assets a user gave a custom name to, with their alias, ordered by alias
 func (r PostgresAssetRepository) ListAliases(userID uuid.UUID) ([]models.Asset, error) {
 	rows, err := r.conn.Queryx(`SELECT a.id, a.symbol, a.name, a.type, a.isin, a.quote_currency, a.exchange,
-       a.price_source, a.price_source_id, a.last_price_date, a.logo_url, a.country, a.created_at, a.updated_at,
+       a.price_source, a.price_source_id, a.price_coefficient, a.last_price_date, a.logo_url, a.country, a.created_at, a.updated_at,
        al.alias FROM asset_aliases al JOIN assets a ON a.id = al.asset_id WHERE al.user_id = $1
        ORDER BY al.alias ASC, a.id ASC`, userID)
 	if err != nil {

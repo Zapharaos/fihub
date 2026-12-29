@@ -4685,9 +4685,11 @@ type Asset struct {
 	// ISO 3166-1 alpha-2 country (issuer of a stock, domicile of a fund)
 	Country *string `protobuf:"bytes,14,opt,name=country,proto3,oneof" json:"country,omitempty"`
 	// Custom name given by the user (alias endpoints only)
-	Alias         *string `protobuf:"bytes,15,opt,name=alias,proto3,oneof" json:"alias,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Alias *string `protobuf:"bytes,15,opt,name=alias,proto3,oneof" json:"alias,omitempty"`
+	// Multiplier of the provider closes (decimal)
+	PriceCoefficient string `protobuf:"bytes,16,opt,name=price_coefficient,json=priceCoefficient,proto3" json:"price_coefficient,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *Asset) Reset() {
@@ -4825,6 +4827,13 @@ func (x *Asset) GetAlias() string {
 	return ""
 }
 
+func (x *Asset) GetPriceCoefficient() string {
+	if x != nil {
+		return x.PriceCoefficient
+	}
+	return ""
+}
+
 // AssetInput carries the writable fields of an asset
 type AssetInput struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -4839,9 +4848,11 @@ type AssetInput struct {
 	// Update: absent keeps the logo, empty clears it
 	LogoUrl *string `protobuf:"bytes,9,opt,name=logo_url,json=logoUrl,proto3,oneof" json:"logo_url,omitempty"`
 	// Update: absent keeps the country, empty clears it
-	Country       *string `protobuf:"bytes,10,opt,name=country,proto3,oneof" json:"country,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Country *string `protobuf:"bytes,10,opt,name=country,proto3,oneof" json:"country,omitempty"`
+	// Multiplier of the provider closes (decimal). Update: absent keeps it
+	PriceCoefficient *string `protobuf:"bytes,11,opt,name=price_coefficient,json=priceCoefficient,proto3,oneof" json:"price_coefficient,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *AssetInput) Reset() {
@@ -4940,6 +4951,13 @@ func (x *AssetInput) GetLogoUrl() string {
 func (x *AssetInput) GetCountry() string {
 	if x != nil && x.Country != nil {
 		return *x.Country
+	}
+	return ""
+}
+
+func (x *AssetInput) GetPriceCoefficient() string {
+	if x != nil && x.PriceCoefficient != nil {
+		return *x.PriceCoefficient
 	}
 	return ""
 }
@@ -8932,7 +8950,7 @@ const file_transaction_proto_rawDesc = "" +
 	"\x0eAccountSummary\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x12\n" +
-	"\x04type\x18\x03 \x01(\tR\x04type\"\xfe\x04\n" +
+	"\x04type\x18\x03 \x01(\tR\x04type\"\xab\x05\n" +
 	"\x05Asset\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x16\n" +
 	"\x06symbol\x18\x02 \x01(\tR\x06symbol\x12\x12\n" +
@@ -8951,7 +8969,8 @@ const file_transaction_proto_rawDesc = "" +
 	"\x0flast_price_date\x18\f \x01(\tH\x04R\rlastPriceDate\x88\x01\x01\x12\x1e\n" +
 	"\blogo_url\x18\r \x01(\tH\x05R\alogoUrl\x88\x01\x01\x12\x1d\n" +
 	"\acountry\x18\x0e \x01(\tH\x06R\acountry\x88\x01\x01\x12\x19\n" +
-	"\x05alias\x18\x0f \x01(\tH\aR\x05alias\x88\x01\x01B\a\n" +
+	"\x05alias\x18\x0f \x01(\tH\aR\x05alias\x88\x01\x01\x12+\n" +
+	"\x11price_coefficient\x18\x10 \x01(\tR\x10priceCoefficientB\a\n" +
 	"\x05_isinB\x11\n" +
 	"\x0f_quote_currencyB\v\n" +
 	"\t_exchangeB\x12\n" +
@@ -8960,7 +8979,7 @@ const file_transaction_proto_rawDesc = "" +
 	"\t_logo_urlB\n" +
 	"\n" +
 	"\b_countryB\b\n" +
-	"\x06_alias\"\x97\x03\n" +
+	"\x06_alias\"\xdf\x03\n" +
 	"\n" +
 	"AssetInput\x12\x16\n" +
 	"\x06symbol\x18\x01 \x01(\tR\x06symbol\x12\x12\n" +
@@ -8973,14 +8992,16 @@ const file_transaction_proto_rawDesc = "" +
 	"\x0fprice_source_id\x18\b \x01(\tH\x03R\rpriceSourceId\x88\x01\x01\x12\x1e\n" +
 	"\blogo_url\x18\t \x01(\tH\x04R\alogoUrl\x88\x01\x01\x12\x1d\n" +
 	"\acountry\x18\n" +
-	" \x01(\tH\x05R\acountry\x88\x01\x01B\a\n" +
+	" \x01(\tH\x05R\acountry\x88\x01\x01\x120\n" +
+	"\x11price_coefficient\x18\v \x01(\tH\x06R\x10priceCoefficient\x88\x01\x01B\a\n" +
 	"\x05_isinB\x11\n" +
 	"\x0f_quote_currencyB\v\n" +
 	"\t_exchangeB\x12\n" +
 	"\x10_price_source_idB\v\n" +
 	"\t_logo_urlB\n" +
 	"\n" +
-	"\b_country\"C\n" +
+	"\b_countryB\x14\n" +
+	"\x12_price_coefficient\"C\n" +
 	"\x12CreateAssetRequest\x12-\n" +
 	"\x05input\x18\x01 \x01(\v2\x17.transaction.AssetInputR\x05input\"?\n" +
 	"\x13CreateAssetResponse\x12(\n" +
