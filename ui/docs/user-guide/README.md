@@ -11,6 +11,7 @@ This guide describes the features as they exist in the web interface (`fihub-ui`
 3. [Dashboard](03-dashboard.md)
 4. [Accounts and brokers](04-accounts-and-brokers.md)
 4a. [Bank connections (Enable Banking)](04b-bank-connections.md)
+4c. [Property and loans](04c-property-and-loans.md)
 5. [Transactions](05-transactions.md) (entry, filters, export)
 6. [CSV / XLSX file imports](06-imports.md)
 7. [Automatic synchronization](07-sync.md)

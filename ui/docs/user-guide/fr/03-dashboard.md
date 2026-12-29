@@ -12,8 +12,9 @@ L'historique quotidien du portefeuille est calculé côté serveur. Un indicateu
 
 ## Sections
 
+- **Valeur nette** : vos comptes plus vos biens immobiliers, moins vos prêts. Affichée dès que vous avez ajouté [un bien ou un prêt](04c-property-and-loans.md), et masquée quand les filtres excluent quelque chose.
 - **Indicateurs clés** : valeur de marché (avec liquidités), plus-value latente (et prix de revient), revenus et frais, performance (TWR).
-- **Valeur dans le temps** : graphique de valeur, avec **Répartir par** (classe d'actifs, compte, courtier, pays, devise, actif).
+- **Valeur dans le temps** : graphique de valeur, avec **Répartir par** (classe d'actifs, compte, courtier, pays, devise, actif). **Valeur nette** montre ensemble les comptes, l'immobilier et les prêts.
 - **Performance** : TWR, rendement annualisé (XIRR), gain, apports nets. Le champ **Comparer avec…** ajoute un indice ou un actif de comparaison (ex. CW8, BTC).
 - **Répartition** : donut en valeur de marché, regroupable par classe d'actifs, compte, courtier, pays, devise ou actif.
 - **Top & flop de la période**.
