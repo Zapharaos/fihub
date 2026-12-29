@@ -76,13 +76,13 @@ func TestTaxes(t *testing.T) {
 		incomeTax, social, total float64
 		notes                    []string
 	}{
-		{"cto gain", account(models.AccountTypeCTO, 1), 500, RegimePFU, 64, 86, 150, []string{NotePFU, NoteEstimate}},
+		{"cto gain", account(models.AccountTypeCTO, 1), 500, RegimePFU, 64, 93, 157, []string{NotePFU, NoteEstimate}},
 		{"cto loss", account(models.AccountTypeCTO, 1), -200, RegimePFU, 0, 0, 0, []string{NotePFU, NoteEstimate, NoteLossOffset}},
 		{"cto zero", account(models.AccountTypeCTO, 1), 0, RegimePFU, 0, 0, 0, []string{NotePFU, NoteEstimate, NoteLossOffset}},
-		{"pea < 5y", account(models.AccountTypePEA, 2), 1000, RegimePEA, 128, 172, 300, []string{NotePEAUnder5Y, NoteEstimate}},
-		{"pea unknown", account(models.AccountTypePEA, -1), 1000, RegimePEA, 128, 172, 300,
+		{"pea < 5y", account(models.AccountTypePEA, 2), 1000, RegimePEA, 128, 186, 314, []string{NotePEAUnder5Y, NoteEstimate}},
+		{"pea unknown", account(models.AccountTypePEA, -1), 1000, RegimePEA, 128, 186, 314,
 			[]string{NotePEAUnder5Y, NoteOpenedAtUnknown, NoteEstimate}},
-		{"pea >= 5y", account(models.AccountTypePEA, 6), 1000, RegimePEA5Y, 0, 172, 172, []string{NotePEAOver5Y, NoteEstimate}},
+		{"pea >= 5y", account(models.AccountTypePEA, 6), 1000, RegimePEA5Y, 0, 186, 186, []string{NotePEAOver5Y, NoteEstimate}},
 		{"pea >= 5y loss", account(models.AccountTypePEA, 6), -10, RegimePEA5Y, 0, 0, 0, []string{NotePEAOver5Y, NoteEstimate}},
 		{"av < 8y", account(models.AccountTypeAssuranceVie, 3), 1000, RegimeAssuranceVie, 128, 172, 300, []string{NoteAVUnder8Y, NoteEstimate}},
 		{"av >= 8y under allowance", account(models.AccountTypeAssuranceVie, 9), 4000, RegimeAssuranceVie8Y, 0, 688, 688, []string{NoteAVOver8Y, NoteEstimate}},
@@ -106,6 +106,24 @@ func TestTaxes(t *testing.T) {
 	}
 }
 
+func TestSocialChargesByYear(t *testing.T) {
+	sold := func(year int) time.Time { return time.Date(year, 6, 15, 0, 0, 0, 0, time.UTC) }
+	// social charges on a gain of 1000 made in 2024, 2025 and 2026
+	for accountType, want := range map[models.AccountType][3]float64{
+		models.AccountTypeCTO:          {172, 186, 186},
+		models.AccountTypePEA:          {172, 172, 186},
+		models.AccountTypePEE:          {172, 172, 186},
+		models.AccountTypeAssuranceVie: {172, 172, 172},
+		models.AccountTypePER:          {0, 0, 0},
+	} {
+		for i, year := range []int{2024, 2025, 2026} {
+			for _, age := range []int{2, 12} { // of the account in 2026
+				assert.InDelta(t, want[i], Taxes(account(accountType, age), 1000, sold(year)).SocialCharges, 1e-9, "%s %d years, %d", accountType, age, year)
+			}
+		}
+	}
+}
+
 func TestCostOf(t *testing.T) {
 	assert.Equal(t, 0.0, CostOf(1000, 0, 1))
 	assert.Equal(t, 0.0, CostOf(1000, 10, 0))
@@ -126,16 +144,16 @@ func TestSimulate(t *testing.T) {
 			name: "contract example: whole position in a CTO",
 			in:   Input{Account: cto, Held: 10, CostBasis: 1000, Price: 150.2, PortfolioValue: 10000, Fees: Fees{Rate: 0, Min: 2}},
 			want: Result{Quantity: 10, Proceeds: 1502, FeesEstimate: 2, CostBasis: 1000, RealizedPnl: 500,
-				Tax:         Tax{Regime: RegimePFU, TaxableGain: 500, IncomeTax: 64, SocialCharges: 86, Total: 150, NotesKeys: []string{NotePFU, NoteEstimate}},
-				NetProceeds: 1350, NewWeight: 0},
+				Tax:         Tax{Regime: RegimePFU, TaxableGain: 500, IncomeTax: 64, SocialCharges: 93, Total: 157, NotesKeys: []string{NotePFU, NoteEstimate}},
+				NetProceeds: 1343, NewWeight: 0},
 		},
 		{
 			name: "partial sale at PRU, new weight",
 			in:   Input{Account: cto, Held: 10, CostBasis: 1000, Price: 200, Quantity: 4, PortfolioValue: 10000, Fees: Fees{Rate: 0, Min: 1}},
-			// proceeds 800, cost 400, pnl 399, tax 119.7, remaining 1200 / (10000 − 1 − 119.7)
+			// proceeds 800, cost 400, pnl 399, tax 125.28, remaining 1200 / (10000 − 1 − 125.28)
 			want: Result{Quantity: 4, Proceeds: 800, FeesEstimate: 1, CostBasis: 400, RealizedPnl: 399,
-				Tax:         Tax{Regime: RegimePFU, TaxableGain: 399, IncomeTax: 51.07, SocialCharges: 68.63, Total: 119.7, NotesKeys: []string{NotePFU, NoteEstimate}},
-				NetProceeds: 679.3, NewWeight: 0.121466},
+				Tax:         Tax{Regime: RegimePFU, TaxableGain: 399, IncomeTax: 51.07, SocialCharges: 74.21, Total: 125.28, NotesKeys: []string{NotePFU, NoteEstimate}},
+				NetProceeds: 673.72, NewWeight: 0.121535},
 		},
 		{
 			name: "loss: no tax",
@@ -148,15 +166,15 @@ func TestSimulate(t *testing.T) {
 			name: "pea over 5 years: social charges only",
 			in:   Input{Account: account(models.AccountTypePEA, 6), Held: 10, CostBasis: 1000, Price: 200, PortfolioValue: 4000, Fees: Fees{Rate: 0, Min: 0.0001}},
 			want: Result{Quantity: 10, Proceeds: 2000, FeesEstimate: 0, CostBasis: 1000, RealizedPnl: 1000,
-				Tax:         Tax{Regime: RegimePEA5Y, TaxableGain: 1000, SocialCharges: 172, Total: 172, NotesKeys: []string{NotePEAOver5Y, NoteEstimate}},
-				NetProceeds: 1828, NewWeight: 0},
+				Tax:         Tax{Regime: RegimePEA5Y, TaxableGain: 1000, SocialCharges: 186, Total: 186, NotesKeys: []string{NotePEAOver5Y, NoteEstimate}},
+				NetProceeds: 1814, NewWeight: 0},
 		},
 		{
 			name: "crypto in a CTO",
 			in:   Input{Account: cto, AssetType: models.AssetCrypto, Held: 1, CostBasis: 100, Price: 200, PortfolioValue: 200, Fees: Fees{Rate: 0, Min: 0.0001}},
 			want: Result{Quantity: 1, Proceeds: 200, CostBasis: 100, RealizedPnl: 100,
-				Tax:         Tax{Regime: RegimePFU, TaxableGain: 100, IncomeTax: 12.8, SocialCharges: 17.2, Total: 30, NotesKeys: []string{NotePFU, NoteEstimate, NoteCrypto}},
-				NetProceeds: 170},
+				Tax:         Tax{Regime: RegimePFU, TaxableGain: 100, IncomeTax: 12.8, SocialCharges: 18.6, Total: 31.4, NotesKeys: []string{NotePFU, NoteEstimate, NoteCrypto}},
+				NetProceeds: 168.6},
 		},
 		{name: "no position", in: Input{Account: cto, Held: 0, Price: 1}, wantErr: ErrNoPosition},
 		{name: "oversell", in: Input{Account: cto, Held: 1, Price: 1, Quantity: 2}, wantErr: ErrInvalidQuantity},

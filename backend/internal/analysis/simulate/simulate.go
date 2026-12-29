@@ -44,14 +44,13 @@ const (
 
 // Rates and thresholds
 const (
-	IncomeTaxRate     = 0.128 // PFU income tax part
-	SocialChargesRate = 0.172 // French social contributions
-	// shortcut: 18.6 % since 2026, but 17.2 % on the gains of the deposits made before 2018: split them if the deposits get dated
-	PEESocialChargesRate = 0.186
-	AV8YIncomeTaxRate    = 0.075 // life insurance after 8 years (premiums ≤ 150 k€)
-	AV8YAllowance        = 4600.0
-	DefaultFeeRate       = 0.001 // 0.1 %
-	DefaultFeeMin        = 1.0
+	IncomeTaxRate         = 0.128 // PFU income tax part
+	SocialChargesRate     = 0.186 // French social contributions (see socialChargesRate)
+	SocialChargesRate2018 = 0.172 // before the 2026 rise, and still for life insurance
+	AV8YIncomeTaxRate     = 0.075 // life insurance after 8 years (premiums ≤ 150 k€)
+	AV8YAllowance         = 4600.0
+	DefaultFeeRate        = 0.001 // 0.1 %
+	DefaultFeeMin         = 1.0
 )
 
 // Errors
@@ -203,25 +202,40 @@ func Taxes(account portfolio.Account, gain float64, today time.Time) Tax {
 		return t
 	}
 
+	social := socialChargesRate(t.Regime, today)
 	switch t.Regime {
 	case RegimePFU, RegimePEA, RegimeAssuranceVie:
 		t.TaxableGain = gain
 		t.IncomeTax = round2(gain * IncomeTaxRate)
-		t.SocialCharges = round2(gain * SocialChargesRate)
+		t.SocialCharges = round2(gain * social)
 	case RegimePEA5Y:
 		t.TaxableGain = gain
-		t.SocialCharges = round2(gain * SocialChargesRate)
+		t.SocialCharges = round2(gain * social)
 	case RegimePEE:
 		t.TaxableGain = gain
-		t.SocialCharges = round2(gain * PEESocialChargesRate)
+		t.SocialCharges = round2(gain * social)
 	case RegimeAssuranceVie8Y:
 		t.TaxableGain = gain
 		t.IncomeTax = round2(math.Max(0, gain-AV8YAllowance) * AV8YIncomeTaxRate)
-		t.SocialCharges = round2(gain * SocialChargesRate)
+		t.SocialCharges = round2(gain * social)
 	}
 	t.TaxableGain = round2(t.TaxableGain)
 	t.Total = round2(t.IncomeTax + t.SocialCharges)
 	return t
+}
+
+// socialChargesRate returns the rate of the social contributions on a gain realized on a day. The rise of law 2025-1403
+// (art. 12) applies to capital gains from the 2025 income, to wrappers from January 1st, 2026, and not to life insurance.
+// shortcut: PEA and PEE gains made before 2018 may keep their historical rates, split them if the gains get dated
+func socialChargesRate(regime string, day time.Time) float64 {
+	switch {
+	case regime == RegimeAssuranceVie, regime == RegimeAssuranceVie8Y:
+		return SocialChargesRate2018
+	case regime == RegimePFU && day.Year() >= 2025, day.Year() >= 2026:
+		return SocialChargesRate
+	default:
+		return SocialChargesRate2018
+	}
 }
 
 // Regime returns the tax regime of a withdrawal from an account
