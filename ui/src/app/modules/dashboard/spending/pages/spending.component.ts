@@ -273,15 +273,15 @@ export class SpendingComponent implements OnInit {
   protected readonly biggest = computed(() => this.spendingPayments().filter(p => p.counted && Number(p.converted) > 0)
     .sort((a, b) => Number(b.converted) - Number(a.converted)).slice(0, 5));
   protected readonly canCheck = computed(() => !this.wholeYear() && !this.loading() && !!this.spending()?.account_count);
-  /** The income then the spending: a row for the total, then one per category with something to show. */
-  protected readonly rows = computed(() => KINDS.flatMap(kind => {
+  /** The income then the spending: their total, and one row per category with something to show. */
+  protected readonly groups = computed(() => KINDS.flatMap(kind => {
     const s = this.viewOf(this.spending(), kind);
     const totals = s?.totals ?? [];
     const total = this.figuresOf(s)?.spending ?? 0;
-    const row = (id: string | undefined, amounts: string[]) => {
+    const row = (id: string, amounts: string[]) => {
       const period = amounts.slice(...this.range());
       const amount = sumOf(period);
-      return {kind, id, amount: amount.toFixed(2), share: id !== undefined && total > 0 && amount >= 0 ? Math.round(amount * 100 / total) : undefined,
+      return {id, amount: amount.toFixed(2), share: total > 0 && amount >= 0 ? Math.round(amount * 100 / total) : undefined,
         average: monthlyAverage(period, totals.slice(...this.range()))?.toFixed(2)};
     };
     const months = (s?.months ?? []).slice(...this.range());
@@ -293,15 +293,14 @@ export class SpendingComponent implements OnInit {
     const categories = [...spent, ...unspent].map(c => ({...row(this.keyOf(kind, c.category_id), c.amounts ?? []),
       budget: periodBudget(budgets.get(c.category_id ?? NONE), months, (c.amounts ?? []).slice(...this.range()))})).filter(r => r.budget || Number(r.amount) !== 0)
       .sort((a, b) => Number(b.amount) - Number(a.amount));
-    return categories.length ? [{...row(undefined, totals), budget: undefined}, ...categories] : [];
+    const {amount, average} = row(NONE, totals);
+    return categories.length ? [{kind, amount, average, hasBudget: categories.some(r => r.budget), unsorted: categories.some(r => r.id === OTHER_INCOME), rows: categories}] : [];
   }));
-  protected readonly hasBudget = computed(() => this.rows().some(r => r.budget));
-  protected readonly unsortedIncome = computed(() => this.rows().some(r => r.id === OTHER_INCOME));
   /** Share of each category in the spending of the month. */
   protected readonly distribution = computed(() => {
-    const spent = this.rows().filter(r => r.kind === 'spending' && r.id !== undefined && Number(r.amount) > 0);
+    const spent = (this.groups().find(g => g.kind === 'spending')?.rows ?? []).filter(r => Number(r.amount) > 0);
     const total = sumOf(spent.map(r => r.amount));
-    return {total: total.toFixed(2), items: spent.map(r => ({id: r.id, label: this.label(r.id!), value: r.amount, weight: `${Number(r.amount) * 100 / total}`}))};
+    return {total: total.toFixed(2), items: spent.map(r => ({id: r.id, label: this.label(r.id), value: r.amount, weight: `${Number(r.amount) * 100 / total}`}))};
   });
   /** Spending of the month added up day by day (up to today), next to the month before. */
   protected readonly pace = computed(() => {

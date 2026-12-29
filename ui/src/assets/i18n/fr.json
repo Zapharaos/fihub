@@ -3411,7 +3411,6 @@
         "others": "Autres ({{count}})",
         "chart-some": "{{count}} catégories sur {{total}}",
         "chart-none": "Aucune catégorie",
-        "by-category": "Par catégorie",
         "budget": "Budget",
         "budget-of": "Budget de {{name}}",
         "no-budget": "Aucun budget. Fixez un montant mensuel sur une catégorie dans",

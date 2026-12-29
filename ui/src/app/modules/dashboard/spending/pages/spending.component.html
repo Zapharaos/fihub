@@ -114,62 +114,68 @@
                   </section>
                 }
 
-                <section class="section-card p-5 flex flex-col gap-4" data-testid="spending-categories">
-                  <h2 class="text-sm font-semibold m-0">{{ 'spending.by-category' | translate }}</h2>
-                  @if (rows().length === 0) {
-                    <p class="text-sm text-surface-500 m-0">{{ 'spending.nothing' | translate }}</p>
-                  } @else {
-                    <p-table [value]="rows()" styleClass="data-table data-table-fold data-table-compact">
+                <div class="flex flex-col gap-6 max-md:gap-4" data-testid="spending-categories">
+                @for (group of groups(); track group.kind) {
+                  <section class="section-card p-5 flex flex-col gap-4" [attr.data-testid]="'group-' + group.kind">
+                    <div class="flex flex-wrap items-baseline justify-between gap-2">
+                      <h2 class="text-sm font-semibold m-0">{{ 'spending.tile.' + group.kind | translate }}</h2>
+                      <p class="text-sm m-0"><span class="amount font-semibold">{{ group.amount | money: s.currency }}</span>
+                        @if (wholeYear() && group.average) { <span class="text-surface-500"> · {{ 'spending.monthly-average' | translate }} <span class="amount">{{ group.average | money: s.currency }}</span></span> }</p>
+                    </div>
+                    <p-table [value]="group.rows" styleClass="data-table data-table-fold data-table-compact">
                       <ng-template pTemplate="header">
                         <tr>
                           <th>{{ 'spending.category-label' | translate }}</th>
                           <th class="num">{{ 'spending.amount' | translate }}</th>
-                          @if (hasBudget()) { <th class="max-xl:hidden">{{ 'spending.budget' | translate }}</th> }
+                          @if (group.hasBudget) { <th class="max-xl:hidden">{{ 'spending.budget' | translate }}</th> }
                           @if (wholeYear()) { <th class="num max-md:hidden">{{ 'spending.monthly-average' | translate }}</th> }
                           <th class="num max-md:hidden">{{ 'spending.share' | translate }}</th>
                         </tr>
                       </ng-template>
                       <ng-template pTemplate="body" let-row>
-                        <tr [class]="row.id === undefined ? 'font-semibold bg-surface-50 dark:bg-surface-800/40' : ''">
+                        <tr>
                           <td>
-                            @if (row.id === undefined) { {{ 'spending.tile.' + row.kind | translate }} } @else {
                             <button type="button" class="inline-flex items-center gap-2 bg-transparent border-0 p-0 text-left cursor-pointer hover:text-primary-500"
                                     [class]="selected() === row.id ? 'font-semibold text-primary-500' : 'font-medium'"
                                     [attr.aria-pressed]="selected() === row.id" (click)="toggle(row.id)"><app-category-icon [icon]="icon(row.id)" /><span>{{ label(row.id) }}</span></button>
-                            }
                             @if (row.budget) { <div class="mt-2 xl:hidden"><ng-container [ngTemplateOutlet]="budget" [ngTemplateOutletContext]="{$implicit: row}" /></div> }
                           </td>
-                          <td class="num" [class.font-semibold]="row.id === undefined">{{ row.amount | money: s.currency }}</td>
-                          @if (hasBudget()) {
+                          <td class="num font-semibold">{{ row.amount | money: s.currency }}</td>
+                          @if (group.hasBudget) {
                             <td class="max-xl:hidden">@if (row.budget) { <ng-container [ngTemplateOutlet]="budget" [ngTemplateOutletContext]="{$implicit: row}" /> }</td>
                           }
                           @if (wholeYear()) { <td class="num max-md:hidden">{{ row.average ? (row.average | money: s.currency) : '—' }}</td> }
-                          <td class="num max-md:hidden">{{ row.id === undefined ? '' : row.share === undefined ? '—' : row.share + ' %' }}</td>
+                          <td class="num max-md:hidden">{{ row.share === undefined ? '—' : row.share + ' %' }}</td>
                         </tr>
                       </ng-template>
                     </p-table>
-                    <ng-template #budget let-row>
-                      @let b = row.budget;
-                      <div class="flex flex-col gap-1.5">
-                        <div class="h-1.5 rounded-full bg-surface-200 dark:bg-surface-800 overflow-hidden" role="progressbar" [attr.aria-label]="'spending.budget-of' | translate: {name: label(row.id)}"
-                             [attr.aria-valuenow]="b.percent" aria-valuemin="0" [attr.aria-valuemax]="b.percent > 100 ? b.percent : 100">
-                          <div class="h-full rounded-full" [style.width.%]="b.percent > 100 ? 100 : b.percent"
-                               [class]="b.state === 'over' ? 'bg-red-500' : b.state === 'close' ? 'bg-amber-500' : 'bg-primary-500'"></div>
-                        </div>
-                        <span class="text-xs amount ![font-family:inherit]" [class]="b.state === 'over' ? 'text-red-600 dark:text-red-400' : 'text-surface-500'">
-                          @if (b.state === 'over') { <i class="pi pi-exclamation-triangle !text-xs mr-1" aria-hidden="true"></i> }
-                          {{ (b.state === 'over' ? 'spending.budget-over' : 'spending.budget-left') | translate: {amount: b.left | money: s.currency, budget: b.amount | money: s.currency} }}
-                        </span>
-                      </div>
-                    </ng-template>
-                  }
-                  @if (!wholeYear() && !hasBudget()) {
-                    <p class="text-xs text-surface-500 m-0">{{ 'spending.no-budget' | translate }}
-                      <a routerLink="/dashboard/cash-flow/categories" class="text-xs text-primary-500 no-underline hover:underline">{{ 'spending.categories-title' | translate }}</a>.</p>
-                  }
-                  <p class="text-xs text-surface-500 m-0">{{ 'spending.hint' | translate }}
-                    @if (unsortedIncome()) { <a routerLink="/dashboard/cash-flow/categories" [queryParams]="{tab: 'rules'}" class="text-xs text-primary-500 no-underline hover:underline">{{ 'spending.income.add-rule' | translate }}</a> }</p>
-                </section>
+                    @if (group.unsorted) {
+                      <a routerLink="/dashboard/cash-flow/categories" [queryParams]="{tab: 'rules'}" class="self-start text-xs text-primary-500 no-underline hover:underline">{{ 'spending.income.add-rule' | translate }}</a>
+                    }
+                    @if (group.kind === 'spending' && !wholeYear() && !group.hasBudget) {
+                      <p class="text-xs text-surface-500 m-0">{{ 'spending.no-budget' | translate }}
+                        <a routerLink="/dashboard/cash-flow/categories" class="text-xs text-primary-500 no-underline hover:underline">{{ 'spending.categories-title' | translate }}</a>.</p>
+                    }
+                  </section>
+                } @empty {
+                  <section class="section-card p-5"><p class="text-sm text-surface-500 m-0">{{ 'spending.nothing' | translate }}</p></section>
+                }
+                <p class="text-xs text-surface-500 m-0">{{ 'spending.hint' | translate }}</p>
+                <ng-template #budget let-row>
+                  @let b = row.budget;
+                  <div class="flex flex-col gap-1.5">
+                    <div class="h-1.5 rounded-full bg-surface-200 dark:bg-surface-800 overflow-hidden" role="progressbar" [attr.aria-label]="'spending.budget-of' | translate: {name: label(row.id)}"
+                         [attr.aria-valuenow]="b.percent" aria-valuemin="0" [attr.aria-valuemax]="b.percent > 100 ? b.percent : 100">
+                      <div class="h-full rounded-full" [style.width.%]="b.percent > 100 ? 100 : b.percent"
+                           [class]="b.state === 'over' ? 'bg-red-500' : b.state === 'close' ? 'bg-amber-500' : 'bg-primary-500'"></div>
+                    </div>
+                    <span class="text-xs amount ![font-family:inherit]" [class]="b.state === 'over' ? 'text-red-600 dark:text-red-400' : 'text-surface-500'">
+                      @if (b.state === 'over') { <i class="pi pi-exclamation-triangle !text-xs mr-1" aria-hidden="true"></i> }
+                      {{ (b.state === 'over' ? 'spending.budget-over' : 'spending.budget-left') | translate: {amount: b.left | money: s.currency, budget: b.amount | money: s.currency} }}
+                    </span>
+                  </div>
+                </ng-template>
+                </div>
               } @else if (tab() === 'comparison') {
                 <section class="section-card p-5 flex flex-col gap-4" data-testid="spending-comparison">
                   <div class="flex flex-wrap items-center justify-between gap-3">
