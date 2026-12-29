@@ -3269,11 +3269,12 @@
         }
     },
     "spending": {
-        "compare-under": "En moins",
-        "compare-over": "En plus",
+        "compare-average": "Moyenne",
         "compare-gap": "Écart",
         "compare-tip": "{{name}}\n{{other}} : {{before}}\n{{period}} : {{now}}\nÉcart : {{gap}}",
         "suggest": {
+            "raise": "Souvent dépassé, budget suggéré : {{amount}}",
+            "lower": "Largement tenu, budget suggéré : {{amount}}",
             "list": "Budget suggéré : {{amount}} par mois",
             "from": "D'après vos {{count}} derniers mois :",
             "average": "Moyenne : {{amount}}",

@@ -16,7 +16,7 @@ import {MoneyPipe} from '@shared/pipes/money.pipe';
 import {ConfirmService} from '@shared/services/confirm.service';
 import {NotificationService} from '@shared/services/notification.service';
 import {handleErrors, ResponseError} from '@shared/utils/errors';
-import {addMonths, budgetSuggestion, CATEGORY_ICONS, CategoryOption, categoryOptions, CUSTOM_ICON, fileToIcon, isImage} from '../spending-utils';
+import {addMonths, budgetAdvice, budgetSuggestion, CATEGORY_ICONS, CategoryOption, categoryOptions, CUSTOM_ICON, fileToIcon, isImage} from '../spending-utils';
 import {CategoryIconComponent} from '../components/category-icon.component';
 
 /** Refusals explained by a message of their own (spending.errors.*). */
@@ -124,6 +124,12 @@ export class SpendingCategoriesComponent implements OnInit {
 
   protected suggestion(id: string) {
     return budgetSuggestion(this.year(), id);
+  }
+
+  /** Budget to suggest in the list: there is none, or it does not match the spending. */
+  protected advice(category: CategoryOption) {
+    const suggested = category.budget ? undefined : this.suggestion(category.id);
+    return suggested ? {key: 'list', amount: suggested.average} : budgetAdvice(this.year(), category);
   }
 
   /** Fills the budget starting this month, added if needed: the past ones are kept. */

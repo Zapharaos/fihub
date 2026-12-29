@@ -1,5 +1,5 @@
 import {TranslateService} from '@ngx-translate/core';
-import {addMonths, assignSlots, budgetAt, budgetHistory, budgetProgress, budgetSuggestion, categoryChanges, categoryOptions, chartSeries, cumulativeSpending, elapsedMonths, figures, monthlyAverage, monthlyCost, periodBudget,
+import {addMonths, assignSlots, budgetAdvice, budgetAt, budgetHistory, budgetProgress, budgetSuggestion, categoryChanges, categoryOptions, chartSeries, cumulativeSpending, elapsedMonths, figures, monthlyAverage, monthlyCost, periodBudget,
   previousAverage, topPayees, yearlyAverages} from './spending-utils';
 
 describe('spending utils', () => {
@@ -22,8 +22,8 @@ describe('spending utils', () => {
     expect(others).toEqual([]);
     // the months before the first payment are left out
     expect(a.months.map(m => [m.month, m.budget, m.state])).toEqual([['2026-02', '40', 'over'], ['2026-03', '50', 'over'], ['2026-04', '50', 'kept']]);
-    expect(a).toMatchObject({kept: 1, count: 3, average: '52.00', budget: '50', advice: {key: 'raise', amount: '55'}});
-    expect(b).toMatchObject({kept: 3, count: 3, advice: {key: 'lower', amount: '35'}});
+    expect(a).toMatchObject({kept: 1, count: 3, average: '52.00', budget: '50', advice: undefined});
+    expect(b).toMatchObject({kept: 3, count: 3, advice: {key: 'lower', amount: 35}});
     expect(budgetHistory([option('a', ['2020-01', '40'])], {months, totals: ['0', '0', '0', '0']})).toEqual([]);
   });
 
@@ -38,6 +38,15 @@ describe('spending utils', () => {
     expect(budgetSuggestion(spending, 'refunded')).toBeUndefined();
     expect(budgetSuggestion(spending, 'b')).toBeUndefined();
     expect(budgetSuggestion({...spending, totals: ['0', '0', '10', '10']}, 'a')).toBeUndefined();
+  });
+
+  it('advises another budget when the current one does not match the spending', () => {
+    const spending = {totals: ['10', '10', '10', '10'], categories: [{category_id: 'a', amounts: ['60', '40', '62', '38']}]};
+    const advice = (...amounts: string[]) => budgetAdvice(spending, {id: 'a', label: '', icon: '', budgets: amounts.map((amount, i) => ({month: `2026-0${i + 1}`, amount}))});
+    expect(advice('45')).toEqual({key: 'raise', amount: 50});
+    expect(advice('100')).toEqual({key: 'lower', amount: 65});
+    // only the current budget counts: once followed, the advice is gone
+    expect([advice('45', '50'), advice('100', '65'), advice('70'), advice('45', ''), advice()]).toEqual([undefined, undefined, undefined, undefined, undefined]);
   });
 
   it('counts the started months of a year', () => {

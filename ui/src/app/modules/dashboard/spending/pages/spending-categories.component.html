@@ -27,9 +27,9 @@
                     }
                   </span>
                 }
-                @if (!c.budget && !isInvestments(c.id) && suggestion(c.id); as suggested) {
-                  <button type="button" class="self-start border-0 bg-transparent p-0 text-left text-xs text-primary-500 hover:underline cursor-pointer" (click)="edit(c); useAmount(suggested.average)"
-                    >{{ 'spending.suggest.list' | translate: {amount: suggested.average + '' | money: currency()} }}</button>
+                @if (!isInvestments(c.id) && advice(c); as suggested) {
+                  <button type="button" class="self-start border-0 bg-transparent p-0 text-left text-xs text-primary-500 hover:underline cursor-pointer" (click)="edit(c); useAmount(suggested.amount)"
+                    >{{ 'spending.suggest.' + suggested.key | translate: {amount: suggested.amount + '' | money: currency()} }}</button>
                 }
                 @if (isInvestments(c.id)) { <span class="text-xs text-surface-500">{{ 'spending.investments-hint' | translate }}</span> }
               </span>

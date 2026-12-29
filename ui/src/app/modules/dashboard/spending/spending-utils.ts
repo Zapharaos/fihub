@@ -162,10 +162,27 @@ export function periodBudget(budgets: ModelsSpendingBudget[] | undefined, months
 /** A budget is a round amount: the next multiple of 5. */
 const roundUp = (amount: number) => Math.ceil(amount / 5) * 5;
 
+/** What was spent on a category each month, from the first one with any spending. */
+function monthlyAmounts(s: ModelsSpending | undefined, id: string): number[] {
+  const first = (s?.totals ?? []).findIndex(t => Number(t) !== 0);
+  return first < 0 ? [] : (s?.categories?.find(c => c.category_id === id)?.amounts ?? []).slice(first).map(Number);
+}
+
+/** Better amount for the current budget of a category, when it does not match its spending: exceeded half of the time, or always largely kept. */
+export function budgetAdvice(s: ModelsSpending | undefined, {id, budgets}: CategoryOption) {
+  const budget = Number(budgets?.at(-1)?.amount);
+  const suggested = budgetSuggestion(s, id);
+  if (!budget || !suggested) {
+    return undefined;
+  }
+  const over = monthlyAmounts(s, id).filter(amount => amount > budget).length;
+  return over * 2 >= suggested.count && suggested.average > budget ? {key: 'raise', amount: suggested.average}
+    : suggested.highest <= budget * 0.8 ? {key: 'lower', amount: suggested.highest} : undefined;
+}
+
 /** Budgets to suggest for a category, from what was spent on it: the average and the highest month. undefined before 3 months of payments. */
 export function budgetSuggestion(s: ModelsSpending | undefined, id: string) {
-  const first = (s?.totals ?? []).findIndex(t => Number(t) !== 0);
-  const amounts = first < 0 ? [] : (s?.categories?.find(c => c.category_id === id)?.amounts ?? []).slice(first).map(Number);
+  const amounts = monthlyAmounts(s, id);
   const average = roundUp(sumNumbers(amounts) / amounts.length);
   return amounts.length >= 3 && average > 0 ? {average, highest: roundUp(Math.max(...amounts)), count: amounts.length} : undefined;
 }
@@ -182,7 +199,8 @@ export function monthlyCost(recurring: ModelsRecurringPayment[]): number {
 export function budgetHistory(options: CategoryOption[], s: ModelsSpending | undefined) {
   const first = (s?.totals ?? []).findIndex(t => Number(t) !== 0);
   const months = first < 0 ? [] : (s?.months ?? []).slice(first);
-  return options.flatMap(({id, budgets}) => {
+  return options.flatMap(option => {
+    const {id, budgets} = option;
     const amounts = (s?.categories?.find(c => c.category_id === id)?.amounts ?? []).slice(first);
     const history = months.map((month, i) => {
       const [budget, spent] = [budgetAt(budgets, month) || '0', amounts[i] ?? '0'];
@@ -197,12 +215,7 @@ export function budgetHistory(options: CategoryOption[], s: ModelsSpending | und
     const count = budgeted.length;
     const kept = budgeted.filter(m => m.state === 'kept').length;
     const average = sumNumbers(spent) / count;
-    // round amounts, and nothing before 3 months
-    const [usual, highest] = [average, Math.max(...spent)].map(roundUp);
-    const advice = count < 3 ? undefined
-      : kept * 2 <= count && usual > Number(budget) ? {key: 'raise', amount: `${usual}`}
-        : kept === count && highest > 0 && highest <= Number(budget) * 0.7 ? {key: 'lower', amount: `${highest}`} : undefined;
-    return [{id, months: history, budget, kept, count, average: average.toFixed(2), advice}];
+    return [{id, months: history, budget, kept, count, average: average.toFixed(2), advice: budgetAdvice(s, option)}];
   });
 }
 

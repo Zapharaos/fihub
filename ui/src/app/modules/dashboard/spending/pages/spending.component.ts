@@ -243,6 +243,12 @@ export class SpendingComponent implements OnInit {
       rows: categoryChanges(now, before).map(r => ({...r, change: this.change(r.now, r.before), now: r.now.toFixed(2), before: r.before.toFixed(2)})),
     };
   });
+  /** The other period as the title of a column. */
+  protected readonly comparedColumn = computed(() => {
+    const name = this.comparedName();
+    return this.rolling() || this.comparedPeriod() ? this.capitalize(name) : this.translate.instant('spending.compare-average') as string;
+  });
+
   /** The other period in a sentence: "your usual average", "November 2026". */
   protected readonly comparedName = computed(() => {
     this.langChange();

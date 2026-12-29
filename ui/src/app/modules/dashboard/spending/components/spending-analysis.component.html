@@ -138,7 +138,7 @@
               }
             </ol>
             <span class="text-xs text-surface-500">{{ 'spending.kept.average' | translate: {amount: row.average | money: currency, budget: row.budget | money: currency} }}
-              @if (row.advice) { <span class="block text-surface-800 dark:text-surface-100">{{ 'spending.kept.' + row.advice.key | translate: {amount: row.advice.amount | money: currency} }}</span> }
+              @if (row.advice) { <span class="block text-surface-800 dark:text-surface-100">{{ 'spending.kept.' + row.advice.key | translate: {amount: row.advice.amount + '' | money: currency} }}</span> }
             </span>
           </li>
         } @empty {
