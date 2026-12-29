@@ -11,6 +11,7 @@ Une fois connecté, le menu latéral (ou le bouton **Menu** sur mobile) est orga
 | | Actifs | `/dashboard/assets` |
 | | Courtiers | `/dashboard/brokers` |
 | | Immobilier et prêts | `/dashboard/property` |
+| | Objectifs | `/dashboard/goals` |
 | | Transactions | `/dashboard/transactions` |
 | Analyses | Analyse | `/dashboard/analysis` |
 | | Comparer | `/dashboard/compare` |

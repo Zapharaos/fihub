@@ -12,6 +12,7 @@ Ce guide décrit les fonctionnalités telles qu'elles existent dans l'interface 
 4. [Comptes et courtiers](04-accounts-and-brokers.md)
 4 bis. [Connexions bancaires (Enable Banking)](04b-bank-connections.md)
 4 ter. [Immobilier et prêts](04c-property-and-loans.md)
+4 quater. [Objectifs](04d-goals.md)
 5. [Transactions](05-transactions.md) (saisie, filtres, export)
 6. [Imports de fichiers CSV / XLSX](06-imports.md)
 7. [Synchronisation automatique](07-sync.md)
