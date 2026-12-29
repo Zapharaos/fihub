@@ -376,4 +376,5 @@ message OIDCSettings {
   bool skip_email_verified = 13;   // insecure: trust unverified emails
   bool skip_issuer_check = 14;     // insecure: accept a different issuer name than the discovery URL
   string icon_url = 15;            // image shown on the login button (http, https or data:image URL)
+  optional bool signup_enabled = 16; // create an account at the first login of an unknown email (unset: follows the signup setting)
 }

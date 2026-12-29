@@ -49,6 +49,25 @@ func requireSignupEnabled() error {
 	return nil
 }
 
+// requireExternalSignupEnabled returns ErrSignupDisabled when single sign-on may not create an account. Its own
+// setting wins over the signup setting, but not over the configuration lock.
+func requireExternalSignupEnabled() error {
+	if signupLockedByConfig() {
+		return ErrSignupDisabled
+	}
+	settings, err := loadOIDCSettings()
+	if err != nil {
+		return err
+	}
+	if settings.SignupEnabled == nil {
+		return requireSignupEnabled()
+	}
+	if !settings.GetSignupEnabled() {
+		return ErrSignupDisabled
+	}
+	return nil
+}
+
 // GetSignupSettings returns whether signups are enabled (public: the UI hides the signup links)
 func (s *AuthService) GetSignupSettings(_ context.Context, _ *authpb.GetSignupSettingsRequest) (*authpb.SignupSettings, error) {
 	return signupSettings()

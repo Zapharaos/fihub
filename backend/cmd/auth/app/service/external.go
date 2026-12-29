@@ -23,7 +23,7 @@ import (
 
 // GenerateExternalToken opens a session for an identity verified by an external provider (SSO).
 // The API verified the provider's ID token: this RPC trusts the email, so it must never be exposed directly.
-// Unknown emails create an account when signups are enabled. The second factor is left to the provider, except for
+// Unknown emails create an account when the settings allow it (requireExternalSignupEnabled). The second factor is left to the provider, except for
 // the first login on an existing account: with two-factor authentication, its code is asked before linking the
 // identity (challenge token); without, the local credentials are dropped, someone else may hold them.
 func (s *AuthService) GenerateExternalToken(ctx context.Context, req *authpb.GenerateExternalTokenRequest) (*authpb.GenerateExternalTokenResponse, error) {
@@ -157,7 +157,7 @@ func randomPassword() (string, error) {
 // createExternalUser creates the account of an SSO user, with a random password nobody knows
 // (the user can still set one through the forgotten password flow)
 func (s *AuthService) createExternalUser(ctx context.Context, req *authpb.GenerateExternalTokenRequest, email string) (*userpb.GetByEmailResponse, error) {
-	if err := requireSignupEnabled(); err != nil {
+	if err := requireExternalSignupEnabled(); err != nil {
 		return nil, err
 	}
 

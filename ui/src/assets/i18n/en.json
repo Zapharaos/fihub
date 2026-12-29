@@ -99,7 +99,7 @@
             },
             "signup": {
                 "title": "Signups",
-                "hint": "Allow new accounts (email signup and first single sign-on login).",
+                "hint": "Allow new accounts by email. Single sign-on follows this setting until it is changed on its own page.",
                 "locked": "Disabled by the server configuration (SIGNUP_ENABLED).",
                 "update-error": "The signup setting could not be saved."
             },
@@ -372,6 +372,9 @@
             "title": "Single sign-on",
             "enabled": "Enable single sign-on",
             "enabled-hint": "Shows a login button for the OpenID Connect provider below.",
+            "signup": "Create an account at first login",
+            "signup-hint": "For people without a fihub account. Works even when signups are closed. Existing accounts can always log in.",
+            "signup-open-warning": "No role is required below: anyone with an account at this provider can join. Fill in the roles if the provider is open to the public.",
             "provider-name": "Provider name (login button)",
             "issuer-url": "Issuer URL",
             "client-id": "Client ID",
@@ -560,7 +563,7 @@
                 "token-invalid": "The identity provider answer is invalid.",
                 "email-missing": "The identity provider did not share your email.",
                 "email-unverified": "Your email is not verified by the identity provider.",
-                "signup-disabled": "No account exists for this email and signups are closed.",
+                "signup-disabled": "No account exists for this email, and single sign-on cannot create one here.",
                 "login-failed": "Single sign-on failed.",
                 "role-sync-failed": "Your roles could not be synchronized, contact an administrator.",
                 "role-denied": "Your account has none of the roles allowed to log in.",

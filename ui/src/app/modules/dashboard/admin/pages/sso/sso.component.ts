@@ -3,9 +3,10 @@ import {FormsModule} from '@angular/forms';
 import {TranslatePipe} from '@ngx-translate/core';
 import {Button} from 'primeng/button';
 import {InputText} from 'primeng/inputtext';
+import {Message} from 'primeng/message';
 import {Textarea} from 'primeng/textarea';
 import {ToggleSwitch} from 'primeng/toggleswitch';
-import {AdminService, ModelsOIDCSettings} from '@core/api';
+import {AdminService, AuthService, ModelsAuthConfig, ModelsOIDCSettings} from '@core/api';
 import {NotificationService} from '@shared/services/notification.service';
 import {ResponseError} from '@shared/utils/errors';
 
@@ -16,7 +17,7 @@ type UrlField = 'redirect_url';
 /** Single sign-on (OpenID Connect) settings of the instance */
 @Component({
   selector: 'app-admin-sso',
-  imports: [FormsModule, TranslatePipe, Button, InputText, Textarea, ToggleSwitch],
+  imports: [FormsModule, TranslatePipe, Button, InputText, Textarea, ToggleSwitch, Message],
   templateUrl: './sso.component.html',
 })
 export class AdminSsoComponent implements OnInit {
@@ -27,19 +28,29 @@ export class AdminSsoComponent implements OnInit {
   protected lists: Record<ListField, string> = {additional_scopes: '', allowed_roles: '', admin_roles: '', role_mapping: ''};
   /** One field per URL (one per domain); the API takes them comma separated */
   protected urls: Record<UrlField, string[]> = {redirect_url: ['']};
+  /** Signup setting of the instance, followed until single sign-on has its own */
+  protected readonly authConfig = signal<ModelsAuthConfig>({});
   /** Write only: empty keeps the stored secret */
   protected clientSecret = '';
 
   constructor(
     private adminService: AdminService,
+    private authService: AuthService,
     private notificationService: NotificationService,
   ) {}
 
   ngOnInit(): void {
+    this.authService.authConfig().subscribe({next: config => this.authConfig.set(config), error: () => undefined});
     this.adminService.getOIDCSettings().subscribe({
       next: settings => this.load(settings),
       error: () => this.loading.set(false),
     });
+  }
+
+  /** Whether the first login of an unknown email creates an account */
+  protected signupEnabled(): boolean {
+    const {signup_enabled, signup_locked} = this.authConfig();
+    return !signup_locked && !!(this.settings.signup_enabled ?? signup_enabled);
   }
 
   protected save(): void {

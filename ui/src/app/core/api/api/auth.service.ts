@@ -575,7 +575,7 @@ export class AuthService {
 
     /**
      * Single sign-on callback
-     * Verifies the provider\&#39;s answer, opens a session (creating the user when signups are enabled), syncs the roles mapped from the provider\&#39;s groups, then redirects to the UI.
+     * Verifies the provider\&#39;s answer, opens a session (creating the user when the settings allow it), syncs the roles mapped from the provider\&#39;s groups, then redirects to the UI.
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
