@@ -7,7 +7,7 @@
 
 Fihub is a self-hosted portfolio tracker. It brings together the transactions of all your brokers, banks, crypto
 platforms and wallets in one place, then computes the value, performance, allocation and tax summaries of your wealth.
-Your data stays on your server.
+It also follows your income and spending, your property and loans, and your goals. Your data stays on your server.
 
 ![Fihub dashboard](ui/src/assets/screenshots/dashboard-dark.webp)
 
@@ -17,7 +17,10 @@ Your data stays on your server.
 - **Imports**: CSV / XLSX files, with presets for common brokers and a mapping wizard for the rest.
 - **Automatic sync**: brokers and crypto platforms, plus bank accounts through Enable Banking (bring your own key).
 - **Dashboard and analysis**: value, performance, allocation by asset class, country and account, sale simulation.
-- **Tax**: yearly summaries to help fill in your tax return.
+- **Cash flow**: income and spending by category, budgets with alerts, recurring payments, PDF and Excel reports.
+- **Net worth**: property and loans next to your accounts.
+- **Goals**: amounts to reach, what you save each month, and the estimated date.
+- **Tax**: yearly summaries to help fill in your tax return (French rules), accounts held outside France included.
 - **Security**: two-factor authentication (TOTP), single sign-on (OpenID Connect), sessions and audit log.
 - **Languages**: English and French.
 

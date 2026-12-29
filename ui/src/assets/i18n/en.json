@@ -1231,7 +1231,7 @@
     },
     "home": {
         "title": "Your portfolio and finances, on your own server",
-        "sub-title": "Fihub is an open-source, self-hosted tracker that gathers your brokers and bank accounts in one place.",
+        "sub-title": "Fihub is an open-source, self-hosted tracker that gathers your investments, bank accounts, property and loans in one place.",
         "github": "View on GitHub",
         "features": {
             "title": "What it does",
@@ -1241,7 +1241,7 @@
             },
             "tax": {
                 "title": "Tax report",
-                "text": "Realised gains and income, ready for your yearly declaration."
+                "text": "Realised gains, income and accounts held abroad, ready for your yearly declaration."
             },
             "simulation": {
                 "title": "Sale simulation and rebalancing",
@@ -1258,6 +1258,18 @@
             "security": {
                 "title": "Security",
                 "text": "Two-factor login with recovery codes, single sign-on through your OIDC provider, and an audit log of sensitive actions."
+            },
+            "cash-flow": {
+                "title": "Cash flow and budgets",
+                "text": "See your income and spending by category, set budgets, and spot recurring payments."
+            },
+            "net-worth": {
+                "title": "Property, loans and net worth",
+                "text": "Add your home and its loan to see what you really own, not only your investments."
+            },
+            "goals": {
+                "title": "Goals",
+                "text": "Set an amount to reach, follow what you save each month, and see when you will get there."
             }
         },
         "privacy": {
@@ -1282,8 +1294,9 @@
             "terms": "Terms"
         },
         "shots": {
-            "dashboard": "Fihub dashboard: market value, profit and loss, value over time and allocation",
-            "analysis": "Fihub portfolio analysis: performance, risk, concentration and target allocation"
+            "dashboard": "Fihub dashboard: net worth, market value, profit and loss, value over time and allocation",
+            "analysis": "Fihub portfolio analysis: performance, risk, concentration and target allocation",
+            "cash-flow": "Fihub cash flow: income and spending of each month, and the share of each category"
         }
     },
     "assets": {

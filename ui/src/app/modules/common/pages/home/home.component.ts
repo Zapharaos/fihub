@@ -17,10 +17,13 @@ export class HomeComponent implements OnInit {
   protected readonly repoUrl = 'https://github.com/Zapharaos/fihub';
   protected readonly features = [
     {key: 'portfolio', icon: 'pi-chart-line'},
+    {key: 'cash-flow', icon: 'pi-calculator'},
+    {key: 'net-worth', icon: 'pi-warehouse'},
+    {key: 'goals', icon: 'pi-flag'},
+    {key: 'tax', icon: 'pi-file'},
+    {key: 'simulation', icon: 'pi-sliders-h'},
     {key: 'sync', icon: 'pi-sync'},
     {key: 'imports', icon: 'pi-upload'},
-    {key: 'simulation', icon: 'pi-sliders-h'},
-    {key: 'tax', icon: 'pi-file'},
     {key: 'security', icon: 'pi-shield'},
   ];
   protected readonly privacyPoints = ['own-server', 'no-tracking', 'open-code', 'export'];
