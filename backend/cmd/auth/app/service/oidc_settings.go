@@ -93,7 +93,7 @@ func (s *AuthService) GetOIDCAdminSettings(ctx context.Context, _ *authpb.GetOID
 	return settings, nil
 }
 
-// SetOIDCSettings saves the settings. An empty client secret keeps the stored one.
+// SetOIDCSettings saves the settings. An empty client secret keeps the stored one, unless the issuer changes.
 // Superadmin only: whoever chooses the provider and the role mapping can become anyone.
 func (s *AuthService) SetOIDCSettings(ctx context.Context, req *authpb.OIDCSettings) (*authpb.OIDCSettings, error) {
 	if err := security.Facade().CheckPermission(ctx, "*"); err != nil {
@@ -131,6 +131,10 @@ func (s *AuthService) SetOIDCSettings(ctx context.Context, req *authpb.OIDCSetti
 			return nil, err
 		}
 		secret = current.GetClientSecret()
+		// The stored secret is only for its own issuer: pointing it at another server would hand it over
+		if secret != "" && current.GetIssuerUrl() != settings.GetIssuerUrl() {
+			return nil, status.Error(codes.InvalidArgument, "oidc-client-secret-required")
+		}
 	}
 	settings.ClientSecret, settings.ClientSecretSet = "", false
 
