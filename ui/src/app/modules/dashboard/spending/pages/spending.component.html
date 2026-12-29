@@ -185,7 +185,7 @@
                       <a routerLink="/dashboard/categories" class="text-xs text-primary-500 no-underline hover:underline">{{ 'spending.categories-title' | translate }}</a>.</p>
                   }
                   <p class="text-xs text-surface-500 m-0">{{ text('hint') | translate }}
-                    @if (income()) { <a routerLink="/dashboard/categories" class="text-xs text-primary-500 no-underline hover:underline">{{ 'spending.income.add-rule' | translate }}</a> }</p>
+                    @if (income()) { <a routerLink="/dashboard/categories" [queryParams]="{tab: 'rules'}" class="text-xs text-primary-500 no-underline hover:underline">{{ 'spending.income.add-rule' | translate }}</a> }</p>
                 </section>
 
                 @if (wholeYear()) {

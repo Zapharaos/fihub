@@ -4,95 +4,101 @@
     <p class="text-sm text-surface-500 m-0">{{ 'spending.categories-subtitle' | translate }}</p>
   </header>
 
-  @if (loading()) {
-    <app-list-skeleton [rows]="8" />
-  } @else if (failed()) {
-    <div class="rounded-xl border border-dashed border-surface-300 dark:border-surface-700 p-10 flex flex-col items-center gap-3 text-center text-sm text-surface-500">
-      {{ 'spending.error' | translate }}
-      <p-button size="small" severity="secondary" [outlined]="true" icon="pi pi-replay" [label]="'actions.retry' | translate" (click)="load()" />
-    </div>
-  } @else {
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 max-md:gap-4 items-start">
-      <div class="flex flex-col gap-6 max-md:gap-4">
-      @for (group of groups(); track group.income) {
-      <section class="section-card p-5 flex flex-col gap-4" [attr.data-testid]="group.income ? 'income-categories' : 'categories'">
-        <div class="flex items-center justify-between gap-2">
-          <h2 class="text-sm font-semibold m-0">{{ (group.income ? 'spending.categories-income' : 'spending.categories-spending') | translate }}</h2>
-          <p-button size="small" icon="pi pi-plus" [label]="'spending.add' | translate" (onClick)="add(group.income)" />
-        </div>
-        <ul class="flex flex-col m-0 p-0 list-none divide-y divide-surface-200 dark:divide-surface-800">
-          @for (c of group.options; track c.id) {
-            <li class="flex items-center gap-1 py-1.5">
-              <app-category-icon class="text-lg mr-1" [icon]="c.icon" />
-              <span class="flex flex-col flex-1 min-w-0">
-                <span class="text-sm break-words">{{ c.label }}</span>
-                @if (c.budgets?.length && !isInvestments(c.id)) {
-                  <span class="text-xs text-surface-500">
-                    @if (c.budget) { <span class="amount ![font-family:inherit]">{{ 'spending.budget-month' | translate: {amount: c.budget | money: currency()} }}</span> }
-                    @if (c.budgets!.length > 1 || !c.budget) {
-                      <button type="button" class="ml-1 border-0 bg-transparent p-0 text-xs text-primary-500 hover:underline cursor-pointer" (click)="edit(c)">{{ 'spending.budget-history' | translate: {count: c.budgets!.length} }}</button>
+  <p-tabs [value]="tab()" (valueChange)="onTab($event)">
+    <p-tablist>
+      <p-tab value="spending">{{ 'spending.tile.spending' | translate }}</p-tab>
+      <p-tab value="income">{{ 'spending.tile.income' | translate }}</p-tab>
+      <p-tab value="rules">{{ 'spending.rules' | translate }}</p-tab>
+    </p-tablist>
+    <p-tabpanels class="!px-0 !pb-0 !bg-transparent">
+      <p-tabpanel [value]="tab()">
+        @if (loading()) {
+          <app-list-skeleton [rows]="8" />
+        } @else if (failed()) {
+          <div class="rounded-xl border border-dashed border-surface-300 dark:border-surface-700 p-10 flex flex-col items-center gap-3 text-center text-sm text-surface-500">
+            {{ 'spending.error' | translate }}
+            <p-button size="small" severity="secondary" [outlined]="true" icon="pi pi-replay" [label]="'actions.retry' | translate" (click)="load()" />
+          </div>
+        } @else if (tab() === 'rules') {
+          <section class="section-card p-5 flex flex-col gap-4" data-testid="rules">
+            <div class="flex flex-col gap-1">
+              <h2 class="text-sm font-semibold m-0">{{ 'spending.rules' | translate }}</h2>
+              <p class="text-xs text-surface-500 m-0">{{ 'spending.rules-hint' | translate }}</p>
+            </div>
+            <form class="flex flex-wrap gap-2" (ngSubmit)="addRule()">
+              <input pInputText name="pattern" class="flex-1 min-w-40" maxlength="100" [(ngModel)]="pattern"
+                     [placeholder]="'spending.pattern' | translate" [attr.aria-label]="'spending.pattern' | translate" />
+              <p-select name="category" class="flex-1 min-w-40" [options]="ruleOptions()" [group]="true" optionValue="id" optionLabel="label" [filter]="true" filterBy="label" appendTo="body"
+                        [(ngModel)]="ruleCategory" [placeholder]="'spending.category-label' | translate" [ariaLabel]="'spending.category-label' | translate">
+                <ng-template #selectedItem let-o><app-category-icon class="mr-2" [icon]="o.icon" />{{ o.label }}</ng-template>
+                <ng-template #item let-o><app-category-icon class="mr-2" [icon]="o.icon" />{{ o.label }}</ng-template>
+              </p-select>
+              <p-button type="submit" icon="pi pi-plus" [label]="'spending.add' | translate" [loading]="saving()" [disabled]="!pattern.trim() || !ruleCategory" />
+            </form>
+            @if (rules().length === 0) {
+              <p class="text-sm text-surface-500 m-0">{{ 'spending.no-rule' | translate }}</p>
+            } @else {
+              <ul class="flex flex-col m-0 p-0 list-none divide-y divide-surface-200 dark:divide-surface-800">
+                @for (r of rules(); track r.id) {
+                  <li class="flex items-center gap-2 py-1.5 text-sm">
+                    @if (editingRule() === r.id) {
+                      <form class="flex flex-1 flex-wrap min-w-0 gap-1" (ngSubmit)="updateRule(r)">
+                        <input pInputText name="edited-pattern" class="flex-1 min-w-32" maxlength="100" [(ngModel)]="editedPattern" [attr.aria-label]="'spending.pattern' | translate" />
+                        <p-select name="edited-category" class="flex-1 min-w-32" [options]="ruleOptions()" [group]="true" optionValue="id" optionLabel="label" [filter]="true" filterBy="label" appendTo="body"
+                                  [(ngModel)]="editedRuleCategory" [ariaLabel]="'spending.category-label' | translate">
+                          <ng-template #selectedItem let-o><app-category-icon class="mr-2" [icon]="o.icon" />{{ o.label }}</ng-template>
+                          <ng-template #item let-o><app-category-icon class="mr-2" [icon]="o.icon" />{{ o.label }}</ng-template>
+                        </p-select>
+                        <p-button type="submit" icon="pi pi-check" [text]="true" [ariaLabel]="'actions.save' | translate" [disabled]="saving() || !editedPattern.trim() || !editedRuleCategory" />
+                        <p-button type="button" icon="pi pi-times" severity="secondary" [text]="true" [ariaLabel]="'actions.cancel' | translate" (click)="editingRule.set(undefined)" />
+                      </form>
+                    } @else {
+                      <span class="flex-1 min-w-0 break-words">“{{ r.pattern }}” <i class="pi pi-arrow-right !text-[10px] text-surface-400 mx-1" aria-hidden="true"></i> @if (option(r.category_id); as o) { <app-category-icon [icon]="o.icon" /> {{ o.label }} }</span>
+                      <p-button icon="pi pi-pencil" severity="secondary" [text]="true" [ariaLabel]="('spending.edit' | translate) + ' ' + r.pattern" (click)="editRule(r)" />
+                      <p-button icon="pi pi-trash" severity="danger" [text]="true" [ariaLabel]="('actions.delete' | translate) + ' ' + r.pattern" (click)="deleteRule(r)" />
+                    }
+                  </li>
+                }
+              </ul>
+            }
+          </section>
+        } @else {
+          <section class="section-card p-5 flex flex-col gap-4" [attr.data-testid]="tab() === 'income' ? 'income-categories' : 'categories'">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-sm font-semibold m-0">{{ (tab() === 'income' ? 'spending.categories-income' : 'spending.categories-spending') | translate }}</h2>
+              <p-button size="small" icon="pi pi-plus" [label]="'spending.add' | translate" (onClick)="add()" />
+            </div>
+            <ul class="flex flex-col m-0 p-0 list-none divide-y divide-surface-200 dark:divide-surface-800">
+              @for (c of shown(); track c.id) {
+                <li class="flex items-center gap-2 py-1">
+                  <app-category-icon class="text-lg" [icon]="c.icon" />
+                  <!-- one line per category, the budget and the suggestion below its name on a phone -->
+                  <span class="flex flex-col md:grid md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)_minmax(0,3fr)] md:items-center md:gap-x-4 flex-1 min-w-0">
+                    <span class="text-sm break-words">{{ c.label }}</span>
+                    @if (isInvestments(c.id)) {
+                      <span class="md:col-span-2 text-xs text-surface-500">{{ 'spending.investments-hint' | translate }}</span>
+                    } @else if (!c.income) {
+                      <span class="text-xs text-surface-500">
+                        @if (c.budget) { <span class="amount ![font-family:inherit]">{{ 'spending.budget-month' | translate: {amount: c.budget | money: currency()} }}</span> }
+                        @if (c.budgets?.length && (c.budgets!.length > 1 || !c.budget)) {
+                          <button type="button" class="ml-1 border-0 bg-transparent p-0 text-xs text-primary-500 hover:underline cursor-pointer" (click)="edit(c)">{{ 'spending.budget-history' | translate: {count: c.budgets!.length} }}</button>
+                        }
+                      </span>
+                      @if (advice(c); as suggested) {
+                        <button type="button" class="justify-self-start self-start border-0 bg-transparent p-0 text-left text-xs text-primary-500 hover:underline cursor-pointer" (click)="edit(c); useAmount(suggested.amount)"
+                          >{{ 'spending.suggest.' + suggested.key | translate: {amount: suggested.amount + '' | money: currency()} }}</button>
+                      }
                     }
                   </span>
-                }
-                @if (!group.income && !isInvestments(c.id) && advice(c); as suggested) {
-                  <button type="button" class="self-start border-0 bg-transparent p-0 text-left text-xs text-primary-500 hover:underline cursor-pointer" (click)="edit(c); useAmount(suggested.amount)"
-                    >{{ 'spending.suggest.' + suggested.key | translate: {amount: suggested.amount + '' | money: currency()} }}</button>
-                }
-                @if (isInvestments(c.id)) { <span class="text-xs text-surface-500">{{ 'spending.investments-hint' | translate }}</span> }
-              </span>
-              <p-button icon="pi pi-pencil" severity="secondary" [text]="true" [ariaLabel]="('spending.edit' | translate) + ' ' + c.label" (click)="edit(c)" />
-              <p-button icon="pi pi-trash" severity="danger" [text]="true" [ariaLabel]="('actions.delete' | translate) + ' ' + c.label" (click)="deleteCategory($event, c)" />
-            </li>
-          }
-        </ul>
-      </section>
-      }
-      </div>
-
-      <section class="section-card p-5 flex flex-col gap-4" data-testid="rules">
-        <div class="flex flex-col gap-1">
-          <h2 class="text-sm font-semibold m-0">{{ 'spending.rules' | translate }}</h2>
-          <p class="text-xs text-surface-500 m-0">{{ 'spending.rules-hint' | translate }}</p>
-        </div>
-        <form class="flex flex-wrap gap-2" (ngSubmit)="addRule()">
-          <input pInputText name="pattern" class="flex-1 min-w-40" maxlength="100" [(ngModel)]="pattern"
-                 [placeholder]="'spending.pattern' | translate" [attr.aria-label]="'spending.pattern' | translate" />
-          <p-select name="category" class="flex-1 min-w-40" [options]="ruleOptions()" [group]="true" optionValue="id" optionLabel="label" [filter]="true" filterBy="label" appendTo="body"
-                    [(ngModel)]="ruleCategory" [placeholder]="'spending.category-label' | translate" [ariaLabel]="'spending.category-label' | translate">
-            <ng-template #selectedItem let-o><app-category-icon class="mr-2" [icon]="o.icon" />{{ o.label }}</ng-template>
-            <ng-template #item let-o><app-category-icon class="mr-2" [icon]="o.icon" />{{ o.label }}</ng-template>
-          </p-select>
-          <p-button type="submit" icon="pi pi-plus" [label]="'spending.add' | translate" [loading]="saving()" [disabled]="!pattern.trim() || !ruleCategory" />
-        </form>
-        @if (rules().length === 0) {
-          <p class="text-sm text-surface-500 m-0">{{ 'spending.no-rule' | translate }}</p>
-        } @else {
-          <ul class="flex flex-col m-0 p-0 list-none divide-y divide-surface-200 dark:divide-surface-800">
-            @for (r of rules(); track r.id) {
-              <li class="flex items-center gap-2 py-1.5 text-sm">
-                @if (editingRule() === r.id) {
-                  <form class="flex flex-1 flex-wrap min-w-0 gap-1" (ngSubmit)="updateRule(r)">
-                    <input pInputText name="edited-pattern" class="flex-1 min-w-32" maxlength="100" [(ngModel)]="editedPattern" [attr.aria-label]="'spending.pattern' | translate" />
-                    <p-select name="edited-category" class="flex-1 min-w-32" [options]="ruleOptions()" [group]="true" optionValue="id" optionLabel="label" [filter]="true" filterBy="label" appendTo="body"
-                              [(ngModel)]="editedRuleCategory" [ariaLabel]="'spending.category-label' | translate">
-                      <ng-template #selectedItem let-o><app-category-icon class="mr-2" [icon]="o.icon" />{{ o.label }}</ng-template>
-                      <ng-template #item let-o><app-category-icon class="mr-2" [icon]="o.icon" />{{ o.label }}</ng-template>
-                    </p-select>
-                    <p-button type="submit" icon="pi pi-check" [text]="true" [ariaLabel]="'actions.save' | translate" [disabled]="saving() || !editedPattern.trim() || !editedRuleCategory" />
-                    <p-button type="button" icon="pi pi-times" severity="secondary" [text]="true" [ariaLabel]="'actions.cancel' | translate" (click)="editingRule.set(undefined)" />
-                  </form>
-                } @else {
-                  <span class="flex-1 min-w-0 break-words">“{{ r.pattern }}” <i class="pi pi-arrow-right !text-[10px] text-surface-400 mx-1" aria-hidden="true"></i> @if (option(r.category_id); as o) { <app-category-icon [icon]="o.icon" /> {{ o.label }} }</span>
-                  <p-button icon="pi pi-pencil" severity="secondary" [text]="true" [ariaLabel]="('spending.edit' | translate) + ' ' + r.pattern" (click)="editRule(r)" />
-                  <p-button icon="pi pi-trash" severity="danger" [text]="true" [ariaLabel]="('actions.delete' | translate) + ' ' + r.pattern" (click)="deleteRule(r)" />
-                }
-              </li>
-            }
-          </ul>
+                  <p-button icon="pi pi-pencil" severity="secondary" [text]="true" [ariaLabel]="('spending.edit' | translate) + ' ' + c.label" (click)="edit(c)" />
+                </li>
+              }
+            </ul>
+          </section>
         }
-      </section>
-    </div>
-  }
+      </p-tabpanel>
+    </p-tabpanels>
+  </p-tabs>
 </div>
 
 <p-dialog appendTo="body" [visible]="editing() !== undefined" (visibleChange)="$event ? null : editing.set(undefined)" [modal]="true" [draggable]="false" [style]="{width: '30rem'}" [breakpoints]="{'640px': '95vw'}"
@@ -154,6 +160,9 @@
     </form>
   }
   <ng-template #footer>
+    @if (editing(); as c) {
+      @if (c.id) { <p-button class="mr-auto" severity="danger" [text]="true" icon="pi pi-trash" [label]="'actions.delete' | translate" (onClick)="deleteCategory($event, c)" /> }
+    }
     <p-button severity="secondary" [text]="true" [label]="'actions.cancel' | translate" (onClick)="editing.set(undefined)" />
     <button pButton type="submit" form="category-form" [loading]="saving()" [disabled]="saving() || !name.trim() || budgetsInvalid()">{{ 'actions.save' | translate }}</button>
   </ng-template>

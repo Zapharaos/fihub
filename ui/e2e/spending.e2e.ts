@@ -65,6 +65,8 @@ test('a rule and a manual choice categorize the payments of the month', async ({
   await expect(page.getByRole('dialog').locator('form img')).toBeVisible();
   await page.getByRole('button', {name: 'Save'}).click();
   await expect(page.getByTestId('categories').getByRole('listitem').filter({hasText: 'Travel'}).locator('img')).toHaveAttribute('src', /^data:image\/webp/);
+  await tab('Rules');
+  await expect(page).toHaveURL(/tab=rules/);
   await page.getByPlaceholder('Counterparty contains').fill('veterinary');
   await page.getByTestId('rules').getByRole('combobox').click();
   await page.getByRole('option', {name: 'Pets'}).click();
@@ -228,13 +230,18 @@ test('a rule and a manual choice categorize the payments of the month', async ({
   await expect(categories.getByRole('row', {name: 'Pets'})).toBeVisible();
   await expect(categories.getByRole('row', {name: 'Salary'})).toHaveCount(0);
   // a category of one's own, without budget
-  await page.goto('/dashboard/categories');
+  await page.goto('/dashboard/categories?tab=income');
   const incomeCategories = page.getByTestId('income-categories');
   await incomeCategories.getByRole('button', {name: 'Add'}).click();
   await expect(page.getByTestId('budgets')).toHaveCount(0);
   await page.getByRole('textbox', {name: 'Name'}).fill('Bonus');
   await page.getByRole('button', {name: 'Save'}).click();
   await expect(incomeCategories).toContainText('Bonus');
+  await page.getByRole('button', {name: 'Edit Sales'}).click();
+  await page.getByRole('dialog').getByRole('button', {name: 'Delete'}).click();
+  await page.getByRole('alertdialog').getByRole('button', {name: 'Delete'}).click();
+  await expect(incomeCategories).not.toContainText('Sales');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
 
   // the analysis: a recurring payment due today, hidden, found again, then one added by hand
   const monthsAgo = (count: number) => {
@@ -311,7 +318,7 @@ test('a rule and a manual choice categorize the payments of the month', async ({
   await expect(other.getByTestId('spending-payments')).toContainText('Chosen by you');
   await other.getByRole('button', {name: 'Income', exact: true}).click();
   await expect(other.getByRole('combobox', {name: /^Category of VETERINARY/})).toContainText('Salary');
-  await other.goto('/dashboard/categories');
+  await other.goto('/dashboard/categories?tab=income');
   await expect(other.getByTestId('income-categories')).toContainText('Bonus');
   await context.close();
 

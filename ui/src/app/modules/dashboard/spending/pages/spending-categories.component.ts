@@ -1,6 +1,7 @@
 import {Component, computed, inject, OnInit, signal} from '@angular/core';
 import {toSignal} from '@angular/core/rxjs-interop';
 import {FormsModule} from '@angular/forms';
+import {ActivatedRoute, Router} from '@angular/router';
 import {TranslatePipe, TranslateService} from '@ngx-translate/core';
 import {catchError, concatMap, finalize, forkJoin, Observable, of, tap} from 'rxjs';
 import {Button, ButtonDirective} from 'primeng/button';
@@ -9,6 +10,7 @@ import {Dialog} from 'primeng/dialog';
 import {InputNumber} from 'primeng/inputnumber';
 import {InputText} from 'primeng/inputtext';
 import {Select} from 'primeng/select';
+import {Tab, TabList, TabPanel, TabPanels, Tabs} from 'primeng/tabs';
 import {ModelsSpending, ModelsSpendingBudget, ModelsSpendingCategory, ModelsSpendingRule, SpendingService} from '@core/api';
 import {ListSkeletonComponent} from '@shared/components/list-skeleton/list-skeleton.component';
 import {AuthService} from '@core/services/auth.service';
@@ -22,10 +24,12 @@ import {CategoryIconComponent} from '../components/category-icon.component';
 /** Refusals explained by a message of their own (spending.errors.*). */
 const REFUSALS = ['spending-category-exists', 'spending-rule-exists', 'spending-limit-exceeded'];
 
+const TABS = ['spending', 'income', 'rules'];
+
 /** Categories of the spending and of the income (add, rename, icon, budget, delete) and the rules assigning them. */
 @Component({
   selector: 'app-spending-categories',
-  imports: [FormsModule, TranslatePipe, Button, ButtonDirective, DatePicker, Dialog, InputNumber, InputText, Select, ListSkeletonComponent, CategoryIconComponent, MoneyPipe],
+  imports: [FormsModule, TranslatePipe, Button, ButtonDirective, DatePicker, Dialog, InputNumber, InputText, Select, Tab, TabList, TabPanel, TabPanels, Tabs, ListSkeletonComponent, CategoryIconComponent, MoneyPipe],
   templateUrl: './spending-categories.component.html',
 })
 export class SpendingCategoriesComponent implements OnInit {
@@ -34,6 +38,8 @@ export class SpendingCategoriesComponent implements OnInit {
   private readonly confirmService = inject(ConfirmService);
   private readonly notificationService = inject(NotificationService);
   private readonly translate = inject(TranslateService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly langChange = toSignal(this.translate.onLangChange);
 
   protected readonly loading = signal(true);
@@ -47,7 +53,9 @@ export class SpendingCategoriesComponent implements OnInit {
     this.langChange();
     return categoryOptions(this.categories(), this.translate);
   });
-  protected readonly groups = computed(() => [false, true].map(income => ({income, options: this.options().filter(o => !!o.income === income)})));
+  protected readonly tab = signal(TABS.find(t => t === this.route.snapshot.queryParamMap.get('tab')) ?? TABS[0]);
+  /** Categories of the tab. */
+  protected readonly shown = computed(() => this.options().filter(o => !!o.income === (this.tab() === 'income')));
   protected readonly ruleOptions = computed(() => {
     this.langChange();
     return groupedOptions(this.options(), this.translate);
@@ -106,8 +114,13 @@ export class SpendingCategoriesComponent implements OnInit {
     return id === this.investmentsId();
   }
 
-  protected add(income: boolean): void {
-    this.edit({id: '', label: '', icon: CUSTOM_ICON, income});
+  protected onTab(tab: string | number | undefined): void {
+    this.tab.set(`${tab}`);
+    void this.router.navigate([], {relativeTo: this.route, queryParams: {tab: tab === TABS[0] ? null : tab}, replaceUrl: true});
+  }
+
+  protected add(): void {
+    this.edit({id: '', label: '', icon: CUSTOM_ICON, income: this.tab() === 'income'});
   }
 
   protected edit(category: CategoryOption): void {
@@ -216,7 +229,7 @@ export class SpendingCategoriesComponent implements OnInit {
       event,
       message: 'spending.delete-category',
       messageParams: {name: category.label},
-      accept: () => this.save(this.spendingService.deleteSpendingCategory(category.id)),
+      accept: () => this.save(this.spendingService.deleteSpendingCategory(category.id), () => this.editing.set(undefined)),
     });
   }
 
