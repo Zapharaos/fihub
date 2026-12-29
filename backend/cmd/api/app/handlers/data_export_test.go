@@ -2,6 +2,7 @@ package handlers_test
 
 import (
 	"encoding/json"
+	"errors"
 	"io"
 	"net/http"
 	"strings"
@@ -12,6 +13,8 @@ import (
 	"github.com/Zapharaos/fihub-backend/gen/go/brokerpb"
 	"github.com/Zapharaos/fihub-backend/gen/go/portfoliopb"
 	"github.com/Zapharaos/fihub-backend/gen/go/transactionpb"
+	"github.com/Zapharaos/fihub-backend/gen/go/userpb"
+	"github.com/Zapharaos/fihub-backend/internal/models"
 	"github.com/Zapharaos/fihub-backend/test/mocks"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
@@ -66,10 +69,121 @@ func TestImportProfile(t *testing.T) {
 func TestImportProfileInvalid(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	setUserClients(ctrl, uuid.New().String(), uuid.Nil)
-	for _, body := range []string{`{"version":2}`, `not json`} {
+	for _, body := range []string{`{"version":2}`, `not json`, `{"version":1,"spending":[` + strings.Repeat(`{},`, 100) + `{}]}`} {
 		response := serve(handlers.ImportProfile, http.MethodPost, "/api/v1/import/profile", strings.NewReader(body), "application/json")
 		assert.Equal(t, http.StatusBadRequest, response.StatusCode, body)
 	}
+}
+
+// spendingPets is the spending category chosen by hand for chosenTransaction
+const spendingPets, chosenTransaction = "11111111-1111-1111-1111-111111111111", "22222222-2222-2222-2222-222222222222"
+
+func TestExportProfileSpending(t *testing.T) {
+	profileExportMocks(t)
+	export := func(query string) (bundle handlers.ProfileExport) {
+		response := serve(handlers.ExportProfile, http.MethodGet, "/api/v1/export/profile"+query, nil, "")
+		require.Equal(t, http.StatusOK, response.StatusCode)
+		require.NoError(t, json.NewDecoder(response.Body).Decode(&bundle))
+		return
+	}
+	bundle := export("")
+	require.Len(t, bundle.Spending, 1)
+	assert.Equal(t, "Pets", bundle.Spending[0].Name)
+	assert.Equal(t, []models.SpendingBudget{{Month: "2025-01", Amount: "40"}, {Month: "2026-01", Amount: "50"}}, bundle.Spending[0].Budgets)
+	assert.Equal(t, []string{"vet"}, bundle.Spending[0].Rules)
+	assert.Equal(t, []string{"2026-01"}, bundle.SpendingChecks)
+	assert.Equal(t, map[string]string{"gym": "none"}, bundle.SpendingRecurring)
+	require.Len(t, bundle.Transactions, 2)
+	assert.Equal(t, spendingPets, bundle.Transactions[0].SpendingCategoryID.String())
+	assert.Nil(t, bundle.Transactions[1].SpendingCategoryID)
+
+	bundle = export("?include=transactions")
+	assert.Empty(t, bundle.Spending)
+	assert.Empty(t, bundle.SpendingChecks)
+	assert.Empty(t, bundle.SpendingRecurring)
+	assert.Nil(t, bundle.Transactions[0].SpendingCategoryID)
+}
+
+// TestImportProfileSpending: what the user already set is kept, the rest is filled, and the choices follow
+func TestImportProfileSpending(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	brokerID, assetID, accountID, transactionID := uuid.NewString(), uuid.NewString(), uuid.NewString(), uuid.NewString()
+	groceries, travel, pets := uuid.NewString(), uuid.NewString(), uuid.NewString()
+	tc := setUserClients(ctrl, uuid.NewString(), uuid.Nil)
+	bc := mocks.NewMockBrokerServiceClient(ctrl)
+	uc := mocks.NewMockUserServiceClient(ctrl)
+	clients.ReplaceGlobals(clients.NewClients(clients.WithTransactionClient(tc), clients.WithBrokerClient(bc), clients.WithUserClient(uc)))
+	uc.EXPECT().GetUser(gomock.Any(), gomock.Any()).Return(&userpb.GetUserResponse{User: &userpb.User{AnalysisCurrency: "EUR"}}, nil)
+	broker := &brokerpb.Broker{Id: brokerID, Name: "Bank"}
+	bc.EXPECT().ListBrokers(gomock.Any(), gomock.Any()).Return(&brokerpb.ListBrokersResponse{Brokers: []*brokerpb.Broker{broker}}, nil).AnyTimes()
+	bc.EXPECT().ListUserBrokers(gomock.Any(), gomock.Any()).Return(&brokerpb.ListUserBrokersResponse{UserBrokers: []*brokerpb.BrokerUser{{UserId: uuid.NewString(), Broker: broker}}}, nil)
+	tc.EXPECT().CreateAsset(gomock.Any(), gomock.Any()).Return(&transactionpb.CreateAssetResponse{Asset: &transactionpb.Asset{Id: assetID}}, nil)
+	tc.EXPECT().ListAccounts(gomock.Any(), gomock.Any()).Return(&transactionpb.ListAccountsResponse{}, nil)
+	tc.EXPECT().CreateAccount(gomock.Any(), gomock.Any()).Return(&transactionpb.AccountResponse{Account: &transactionpb.Account{Id: accountID}}, nil)
+	tc.EXPECT().CreateTransaction(gomock.Any(), gomock.Any()).Return(&transactionpb.CreateTransactionResponse{Transaction: &transactionpb.Transaction{Id: transactionID}}, nil)
+
+	tc.EXPECT().ListSpendingCategories(gomock.Any(), gomock.Any()).Return(&transactionpb.ListSpendingCategoriesResponse{Categories: []*transactionpb.SpendingCategory{
+		{Id: groceries, Key: "groceries"}, {Id: travel, Key: "travel", Name: "Trips", Icon: "T", Budgets: []*transactionpb.SpendingBudget{{Month: "2026-01", Amount: "10"}}}}}, nil)
+	tc.EXPECT().ListSpendingRules(gomock.Any(), gomock.Any()).Return(&transactionpb.ListSpendingRulesResponse{Rules: []*transactionpb.SpendingRule{{Pattern: "Airline", CategoryId: travel}}}, nil)
+	// a mock refuses any other call: travel, its budget and its rule are left alone
+	tc.EXPECT().UpdateSpendingCategory(gomock.Any(), gomock.Any()).DoAndReturn(func(_ any, req *transactionpb.UpdateSpendingCategoryRequest, _ ...any) (*transactionpb.SpendingCategory, error) {
+		assert.Equal(t, []string{groceries, "Food", "F"}, []string{req.GetId(), req.GetName(), req.GetIcon()})
+		return &transactionpb.SpendingCategory{Id: groceries, Key: "groceries", Name: "Food", Icon: "F"}, nil
+	})
+	var budgets []string
+	tc.EXPECT().SetSpendingBudgets(gomock.Any(), gomock.Any()).DoAndReturn(func(_ any, req *transactionpb.SetSpendingBudgetsRequest, _ ...any) (*transactionpb.SpendingCategory, error) {
+		assert.Equal(t, groceries, req.GetId())
+		for _, b := range req.GetBudgets() {
+			budgets = append(budgets, b.GetMonth()+" "+b.GetAmount())
+		}
+		return &transactionpb.SpendingCategory{}, nil
+	})
+	tc.EXPECT().CreateSpendingCategory(gomock.Any(), gomock.Any()).DoAndReturn(func(_ any, req *transactionpb.CreateSpendingCategoryRequest, _ ...any) (*transactionpb.SpendingCategory, error) {
+		if req.GetName() == "Trips" { // a category of the income with the name of one of the spending
+			assert.True(t, req.GetIncome())
+			return nil, errors.New("spending-category-exists")
+		}
+		return &transactionpb.SpendingCategory{Id: pets, Name: "Pets"}, nil
+	}).Times(2)
+	tc.EXPECT().CreateSpendingRule(gomock.Any(), gomock.Any()).DoAndReturn(func(_ any, req *transactionpb.CreateSpendingRuleRequest, _ ...any) (*transactionpb.SpendingRule, error) {
+		assert.Equal(t, []string{pets, "vet"}, []string{req.GetCategoryId(), req.GetPattern()})
+		return &transactionpb.SpendingRule{}, nil
+	})
+	tc.EXPECT().SetPaymentCategory(gomock.Any(), gomock.Any()).DoAndReturn(func(_ any, req *transactionpb.SetPaymentCategoryRequest, _ ...any) (*transactionpb.SetPaymentCategoryResponse, error) {
+		assert.Equal(t, []string{transactionID, pets}, []string{req.GetTransactionId(), req.GetCategoryId()})
+		return &transactionpb.SetPaymentCategoryResponse{}, nil
+	})
+
+	tc.EXPECT().GetSpendingAnalysis(gomock.Any(), gomock.Any()).Return(&transactionpb.GetSpendingAnalysisResponse{Choices: map[string]string{"gym": "1m"}}, nil)
+	tc.EXPECT().SetRecurringPayee(gomock.Any(), gomock.Any()).DoAndReturn(func(_ any, req *transactionpb.SetRecurringPayeeRequest, _ ...any) (*transactionpb.SetRecurringPayeeResponse, error) {
+		assert.Equal(t, "baker", req.GetPayee())
+		assert.Equal(t, "3m", req.GetChoice())
+		return &transactionpb.SetRecurringPayeeResponse{}, nil
+	})
+	tc.EXPECT().SetSpendingChecks(gomock.Any(), gomock.Any()).DoAndReturn(func(_ any, req *transactionpb.SetSpendingChecksRequest, _ ...any) (*transactionpb.SetSpendingChecksResponse, error) {
+		assert.Equal(t, "2026-02", req.GetMonth())
+		assert.True(t, req.GetChecked())
+		return &transactionpb.SetSpendingChecksResponse{}, nil
+	})
+
+	oldAccount, oldAsset := uuid.NewString(), uuid.NewString()
+	body := `{"version":1,"spending_checks":["2026-02"],"spending_recurring":{"gym":"none","baker":"3m"},
+		"accounts":[{"id":"` + oldAccount + `","broker":"Bank","name":"Current","type":"bank"}],
+		"assets":[{"id":"` + oldAsset + `","symbol":"EUR","name":"Euro","type":"cash"}],
+		"spending":[{"id":"` + uuid.NewString() + `","key":"groceries","name":"Food","icon":"F","budgets":[{"month":"2025-01","amount":"150"},{"month":"2026-01","amount":"200"}],"currency":"EUR"},
+		            {"id":"` + uuid.NewString() + `","key":"travel","name":"Holidays","icon":"H","budgets":[{"month":"2026-01","amount":"99"}],"currency":"EUR","rules":["airline"]},
+		            {"id":"` + uuid.NewString() + `","name":"Trips","income":true},
+		            {"id":"` + spendingPets + `","name":"Pets","budgets":[{"month":"2026-01","amount":"50"}],"currency":"USD","rules":["vet"]}],
+		"transactions":[{"account_id":"` + oldAccount + `","asset_id":"` + oldAsset + `","date":"2026-02-02T00:00:00Z","transaction_type":"WITHDRAWAL","quantity":"1","price":"10","fee":"0","spending_category_id":"` + spendingPets + `"}]}`
+	response := serve(handlers.ImportProfile, http.MethodPost, "/api/v1/import/profile", strings.NewReader(body), "application/json")
+	require.Equal(t, http.StatusOK, response.StatusCode)
+	var result handlers.ProfileImportResult
+	require.NoError(t, json.NewDecoder(response.Body).Decode(&result))
+	assert.Equal(t, 1, result.SpendingCreated)
+	assert.Equal(t, 2, result.SpendingExisting)
+	assert.Equal(t, 1, result.TransactionsCreated)
+	assert.Equal(t, []string{"2025-01 150", "2026-01 200"}, budgets)
+	assert.Equal(t, []string{"spending category Trips: spending-category-exists", "spending category Pets: budget in USD skipped, your analysis currency is EUR"}, result.Errors)
 }
 
 // profileExportMocks: one broker, one account with transactions on two assets
@@ -86,13 +200,23 @@ func profileExportMocks(t *testing.T) (brokerID, accountID, assetA, assetB uuid.
 	tc.EXPECT().ListAccounts(gomock.Any(), gomock.Any()).Return(&transactionpb.ListAccountsResponse{
 		Accounts: []*transactionpb.Account{{Id: accountID.String(), BrokerId: brokerID.String(), Name: "PEA", Type: "pea"}}}, nil).AnyTimes()
 	tc.EXPECT().ListTransactions(gomock.Any(), gomock.Any()).Return(&transactionpb.ListTransactionsResponse{Transactions: []*transactionpb.Transaction{
-		{Id: uuid.New().String(), AccountId: accountID.String(), BrokerId: brokerID.String(), AssetId: assetA.String(), Date: timestamppb.Now(), Quantity: "1"},
+		{Id: chosenTransaction, AccountId: accountID.String(), BrokerId: brokerID.String(), AssetId: assetA.String(), Date: timestamppb.Now(), Quantity: "1"},
 		{Id: uuid.New().String(), AccountId: accountID.String(), BrokerId: brokerID.String(), AssetId: assetB.String(), Date: timestamppb.Now(), Quantity: "2"},
 	}}, nil).AnyTimes()
 	tc.EXPECT().GetAsset(gomock.Any(), gomock.Any()).DoAndReturn(
 		func(_ any, req *transactionpb.GetAssetRequest, _ ...any) (*transactionpb.GetAssetResponse, error) {
 			return &transactionpb.GetAssetResponse{Asset: &transactionpb.Asset{Id: req.GetId(), Symbol: "S-" + req.GetId()[:4]}}, nil
 		}).AnyTimes()
+	tc.EXPECT().ListSpendingCategories(gomock.Any(), gomock.Any()).Return(&transactionpb.ListSpendingCategoriesResponse{
+		Categories: []*transactionpb.SpendingCategory{{Id: spendingPets, Name: "Pets", Budget: "50",
+			Budgets: []*transactionpb.SpendingBudget{{Month: "2025-01", Amount: "40"}, {Month: "2026-01", Amount: "50"}}}}}, nil).AnyTimes()
+	tc.EXPECT().ListSpendingRules(gomock.Any(), gomock.Any()).Return(&transactionpb.ListSpendingRulesResponse{
+		Rules: []*transactionpb.SpendingRule{{Id: uuid.NewString(), Pattern: "vet", CategoryId: spendingPets}}}, nil).AnyTimes()
+	tc.EXPECT().GetSpending(gomock.Any(), gomock.Any()).Return(&transactionpb.GetSpendingResponse{FirstYear: 9999,
+		Checks: []*transactionpb.SpendingCheck{{Month: "2026-01"}, {Month: "2026-02", Changed: true}}}, nil).AnyTimes()
+	tc.EXPECT().GetSpendingAnalysis(gomock.Any(), gomock.Any()).Return(&transactionpb.GetSpendingAnalysisResponse{Choices: map[string]string{"gym": "none"}}, nil).AnyTimes()
+	tc.EXPECT().ListPaymentCategories(gomock.Any(), gomock.Any()).Return(&transactionpb.ListPaymentCategoriesResponse{
+		Categories: map[string]string{chosenTransaction: spendingPets}}, nil).AnyTimes()
 	return
 }
 

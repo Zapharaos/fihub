@@ -122,6 +122,46 @@ func (mr *MockTransactionServiceClientMockRecorder) CreateAsset(ctx, in any, opt
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateAsset", reflect.TypeOf((*MockTransactionServiceClient)(nil).CreateAsset), varargs...)
 }
 
+// CreateSpendingCategory mocks base method.
+func (m *MockTransactionServiceClient) CreateSpendingCategory(ctx context.Context, in *transactionpb.CreateSpendingCategoryRequest, opts ...grpc.CallOption) (*transactionpb.SpendingCategory, error) {
+	m.ctrl.T.Helper()
+	varargs := []any{ctx, in}
+	for _, a := range opts {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "CreateSpendingCategory", varargs...)
+	ret0, _ := ret[0].(*transactionpb.SpendingCategory)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// CreateSpendingCategory indicates an expected call of CreateSpendingCategory.
+func (mr *MockTransactionServiceClientMockRecorder) CreateSpendingCategory(ctx, in any, opts ...any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]any{ctx, in}, opts...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateSpendingCategory", reflect.TypeOf((*MockTransactionServiceClient)(nil).CreateSpendingCategory), varargs...)
+}
+
+// CreateSpendingRule mocks base method.
+func (m *MockTransactionServiceClient) CreateSpendingRule(ctx context.Context, in *transactionpb.CreateSpendingRuleRequest, opts ...grpc.CallOption) (*transactionpb.SpendingRule, error) {
+	m.ctrl.T.Helper()
+	varargs := []any{ctx, in}
+	for _, a := range opts {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "CreateSpendingRule", varargs...)
+	ret0, _ := ret[0].(*transactionpb.SpendingRule)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// CreateSpendingRule indicates an expected call of CreateSpendingRule.
+func (mr *MockTransactionServiceClientMockRecorder) CreateSpendingRule(ctx, in any, opts ...any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]any{ctx, in}, opts...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateSpendingRule", reflect.TypeOf((*MockTransactionServiceClient)(nil).CreateSpendingRule), varargs...)
+}
+
 // CreateTransaction mocks base method.
 func (m *MockTransactionServiceClient) CreateTransaction(ctx context.Context, in *transactionpb.CreateTransactionRequest, opts ...grpc.CallOption) (*transactionpb.CreateTransactionResponse, error) {
 	m.ctrl.T.Helper()
@@ -262,6 +302,46 @@ func (mr *MockTransactionServiceClientMockRecorder) DeleteImport(ctx, in any, op
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteImport", reflect.TypeOf((*MockTransactionServiceClient)(nil).DeleteImport), varargs...)
 }
 
+// DeleteSpendingCategory mocks base method.
+func (m *MockTransactionServiceClient) DeleteSpendingCategory(ctx context.Context, in *transactionpb.DeleteSpendingCategoryRequest, opts ...grpc.CallOption) (*transactionpb.DeleteSpendingCategoryResponse, error) {
+	m.ctrl.T.Helper()
+	varargs := []any{ctx, in}
+	for _, a := range opts {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "DeleteSpendingCategory", varargs...)
+	ret0, _ := ret[0].(*transactionpb.DeleteSpendingCategoryResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// DeleteSpendingCategory indicates an expected call of DeleteSpendingCategory.
+func (mr *MockTransactionServiceClientMockRecorder) DeleteSpendingCategory(ctx, in any, opts ...any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]any{ctx, in}, opts...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteSpendingCategory", reflect.TypeOf((*MockTransactionServiceClient)(nil).DeleteSpendingCategory), varargs...)
+}
+
+// DeleteSpendingRule mocks base method.
+func (m *MockTransactionServiceClient) DeleteSpendingRule(ctx context.Context, in *transactionpb.DeleteSpendingRuleRequest, opts ...grpc.CallOption) (*transactionpb.DeleteSpendingRuleResponse, error) {
+	m.ctrl.T.Helper()
+	varargs := []any{ctx, in}
+	for _, a := range opts {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "DeleteSpendingRule", varargs...)
+	ret0, _ := ret[0].(*transactionpb.DeleteSpendingRuleResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// DeleteSpendingRule indicates an expected call of DeleteSpendingRule.
+func (mr *MockTransactionServiceClientMockRecorder) DeleteSpendingRule(ctx, in any, opts ...any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]any{ctx, in}, opts...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteSpendingRule", reflect.TypeOf((*MockTransactionServiceClient)(nil).DeleteSpendingRule), varargs...)
+}
+
 // DeleteTransaction mocks base method.
 func (m *MockTransactionServiceClient) DeleteTransaction(ctx context.Context, in *transactionpb.DeleteTransactionRequest, opts ...grpc.CallOption) (*transactionpb.DeleteTransactionResponse, error) {
 	m.ctrl.T.Helper()
@@ -400,6 +480,46 @@ func (mr *MockTransactionServiceClientMockRecorder) GetCashFlow(ctx, in any, opt
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]any{ctx, in}, opts...)
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetCashFlow", reflect.TypeOf((*MockTransactionServiceClient)(nil).GetCashFlow), varargs...)
+}
+
+// GetSpending mocks base method.
+func (m *MockTransactionServiceClient) GetSpending(ctx context.Context, in *transactionpb.GetSpendingRequest, opts ...grpc.CallOption) (*transactionpb.GetSpendingResponse, error) {
+	m.ctrl.T.Helper()
+	varargs := []any{ctx, in}
+	for _, a := range opts {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "GetSpending", varargs...)
+	ret0, _ := ret[0].(*transactionpb.GetSpendingResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetSpending indicates an expected call of GetSpending.
+func (mr *MockTransactionServiceClientMockRecorder) GetSpending(ctx, in any, opts ...any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]any{ctx, in}, opts...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetSpending", reflect.TypeOf((*MockTransactionServiceClient)(nil).GetSpending), varargs...)
+}
+
+// GetSpendingAnalysis mocks base method.
+func (m *MockTransactionServiceClient) GetSpendingAnalysis(ctx context.Context, in *transactionpb.GetSpendingAnalysisRequest, opts ...grpc.CallOption) (*transactionpb.GetSpendingAnalysisResponse, error) {
+	m.ctrl.T.Helper()
+	varargs := []any{ctx, in}
+	for _, a := range opts {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "GetSpendingAnalysis", varargs...)
+	ret0, _ := ret[0].(*transactionpb.GetSpendingAnalysisResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetSpendingAnalysis indicates an expected call of GetSpendingAnalysis.
+func (mr *MockTransactionServiceClientMockRecorder) GetSpendingAnalysis(ctx, in any, opts ...any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]any{ctx, in}, opts...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetSpendingAnalysis", reflect.TypeOf((*MockTransactionServiceClient)(nil).GetSpendingAnalysis), varargs...)
 }
 
 // GetTransaction mocks base method.
@@ -562,6 +682,86 @@ func (mr *MockTransactionServiceClientMockRecorder) ListImports(ctx, in any, opt
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListImports", reflect.TypeOf((*MockTransactionServiceClient)(nil).ListImports), varargs...)
 }
 
+// ListPaymentCategories mocks base method.
+func (m *MockTransactionServiceClient) ListPaymentCategories(ctx context.Context, in *transactionpb.ListPaymentCategoriesRequest, opts ...grpc.CallOption) (*transactionpb.ListPaymentCategoriesResponse, error) {
+	m.ctrl.T.Helper()
+	varargs := []any{ctx, in}
+	for _, a := range opts {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "ListPaymentCategories", varargs...)
+	ret0, _ := ret[0].(*transactionpb.ListPaymentCategoriesResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ListPaymentCategories indicates an expected call of ListPaymentCategories.
+func (mr *MockTransactionServiceClientMockRecorder) ListPaymentCategories(ctx, in any, opts ...any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]any{ctx, in}, opts...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListPaymentCategories", reflect.TypeOf((*MockTransactionServiceClient)(nil).ListPaymentCategories), varargs...)
+}
+
+// ListSpendingCategories mocks base method.
+func (m *MockTransactionServiceClient) ListSpendingCategories(ctx context.Context, in *transactionpb.ListSpendingCategoriesRequest, opts ...grpc.CallOption) (*transactionpb.ListSpendingCategoriesResponse, error) {
+	m.ctrl.T.Helper()
+	varargs := []any{ctx, in}
+	for _, a := range opts {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "ListSpendingCategories", varargs...)
+	ret0, _ := ret[0].(*transactionpb.ListSpendingCategoriesResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ListSpendingCategories indicates an expected call of ListSpendingCategories.
+func (mr *MockTransactionServiceClientMockRecorder) ListSpendingCategories(ctx, in any, opts ...any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]any{ctx, in}, opts...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListSpendingCategories", reflect.TypeOf((*MockTransactionServiceClient)(nil).ListSpendingCategories), varargs...)
+}
+
+// ListSpendingPayments mocks base method.
+func (m *MockTransactionServiceClient) ListSpendingPayments(ctx context.Context, in *transactionpb.ListSpendingPaymentsRequest, opts ...grpc.CallOption) (*transactionpb.ListSpendingPaymentsResponse, error) {
+	m.ctrl.T.Helper()
+	varargs := []any{ctx, in}
+	for _, a := range opts {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "ListSpendingPayments", varargs...)
+	ret0, _ := ret[0].(*transactionpb.ListSpendingPaymentsResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ListSpendingPayments indicates an expected call of ListSpendingPayments.
+func (mr *MockTransactionServiceClientMockRecorder) ListSpendingPayments(ctx, in any, opts ...any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]any{ctx, in}, opts...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListSpendingPayments", reflect.TypeOf((*MockTransactionServiceClient)(nil).ListSpendingPayments), varargs...)
+}
+
+// ListSpendingRules mocks base method.
+func (m *MockTransactionServiceClient) ListSpendingRules(ctx context.Context, in *transactionpb.ListSpendingRulesRequest, opts ...grpc.CallOption) (*transactionpb.ListSpendingRulesResponse, error) {
+	m.ctrl.T.Helper()
+	varargs := []any{ctx, in}
+	for _, a := range opts {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "ListSpendingRules", varargs...)
+	ret0, _ := ret[0].(*transactionpb.ListSpendingRulesResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ListSpendingRules indicates an expected call of ListSpendingRules.
+func (mr *MockTransactionServiceClientMockRecorder) ListSpendingRules(ctx, in any, opts ...any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]any{ctx, in}, opts...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListSpendingRules", reflect.TypeOf((*MockTransactionServiceClient)(nil).ListSpendingRules), varargs...)
+}
+
 // ListTransactions mocks base method.
 func (m *MockTransactionServiceClient) ListTransactions(ctx context.Context, in *transactionpb.ListTransactionsRequest, opts ...grpc.CallOption) (*transactionpb.ListTransactionsResponse, error) {
 	m.ctrl.T.Helper()
@@ -682,6 +882,86 @@ func (mr *MockTransactionServiceClientMockRecorder) SetBankCredentials(ctx, in a
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SetBankCredentials", reflect.TypeOf((*MockTransactionServiceClient)(nil).SetBankCredentials), varargs...)
 }
 
+// SetPaymentCategory mocks base method.
+func (m *MockTransactionServiceClient) SetPaymentCategory(ctx context.Context, in *transactionpb.SetPaymentCategoryRequest, opts ...grpc.CallOption) (*transactionpb.SetPaymentCategoryResponse, error) {
+	m.ctrl.T.Helper()
+	varargs := []any{ctx, in}
+	for _, a := range opts {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "SetPaymentCategory", varargs...)
+	ret0, _ := ret[0].(*transactionpb.SetPaymentCategoryResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// SetPaymentCategory indicates an expected call of SetPaymentCategory.
+func (mr *MockTransactionServiceClientMockRecorder) SetPaymentCategory(ctx, in any, opts ...any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]any{ctx, in}, opts...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SetPaymentCategory", reflect.TypeOf((*MockTransactionServiceClient)(nil).SetPaymentCategory), varargs...)
+}
+
+// SetRecurringPayee mocks base method.
+func (m *MockTransactionServiceClient) SetRecurringPayee(ctx context.Context, in *transactionpb.SetRecurringPayeeRequest, opts ...grpc.CallOption) (*transactionpb.SetRecurringPayeeResponse, error) {
+	m.ctrl.T.Helper()
+	varargs := []any{ctx, in}
+	for _, a := range opts {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "SetRecurringPayee", varargs...)
+	ret0, _ := ret[0].(*transactionpb.SetRecurringPayeeResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// SetRecurringPayee indicates an expected call of SetRecurringPayee.
+func (mr *MockTransactionServiceClientMockRecorder) SetRecurringPayee(ctx, in any, opts ...any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]any{ctx, in}, opts...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SetRecurringPayee", reflect.TypeOf((*MockTransactionServiceClient)(nil).SetRecurringPayee), varargs...)
+}
+
+// SetSpendingBudgets mocks base method.
+func (m *MockTransactionServiceClient) SetSpendingBudgets(ctx context.Context, in *transactionpb.SetSpendingBudgetsRequest, opts ...grpc.CallOption) (*transactionpb.SpendingCategory, error) {
+	m.ctrl.T.Helper()
+	varargs := []any{ctx, in}
+	for _, a := range opts {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "SetSpendingBudgets", varargs...)
+	ret0, _ := ret[0].(*transactionpb.SpendingCategory)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// SetSpendingBudgets indicates an expected call of SetSpendingBudgets.
+func (mr *MockTransactionServiceClientMockRecorder) SetSpendingBudgets(ctx, in any, opts ...any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]any{ctx, in}, opts...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SetSpendingBudgets", reflect.TypeOf((*MockTransactionServiceClient)(nil).SetSpendingBudgets), varargs...)
+}
+
+// SetSpendingChecks mocks base method.
+func (m *MockTransactionServiceClient) SetSpendingChecks(ctx context.Context, in *transactionpb.SetSpendingChecksRequest, opts ...grpc.CallOption) (*transactionpb.SetSpendingChecksResponse, error) {
+	m.ctrl.T.Helper()
+	varargs := []any{ctx, in}
+	for _, a := range opts {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "SetSpendingChecks", varargs...)
+	ret0, _ := ret[0].(*transactionpb.SetSpendingChecksResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// SetSpendingChecks indicates an expected call of SetSpendingChecks.
+func (mr *MockTransactionServiceClientMockRecorder) SetSpendingChecks(ctx, in any, opts ...any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]any{ctx, in}, opts...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SetSpendingChecks", reflect.TypeOf((*MockTransactionServiceClient)(nil).SetSpendingChecks), varargs...)
+}
+
 // StartBankConnection mocks base method.
 func (m *MockTransactionServiceClient) StartBankConnection(ctx context.Context, in *transactionpb.StartBankConnectionRequest, opts ...grpc.CallOption) (*transactionpb.BankAuthResponse, error) {
 	m.ctrl.T.Helper()
@@ -760,6 +1040,46 @@ func (mr *MockTransactionServiceClientMockRecorder) UpdateAsset(ctx, in any, opt
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]any{ctx, in}, opts...)
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateAsset", reflect.TypeOf((*MockTransactionServiceClient)(nil).UpdateAsset), varargs...)
+}
+
+// UpdateSpendingCategory mocks base method.
+func (m *MockTransactionServiceClient) UpdateSpendingCategory(ctx context.Context, in *transactionpb.UpdateSpendingCategoryRequest, opts ...grpc.CallOption) (*transactionpb.SpendingCategory, error) {
+	m.ctrl.T.Helper()
+	varargs := []any{ctx, in}
+	for _, a := range opts {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "UpdateSpendingCategory", varargs...)
+	ret0, _ := ret[0].(*transactionpb.SpendingCategory)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// UpdateSpendingCategory indicates an expected call of UpdateSpendingCategory.
+func (mr *MockTransactionServiceClientMockRecorder) UpdateSpendingCategory(ctx, in any, opts ...any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]any{ctx, in}, opts...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateSpendingCategory", reflect.TypeOf((*MockTransactionServiceClient)(nil).UpdateSpendingCategory), varargs...)
+}
+
+// UpdateSpendingRule mocks base method.
+func (m *MockTransactionServiceClient) UpdateSpendingRule(ctx context.Context, in *transactionpb.UpdateSpendingRuleRequest, opts ...grpc.CallOption) (*transactionpb.SpendingRule, error) {
+	m.ctrl.T.Helper()
+	varargs := []any{ctx, in}
+	for _, a := range opts {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "UpdateSpendingRule", varargs...)
+	ret0, _ := ret[0].(*transactionpb.SpendingRule)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// UpdateSpendingRule indicates an expected call of UpdateSpendingRule.
+func (mr *MockTransactionServiceClientMockRecorder) UpdateSpendingRule(ctx, in any, opts ...any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]any{ctx, in}, opts...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateSpendingRule", reflect.TypeOf((*MockTransactionServiceClient)(nil).UpdateSpendingRule), varargs...)
 }
 
 // UpdateTransaction mocks base method.
@@ -864,6 +1184,36 @@ func (m *MockTransactionServiceServer) CreateAsset(arg0 context.Context, arg1 *t
 func (mr *MockTransactionServiceServerMockRecorder) CreateAsset(arg0, arg1 any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateAsset", reflect.TypeOf((*MockTransactionServiceServer)(nil).CreateAsset), arg0, arg1)
+}
+
+// CreateSpendingCategory mocks base method.
+func (m *MockTransactionServiceServer) CreateSpendingCategory(arg0 context.Context, arg1 *transactionpb.CreateSpendingCategoryRequest) (*transactionpb.SpendingCategory, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "CreateSpendingCategory", arg0, arg1)
+	ret0, _ := ret[0].(*transactionpb.SpendingCategory)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// CreateSpendingCategory indicates an expected call of CreateSpendingCategory.
+func (mr *MockTransactionServiceServerMockRecorder) CreateSpendingCategory(arg0, arg1 any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateSpendingCategory", reflect.TypeOf((*MockTransactionServiceServer)(nil).CreateSpendingCategory), arg0, arg1)
+}
+
+// CreateSpendingRule mocks base method.
+func (m *MockTransactionServiceServer) CreateSpendingRule(arg0 context.Context, arg1 *transactionpb.CreateSpendingRuleRequest) (*transactionpb.SpendingRule, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "CreateSpendingRule", arg0, arg1)
+	ret0, _ := ret[0].(*transactionpb.SpendingRule)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// CreateSpendingRule indicates an expected call of CreateSpendingRule.
+func (mr *MockTransactionServiceServerMockRecorder) CreateSpendingRule(arg0, arg1 any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateSpendingRule", reflect.TypeOf((*MockTransactionServiceServer)(nil).CreateSpendingRule), arg0, arg1)
 }
 
 // CreateTransaction mocks base method.
@@ -971,6 +1321,36 @@ func (mr *MockTransactionServiceServerMockRecorder) DeleteImport(arg0, arg1 any)
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteImport", reflect.TypeOf((*MockTransactionServiceServer)(nil).DeleteImport), arg0, arg1)
 }
 
+// DeleteSpendingCategory mocks base method.
+func (m *MockTransactionServiceServer) DeleteSpendingCategory(arg0 context.Context, arg1 *transactionpb.DeleteSpendingCategoryRequest) (*transactionpb.DeleteSpendingCategoryResponse, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "DeleteSpendingCategory", arg0, arg1)
+	ret0, _ := ret[0].(*transactionpb.DeleteSpendingCategoryResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// DeleteSpendingCategory indicates an expected call of DeleteSpendingCategory.
+func (mr *MockTransactionServiceServerMockRecorder) DeleteSpendingCategory(arg0, arg1 any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteSpendingCategory", reflect.TypeOf((*MockTransactionServiceServer)(nil).DeleteSpendingCategory), arg0, arg1)
+}
+
+// DeleteSpendingRule mocks base method.
+func (m *MockTransactionServiceServer) DeleteSpendingRule(arg0 context.Context, arg1 *transactionpb.DeleteSpendingRuleRequest) (*transactionpb.DeleteSpendingRuleResponse, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "DeleteSpendingRule", arg0, arg1)
+	ret0, _ := ret[0].(*transactionpb.DeleteSpendingRuleResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// DeleteSpendingRule indicates an expected call of DeleteSpendingRule.
+func (mr *MockTransactionServiceServerMockRecorder) DeleteSpendingRule(arg0, arg1 any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteSpendingRule", reflect.TypeOf((*MockTransactionServiceServer)(nil).DeleteSpendingRule), arg0, arg1)
+}
+
 // DeleteTransaction mocks base method.
 func (m *MockTransactionServiceServer) DeleteTransaction(arg0 context.Context, arg1 *transactionpb.DeleteTransactionRequest) (*transactionpb.DeleteTransactionResponse, error) {
 	m.ctrl.T.Helper()
@@ -1074,6 +1454,36 @@ func (m *MockTransactionServiceServer) GetCashFlow(arg0 context.Context, arg1 *t
 func (mr *MockTransactionServiceServerMockRecorder) GetCashFlow(arg0, arg1 any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetCashFlow", reflect.TypeOf((*MockTransactionServiceServer)(nil).GetCashFlow), arg0, arg1)
+}
+
+// GetSpending mocks base method.
+func (m *MockTransactionServiceServer) GetSpending(arg0 context.Context, arg1 *transactionpb.GetSpendingRequest) (*transactionpb.GetSpendingResponse, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetSpending", arg0, arg1)
+	ret0, _ := ret[0].(*transactionpb.GetSpendingResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetSpending indicates an expected call of GetSpending.
+func (mr *MockTransactionServiceServerMockRecorder) GetSpending(arg0, arg1 any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetSpending", reflect.TypeOf((*MockTransactionServiceServer)(nil).GetSpending), arg0, arg1)
+}
+
+// GetSpendingAnalysis mocks base method.
+func (m *MockTransactionServiceServer) GetSpendingAnalysis(arg0 context.Context, arg1 *transactionpb.GetSpendingAnalysisRequest) (*transactionpb.GetSpendingAnalysisResponse, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetSpendingAnalysis", arg0, arg1)
+	ret0, _ := ret[0].(*transactionpb.GetSpendingAnalysisResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetSpendingAnalysis indicates an expected call of GetSpendingAnalysis.
+func (mr *MockTransactionServiceServerMockRecorder) GetSpendingAnalysis(arg0, arg1 any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetSpendingAnalysis", reflect.TypeOf((*MockTransactionServiceServer)(nil).GetSpendingAnalysis), arg0, arg1)
 }
 
 // GetTransaction mocks base method.
@@ -1196,6 +1606,66 @@ func (mr *MockTransactionServiceServerMockRecorder) ListImports(arg0, arg1 any) 
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListImports", reflect.TypeOf((*MockTransactionServiceServer)(nil).ListImports), arg0, arg1)
 }
 
+// ListPaymentCategories mocks base method.
+func (m *MockTransactionServiceServer) ListPaymentCategories(arg0 context.Context, arg1 *transactionpb.ListPaymentCategoriesRequest) (*transactionpb.ListPaymentCategoriesResponse, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ListPaymentCategories", arg0, arg1)
+	ret0, _ := ret[0].(*transactionpb.ListPaymentCategoriesResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ListPaymentCategories indicates an expected call of ListPaymentCategories.
+func (mr *MockTransactionServiceServerMockRecorder) ListPaymentCategories(arg0, arg1 any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListPaymentCategories", reflect.TypeOf((*MockTransactionServiceServer)(nil).ListPaymentCategories), arg0, arg1)
+}
+
+// ListSpendingCategories mocks base method.
+func (m *MockTransactionServiceServer) ListSpendingCategories(arg0 context.Context, arg1 *transactionpb.ListSpendingCategoriesRequest) (*transactionpb.ListSpendingCategoriesResponse, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ListSpendingCategories", arg0, arg1)
+	ret0, _ := ret[0].(*transactionpb.ListSpendingCategoriesResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ListSpendingCategories indicates an expected call of ListSpendingCategories.
+func (mr *MockTransactionServiceServerMockRecorder) ListSpendingCategories(arg0, arg1 any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListSpendingCategories", reflect.TypeOf((*MockTransactionServiceServer)(nil).ListSpendingCategories), arg0, arg1)
+}
+
+// ListSpendingPayments mocks base method.
+func (m *MockTransactionServiceServer) ListSpendingPayments(arg0 context.Context, arg1 *transactionpb.ListSpendingPaymentsRequest) (*transactionpb.ListSpendingPaymentsResponse, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ListSpendingPayments", arg0, arg1)
+	ret0, _ := ret[0].(*transactionpb.ListSpendingPaymentsResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ListSpendingPayments indicates an expected call of ListSpendingPayments.
+func (mr *MockTransactionServiceServerMockRecorder) ListSpendingPayments(arg0, arg1 any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListSpendingPayments", reflect.TypeOf((*MockTransactionServiceServer)(nil).ListSpendingPayments), arg0, arg1)
+}
+
+// ListSpendingRules mocks base method.
+func (m *MockTransactionServiceServer) ListSpendingRules(arg0 context.Context, arg1 *transactionpb.ListSpendingRulesRequest) (*transactionpb.ListSpendingRulesResponse, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ListSpendingRules", arg0, arg1)
+	ret0, _ := ret[0].(*transactionpb.ListSpendingRulesResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ListSpendingRules indicates an expected call of ListSpendingRules.
+func (mr *MockTransactionServiceServerMockRecorder) ListSpendingRules(arg0, arg1 any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListSpendingRules", reflect.TypeOf((*MockTransactionServiceServer)(nil).ListSpendingRules), arg0, arg1)
+}
+
 // ListTransactions mocks base method.
 func (m *MockTransactionServiceServer) ListTransactions(arg0 context.Context, arg1 *transactionpb.ListTransactionsRequest) (*transactionpb.ListTransactionsResponse, error) {
 	m.ctrl.T.Helper()
@@ -1286,6 +1756,66 @@ func (mr *MockTransactionServiceServerMockRecorder) SetBankCredentials(arg0, arg
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SetBankCredentials", reflect.TypeOf((*MockTransactionServiceServer)(nil).SetBankCredentials), arg0, arg1)
 }
 
+// SetPaymentCategory mocks base method.
+func (m *MockTransactionServiceServer) SetPaymentCategory(arg0 context.Context, arg1 *transactionpb.SetPaymentCategoryRequest) (*transactionpb.SetPaymentCategoryResponse, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "SetPaymentCategory", arg0, arg1)
+	ret0, _ := ret[0].(*transactionpb.SetPaymentCategoryResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// SetPaymentCategory indicates an expected call of SetPaymentCategory.
+func (mr *MockTransactionServiceServerMockRecorder) SetPaymentCategory(arg0, arg1 any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SetPaymentCategory", reflect.TypeOf((*MockTransactionServiceServer)(nil).SetPaymentCategory), arg0, arg1)
+}
+
+// SetRecurringPayee mocks base method.
+func (m *MockTransactionServiceServer) SetRecurringPayee(arg0 context.Context, arg1 *transactionpb.SetRecurringPayeeRequest) (*transactionpb.SetRecurringPayeeResponse, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "SetRecurringPayee", arg0, arg1)
+	ret0, _ := ret[0].(*transactionpb.SetRecurringPayeeResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// SetRecurringPayee indicates an expected call of SetRecurringPayee.
+func (mr *MockTransactionServiceServerMockRecorder) SetRecurringPayee(arg0, arg1 any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SetRecurringPayee", reflect.TypeOf((*MockTransactionServiceServer)(nil).SetRecurringPayee), arg0, arg1)
+}
+
+// SetSpendingBudgets mocks base method.
+func (m *MockTransactionServiceServer) SetSpendingBudgets(arg0 context.Context, arg1 *transactionpb.SetSpendingBudgetsRequest) (*transactionpb.SpendingCategory, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "SetSpendingBudgets", arg0, arg1)
+	ret0, _ := ret[0].(*transactionpb.SpendingCategory)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// SetSpendingBudgets indicates an expected call of SetSpendingBudgets.
+func (mr *MockTransactionServiceServerMockRecorder) SetSpendingBudgets(arg0, arg1 any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SetSpendingBudgets", reflect.TypeOf((*MockTransactionServiceServer)(nil).SetSpendingBudgets), arg0, arg1)
+}
+
+// SetSpendingChecks mocks base method.
+func (m *MockTransactionServiceServer) SetSpendingChecks(arg0 context.Context, arg1 *transactionpb.SetSpendingChecksRequest) (*transactionpb.SetSpendingChecksResponse, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "SetSpendingChecks", arg0, arg1)
+	ret0, _ := ret[0].(*transactionpb.SetSpendingChecksResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// SetSpendingChecks indicates an expected call of SetSpendingChecks.
+func (mr *MockTransactionServiceServerMockRecorder) SetSpendingChecks(arg0, arg1 any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SetSpendingChecks", reflect.TypeOf((*MockTransactionServiceServer)(nil).SetSpendingChecks), arg0, arg1)
+}
+
 // StartBankConnection mocks base method.
 func (m *MockTransactionServiceServer) StartBankConnection(arg0 context.Context, arg1 *transactionpb.StartBankConnectionRequest) (*transactionpb.BankAuthResponse, error) {
 	m.ctrl.T.Helper()
@@ -1344,6 +1874,36 @@ func (m *MockTransactionServiceServer) UpdateAsset(arg0 context.Context, arg1 *t
 func (mr *MockTransactionServiceServerMockRecorder) UpdateAsset(arg0, arg1 any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateAsset", reflect.TypeOf((*MockTransactionServiceServer)(nil).UpdateAsset), arg0, arg1)
+}
+
+// UpdateSpendingCategory mocks base method.
+func (m *MockTransactionServiceServer) UpdateSpendingCategory(arg0 context.Context, arg1 *transactionpb.UpdateSpendingCategoryRequest) (*transactionpb.SpendingCategory, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "UpdateSpendingCategory", arg0, arg1)
+	ret0, _ := ret[0].(*transactionpb.SpendingCategory)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// UpdateSpendingCategory indicates an expected call of UpdateSpendingCategory.
+func (mr *MockTransactionServiceServerMockRecorder) UpdateSpendingCategory(arg0, arg1 any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateSpendingCategory", reflect.TypeOf((*MockTransactionServiceServer)(nil).UpdateSpendingCategory), arg0, arg1)
+}
+
+// UpdateSpendingRule mocks base method.
+func (m *MockTransactionServiceServer) UpdateSpendingRule(arg0 context.Context, arg1 *transactionpb.UpdateSpendingRuleRequest) (*transactionpb.SpendingRule, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "UpdateSpendingRule", arg0, arg1)
+	ret0, _ := ret[0].(*transactionpb.SpendingRule)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// UpdateSpendingRule indicates an expected call of UpdateSpendingRule.
+func (mr *MockTransactionServiceServerMockRecorder) UpdateSpendingRule(arg0, arg1 any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateSpendingRule", reflect.TypeOf((*MockTransactionServiceServer)(nil).UpdateSpendingRule), arg0, arg1)
 }
 
 // UpdateTransaction mocks base method.

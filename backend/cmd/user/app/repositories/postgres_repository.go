@@ -14,7 +14,7 @@ import (
 
 // userColumns are the columns selected to build a models.User
 const userColumns = `u.id, u.email, u.created_at, u.updated_at, u.first_name, u.last_name, u.analysis_currency, u.hide_amounts,
-			  u.alert_move_threshold, u.alert_strong_move, u.alert_sync_broken, u.alert_missing_price, u.alert_consent_expiring, u.recap_daily, u.recap_weekly, u.recap_monthly, u.recap_yearly, u.date_format,
+			  u.alert_move_threshold, u.alert_strong_move, u.alert_sync_broken, u.alert_missing_price, u.alert_consent_expiring, u.alert_budget, u.recap_daily, u.recap_weekly, u.recap_monthly, u.recap_yearly, u.date_format,
 			  u.blocked_at IS NOT NULL AS blocked,
 			  EXISTS (SELECT 1 FROM user_avatars a WHERE a.user_id = u.id) AS has_avatar,
 			  (SELECT a.updated_at FROM user_avatars a WHERE a.user_id = u.id) AS avatar_updated_at`
@@ -284,6 +284,7 @@ func (r *PostgresRepository) UpdatePreferences(userID uuid.UUID, prefs models.Us
 			      alert_sync_broken = COALESCE(CAST(:alert_sync_broken AS boolean), u.alert_sync_broken),
 			      alert_missing_price = COALESCE(CAST(:alert_missing_price AS boolean), u.alert_missing_price),
 			      alert_consent_expiring = COALESCE(CAST(:alert_consent_expiring AS boolean), u.alert_consent_expiring),
+			      alert_budget = COALESCE(CAST(:alert_budget AS boolean), u.alert_budget),
 			      recap_daily = COALESCE(CAST(:recap_daily AS boolean), u.recap_daily),
 			      recap_weekly = COALESCE(CAST(:recap_weekly AS boolean), u.recap_weekly),
 			      recap_monthly = COALESCE(CAST(:recap_monthly AS boolean), u.recap_monthly),
@@ -301,6 +302,7 @@ func (r *PostgresRepository) UpdatePreferences(userID uuid.UUID, prefs models.Us
 		"alert_sync_broken":      prefs.AlertSyncBroken,
 		"alert_missing_price":    prefs.AlertMissingPrice,
 		"alert_consent_expiring": prefs.AlertConsentExpiring,
+		"alert_budget":           prefs.AlertBudget,
 		"recap_daily":            prefs.RecapDaily,
 		"recap_weekly":           prefs.RecapWeekly,
 		"recap_monthly":          prefs.RecapMonthly,

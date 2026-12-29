@@ -35,6 +35,13 @@ export class DashboardLayoutComponent {
         items: [
           {label: 'analysis.nav', route: '/dashboard/analysis', icon: 'pi-chart-line'},
           {label: 'analysis.compare.title', route: '/dashboard/compare', icon: 'pi-arrows-h'},
+        ],
+      },
+      {
+        id: 'accounting',
+        label: 'nav.group.accounting',
+        items: [
+          {label: 'spending.title', route: '/dashboard/cash-flow', icon: 'pi-calculator'},
           {label: 'tax.title', route: '/dashboard/tax', icon: 'pi-percentage'},
         ],
       },

@@ -123,7 +123,7 @@ export class NotificationsComponent implements OnInit {
   }
 
   protected view(n: ModelsNotification): NotificationView {
-    return toNotificationView(n, this.translate.getCurrentLang() || 'en');
+    return toNotificationView(n, this.translate.getCurrentLang() || 'en', key => this.translate.instant(key));
   }
 
   protected toneClass(v: NotificationView): string {

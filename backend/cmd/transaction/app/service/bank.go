@@ -592,6 +592,9 @@ func (m *BankManager) SyncConnectionWithTrigger(ctx context.Context, userID, id 
 	if err := repositories.Banks().MarkSynced(rec.ID, started); err != nil {
 		zap.L().Error("Mark bank connection synced", zap.String("connection_id", rec.ID.String()), zap.Error(err))
 	}
+	if err := m.checkBudgets(ctx, uuid.NullUUID{UUID: rec.UserID, Valid: true}); err != nil {
+		zap.L().Warn("Check budgets", zap.Error(err)) // the synchronization itself succeeded
+	}
 	return imported, duplicates, nil
 }
 

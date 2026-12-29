@@ -1,4 +1,4 @@
-import {ChangeDetectionStrategy, Component, computed, input} from '@angular/core';
+import {ChangeDetectionStrategy, Component, computed, input, signal} from '@angular/core';
 import {TranslatePipe, TranslateService} from '@ngx-translate/core';
 import {MoneyPipe} from '@shared/pipes/money.pipe';
 import {formatDecimal} from '@shared/utils/decimal';
@@ -7,7 +7,7 @@ import {Allocation, buildDonutSlices, MAX_SLICES} from './chart-utils';
 /**
  * Allocation doughnut (no external chart library): a compact ring with the total in its center and,
  * beside it on wide cards / below it in narrow ones, a legend with per item the color, label (and flag
- * when given), amount, percentage and a thin proportional bar. Smallest items are merged into "Others".
+ * when given), amount, percentage and a thin proportional bar. Hovering a slice or its legend shows it in the center. Smallest items are merged into "Others".
  */
 @Component({
   selector: 'app-allocation-donut',
@@ -19,23 +19,28 @@ import {Allocation, buildDonutSlices, MAX_SLICES} from './chart-utils';
     } @else {
       <div class="flex flex-col sm:flex-row lg:flex-col items-center gap-5">
         <div class="relative size-40 shrink-0">
-          <svg viewBox="0 0 42 42" class="size-full" role="img" [attr.aria-label]="'dashboard.allocation.aria' | translate">
+          <svg viewBox="0 0 42 42" class="size-full" role="img" [attr.aria-label]="ariaLabel() || ('dashboard.allocation.aria' | translate)" (mouseleave)="hovered.set(undefined)">
             <circle cx="21" cy="21" r="15.9155" fill="none" class="stroke-surface-100 dark:stroke-surface-800" stroke-width="4.5" />
             @for (slice of slices(); track slice.id) {
-              <circle cx="21" cy="21" r="15.9155" fill="none" stroke-width="4.5"
-                      [attr.stroke]="slice.color" [attr.stroke-dasharray]="slice.dash" [attr.stroke-dashoffset]="slice.offset">
-                <title>{{ slice.label }} : {{ pct(slice.weight) }}</title>
-              </circle>
+              <circle cx="21" cy="21" r="15.9155" fill="none" class="transition-[opacity,stroke-width] duration-150" [attr.stroke-width]="hovered() === slice.id ? 5.5 : 4.5"
+                      [attr.opacity]="active() && hovered() !== slice.id ? 0.35 : 1" [attr.stroke]="slice.color" [attr.stroke-dasharray]="slice.dash" [attr.stroke-dashoffset]="slice.offset"
+                      (mouseenter)="hovered.set(slice.id)" />
             }
           </svg>
           <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-6 pointer-events-none">
+            @if (active(); as slice) {
+              <span class="text-xs text-surface-500 leading-tight line-clamp-2">{{ slice.label }}</span>
+              @if (slice.value !== undefined) { <span class="text-sm font-semibold tabular-nums leading-tight break-all">{{ amount(slice.value) | money: currency() }}</span> }
+              <span class="text-xs tabular-nums">{{ pct(slice.weight) }}</span>
+            } @else {
             <span class="text-[10px] uppercase tracking-wider text-surface-500">{{ 'dashboard.allocation.center-total' | translate }}</span>
             <span class="text-sm font-semibold tabular-nums leading-tight break-all">{{ total() | money: currency() }}</span>
+            }
           </div>
         </div>
         <ul class="flex flex-col gap-3 m-0 p-0 list-none w-full min-w-0">
           @for (slice of slices(); track slice.id) {
-            <li class="flex flex-col gap-1 text-sm">
+            <li class="flex flex-col gap-1 text-sm transition-opacity duration-150" [class.opacity-50]="active() && hovered() !== slice.id" (mouseenter)="hovered.set(slice.id)" (mouseleave)="hovered.set(undefined)">
               <div class="flex items-center gap-2 min-w-0">
                 <span class="inline-block size-2.5 rounded-full shrink-0" [style.background]="slice.color"></span>
                 @if (slice.image) { <img [src]="slice.image" alt="" width="16" height="12" class="rounded-sm shrink-0" /> }
@@ -61,6 +66,11 @@ export class AllocationDonutComponent {
   /** Items shown before the smallest are merged into "Others". */
   readonly maxSlices = input(MAX_SLICES);
   readonly currency = input<string | undefined>();
+  readonly ariaLabel = input('');
+
+  /** Slice under the pointer. */
+  protected readonly hovered = signal<string | undefined>(undefined);
+  protected readonly active = computed(() => this.slices().find(s => s.id === this.hovered()));
 
   constructor(private translateService: TranslateService) {}
 

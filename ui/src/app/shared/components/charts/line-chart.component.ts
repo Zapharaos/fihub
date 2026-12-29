@@ -1,4 +1,4 @@
-import {ChangeDetectionStrategy, Component, computed, ElementRef, inject, input, signal, viewChild} from '@angular/core';
+import {ChangeDetectionStrategy, Component, computed, ElementRef, inject, input, output, signal, viewChild} from '@angular/core';
 import {PrivacyService} from '@shared/services/privacy.service';
 import {DateGranularity} from '@shared/utils/date';
 import {areaPath, buildLineChart, ChartGeometry, LineInput} from '@shared/utils/portfolio-charts';
@@ -59,7 +59,18 @@ const GEOMETRY: ChartGeometry = {width: 640, height: 220, left: 52, right: 12, t
              [style.left.%]="h.left" [style.transform]="h.left > 60 ? 'translateX(calc(-100% - 10px))' : 'translateX(10px)'">{{ h.text }}</div>
       }
       </div>
-      @if (chart().lines.length > 1) {
+      @if (hidden(); as hidden) {
+        <ul class="flex flex-wrap gap-x-4 gap-y-1 m-0 p-0 list-none text-xs text-surface-500">
+          @for (line of lines(); track line.key; let i = $index) {
+            <li [attr.title]="legendTitles()[i] || null">
+              <button type="button" class="flex items-center gap-1.5 bg-transparent border-0 p-0 py-1 text-xs text-surface-500 cursor-pointer hover:text-primary-500"
+                      [class.line-through]="hidden[i]" [attr.aria-pressed]="!hidden[i]" (click)="legendClick.emit(i)">
+                <span class="inline-block w-3 border-t-2" [class.border-surface-400]="hidden[i]" [style.border-color]="hidden[i] ? null : line.color"></span>{{ line.label }}
+              </button>
+            </li>
+          }
+        </ul>
+      } @else if (chart().lines.length > 1) {
         <ul class="flex flex-wrap gap-x-4 gap-y-1 m-0 p-0 list-none text-xs text-surface-500">
           @for (line of chart().lines; track line.key) {
             <li class="flex items-center gap-1.5">
@@ -84,6 +95,13 @@ export class LineChartComponent {
   /** Granularity of the dates (guessed from their spacing when absent). */
   readonly granularity = input<DateGranularity | undefined>();
 
+  /** Which lines are hidden: makes the legends buttons. The caller changes it on `legendClick`. */
+  readonly hidden = input<boolean[] | undefined>();
+  readonly legendClick = output<number>();
+  /** Details shown when a legend button is hovered (empty: none). */
+  readonly legendTitles = input<string[]>([]);
+  private readonly shown = computed(() => this.lines().filter((_, i) => !this.hidden()?.[i]));
+
   private readonly privacy = inject(PrivacyService);
   protected readonly dateFmt = new ChartDates();
   /** Drawing size, following the box (the default height is its minimum). */
@@ -92,9 +110,9 @@ export class LineChartComponent {
   protected readonly minHeight = GEOMETRY.height;
   /** Built once with the default margin to get the ticks, then with a left margin fitting their labels. */
   protected readonly layout = computed(() => {
-    const base = buildLineChart(this.dates(), this.lines(), this.base(), this.includeZero());
+    const base = buildLineChart(this.dates(), this.shown(), this.base(), this.includeZero());
     const g: ChartGeometry = {...this.base(), left: axisLeftMargin(base.ticks.map(t => this.fmt(t.value)))};
-    return {g, chart: buildLineChart(this.dates(), this.lines(), g, this.includeZero())};
+    return {g, chart: buildLineChart(this.dates(), this.shown(), g, this.includeZero())};
   });
   protected readonly chart = computed(() => this.layout().chart);
   protected get geometry(): ChartGeometry { return this.layout().g; }
@@ -119,7 +137,7 @@ export class LineChartComponent {
 
   protected tooltip(index: number): string {
     const head = this.dateFmt.full(this.dates()[index] ?? '', this.dates(), this.granularity());
-    const values = this.lines().map(l => {
+    const values = this.shown().map(l => {
       const v = l.values[index];
       return v === null || v === undefined || !isFinite(v) ? '' : `${l.label} : ${this.fmt(v)}`;
     }).filter(s => s);

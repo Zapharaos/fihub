@@ -1,3 +1,4 @@
+import {transactionTitle} from '@shared/utils/transaction-types';
 import {EntityAvatarComponent} from '@shared/components/entity-avatar/entity-avatar.component';
 import {Component, computed, DestroyRef, inject, OnInit, signal} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
@@ -84,6 +85,7 @@ export const ALLOCATION_GROUPS: AllocationGroup[] = ['asset_class', 'account', '
   styleUrl: './overview.component.scss'
 })
 export class OverviewComponent implements OnInit {
+  protected readonly transactionTitle = transactionTitle;
   protected readonly typeLabel = transactionTypeLabel;
   protected readonly typeSeverity = transactionTypeSeverity;
   protected readonly signClass = signClass;

@@ -215,6 +215,7 @@ func TransactionToProto(t models.Transaction) *transactionpb.Transaction {
 		TypeSource:           t.TypeSource,
 		PairedTransactionId:  uuidPtrToString(t.PairedTransactionID),
 		ExcludeFromBalance:   t.ExcludeFromBalance,
+		SpendingCategoryId:   uuidPtrToString(t.SpendingCategoryID),
 	}
 }
 
@@ -275,6 +276,7 @@ func TransactionFromProto(t *transactionpb.Transaction) models.Transaction {
 		TypeSource:           t.GetTypeSource(),
 		PairedTransactionID:  uuidPtrFromString(t.PairedTransactionId),
 		ExcludeFromBalance:   t.GetExcludeFromBalance(),
+		SpendingCategoryID:   uuidPtrFromString(t.SpendingCategoryId),
 	}
 	if a := t.GetAccount(); a != nil {
 		result.Account = models.AccountSummary{ID: parseUUIDOrNil(a.GetId()), Name: a.GetName(), Type: models.AccountType(a.GetType())}

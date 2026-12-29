@@ -84,7 +84,7 @@ Un canal est un endroit en dehors de Fihub où recevoir vos notifications. Ajout
 Un webhook reçoit pour chaque notification un JSON de la forme `{"type", "title", "text", "data", "created_at", "username", "icon_url"}`.
 
 ### Onglet Alertes
-Activez ou désactivez chaque alerte : **Fortes variations** (avec le **seuil de variation quotidienne**, de 0 à 100 %), **Synchronisation en échec**, **Cours manquants**, **Consentement bancaire expirant**. Une alerte désactivée n'est jamais créée, ni dans l'application ni sur vos canaux.
+Activez ou désactivez chaque alerte : **Fortes variations** (avec le **seuil de variation quotidienne**, de 0 à 100 %), **Synchronisation en échec**, **Cours manquants**, **Consentement bancaire expirant**, **Budgets** (80 % puis 100 % d'un budget mensuel de dépenses). Une alerte désactivée n'est jamais créée, ni dans l'application ni sur vos canaux.
 
 ### Onglet Envoi
 Un tableau croise les notifications (lignes) et vos canaux (colonnes). Pour chaque case : **Désactivé**, **Immédiat**, **Quotidien** ou **Hebdomadaire**.

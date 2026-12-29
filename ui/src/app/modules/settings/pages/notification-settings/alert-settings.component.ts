@@ -10,7 +10,7 @@ import {NotificationService} from '@shared/services/notification.service';
 import {handleErrors, ResponseError} from '@shared/utils/errors';
 
 /** Boolean alert preferences, in display order. */
-export const ALERT_TOGGLES = ['alert_strong_move', 'alert_sync_broken', 'alert_missing_price', 'alert_consent_expiring'] as const;
+export const ALERT_TOGGLES = ['alert_strong_move', 'alert_sync_broken', 'alert_missing_price', 'alert_consent_expiring', 'alert_budget'] as const;
 /** Periodic recap preferences (opt-in), in display order. */
 export const RECAP_TOGGLES = ['recap_daily', 'recap_weekly', 'recap_monthly', 'recap_yearly'] as const;
 export type AlertToggle = typeof ALERT_TOGGLES[number] | typeof RECAP_TOGGLES[number];

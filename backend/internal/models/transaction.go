@@ -158,13 +158,16 @@ type Transaction struct {
 	// PairedTransactionID is the other leg of an internal transfer between two accounts of the user
 	PairedTransactionID *uuid.UUID `json:"paired_transaction_id" db:"paired_transaction_id"`
 	ExcludeFromBalance  bool       `json:"exclude_from_balance" db:"exclude_from_balance"`
-	CreatedAt           time.Time  `json:"created_at" db:"created_at"`
-	UpdatedAt           time.Time  `json:"updated_at" db:"updated_at"`
+	// SpendingCategoryID is the spending category of a payment of a bank account, chosen or automatic (lists only)
+	SpendingCategoryID *uuid.UUID `json:"spending_category_id" db:"-"`
+	CreatedAt          time.Time  `json:"created_at" db:"created_at"`
+	UpdatedAt          time.Time  `json:"updated_at" db:"updated_at"`
 }
 
 // TransactionFilter holds the list parameters for transactions
 type TransactionFilter struct {
 	UserID     uuid.UUID
+	IDs        []uuid.UUID // nil: no filter (empty: nothing matches)
 	AccountIDs []uuid.UUID
 	BrokerIDs  []uuid.UUID
 	AssetIDs   []uuid.UUID

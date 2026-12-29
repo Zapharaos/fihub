@@ -125,6 +125,7 @@ export interface ExportArgs {
   search?: string;
   lang?: string;
   sort?: string;
+  categoryId?: string[];
 }
 
 /**
@@ -160,13 +161,14 @@ export function exportArgs(options: ExportOptions, filters: TransactionFilters, 
     search: q?.search,
     lang: lang || undefined,
     sort: filters.sort,
+    categoryId: q?.categoryId,
   };
 }
 
 /**
  * Filename of an export: from the Content-Disposition header when readable, else "<prefix>-YYYYMMDD.<format>".
  */
-export function exportFilename(contentDisposition: string | null, format: ExportFormat, now = new Date(), prefix = 'transactions'): string {
+export function exportFilename(contentDisposition: string | null, format: string, now = new Date(), prefix = 'transactions'): string {
   // the exact UTF-8 name (filename*) first, else the ASCII one
   const utf8 = /filename\*=UTF-8''([^;]+)/i.exec(contentDisposition ?? '');
   if (utf8) {

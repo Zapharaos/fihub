@@ -84,7 +84,7 @@ A channel is a place outside Fihub where you receive notifications. Add one here
 A webhook receives, for each notification, a JSON shaped like `{"type", "title", "text", "data", "created_at", "username", "icon_url"}`.
 
 ### Alerts tab
-Turn each alert on or off: **Strong moves** (with the **daily move threshold**, 0 to 100%), **Broken synchronization**, **Missing prices**, **Expiring bank consent**. An alert turned off is never raised, neither in the app nor on your channels.
+Turn each alert on or off: **Strong moves** (with the **daily move threshold**, 0 to 100%), **Broken synchronization**, **Missing prices**, **Expiring bank consent**, **Budgets** (80% then 100% of a monthly spending budget). An alert turned off is never raised, neither in the app nor on your channels.
 
 ### Delivery tab
 A table crosses notifications (rows) and your channels (columns). Each cell is **Off**, **Instant**, **Daily** or **Weekly**.

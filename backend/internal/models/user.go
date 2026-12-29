@@ -79,6 +79,7 @@ type User struct {
 	AlertSyncBroken      bool    `json:"alert_sync_broken" db:"alert_sync_broken"`
 	AlertMissingPrice    bool    `json:"alert_missing_price" db:"alert_missing_price"`
 	AlertConsentExpiring bool    `json:"alert_consent_expiring" db:"alert_consent_expiring"`
+	AlertBudget          bool    `json:"alert_budget" db:"alert_budget"`
 	// Periodic portfolio recaps (opt-in)
 	RecapDaily   bool `json:"recap_daily" db:"recap_daily"`
 	RecapWeekly  bool `json:"recap_weekly" db:"recap_weekly"`
@@ -101,6 +102,7 @@ type UserPreferences struct {
 	AlertSyncBroken      *bool `json:"alert_sync_broken"`
 	AlertMissingPrice    *bool `json:"alert_missing_price"`
 	AlertConsentExpiring *bool `json:"alert_consent_expiring"`
+	AlertBudget          *bool `json:"alert_budget"`
 	// Toggles of the periodic portfolio recaps
 	RecapDaily   *bool `json:"recap_daily"`
 	RecapWeekly  *bool `json:"recap_weekly"`

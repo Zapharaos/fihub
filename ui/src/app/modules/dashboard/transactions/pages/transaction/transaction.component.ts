@@ -1,3 +1,4 @@
+import {isCashMovement} from '@shared/utils/transaction-types';
 import {utcIsoToTime} from "@shared/utils/date";
 import {BackLinkDirective} from "@shared/directives/back-link.directive";
 import {Component, OnInit, signal} from '@angular/core';
@@ -21,6 +22,7 @@ import {transactionTypeLabel, transactionTypeSeverity} from "@shared/utils/trans
 import {signClass} from "@shared/utils/portfolio";
 import {EntityAvatarComponent} from "@shared/components/entity-avatar/entity-avatar.component";
 import {SyncStatusTagComponent} from "@modules/dashboard/sync/components/sync-status-tag.component";
+import {TransactionCategoryComponent} from "@modules/dashboard/spending/components/transaction-category.component";
 import {SOURCE_ICONS} from "../list/list.component";
 
 import {AssetNamePipe} from "@shared/pipes/asset-name.pipe";
@@ -30,11 +32,12 @@ import {TransactionTypeComponent} from "@shared/components/transaction-type/tran
   selector: 'app-transaction',
   imports: [TransactionTypeComponent, AssetNamePipe, BackLinkDirective, 
     RouterLink, TranslatePipe, Button, Skeleton, Tooltip, UtcDatePipe, DecimalAmountPipe, MoneyPipe,
-    EntityAvatarComponent, SyncStatusTagComponent,
+    EntityAvatarComponent, SyncStatusTagComponent, TransactionCategoryComponent,
   ],
   templateUrl: './transaction.component.html',
 })
 export class TransactionComponent implements OnInit {
+  protected readonly isCashMovement = isCashMovement;
 
   /** Whether a transaction date has a time (not midnight). */
   protected hasTime(date: string | null | undefined): boolean {

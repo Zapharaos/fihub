@@ -23,7 +23,7 @@ function view(icon: string, tone: NotificationView['tone'], key: string, params:
 }
 
 /** Maps a backend notification (type + data) to its presentation (icon, tone, translation keys). */
-export function toNotificationView(n: ModelsNotification, locale = 'en'): NotificationView {
+export function toNotificationView(n: ModelsNotification, locale = 'en', translate = (key: string) => key): NotificationView {
   const data = (n.data ?? {}) as Record<string, unknown>;
   const str = (k: string) => {
     const v = data[k];
@@ -79,6 +79,17 @@ export function toNotificationView(n: ModelsNotification, locale = 'en'): Notifi
       };
     case 'alert_consent_expiring':
       return view('pi-clock', 'warn', 'alert-consent-expiring', {account_name: str('account_name'), expires_at: str('expires_at')});
+    case 'alert_budget': {
+      const amount = (k: string) => new Intl.NumberFormat(locale, {style: 'currency', currency: str('currency') || 'EUR'}).format(Number(str(k)));
+      return {
+        ...view('pi-wallet', 'warn', 'alert-budget', {
+          category: str('category_key') ? translate(`spending.category.${str('category_key')}`) : str('category'),
+          spent: amount('spent'), budget: amount('budget'), percent: str('percent'),
+          month: new Intl.DateTimeFormat(locale, {month: 'long', year: 'numeric', timeZone: 'UTC'}).format(new Date(`${str('month')}-01T00:00:00Z`)),
+        }),
+        link: {path: `/dashboard/cash-flow/${str('month')}`},
+      };
+    }
     case 'bank_consent_expiring':
       return view('pi-clock', 'warn', 'bank-consent-expiring', {bankName: str('bankName'), daysLeft: str('daysLeft'), validUntil: str('validUntil')});
     case 'bank_consent_expired':

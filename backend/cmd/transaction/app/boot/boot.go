@@ -74,6 +74,7 @@ func SetupPostgresRepositories() {
 	repositories.ReplaceAccountGlobals(repositories.NewPostgresAccountRepository(database.DB().Postgres().DB))
 	repositories.ReplaceImportGlobals(repositories.NewPostgresImportRepository(database.DB().Postgres().DB))
 	repositories.ReplaceBankGlobals(repositories.NewPostgresBankRepository(database.DB().Postgres().DB))
+	repositories.ReplaceSpendingGlobals(repositories.NewPostgresSpendingRepository(database.DB().Postgres().DB))
 	notifications.ReplaceGlobals(notifications.NewPostgresRepository(database.DB().Postgres().DB))
 	settings.ReplaceGlobals(settings.NewPostgresRepository(database.DB().Postgres().DB))
 }

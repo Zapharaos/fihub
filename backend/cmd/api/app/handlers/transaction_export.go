@@ -45,6 +45,12 @@ var exportContentTypes = map[string]string{
 	exportFormatJSON: "application/json; charset=utf-8",
 }
 
+// reportContentTypes are the documents, which only some exports offer
+var reportContentTypes = map[string]string{
+	exportFormatPDF:  "application/pdf",
+	exportFormatHTML: "text/html; charset=utf-8",
+}
+
 // transactionExportKeys are the keys of the exported columns, in order (their labels are translated: export.col.<key>).
 var transactionExportKeys = []string{
 	"date", "type", "broker", "account", "asset_symbol", "asset_name", "asset_type", "isin", "quantity", "price_unit", "price",
@@ -64,7 +70,8 @@ var transactionExportPresets = map[string][]string{
 // exportDecimalKeys are the decimal columns (numeric cells in XLSX, decimal separator applied in CSV)
 var exportDecimalKeys = map[string]bool{"quantity": true, "price_unit": true, "price": true, "fee": true,
 	"average_cost": true, "cost_basis": true, "market_value": true, "unrealized_pnl": true, "unrealized_pnl_percent": true,
-	"realized_pnl": true, "income": true, "fees": true, "weight": true}
+	"realized_pnl": true, "income": true, "fees": true, "weight": true,
+	"spending": true, "saved": true, "invested": true, "total": true, "amount": true, "amount_converted": true}
 
 // exportOptions are the options of an export
 type exportOptions struct {
@@ -207,9 +214,10 @@ func transactionExportColumns(keys []string, lang language.Tag) spit.Columns {
 // @Param 			import_id 	query 	string 		false 	"only the transactions created by this file import"
 // @Param 			from 		query 	string 		false 	"min date (RFC3339, inclusive)"
 // @Param 			to 			query 	string 		false 	"max date (RFC3339, inclusive)"
-// @Param 			search 		query 	string 		false 	"search on asset symbol/name/isin, notes and external id"
+// @Param 			search 		query 	string 		false 	"search on asset symbol/name/isin, counterparty, notes and external id"
 // @Param 			lang 		query 	string 		false 	"language of the headers (en | fr), defaults from Accept-Language"
 // @Param 			sort 		query 	string 		false 	"date | -date (default) | price | -price | quantity | -quantity | asset | -asset"
+// @Param 			category_id query 	[]string 	false 	"payments of the bank accounts with these spending categories (none: without category; repeatable or comma separated)" collectionFormat(multi)
 // @Security 		Bearer
 // @Success 		200 {file} 		file 						"transactions-YYYYMMDD.csv|xlsx|json"
 // @Failure 		400 {object} 	render.ErrorResponse 		"Bad Request (format-invalid, export-preset-invalid, export-columns-invalid, export-delimiter-invalid, export-decimal-separator-invalid, export-header-invalid, sort-invalid, type-invalid, date-invalid, currency-invalid, source-invalid, amount-invalid)"
@@ -426,13 +434,16 @@ func exportTable(rows []map[string]string, options exportOptions) *spit.Table {
 	for i, values := range rows {
 		row := spit.Data{}
 		for _, key := range options.Columns {
-			value := values[key]
+			value, known := values[key]
+			decimalKey := exportDecimalKeys[key] || isMonth(key)
 			switch {
-			case exportDecimalKeys[key] && options.Format == exportFormatXLSX:
+			case !known:
+				row[key] = ""
+			case decimalKey && options.Format == exportFormatXLSX:
 				// XLSX uses numeric cells
 				number, _ := strconv.ParseFloat(value, 64)
 				row[key] = number
-			case exportDecimalKeys[key]:
+			case decimalKey:
 				// CSV keeps the exact decimal representation
 				row[key] = strings.Replace(value, ".", options.DecimalSeparator, 1)
 			case options.Format == exportFormatCSV:

@@ -73,6 +73,16 @@ export class DateFormatService {
   private apply(preference: DateFormatPreference): void {
     this._preference.set(preference);
     setCurrentDateFormat(preference);
-    this.primeng.setTranslation({dateFormat: datePickerPattern(preference, this.translate.getCurrentLang() ?? 'en')});
+    const lang = this.translate.getCurrentLang() ?? 'en';
+    // 2023 starts on a Sunday, like the weeks of PrimeNG
+    const names = (count: number, date: (i: number) => number, options: Intl.DateTimeFormatOptions) =>
+      Array.from({length: count}, (_, i) => new Intl.DateTimeFormat(lang, {...options, timeZone: 'UTC'}).format(date(i)));
+    const months = (month: 'long' | 'short') => names(12, i => Date.UTC(2023, i, 1), {month});
+    const days = (weekday: 'long' | 'short' | 'narrow') => names(7, i => Date.UTC(2023, 0, i + 1), {weekday});
+    this.primeng.setTranslation({
+      dateFormat: datePickerPattern(preference, lang),
+      monthNames: months('long'), monthNamesShort: months('short'),
+      dayNames: days('long'), dayNamesShort: days('short'), dayNamesMin: days('narrow'),
+    });
   }
 }

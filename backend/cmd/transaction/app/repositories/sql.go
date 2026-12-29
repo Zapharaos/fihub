@@ -1,6 +1,7 @@
 package repositories
 
 import (
+	"database/sql"
 	"errors"
 	"strconv"
 	"strings"
@@ -10,6 +11,7 @@ import (
 
 const (
 	pgUniqueViolation     = "23505"
+	pgCheckViolation      = "23514"
 	pgForeignKeyViolation = "23503"
 )
 
@@ -37,4 +39,26 @@ func (q *queryArgs) add(v interface{}) string {
 func likePattern(s string) string {
 	r := strings.NewReplacer(`\`, `\`, `%`, `\%`, `_`, `\_`)
 	return "%" + r.Replace(s) + "%"
+}
+
+// affectedOr returns none when a write succeeded without touching any row
+func affectedOr(result sql.Result, err, none error) error {
+	if err != nil {
+		return err
+	}
+	if n, err := result.RowsAffected(); err != nil || n > 0 {
+		return err
+	}
+	return none
+}
+
+// mapSpendingError converts the absence of a returned row and a duplicate into business errors
+func mapSpendingError(err, none, duplicate error) error {
+	switch {
+	case errors.Is(err, sql.ErrNoRows):
+		return none
+	case isPgError(err, pgUniqueViolation):
+		return duplicate
+	}
+	return err
 }

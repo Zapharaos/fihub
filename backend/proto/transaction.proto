@@ -17,6 +17,24 @@ service TransactionService {
   rpc GetTransactionStats(GetTransactionStatsRequest) returns (GetTransactionStatsResponse);
   rpc GetCashFlow(GetCashFlowRequest) returns (GetCashFlowResponse);
 
+  // Spending categories (bank accounts)
+  rpc GetSpending(GetSpendingRequest) returns (GetSpendingResponse);
+  rpc SetSpendingChecks(SetSpendingChecksRequest) returns (SetSpendingChecksResponse);
+  rpc GetSpendingAnalysis(GetSpendingAnalysisRequest) returns (GetSpendingAnalysisResponse);
+  rpc SetRecurringPayee(SetRecurringPayeeRequest) returns (SetRecurringPayeeResponse);
+  rpc ListSpendingPayments(ListSpendingPaymentsRequest) returns (ListSpendingPaymentsResponse);
+  rpc SetPaymentCategory(SetPaymentCategoryRequest) returns (SetPaymentCategoryResponse);
+  rpc ListPaymentCategories(ListPaymentCategoriesRequest) returns (ListPaymentCategoriesResponse);
+  rpc ListSpendingCategories(ListSpendingCategoriesRequest) returns (ListSpendingCategoriesResponse);
+  rpc CreateSpendingCategory(CreateSpendingCategoryRequest) returns (SpendingCategory);
+  rpc UpdateSpendingCategory(UpdateSpendingCategoryRequest) returns (SpendingCategory);
+  rpc SetSpendingBudgets(SetSpendingBudgetsRequest) returns (SpendingCategory);
+  rpc DeleteSpendingCategory(DeleteSpendingCategoryRequest) returns (DeleteSpendingCategoryResponse);
+  rpc ListSpendingRules(ListSpendingRulesRequest) returns (ListSpendingRulesResponse);
+  rpc CreateSpendingRule(CreateSpendingRuleRequest) returns (SpendingRule);
+  rpc UpdateSpendingRule(UpdateSpendingRuleRequest) returns (SpendingRule);
+  rpc DeleteSpendingRule(DeleteSpendingRuleRequest) returns (DeleteSpendingRuleResponse);
+
   rpc CreateAsset(CreateAssetRequest) returns (CreateAssetResponse);
   rpc GetAsset(GetAssetRequest) returns (GetAssetResponse);
   rpc UpdateAsset(UpdateAssetRequest) returns (UpdateAssetResponse);
@@ -167,6 +185,7 @@ message ListTransactionsRequest {
   // Bounds of the quantity, decimal strings (empty: none)
   string min_quantity = 19;
   string max_quantity = 20;
+  repeated string spending_category_ids = 21;  // payments of the bank accounts only ("none": without category)
 }
 
 // Response message for listing transactions
@@ -283,6 +302,7 @@ message Transaction {
   string type_source = 35;  // auto | manual
   optional string paired_transaction_id = 36;
   bool exclude_from_balance = 37;
+  optional string spending_category_id = 38;  // payments of the bank accounts, only set by ListTransactions
 }
 
 // Request message for the monthly cash flow of the bank accounts (currency empty: the most used one)
@@ -326,6 +346,252 @@ message GetCashFlowResponse {
   int64 missing_rate_count = 10;
   int64 transfer_count = 11;  // internal transfers left out
 }
+
+// SpendingCategory is a spending category of a user (key: default category, empty name: not renamed,
+// empty icon: default one)
+message SpendingCategory {
+  string id = 1;
+  string key = 2;
+  string name = 3;
+  string icon = 4;
+  string budget = 5;  // monthly amount of the current month, decimal string (empty: none)
+  repeated SpendingBudget budgets = 6;  // history, oldest first (only in the list)
+  bool income = 7;  // category of the money in
+}
+
+// Monthly budget of a category from a month until the next one
+message SpendingBudget {
+  string month = 1;   // YYYY-MM
+  string amount = 2;  // empty: no budget from this month
+}
+
+// SpendingRule assigns a category to the payments whose counterparty contains the pattern
+message SpendingRule {
+  string id = 1;
+  string pattern = 2;
+  string category_id = 3;
+}
+
+// Request message for the monthly spending per category of the bank accounts
+message GetSpendingRequest {
+  string user_id = 1;
+  string month = 2;   // last month, YYYY-MM (empty: the current one)
+  int32 months = 3;   // number of months (0: default)
+  string currency = 4;  // empty: the most used one
+}
+
+// Spending of a category, one amount per month (decimal strings; no category id: payments without category)
+message SpendingCategoryTotal {
+  optional string category_id = 1;
+  repeated string amounts = 2;
+}
+
+message GetSpendingResponse {
+  string currency = 1;
+  repeated string months = 2;
+  repeated SpendingCategoryTotal categories = 3;
+  repeated string totals = 4;
+  int64 account_count = 5;
+  bool converted = 6;
+  int64 missing_rate_count = 7;
+  int32 first_year = 8;  // year of the first bank transaction (0: none)
+  repeated string income = 9;    // per month
+  repeated string invested = 10;  // per month, what came back deducted
+  repeated SpendingCheck checks = 11;  // checked months of the view
+  repeated SpendingCategoryTotal income_categories = 12;  // no category id: other income
+}
+
+// Month checked by the user (changed: its payments or categories are not the same any more)
+message SpendingCheck {
+  string month = 1;  // YYYY-MM
+  google.protobuf.Timestamp checked_at = 2;
+  bool changed = 3;
+}
+
+// Request message for marking months as checked, or not
+message SetSpendingChecksRequest {
+  string user_id = 1;
+  string month = 2;  // last month, YYYY-MM (empty: the current one)
+  int32 months = 3;  // number of months (0: one)
+  bool checked = 4;
+}
+
+message SetSpendingChecksResponse {}
+
+// Request message for the recurring payments and the forecast of the current month
+message GetSpendingAnalysisRequest {
+  string user_id = 1;
+  string currency = 2;  // empty: the most used one
+}
+
+message GetSpendingAnalysisResponse {
+  string currency = 1;
+  repeated RecurringPayment recurring = 2;
+  repeated SpendingPayee payees = 3;  // the other ones
+  map<string, string> choices = 4;  // by payee, see SetRecurringPayeeRequest
+  optional SpendingForecast forecast = 5;  // absent: no earlier month
+}
+
+message SpendingPayee {
+  string payee = 1;
+  string name = 2;
+}
+
+// Payment coming back at a regular pace (amounts: decimal strings, dates: YYYY-MM-DD)
+message RecurringPayment {
+  string payee = 1;
+  string name = 2;
+  optional string category_id = 3;
+  string period = 4;  // 1w, 2w, 1m, 2m, 3m, 6m, 12m
+  string amount = 5;
+  string previous_amount = 6;  // before a recent change of price (empty: none)
+  string first_date = 7;
+  string last_date = 8;
+  string next_date = 9;
+  string state = 10;  // active, new, late, stopped
+  bool manual = 11;
+  string transaction_id = 12;  // last payment
+}
+
+// Estimated spending of the current month: total = spent + recurring + usual
+message SpendingForecast {
+  string month = 1;
+  string spent = 2;
+  string recurring = 3;
+  string usual = 4;
+  string total = 5;
+  string average = 6;
+  int32 months = 7;  // past months used
+  int32 days_left = 8;
+  repeated SpendingBudgetForecast budgets = 9;
+}
+
+message SpendingBudgetForecast {
+  string category_id = 1;
+  string budget = 2;
+  string spent = 3;
+  string total = 4;
+  string over_on = 5;  // YYYY-MM-DD (empty: not expected, or already over)
+}
+
+// Request message for telling whether a payee is a recurring one
+message SetRecurringPayeeRequest {
+  string user_id = 1;
+  string payee = 2;
+  string choice = 3;  // none: not recurring, auto: recurring, or its period (empty: back to the detection)
+}
+
+message SetRecurringPayeeResponse {}
+
+message ListSpendingPaymentsRequest {
+  string user_id = 1;
+  string month = 2;  // last month, YYYY-MM (empty: the current one)
+  int32 months = 3;  // number of months (0: one)
+  string currency = 4;  // of the converted amounts (empty: not converted)
+}
+
+// Bank transaction with its category (amount: decimal string, negative for money in)
+message SpendingPayment {
+  string id = 1;
+  google.protobuf.Timestamp date = 2;
+  string account_name = 3;
+  string counterparty = 4;
+  string description = 5;
+  string amount = 6;
+  string currency = 7;
+  optional string category_id = 8;
+  bool manual = 9;
+  bool counted = 10;
+  string account_id = 11;
+  string converted = 12;  // amount in the currency of the request (empty: no exchange rate)
+}
+
+message ListSpendingPaymentsResponse {
+  repeated SpendingPayment payments = 1;
+}
+
+// Request message for choosing the category of a payment (empty category: back to the automatic one)
+message SetPaymentCategoryRequest {
+  string user_id = 1;
+  string transaction_id = 2;
+  string category_id = 3;
+}
+
+message SetPaymentCategoryResponse {}
+
+// Request message for the categories chosen by hand
+message ListPaymentCategoriesRequest {
+  string user_id = 1;
+}
+
+message ListPaymentCategoriesResponse {
+  map<string, string> categories = 1;  // transaction id -> category id
+}
+
+message ListSpendingCategoriesRequest {
+  string user_id = 1;
+}
+
+message ListSpendingCategoriesResponse {
+  repeated SpendingCategory categories = 1;
+}
+
+message CreateSpendingCategoryRequest {
+  string user_id = 1;
+  string name = 2;
+  string icon = 3;
+  bool income = 4;
+}
+
+// Request message for renaming a category and changing its icon (empty name: back to the one of a default category)
+message UpdateSpendingCategoryRequest {
+  string user_id = 1;
+  string id = 2;
+  string name = 3;
+  string icon = 4;
+}
+
+// Request message replacing the budgets of a category, past ones included
+message SetSpendingBudgetsRequest {
+  string user_id = 1;
+  string id = 2;
+  repeated SpendingBudget budgets = 3;
+}
+
+message DeleteSpendingCategoryRequest {
+  string user_id = 1;
+  string id = 2;
+}
+
+message DeleteSpendingCategoryResponse {}
+
+message ListSpendingRulesRequest {
+  string user_id = 1;
+}
+
+message ListSpendingRulesResponse {
+  repeated SpendingRule rules = 1;
+}
+
+message CreateSpendingRuleRequest {
+  string user_id = 1;
+  string pattern = 2;
+  string category_id = 3;
+}
+
+message UpdateSpendingRuleRequest {
+  string user_id = 1;
+  string id = 2;
+  string pattern = 3;
+  string category_id = 4;
+}
+
+message DeleteSpendingRuleRequest {
+  string user_id = 1;
+  string id = 2;
+}
+
+message DeleteSpendingRuleResponse {}
 
 // AccountSummary is the account embedded in a transaction
 message AccountSummary {

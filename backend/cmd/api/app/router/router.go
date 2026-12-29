@@ -506,6 +506,25 @@ func buildProtectedRoutes(config server.Config) func(r chi.Router) {
 			})
 		})
 
+		// Spending categories of the bank accounts : retrieving userID through context
+		r.Route("/spending", func(r chi.Router) {
+			r.Get("/", handlers.GetSpending)
+			r.Put("/checks", handlers.SetSpendingChecks)
+			r.Get("/analysis", handlers.GetSpendingAnalysis)
+			r.Put("/recurring", handlers.SetRecurringPayee)
+			r.Get("/payments", handlers.ListSpendingPayments)
+			r.Put("/payments/{id}/category", handlers.SetPaymentCategory)
+			r.Get("/categories", handlers.ListSpendingCategories)
+			r.Post("/categories", handlers.CreateSpendingCategory)
+			r.Put("/categories/{id}", handlers.UpdateSpendingCategory)
+			r.Put("/categories/{id}/budgets", handlers.SetSpendingBudgets)
+			r.Delete("/categories/{id}", handlers.DeleteSpendingCategory)
+			r.Get("/rules", handlers.ListSpendingRules)
+			r.Post("/rules", handlers.CreateSpendingRule)
+			r.Put("/rules/{id}", handlers.UpdateSpendingRule)
+			r.Delete("/rules/{id}", handlers.DeleteSpendingRule)
+		})
+
 		// Notification : retrieving userID through context
 		r.Route("/notification", func(r chi.Router) {
 			r.Get("/", handlers.ListNotifications)
@@ -616,6 +635,7 @@ func buildProtectedRoutes(config server.Config) func(r chi.Router) {
 		r.Get("/export/tree", handlers.GetExportTree)
 		r.Get("/export/positions", handlers.ExportPositions)
 		r.Get("/export/foreign-accounts", handlers.ExportForeignAccounts)
+		r.Get("/export/spending", handlers.ExportSpending)
 
 		r.Route("/import", func(r chi.Router) {
 			r.Get("/", handlers.ListImports)

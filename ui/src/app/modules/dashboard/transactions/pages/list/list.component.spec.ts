@@ -7,6 +7,7 @@ describe('Transactions ListComponent', () => {
   let router: { navigate: jest.Mock };
   let brokerImageService: { getAccountsWithImages: jest.Mock, cacheImagesAndGetTransactionsWithImages: jest.Mock };
   let transactionsService: { getTransactionStats: jest.Mock, deleteTransaction: jest.Mock };
+  let spendingService: { listSpendingCategories: jest.Mock, setPaymentCategory: jest.Mock, createSpendingRule: jest.Mock };
   let component: ListComponent;
 
   const createComponent = (params: Params = {}) => {
@@ -14,7 +15,7 @@ describe('Transactions ListComponent', () => {
     router = {navigate: jest.fn().mockResolvedValue(true)};
     brokerImageService = {
       getAccountsWithImages: jest.fn().mockReturnValue(of([
-        {id: 'acc1', name: 'PEA', broker: {id: 'b1', name: 'Broker 1'}},
+        {id: 'acc1', name: 'PEA', type: 'bank', broker: {id: 'b1', name: 'Broker 1'}},
         {id: 'acc2', name: 'CTO', broker: {id: 'b1', name: 'Broker 1'}},
       ])),
       cacheImagesAndGetTransactionsWithImages: jest.fn().mockReturnValue(of({
@@ -24,6 +25,11 @@ describe('Transactions ListComponent', () => {
     transactionsService = {
       getTransactionStats: jest.fn().mockReturnValue(of({currency: 'EUR', totals: {transaction_count: 42}})),
       deleteTransaction: jest.fn().mockReturnValue(of({})),
+    };
+    spendingService = {
+      listSpendingCategories: jest.fn().mockReturnValue(of([{id: 'c1', name: 'Pets'}])),
+      setPaymentCategory: jest.fn().mockReturnValue(of({})),
+      createSpendingRule: jest.fn().mockReturnValue(of({})),
     };
     const destroyRef = {onDestroy: jest.fn()};
     const translateService = {getCurrentLang: () => 'fr', instant: (key: string) => key};
@@ -39,6 +45,7 @@ describe('Transactions ListComponent', () => {
       {queryParams: queryParams$.asObservable()} as never,
       destroyRef as never,
       translateService as never,
+      spendingService as never,
     );
     component.ngOnInit();
   };
@@ -66,6 +73,31 @@ describe('Transactions ListComponent', () => {
     expect(transactionsService.getTransactionStats).toHaveBeenCalledTimes(1);
     queryParams$.next({account_id: 'acc1'});
     expect(transactionsService.getTransactionStats).toHaveBeenCalledTimes(2);
+  });
+
+  it('should categorize a payment without category, then refresh the page in place', () => {
+    createComponent({category_id: ['none', 'c1'], page: '2'});
+    expect(component.categoryFilters.map(c => c.id)).toEqual(['none', 'c1']);
+    expect(component.chips.map(c => component.chipLabel(c))).toEqual(['spending.uncategorized', 'Pets']);
+    // it was the only one of the last page
+    brokerImageService.cacheImagesAndGetTransactionsWithImages.mockReturnValue(of({items: [], total: 25, page: 2, pageSize: 25}));
+    component.setCategory({id: 't1'} as never, 'c1');
+    expect(spendingService.setPaymentCategory).toHaveBeenCalledWith('t1', {category_id: 'c1'});
+    expect(router.navigate).toHaveBeenLastCalledWith([], expect.objectContaining({queryParams: {category_id: ['none', 'c1']}}));
+  });
+
+  it('should offer a rule only when the counterparty has other payments', () => {
+    createComponent();
+    const payment = (id: string, counterparty_name: string, spending_category_id?: string) => ({id, counterparty_name, spending_category_id, account: {type: 'bank'}, transaction_type: 'WITHDRAWAL'});
+    const [rent, rent2, vet, vet2] = [payment('t1', 'Landlord'), payment('t2', 'Landlord'), payment('t3', 'Vet'), payment('t4', 'Vet', 'c1')];
+    component.transactions = [rent, rent2, vet, vet2] as never;
+    component.setCategory(rent as never, 'c1');
+    expect(component.ruleOffer).toEqual({name: 'Landlord', categoryId: 'c1', category: 'Pets'});
+    component.createRule(component.ruleOffer!);
+    expect(spendingService.createSpendingRule).toHaveBeenCalledWith({pattern: 'Landlord', category_id: 'c1'});
+    component.transactions = [rent, rent2, vet, vet2] as never;
+    component.setCategory(vet as never, 'c1');
+    expect(component.ruleOffer).toBeUndefined();
   });
 
   it('should write the drawer filters to the query params', () => {

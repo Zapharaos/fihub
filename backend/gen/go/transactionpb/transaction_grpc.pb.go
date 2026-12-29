@@ -27,6 +27,22 @@ const (
 	TransactionService_ListTransactions_FullMethodName          = "/transaction.TransactionService/ListTransactions"
 	TransactionService_GetTransactionStats_FullMethodName       = "/transaction.TransactionService/GetTransactionStats"
 	TransactionService_GetCashFlow_FullMethodName               = "/transaction.TransactionService/GetCashFlow"
+	TransactionService_GetSpending_FullMethodName               = "/transaction.TransactionService/GetSpending"
+	TransactionService_SetSpendingChecks_FullMethodName         = "/transaction.TransactionService/SetSpendingChecks"
+	TransactionService_GetSpendingAnalysis_FullMethodName       = "/transaction.TransactionService/GetSpendingAnalysis"
+	TransactionService_SetRecurringPayee_FullMethodName         = "/transaction.TransactionService/SetRecurringPayee"
+	TransactionService_ListSpendingPayments_FullMethodName      = "/transaction.TransactionService/ListSpendingPayments"
+	TransactionService_SetPaymentCategory_FullMethodName        = "/transaction.TransactionService/SetPaymentCategory"
+	TransactionService_ListPaymentCategories_FullMethodName     = "/transaction.TransactionService/ListPaymentCategories"
+	TransactionService_ListSpendingCategories_FullMethodName    = "/transaction.TransactionService/ListSpendingCategories"
+	TransactionService_CreateSpendingCategory_FullMethodName    = "/transaction.TransactionService/CreateSpendingCategory"
+	TransactionService_UpdateSpendingCategory_FullMethodName    = "/transaction.TransactionService/UpdateSpendingCategory"
+	TransactionService_SetSpendingBudgets_FullMethodName        = "/transaction.TransactionService/SetSpendingBudgets"
+	TransactionService_DeleteSpendingCategory_FullMethodName    = "/transaction.TransactionService/DeleteSpendingCategory"
+	TransactionService_ListSpendingRules_FullMethodName         = "/transaction.TransactionService/ListSpendingRules"
+	TransactionService_CreateSpendingRule_FullMethodName        = "/transaction.TransactionService/CreateSpendingRule"
+	TransactionService_UpdateSpendingRule_FullMethodName        = "/transaction.TransactionService/UpdateSpendingRule"
+	TransactionService_DeleteSpendingRule_FullMethodName        = "/transaction.TransactionService/DeleteSpendingRule"
 	TransactionService_CreateAsset_FullMethodName               = "/transaction.TransactionService/CreateAsset"
 	TransactionService_GetAsset_FullMethodName                  = "/transaction.TransactionService/GetAsset"
 	TransactionService_UpdateAsset_FullMethodName               = "/transaction.TransactionService/UpdateAsset"
@@ -72,6 +88,23 @@ type TransactionServiceClient interface {
 	ListTransactions(ctx context.Context, in *ListTransactionsRequest, opts ...grpc.CallOption) (*ListTransactionsResponse, error)
 	GetTransactionStats(ctx context.Context, in *GetTransactionStatsRequest, opts ...grpc.CallOption) (*GetTransactionStatsResponse, error)
 	GetCashFlow(ctx context.Context, in *GetCashFlowRequest, opts ...grpc.CallOption) (*GetCashFlowResponse, error)
+	// Spending categories (bank accounts)
+	GetSpending(ctx context.Context, in *GetSpendingRequest, opts ...grpc.CallOption) (*GetSpendingResponse, error)
+	SetSpendingChecks(ctx context.Context, in *SetSpendingChecksRequest, opts ...grpc.CallOption) (*SetSpendingChecksResponse, error)
+	GetSpendingAnalysis(ctx context.Context, in *GetSpendingAnalysisRequest, opts ...grpc.CallOption) (*GetSpendingAnalysisResponse, error)
+	SetRecurringPayee(ctx context.Context, in *SetRecurringPayeeRequest, opts ...grpc.CallOption) (*SetRecurringPayeeResponse, error)
+	ListSpendingPayments(ctx context.Context, in *ListSpendingPaymentsRequest, opts ...grpc.CallOption) (*ListSpendingPaymentsResponse, error)
+	SetPaymentCategory(ctx context.Context, in *SetPaymentCategoryRequest, opts ...grpc.CallOption) (*SetPaymentCategoryResponse, error)
+	ListPaymentCategories(ctx context.Context, in *ListPaymentCategoriesRequest, opts ...grpc.CallOption) (*ListPaymentCategoriesResponse, error)
+	ListSpendingCategories(ctx context.Context, in *ListSpendingCategoriesRequest, opts ...grpc.CallOption) (*ListSpendingCategoriesResponse, error)
+	CreateSpendingCategory(ctx context.Context, in *CreateSpendingCategoryRequest, opts ...grpc.CallOption) (*SpendingCategory, error)
+	UpdateSpendingCategory(ctx context.Context, in *UpdateSpendingCategoryRequest, opts ...grpc.CallOption) (*SpendingCategory, error)
+	SetSpendingBudgets(ctx context.Context, in *SetSpendingBudgetsRequest, opts ...grpc.CallOption) (*SpendingCategory, error)
+	DeleteSpendingCategory(ctx context.Context, in *DeleteSpendingCategoryRequest, opts ...grpc.CallOption) (*DeleteSpendingCategoryResponse, error)
+	ListSpendingRules(ctx context.Context, in *ListSpendingRulesRequest, opts ...grpc.CallOption) (*ListSpendingRulesResponse, error)
+	CreateSpendingRule(ctx context.Context, in *CreateSpendingRuleRequest, opts ...grpc.CallOption) (*SpendingRule, error)
+	UpdateSpendingRule(ctx context.Context, in *UpdateSpendingRuleRequest, opts ...grpc.CallOption) (*SpendingRule, error)
+	DeleteSpendingRule(ctx context.Context, in *DeleteSpendingRuleRequest, opts ...grpc.CallOption) (*DeleteSpendingRuleResponse, error)
 	CreateAsset(ctx context.Context, in *CreateAssetRequest, opts ...grpc.CallOption) (*CreateAssetResponse, error)
 	GetAsset(ctx context.Context, in *GetAssetRequest, opts ...grpc.CallOption) (*GetAssetResponse, error)
 	UpdateAsset(ctx context.Context, in *UpdateAssetRequest, opts ...grpc.CallOption) (*UpdateAssetResponse, error)
@@ -186,6 +219,166 @@ func (c *transactionServiceClient) GetCashFlow(ctx context.Context, in *GetCashF
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(GetCashFlowResponse)
 	err := c.cc.Invoke(ctx, TransactionService_GetCashFlow_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *transactionServiceClient) GetSpending(ctx context.Context, in *GetSpendingRequest, opts ...grpc.CallOption) (*GetSpendingResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetSpendingResponse)
+	err := c.cc.Invoke(ctx, TransactionService_GetSpending_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *transactionServiceClient) SetSpendingChecks(ctx context.Context, in *SetSpendingChecksRequest, opts ...grpc.CallOption) (*SetSpendingChecksResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SetSpendingChecksResponse)
+	err := c.cc.Invoke(ctx, TransactionService_SetSpendingChecks_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *transactionServiceClient) GetSpendingAnalysis(ctx context.Context, in *GetSpendingAnalysisRequest, opts ...grpc.CallOption) (*GetSpendingAnalysisResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetSpendingAnalysisResponse)
+	err := c.cc.Invoke(ctx, TransactionService_GetSpendingAnalysis_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *transactionServiceClient) SetRecurringPayee(ctx context.Context, in *SetRecurringPayeeRequest, opts ...grpc.CallOption) (*SetRecurringPayeeResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SetRecurringPayeeResponse)
+	err := c.cc.Invoke(ctx, TransactionService_SetRecurringPayee_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *transactionServiceClient) ListSpendingPayments(ctx context.Context, in *ListSpendingPaymentsRequest, opts ...grpc.CallOption) (*ListSpendingPaymentsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListSpendingPaymentsResponse)
+	err := c.cc.Invoke(ctx, TransactionService_ListSpendingPayments_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *transactionServiceClient) SetPaymentCategory(ctx context.Context, in *SetPaymentCategoryRequest, opts ...grpc.CallOption) (*SetPaymentCategoryResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SetPaymentCategoryResponse)
+	err := c.cc.Invoke(ctx, TransactionService_SetPaymentCategory_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *transactionServiceClient) ListPaymentCategories(ctx context.Context, in *ListPaymentCategoriesRequest, opts ...grpc.CallOption) (*ListPaymentCategoriesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListPaymentCategoriesResponse)
+	err := c.cc.Invoke(ctx, TransactionService_ListPaymentCategories_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *transactionServiceClient) ListSpendingCategories(ctx context.Context, in *ListSpendingCategoriesRequest, opts ...grpc.CallOption) (*ListSpendingCategoriesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListSpendingCategoriesResponse)
+	err := c.cc.Invoke(ctx, TransactionService_ListSpendingCategories_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *transactionServiceClient) CreateSpendingCategory(ctx context.Context, in *CreateSpendingCategoryRequest, opts ...grpc.CallOption) (*SpendingCategory, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SpendingCategory)
+	err := c.cc.Invoke(ctx, TransactionService_CreateSpendingCategory_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *transactionServiceClient) UpdateSpendingCategory(ctx context.Context, in *UpdateSpendingCategoryRequest, opts ...grpc.CallOption) (*SpendingCategory, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SpendingCategory)
+	err := c.cc.Invoke(ctx, TransactionService_UpdateSpendingCategory_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *transactionServiceClient) SetSpendingBudgets(ctx context.Context, in *SetSpendingBudgetsRequest, opts ...grpc.CallOption) (*SpendingCategory, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SpendingCategory)
+	err := c.cc.Invoke(ctx, TransactionService_SetSpendingBudgets_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *transactionServiceClient) DeleteSpendingCategory(ctx context.Context, in *DeleteSpendingCategoryRequest, opts ...grpc.CallOption) (*DeleteSpendingCategoryResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DeleteSpendingCategoryResponse)
+	err := c.cc.Invoke(ctx, TransactionService_DeleteSpendingCategory_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *transactionServiceClient) ListSpendingRules(ctx context.Context, in *ListSpendingRulesRequest, opts ...grpc.CallOption) (*ListSpendingRulesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListSpendingRulesResponse)
+	err := c.cc.Invoke(ctx, TransactionService_ListSpendingRules_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *transactionServiceClient) CreateSpendingRule(ctx context.Context, in *CreateSpendingRuleRequest, opts ...grpc.CallOption) (*SpendingRule, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SpendingRule)
+	err := c.cc.Invoke(ctx, TransactionService_CreateSpendingRule_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *transactionServiceClient) UpdateSpendingRule(ctx context.Context, in *UpdateSpendingRuleRequest, opts ...grpc.CallOption) (*SpendingRule, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SpendingRule)
+	err := c.cc.Invoke(ctx, TransactionService_UpdateSpendingRule_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *transactionServiceClient) DeleteSpendingRule(ctx context.Context, in *DeleteSpendingRuleRequest, opts ...grpc.CallOption) (*DeleteSpendingRuleResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DeleteSpendingRuleResponse)
+	err := c.cc.Invoke(ctx, TransactionService_DeleteSpendingRule_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -496,6 +689,23 @@ type TransactionServiceServer interface {
 	ListTransactions(context.Context, *ListTransactionsRequest) (*ListTransactionsResponse, error)
 	GetTransactionStats(context.Context, *GetTransactionStatsRequest) (*GetTransactionStatsResponse, error)
 	GetCashFlow(context.Context, *GetCashFlowRequest) (*GetCashFlowResponse, error)
+	// Spending categories (bank accounts)
+	GetSpending(context.Context, *GetSpendingRequest) (*GetSpendingResponse, error)
+	SetSpendingChecks(context.Context, *SetSpendingChecksRequest) (*SetSpendingChecksResponse, error)
+	GetSpendingAnalysis(context.Context, *GetSpendingAnalysisRequest) (*GetSpendingAnalysisResponse, error)
+	SetRecurringPayee(context.Context, *SetRecurringPayeeRequest) (*SetRecurringPayeeResponse, error)
+	ListSpendingPayments(context.Context, *ListSpendingPaymentsRequest) (*ListSpendingPaymentsResponse, error)
+	SetPaymentCategory(context.Context, *SetPaymentCategoryRequest) (*SetPaymentCategoryResponse, error)
+	ListPaymentCategories(context.Context, *ListPaymentCategoriesRequest) (*ListPaymentCategoriesResponse, error)
+	ListSpendingCategories(context.Context, *ListSpendingCategoriesRequest) (*ListSpendingCategoriesResponse, error)
+	CreateSpendingCategory(context.Context, *CreateSpendingCategoryRequest) (*SpendingCategory, error)
+	UpdateSpendingCategory(context.Context, *UpdateSpendingCategoryRequest) (*SpendingCategory, error)
+	SetSpendingBudgets(context.Context, *SetSpendingBudgetsRequest) (*SpendingCategory, error)
+	DeleteSpendingCategory(context.Context, *DeleteSpendingCategoryRequest) (*DeleteSpendingCategoryResponse, error)
+	ListSpendingRules(context.Context, *ListSpendingRulesRequest) (*ListSpendingRulesResponse, error)
+	CreateSpendingRule(context.Context, *CreateSpendingRuleRequest) (*SpendingRule, error)
+	UpdateSpendingRule(context.Context, *UpdateSpendingRuleRequest) (*SpendingRule, error)
+	DeleteSpendingRule(context.Context, *DeleteSpendingRuleRequest) (*DeleteSpendingRuleResponse, error)
 	CreateAsset(context.Context, *CreateAssetRequest) (*CreateAssetResponse, error)
 	GetAsset(context.Context, *GetAssetRequest) (*GetAssetResponse, error)
 	UpdateAsset(context.Context, *UpdateAssetRequest) (*UpdateAssetResponse, error)
@@ -559,6 +769,54 @@ func (UnimplementedTransactionServiceServer) GetTransactionStats(context.Context
 }
 func (UnimplementedTransactionServiceServer) GetCashFlow(context.Context, *GetCashFlowRequest) (*GetCashFlowResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetCashFlow not implemented")
+}
+func (UnimplementedTransactionServiceServer) GetSpending(context.Context, *GetSpendingRequest) (*GetSpendingResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetSpending not implemented")
+}
+func (UnimplementedTransactionServiceServer) SetSpendingChecks(context.Context, *SetSpendingChecksRequest) (*SetSpendingChecksResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method SetSpendingChecks not implemented")
+}
+func (UnimplementedTransactionServiceServer) GetSpendingAnalysis(context.Context, *GetSpendingAnalysisRequest) (*GetSpendingAnalysisResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetSpendingAnalysis not implemented")
+}
+func (UnimplementedTransactionServiceServer) SetRecurringPayee(context.Context, *SetRecurringPayeeRequest) (*SetRecurringPayeeResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method SetRecurringPayee not implemented")
+}
+func (UnimplementedTransactionServiceServer) ListSpendingPayments(context.Context, *ListSpendingPaymentsRequest) (*ListSpendingPaymentsResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ListSpendingPayments not implemented")
+}
+func (UnimplementedTransactionServiceServer) SetPaymentCategory(context.Context, *SetPaymentCategoryRequest) (*SetPaymentCategoryResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method SetPaymentCategory not implemented")
+}
+func (UnimplementedTransactionServiceServer) ListPaymentCategories(context.Context, *ListPaymentCategoriesRequest) (*ListPaymentCategoriesResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ListPaymentCategories not implemented")
+}
+func (UnimplementedTransactionServiceServer) ListSpendingCategories(context.Context, *ListSpendingCategoriesRequest) (*ListSpendingCategoriesResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ListSpendingCategories not implemented")
+}
+func (UnimplementedTransactionServiceServer) CreateSpendingCategory(context.Context, *CreateSpendingCategoryRequest) (*SpendingCategory, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method CreateSpendingCategory not implemented")
+}
+func (UnimplementedTransactionServiceServer) UpdateSpendingCategory(context.Context, *UpdateSpendingCategoryRequest) (*SpendingCategory, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method UpdateSpendingCategory not implemented")
+}
+func (UnimplementedTransactionServiceServer) SetSpendingBudgets(context.Context, *SetSpendingBudgetsRequest) (*SpendingCategory, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method SetSpendingBudgets not implemented")
+}
+func (UnimplementedTransactionServiceServer) DeleteSpendingCategory(context.Context, *DeleteSpendingCategoryRequest) (*DeleteSpendingCategoryResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method DeleteSpendingCategory not implemented")
+}
+func (UnimplementedTransactionServiceServer) ListSpendingRules(context.Context, *ListSpendingRulesRequest) (*ListSpendingRulesResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ListSpendingRules not implemented")
+}
+func (UnimplementedTransactionServiceServer) CreateSpendingRule(context.Context, *CreateSpendingRuleRequest) (*SpendingRule, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method CreateSpendingRule not implemented")
+}
+func (UnimplementedTransactionServiceServer) UpdateSpendingRule(context.Context, *UpdateSpendingRuleRequest) (*SpendingRule, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method UpdateSpendingRule not implemented")
+}
+func (UnimplementedTransactionServiceServer) DeleteSpendingRule(context.Context, *DeleteSpendingRuleRequest) (*DeleteSpendingRuleResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method DeleteSpendingRule not implemented")
 }
 func (UnimplementedTransactionServiceServer) CreateAsset(context.Context, *CreateAssetRequest) (*CreateAssetResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method CreateAsset not implemented")
@@ -808,6 +1066,294 @@ func _TransactionService_GetCashFlow_Handler(srv interface{}, ctx context.Contex
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(TransactionServiceServer).GetCashFlow(ctx, req.(*GetCashFlowRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _TransactionService_GetSpending_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetSpendingRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TransactionServiceServer).GetSpending(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: TransactionService_GetSpending_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TransactionServiceServer).GetSpending(ctx, req.(*GetSpendingRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _TransactionService_SetSpendingChecks_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SetSpendingChecksRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TransactionServiceServer).SetSpendingChecks(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: TransactionService_SetSpendingChecks_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TransactionServiceServer).SetSpendingChecks(ctx, req.(*SetSpendingChecksRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _TransactionService_GetSpendingAnalysis_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetSpendingAnalysisRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TransactionServiceServer).GetSpendingAnalysis(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: TransactionService_GetSpendingAnalysis_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TransactionServiceServer).GetSpendingAnalysis(ctx, req.(*GetSpendingAnalysisRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _TransactionService_SetRecurringPayee_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SetRecurringPayeeRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TransactionServiceServer).SetRecurringPayee(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: TransactionService_SetRecurringPayee_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TransactionServiceServer).SetRecurringPayee(ctx, req.(*SetRecurringPayeeRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _TransactionService_ListSpendingPayments_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListSpendingPaymentsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TransactionServiceServer).ListSpendingPayments(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: TransactionService_ListSpendingPayments_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TransactionServiceServer).ListSpendingPayments(ctx, req.(*ListSpendingPaymentsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _TransactionService_SetPaymentCategory_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SetPaymentCategoryRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TransactionServiceServer).SetPaymentCategory(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: TransactionService_SetPaymentCategory_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TransactionServiceServer).SetPaymentCategory(ctx, req.(*SetPaymentCategoryRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _TransactionService_ListPaymentCategories_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListPaymentCategoriesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TransactionServiceServer).ListPaymentCategories(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: TransactionService_ListPaymentCategories_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TransactionServiceServer).ListPaymentCategories(ctx, req.(*ListPaymentCategoriesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _TransactionService_ListSpendingCategories_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListSpendingCategoriesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TransactionServiceServer).ListSpendingCategories(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: TransactionService_ListSpendingCategories_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TransactionServiceServer).ListSpendingCategories(ctx, req.(*ListSpendingCategoriesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _TransactionService_CreateSpendingCategory_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateSpendingCategoryRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TransactionServiceServer).CreateSpendingCategory(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: TransactionService_CreateSpendingCategory_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TransactionServiceServer).CreateSpendingCategory(ctx, req.(*CreateSpendingCategoryRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _TransactionService_UpdateSpendingCategory_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateSpendingCategoryRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TransactionServiceServer).UpdateSpendingCategory(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: TransactionService_UpdateSpendingCategory_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TransactionServiceServer).UpdateSpendingCategory(ctx, req.(*UpdateSpendingCategoryRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _TransactionService_SetSpendingBudgets_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SetSpendingBudgetsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TransactionServiceServer).SetSpendingBudgets(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: TransactionService_SetSpendingBudgets_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TransactionServiceServer).SetSpendingBudgets(ctx, req.(*SetSpendingBudgetsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _TransactionService_DeleteSpendingCategory_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteSpendingCategoryRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TransactionServiceServer).DeleteSpendingCategory(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: TransactionService_DeleteSpendingCategory_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TransactionServiceServer).DeleteSpendingCategory(ctx, req.(*DeleteSpendingCategoryRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _TransactionService_ListSpendingRules_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListSpendingRulesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TransactionServiceServer).ListSpendingRules(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: TransactionService_ListSpendingRules_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TransactionServiceServer).ListSpendingRules(ctx, req.(*ListSpendingRulesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _TransactionService_CreateSpendingRule_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateSpendingRuleRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TransactionServiceServer).CreateSpendingRule(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: TransactionService_CreateSpendingRule_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TransactionServiceServer).CreateSpendingRule(ctx, req.(*CreateSpendingRuleRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _TransactionService_UpdateSpendingRule_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateSpendingRuleRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TransactionServiceServer).UpdateSpendingRule(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: TransactionService_UpdateSpendingRule_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TransactionServiceServer).UpdateSpendingRule(ctx, req.(*UpdateSpendingRuleRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _TransactionService_DeleteSpendingRule_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteSpendingRuleRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TransactionServiceServer).DeleteSpendingRule(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: TransactionService_DeleteSpendingRule_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TransactionServiceServer).DeleteSpendingRule(ctx, req.(*DeleteSpendingRuleRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -1372,6 +1918,70 @@ var TransactionService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetCashFlow",
 			Handler:    _TransactionService_GetCashFlow_Handler,
+		},
+		{
+			MethodName: "GetSpending",
+			Handler:    _TransactionService_GetSpending_Handler,
+		},
+		{
+			MethodName: "SetSpendingChecks",
+			Handler:    _TransactionService_SetSpendingChecks_Handler,
+		},
+		{
+			MethodName: "GetSpendingAnalysis",
+			Handler:    _TransactionService_GetSpendingAnalysis_Handler,
+		},
+		{
+			MethodName: "SetRecurringPayee",
+			Handler:    _TransactionService_SetRecurringPayee_Handler,
+		},
+		{
+			MethodName: "ListSpendingPayments",
+			Handler:    _TransactionService_ListSpendingPayments_Handler,
+		},
+		{
+			MethodName: "SetPaymentCategory",
+			Handler:    _TransactionService_SetPaymentCategory_Handler,
+		},
+		{
+			MethodName: "ListPaymentCategories",
+			Handler:    _TransactionService_ListPaymentCategories_Handler,
+		},
+		{
+			MethodName: "ListSpendingCategories",
+			Handler:    _TransactionService_ListSpendingCategories_Handler,
+		},
+		{
+			MethodName: "CreateSpendingCategory",
+			Handler:    _TransactionService_CreateSpendingCategory_Handler,
+		},
+		{
+			MethodName: "UpdateSpendingCategory",
+			Handler:    _TransactionService_UpdateSpendingCategory_Handler,
+		},
+		{
+			MethodName: "SetSpendingBudgets",
+			Handler:    _TransactionService_SetSpendingBudgets_Handler,
+		},
+		{
+			MethodName: "DeleteSpendingCategory",
+			Handler:    _TransactionService_DeleteSpendingCategory_Handler,
+		},
+		{
+			MethodName: "ListSpendingRules",
+			Handler:    _TransactionService_ListSpendingRules_Handler,
+		},
+		{
+			MethodName: "CreateSpendingRule",
+			Handler:    _TransactionService_CreateSpendingRule_Handler,
+		},
+		{
+			MethodName: "UpdateSpendingRule",
+			Handler:    _TransactionService_UpdateSpendingRule_Handler,
+		},
+		{
+			MethodName: "DeleteSpendingRule",
+			Handler:    _TransactionService_DeleteSpendingRule_Handler,
 		},
 		{
 			MethodName: "CreateAsset",

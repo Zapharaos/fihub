@@ -17,13 +17,13 @@ export const PROFILE_SECTIONS = PROFILE_LEVELS.map(l => l.key);
 
 const CARD = 'rounded-xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900/40 p-4 sm:p-8 flex flex-col gap-5';
 
-/** Profile data: back up brokers / accounts / assets / transactions as a JSON bundle, import such a bundle. */
+/** Profile data: back up brokers / accounts / assets / spending categories / transactions as a JSON bundle, import such a bundle. */
 @Component({
   selector: 'app-profile-data',
   imports: [FormsModule, NgTemplateOutlet, TranslatePipe, Button, ExportSelectionTreeComponent, UtcDatePipe],
   template: `
     <ng-template #levelChips let-selected="selected" let-counts="counts" let-toggle="toggle">
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
         @for (level of levels; track level.key) {
           <button type="button" (click)="toggle(level.key)" [attr.aria-pressed]="selected.includes(level.key)"
                   class="rounded-lg border p-3 flex items-center gap-2.5 text-left transition-colors"
@@ -117,7 +117,7 @@ const CARD = 'rounded-xl border border-surface-200 dark:border-surface-800 bg-su
         @if (result(); as r) {
           <div class="rounded-lg border border-surface-200 dark:border-surface-700 p-4 flex flex-col gap-3 text-sm">
             <span class="font-medium flex items-center gap-2"><i class="pi pi-check-circle text-green-500"></i>{{ 'profile.data.import.result' | translate }}</span>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
               @for (tile of tiles(r); track tile.key) {
                 <div class="rounded-lg bg-surface-50 dark:bg-surface-800/60 p-3 flex flex-col gap-1">
                   <span class="text-xs text-surface-500 flex items-center gap-1.5"><i [class]="'pi ' + tile.icon"></i>{{ 'profile.data.sections.' + tile.key | translate }}</span>
@@ -167,6 +167,7 @@ export class DataComponent {
       {key: 'brokers', icon: 'pi-building', created: r.brokers_added ?? 0, secondLabel: 'added', second: r.brokers_added ?? 0},
       {key: 'accounts', icon: 'pi-wallet', created: r.accounts_created ?? 0, secondLabel: 'reused', second: r.accounts_existing ?? 0},
       {key: 'assets', icon: 'pi-chart-line', created: r.assets_created ?? 0, secondLabel: 'reused', second: r.assets_existing ?? 0},
+      {key: 'spending', icon: 'pi-tags', created: r.spending_created ?? 0, secondLabel: 'reused', second: r.spending_existing ?? 0},
       {key: 'transactions', icon: 'pi-arrow-right-arrow-left', created: r.transactions_created ?? 0, secondLabel: 'skipped', second: r.transactions_skipped ?? 0},
     ];
   }

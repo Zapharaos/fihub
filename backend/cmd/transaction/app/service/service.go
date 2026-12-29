@@ -154,6 +154,12 @@ func (s *Service) ListTransactions(ctx context.Context, req *transactionpb.ListT
 		return &transactionpb.ListTransactionsResponse{}, status.Error(codes.InvalidArgument, err.Error())
 	}
 
+	if categories := req.GetSpendingCategoryIds(); len(categories) > 0 {
+		if filter.IDs, err = paymentsByCategory(filter.UserID, categories); err != nil {
+			return nil, spendingError(err)
+		}
+	}
+
 	// Get the page of transactions
 	t, total, err := repositories.R().List(filter)
 	if err != nil {
@@ -162,6 +168,9 @@ func (s *Service) ListTransactions(ctx context.Context, req *transactionpb.ListT
 		}
 		zap.L().Error("Cannot get transactions", zap.String("uuid", filter.UserID.String()), zap.Error(err))
 		return &transactionpb.ListTransactionsResponse{}, status.Error(codes.Internal, "Failed to get transaction")
+	}
+	if err = setSpendingCategories(filter.UserID, t); err != nil {
+		return nil, spendingError(err)
 	}
 
 	return &transactionpb.ListTransactionsResponse{

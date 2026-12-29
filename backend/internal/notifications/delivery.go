@@ -41,6 +41,7 @@ var eventTitles = map[string]string{
 	models.NotificationAlertConsentExpiring:  "Consent expiring",
 	models.NotificationBankConsentExpiring:   "Bank consent expiring",
 	models.NotificationBankConsentExpired:    "Bank consent expired",
+	models.NotificationAlertBudget:           "Budget alert",
 	models.NotificationAnalysisCritical:      "Critical analysis signal",
 	models.NotificationTwoFactorEnabled:      "Two-factor authentication enabled",
 	models.NotificationTwoFactorDisabled:     "Two-factor authentication disabled",
@@ -184,6 +185,7 @@ var eventLines = map[string]string{
 	models.NotificationAlertConsentExpiring:  "The consent of \"{account_name}\" expires on {expires_at}.",
 	models.NotificationBankConsentExpiring:   "The consent of {bankName} expires in {daysLeft} day(s) ({validUntil}). Reconnect to keep synchronizing.",
 	models.NotificationBankConsentExpired:    "The consent of {bankName} expired on {validUntil}. Reconnect to resume synchronizing.",
+	models.NotificationAlertBudget:           "{category}: {spent} {currency} spent out of a budget of {budget} {currency} in {month} ({percent} %).",
 }
 
 // signalLines are the English lines of the analysis signals (ratios are rendered as percentages)

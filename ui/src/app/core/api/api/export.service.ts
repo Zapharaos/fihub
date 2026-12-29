@@ -334,8 +334,8 @@ export class ExportService {
 
     /**
      * Export the profile
-     * Exports the user\&#39;s profile as a JSON bundle (brokers, accounts, assets, transactions) that ImportProfile reads back: a backup, or a move to another server. include selects the sections; broker_id, account_id and asset_id restrict each level (see GetExportTree): the accounts of the selected brokers and accounts, the transactions of these accounts on the selected assets, the assets of these transactions. Without account_id but with broker_id, the brokers are the selected ones; without both, the brokers of the exported accounts. At most 50 000 transactions.
-     * @param include sections: brokers, accounts, assets, transactions (default: all)
+     * Exports the user\&#39;s profile as a JSON bundle (brokers, accounts, assets, spending categories with their budgets and rules, transactions, checked months) that ImportProfile reads back: a backup, or a move to another server. include selects the sections; broker_id, account_id and asset_id restrict each level (see GetExportTree): the accounts of the selected brokers and accounts, the transactions of these accounts on the selected assets, the assets of these transactions. Without account_id but with broker_id, the brokers are the selected ones; without both, the brokers of the exported accounts. At most 50 000 transactions. The spending categories are never restricted.
+     * @param include sections: brokers, accounts, assets, spending, transactions (default: all)
      * @param brokerId broker ids (repeatable or comma separated; default: all)
      * @param accountId account ids (repeatable or comma separated; default: all)
      * @param assetId asset ids (repeatable or comma separated; default: all)
@@ -422,6 +422,98 @@ export class ExportService {
                 context: localVarHttpContext,
                 params: localVarQueryParameters,
                 responseType: <any>responseType_,
+                withCredentials: this.configuration.withCredentials,
+                headers: localVarHeaders,
+                observe: observe,
+                transferCache: localVarTransferCache,
+                reportProgress: reportProgress
+            }
+        );
+    }
+
+    /**
+     * Export the spending of a period
+     * Recap of the bank accounts over a period (see GetSpending), without the months to come. XLSX: four sheets, the summary (month, income, spending, saved, invested, checked), the categories of the spending then of the income (one column per month) and the payments (date, payment, description, account, category, kind, amount, currency, amount_converted; money out is negative). JSON: {\&quot;summary\&quot;: [...], \&quot;categories\&quot;: [...], \&quot;income\&quot;: [...], \&quot;payments\&quot;: [...]}. CSV holds a single table: the payments. Amounts are in the analysis currency of the user, except amount. PDF and HTML: a report to read, with the main figures, charts, categories and their budgets, a comparison, the top payees and the payments.
+     * @param format pdf | html | xlsx | csv | json
+     * @param month last month of the period (YYYY-MM, default: the current one)
+     * @param months number of months (1 to 240, 120 for a report, default 1)
+     * @param compare report: last month of the period to compare with (YYYY-MM, default: the usual average of a month, else the year before)
+     * @param lang language of the headers (en | fr)
+     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
+     * @param reportProgress flag to report request and response progress.
+     */
+    public exportSpending(format: 'pdf' | 'html' | 'xlsx' | 'csv' | 'json', month?: string, months?: number, compare?: string, lang?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/pdf' | 'text/html' | 'text/csv' | 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' | 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<Blob>;
+    public exportSpending(format: 'pdf' | 'html' | 'xlsx' | 'csv' | 'json', month?: string, months?: number, compare?: string, lang?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/pdf' | 'text/html' | 'text/csv' | 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' | 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<Blob>>;
+    public exportSpending(format: 'pdf' | 'html' | 'xlsx' | 'csv' | 'json', month?: string, months?: number, compare?: string, lang?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/pdf' | 'text/html' | 'text/csv' | 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' | 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<Blob>>;
+    public exportSpending(format: 'pdf' | 'html' | 'xlsx' | 'csv' | 'json', month?: string, months?: number, compare?: string, lang?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/pdf' | 'text/html' | 'text/csv' | 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' | 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+        if (format === null || format === undefined) {
+            throw new Error('Required parameter format was null or undefined when calling exportSpending.');
+        }
+
+        let localVarQueryParameters = new HttpParams({encoder: this.encoder});
+        if (format !== undefined && format !== null) {
+          localVarQueryParameters = this.addToHttpParams(localVarQueryParameters,
+            <any>format, 'format');
+        }
+        if (month !== undefined && month !== null) {
+          localVarQueryParameters = this.addToHttpParams(localVarQueryParameters,
+            <any>month, 'month');
+        }
+        if (months !== undefined && months !== null) {
+          localVarQueryParameters = this.addToHttpParams(localVarQueryParameters,
+            <any>months, 'months');
+        }
+        if (compare !== undefined && compare !== null) {
+          localVarQueryParameters = this.addToHttpParams(localVarQueryParameters,
+            <any>compare, 'compare');
+        }
+        if (lang !== undefined && lang !== null) {
+          localVarQueryParameters = this.addToHttpParams(localVarQueryParameters,
+            <any>lang, 'lang');
+        }
+
+        let localVarHeaders = this.defaultHeaders;
+
+        let localVarCredential: string | undefined;
+        // authentication (Bearer) required
+        localVarCredential = this.configuration.lookupCredential('Bearer');
+        if (localVarCredential) {
+            localVarHeaders = localVarHeaders.set('Authorization', localVarCredential);
+        }
+
+        let localVarHttpHeaderAcceptSelected: string | undefined = options && options.httpHeaderAccept;
+        if (localVarHttpHeaderAcceptSelected === undefined) {
+            // to determine the Accept header
+            const httpHeaderAccepts: string[] = [
+                'application/pdf',
+                'text/html',
+                'text/csv',
+                'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                'application/json'
+            ];
+            localVarHttpHeaderAcceptSelected = this.configuration.selectHeaderAccept(httpHeaderAccepts);
+        }
+        if (localVarHttpHeaderAcceptSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
+        }
+
+        let localVarHttpContext: HttpContext | undefined = options && options.context;
+        if (localVarHttpContext === undefined) {
+            localVarHttpContext = new HttpContext();
+        }
+
+        let localVarTransferCache: boolean | undefined = options && options.transferCache;
+        if (localVarTransferCache === undefined) {
+            localVarTransferCache = true;
+        }
+
+
+        let localVarPath = `/api/v1/export/spending`;
+        return this.httpClient.request('get', `${this.configuration.basePath}${localVarPath}`,
+            {
+                context: localVarHttpContext,
+                params: localVarQueryParameters,
+                responseType: "blob",
                 withCredentials: this.configuration.withCredentials,
                 headers: localVarHeaders,
                 observe: observe,

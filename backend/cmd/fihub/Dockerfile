@@ -43,7 +43,8 @@ CMD ["up"]
 # Alpine (not scratch) so that the container healthcheck can call wget
 FROM alpine:3.25 AS production
 
-RUN apk add --no-cache ca-certificates tzdata
+# weasyprint and its font make the PDF reports
+RUN apk add --no-cache ca-certificates tzdata weasyprint font-noto
 
 WORKDIR /
 
