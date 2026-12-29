@@ -479,11 +479,11 @@ func reportColor(i int) string {
 // monthCharts are the breakdown of a month, and its spending day after day next to the month before
 func (r spendingReport) monthCharts(rows []reportRow, month string) string {
 	kept, others := withOthers(rows, reportSlices)
-	total, rest := decimal.Zero, decimal.Zero
+	rest := decimal.Zero
 	for _, row := range others {
 		rest = rest.Add(row.amount)
 	}
-	total = rest
+	total := rest
 	for _, row := range kept {
 		total = total.Add(row.amount)
 	}
