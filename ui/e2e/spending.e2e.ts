@@ -222,7 +222,10 @@ test('a rule and a manual choice categorize the payments of the month', async ({
   await expect(page.getByTestId('spending-forecast')).toContainText('Recurring payments to come');
   await expect(page.getByTestId('spending-budget-history')).toContainText('No full month with a budget yet'); // the one of Pets starts this month
   const recurring = page.getByTestId('spending-recurring');
-  await expect(recurring.getByRole('row', {name: /CITY GYM/})).toContainText('every month');
+  await expect(recurring.getByRole('row', {name: /CITY GYM/})).toContainText('Monthly');
+  await recurring.getByRole('combobox', {name: /^Frequency of CITY GYM/}).click();
+  await page.getByRole('option', {name: 'Quarterly'}).click();
+  await expect(recurring).toContainText('or €120.00 per year');
   await recurring.getByRole('button', {name: /^CITY GYM.*is not a recurring payment/}).click();
   await expect(recurring.getByRole('row', {name: /CITY GYM/})).toHaveCount(0);
   await recurring.getByText('Not recurring (1)').click();
@@ -272,7 +275,7 @@ test('a rule and a manual choice categorize the payments of the month', async ({
   await expect(restored.getByRole('row', {name: 'Groceries'})).toContainText('€25.00');
   await expect(other.getByTestId('spending-check')).toContainText('Checked on');
   await other.getByRole('tab', {name: 'Analysis'}).click();
-  await expect(other.getByTestId('spending-recurring').getByRole('button', {name: 'Remove CORNER SHOP'})).toBeVisible();
+  await expect(other.getByTestId('spending-recurring').getByRole('combobox', {name: 'Frequency of CORNER SHOP'})).toBeVisible();
   await other.getByRole('tab', {name: 'Payments'}).click();
   await expect(other.getByTestId('spending-payments')).toContainText('Chosen by you');
   await context.close();

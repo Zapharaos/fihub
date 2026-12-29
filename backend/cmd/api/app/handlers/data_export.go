@@ -427,8 +427,8 @@ type ProfileExport struct {
 	Transactions []ProfileTransaction      `json:"transactions,omitempty"`
 	// SpendingChecks are the months (YYYY-MM) checked by the user, without those which changed since
 	SpendingChecks []string `json:"spending_checks,omitempty"`
-	// SpendingRecurring is what the user said about some payees: a recurring payment, or not
-	SpendingRecurring map[string]bool `json:"spending_recurring,omitempty"`
+	// SpendingRecurring is what the user said about some payees: "none" (not recurring), "auto" or a period
+	SpendingRecurring map[string]string `json:"spending_recurring,omitempty"`
 }
 
 // parseInclude parses the include parameter (default: every section)

@@ -157,6 +157,20 @@ const (
 	RecurringStopped = "stopped"
 )
 
+// What the user can say about a payee, besides one of the RecurringPeriods
+const (
+	RecurringNone = "none" // not a recurring payment
+	RecurringAuto = "auto" // recurring, with the closest period
+)
+
+// RecurringPeriods are the possible times between two recurring payments: weeks (w) or months (m)
+var RecurringPeriods = []string{"1w", "2w", "1m", "2m", "3m", "6m", "12m"}
+
+// IsRecurringChoice checks what a user says about a payee
+func IsRecurringChoice(choice string) bool {
+	return choice == RecurringNone || choice == RecurringAuto || slices.Contains(RecurringPeriods, choice)
+}
+
 // SpendingAnalysis is what the bank payments tell about the habits of a user and the end of the current month
 type SpendingAnalysis struct {
 	Currency string `json:"currency" example:"EUR"`
@@ -164,8 +178,8 @@ type SpendingAnalysis struct {
 	Recurring []RecurringPayment `json:"recurring"`
 	// Payees lists the other ones, those paid most often first
 	Payees []SpendingPayee `json:"payees"`
-	// Choices is what the user said about some payees: recurring, or not
-	Choices map[string]bool `json:"choices"`
+	// Choices is what the user said about some payees: "none" (not recurring), "auto" (recurring) or a period
+	Choices map[string]string `json:"choices"`
 	// Forecast is null without any earlier month to compare with
 	Forecast *SpendingForecast `json:"forecast"`
 }
@@ -183,8 +197,8 @@ type RecurringPayment struct {
 	Name  string `json:"name" example:"City Gym"`
 	// CategoryID is null when no category was found
 	CategoryID *uuid.UUID `json:"category_id"`
-	// Months is the number of months between two payments
-	Months int32 `json:"months" example:"1"`
+	// Period is the time between two payments, in weeks or months
+	Period string `json:"period" enums:"1w,2w,1m,2m,3m,6m,12m"`
 	// Amount is the last one paid
 	Amount string `json:"amount" example:"29.9"`
 	// PreviousAmount is the one before a recent change of price (empty: none)
@@ -193,7 +207,7 @@ type RecurringPayment struct {
 	LastDate       string `json:"last_date" example:"2026-12-05"`
 	NextDate       string `json:"next_date" example:"2027-01-05"`
 	State          string `json:"state" enums:"active,new,late,stopped"`
-	// Manual tells that the user picked this payee
+	// Manual tells that the user picked this payee, or its period
 	Manual bool `json:"manual"`
 	// TransactionID is the last payment
 	TransactionID uuid.UUID `json:"transaction_id"`

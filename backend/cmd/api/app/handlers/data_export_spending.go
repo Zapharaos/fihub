@@ -151,16 +151,16 @@ func importSpending(ctx context.Context, userID, currency string, bundle []Profi
 }
 
 // importRecurring adds what a bundle says about the recurring payees. What the user already said is kept.
-func importRecurring(ctx context.Context, userID, currency string, choices map[string]bool, result *ProfileImportResult) error {
+func importRecurring(ctx context.Context, userID, currency string, choices map[string]string, result *ProfileImportResult) error {
 	analysis, err := clients.C().Transaction().GetSpendingAnalysis(ctx, &transactionpb.GetSpendingAnalysisRequest{UserId: userID, Currency: currency})
 	if err != nil {
 		return err
 	}
-	for payee, recurring := range choices {
+	for payee, choice := range choices {
 		if _, said := analysis.GetChoices()[payee]; said {
 			continue
 		}
-		if _, err := clients.C().Transaction().SetRecurringPayee(ctx, &transactionpb.SetRecurringPayeeRequest{UserId: userID, Payee: payee, Recurring: &recurring}); err != nil {
+		if _, err := clients.C().Transaction().SetRecurringPayee(ctx, &transactionpb.SetRecurringPayeeRequest{UserId: userID, Payee: payee, Choice: choice}); err != nil {
 			result.Errors = append(result.Errors, "recurring payment "+payee+": "+err.Error())
 		}
 	}

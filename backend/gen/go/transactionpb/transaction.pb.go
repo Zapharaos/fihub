@@ -2940,9 +2940,9 @@ type GetSpendingAnalysisResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Currency      string                 `protobuf:"bytes,1,opt,name=currency,proto3" json:"currency,omitempty"`
 	Recurring     []*RecurringPayment    `protobuf:"bytes,2,rep,name=recurring,proto3" json:"recurring,omitempty"`
-	Payees        []*SpendingPayee       `protobuf:"bytes,3,rep,name=payees,proto3" json:"payees,omitempty"`                                                                              // the other ones
-	Choices       map[string]bool        `protobuf:"bytes,4,rep,name=choices,proto3" json:"choices,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"varint,2,opt,name=value"` // payees said to be recurring, or not
-	Forecast      *SpendingForecast      `protobuf:"bytes,5,opt,name=forecast,proto3,oneof" json:"forecast,omitempty"`                                                                    // absent: no earlier month
+	Payees        []*SpendingPayee       `protobuf:"bytes,3,rep,name=payees,proto3" json:"payees,omitempty"`                                                                             // the other ones
+	Choices       map[string]string      `protobuf:"bytes,4,rep,name=choices,proto3" json:"choices,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"` // by payee, see SetRecurringPayeeRequest
+	Forecast      *SpendingForecast      `protobuf:"bytes,5,opt,name=forecast,proto3,oneof" json:"forecast,omitempty"`                                                                   // absent: no earlier month
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2998,7 +2998,7 @@ func (x *GetSpendingAnalysisResponse) GetPayees() []*SpendingPayee {
 	return nil
 }
 
-func (x *GetSpendingAnalysisResponse) GetChoices() map[string]bool {
+func (x *GetSpendingAnalysisResponse) GetChoices() map[string]string {
 	if x != nil {
 		return x.Choices
 	}
@@ -3070,7 +3070,7 @@ type RecurringPayment struct {
 	Payee          string                 `protobuf:"bytes,1,opt,name=payee,proto3" json:"payee,omitempty"`
 	Name           string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
 	CategoryId     *string                `protobuf:"bytes,3,opt,name=category_id,json=categoryId,proto3,oneof" json:"category_id,omitempty"`
-	Months         int32                  `protobuf:"varint,4,opt,name=months,proto3" json:"months,omitempty"` // between two payments
+	Period         string                 `protobuf:"bytes,4,opt,name=period,proto3" json:"period,omitempty"` // 1w, 2w, 1m, 2m, 3m, 6m, 12m
 	Amount         string                 `protobuf:"bytes,5,opt,name=amount,proto3" json:"amount,omitempty"`
 	PreviousAmount string                 `protobuf:"bytes,6,opt,name=previous_amount,json=previousAmount,proto3" json:"previous_amount,omitempty"` // before a recent change of price (empty: none)
 	FirstDate      string                 `protobuf:"bytes,7,opt,name=first_date,json=firstDate,proto3" json:"first_date,omitempty"`
@@ -3134,11 +3134,11 @@ func (x *RecurringPayment) GetCategoryId() string {
 	return ""
 }
 
-func (x *RecurringPayment) GetMonths() int32 {
+func (x *RecurringPayment) GetPeriod() string {
 	if x != nil {
-		return x.Months
+		return x.Period
 	}
-	return 0
+	return ""
 }
 
 func (x *RecurringPayment) GetAmount() string {
@@ -3382,12 +3382,12 @@ func (x *SpendingBudgetForecast) GetOverOn() string {
 	return ""
 }
 
-// Request message for telling whether a payee is a recurring one (absent: back to the detection)
+// Request message for telling whether a payee is a recurring one
 type SetRecurringPayeeRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
 	Payee         string                 `protobuf:"bytes,2,opt,name=payee,proto3" json:"payee,omitempty"`
-	Recurring     *bool                  `protobuf:"varint,3,opt,name=recurring,proto3,oneof" json:"recurring,omitempty"`
+	Choice        string                 `protobuf:"bytes,3,opt,name=choice,proto3" json:"choice,omitempty"` // none: not recurring, auto: recurring, or its period (empty: back to the detection)
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3436,11 +3436,11 @@ func (x *SetRecurringPayeeRequest) GetPayee() string {
 	return ""
 }
 
-func (x *SetRecurringPayeeRequest) GetRecurring() bool {
-	if x != nil && x.Recurring != nil {
-		return *x.Recurring
+func (x *SetRecurringPayeeRequest) GetChoice() string {
+	if x != nil {
+		return x.Choice
 	}
-	return false
+	return ""
 }
 
 type SetRecurringPayeeResponse struct {
@@ -8777,7 +8777,7 @@ const file_transaction_proto_rawDesc = "" +
 	"\bforecast\x18\x05 \x01(\v2\x1d.transaction.SpendingForecastH\x00R\bforecast\x88\x01\x01\x1a:\n" +
 	"\fChoicesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\bR\x05value:\x028\x01B\v\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\v\n" +
 	"\t_forecast\"9\n" +
 	"\rSpendingPayee\x12\x14\n" +
 	"\x05payee\x18\x01 \x01(\tR\x05payee\x12\x12\n" +
@@ -8787,7 +8787,7 @@ const file_transaction_proto_rawDesc = "" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12$\n" +
 	"\vcategory_id\x18\x03 \x01(\tH\x00R\n" +
 	"categoryId\x88\x01\x01\x12\x16\n" +
-	"\x06months\x18\x04 \x01(\x05R\x06months\x12\x16\n" +
+	"\x06period\x18\x04 \x01(\tR\x06period\x12\x16\n" +
 	"\x06amount\x18\x05 \x01(\tR\x06amount\x12'\n" +
 	"\x0fprevious_amount\x18\x06 \x01(\tR\x0epreviousAmount\x12\x1d\n" +
 	"\n" +
@@ -8815,13 +8815,11 @@ const file_transaction_proto_rawDesc = "" +
 	"\x06budget\x18\x02 \x01(\tR\x06budget\x12\x14\n" +
 	"\x05spent\x18\x03 \x01(\tR\x05spent\x12\x14\n" +
 	"\x05total\x18\x04 \x01(\tR\x05total\x12\x17\n" +
-	"\aover_on\x18\x05 \x01(\tR\x06overOn\"z\n" +
+	"\aover_on\x18\x05 \x01(\tR\x06overOn\"a\n" +
 	"\x18SetRecurringPayeeRequest\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x14\n" +
-	"\x05payee\x18\x02 \x01(\tR\x05payee\x12!\n" +
-	"\trecurring\x18\x03 \x01(\bH\x00R\trecurring\x88\x01\x01B\f\n" +
-	"\n" +
-	"_recurring\"\x1b\n" +
+	"\x05payee\x18\x02 \x01(\tR\x05payee\x12\x16\n" +
+	"\x06choice\x18\x03 \x01(\tR\x06choice\"\x1b\n" +
 	"\x19SetRecurringPayeeResponse\"\x80\x01\n" +
 	"\x1bListSpendingPaymentsRequest\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x14\n" +
@@ -9662,7 +9660,6 @@ func file_transaction_proto_init() {
 	file_transaction_proto_msgTypes[28].OneofWrappers = []any{}
 	file_transaction_proto_msgTypes[34].OneofWrappers = []any{}
 	file_transaction_proto_msgTypes[36].OneofWrappers = []any{}
-	file_transaction_proto_msgTypes[39].OneofWrappers = []any{}
 	file_transaction_proto_msgTypes[42].OneofWrappers = []any{}
 	file_transaction_proto_msgTypes[62].OneofWrappers = []any{}
 	file_transaction_proto_msgTypes[63].OneofWrappers = []any{}

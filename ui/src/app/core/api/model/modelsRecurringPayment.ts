@@ -21,16 +21,16 @@ export interface ModelsRecurringPayment {
     first_date?: string;
     last_date?: string;
     /**
-     * Manual tells that the user picked this payee
+     * Manual tells that the user picked this payee, or its period
      */
     manual?: boolean;
-    /**
-     * Months is the number of months between two payments
-     */
-    months?: number;
     name?: string;
     next_date?: string;
     payee?: string;
+    /**
+     * Period is the time between two payments, in weeks or months
+     */
+    period?: ModelsRecurringPayment.PeriodEnum;
     /**
      * PreviousAmount is the one before a recent change of price (empty: none)
      */
@@ -42,6 +42,16 @@ export interface ModelsRecurringPayment {
     transaction_id?: string;
 }
 export namespace ModelsRecurringPayment {
+    export type PeriodEnum = '1w' | '2w' | '1m' | '2m' | '3m' | '6m' | '12m';
+    export const PeriodEnum = {
+        _1w: '1w' as PeriodEnum,
+        _2w: '2w' as PeriodEnum,
+        _1m: '1m' as PeriodEnum,
+        _2m: '2m' as PeriodEnum,
+        _3m: '3m' as PeriodEnum,
+        _6m: '6m' as PeriodEnum,
+        _12m: '12m' as PeriodEnum
+    };
     export type StateEnum = 'active' | 'new' | 'late' | 'stopped';
     export const StateEnum = {
         Active: 'active' as StateEnum,

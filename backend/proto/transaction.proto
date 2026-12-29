@@ -426,7 +426,7 @@ message GetSpendingAnalysisResponse {
   string currency = 1;
   repeated RecurringPayment recurring = 2;
   repeated SpendingPayee payees = 3;  // the other ones
-  map<string, bool> choices = 4;  // payees said to be recurring, or not
+  map<string, string> choices = 4;  // by payee, see SetRecurringPayeeRequest
   optional SpendingForecast forecast = 5;  // absent: no earlier month
 }
 
@@ -440,7 +440,7 @@ message RecurringPayment {
   string payee = 1;
   string name = 2;
   optional string category_id = 3;
-  int32 months = 4;  // between two payments
+  string period = 4;  // 1w, 2w, 1m, 2m, 3m, 6m, 12m
   string amount = 5;
   string previous_amount = 6;  // before a recent change of price (empty: none)
   string first_date = 7;
@@ -472,11 +472,11 @@ message SpendingBudgetForecast {
   string over_on = 5;  // YYYY-MM-DD (empty: not expected, or already over)
 }
 
-// Request message for telling whether a payee is a recurring one (absent: back to the detection)
+// Request message for telling whether a payee is a recurring one
 message SetRecurringPayeeRequest {
   string user_id = 1;
   string payee = 2;
-  optional bool recurring = 3;
+  string choice = 3;  // none: not recurring, auto: recurring, or its period (empty: back to the detection)
 }
 
 message SetRecurringPayeeResponse {}

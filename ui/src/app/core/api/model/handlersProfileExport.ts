@@ -25,9 +25,9 @@ export interface HandlersProfileExport {
      */
     spending_checks?: Array<string>;
     /**
-     * SpendingRecurring is what the user said about some payees: a recurring payment, or not
+     * SpendingRecurring is what the user said about some payees: \"none\" (not recurring), \"auto\" or a period
      */
-    spending_recurring?: { [key: string]: boolean; };
+    spending_recurring?: { [key: string]: string; };
     transactions?: Array<HandlersProfileTransaction>;
     version?: number;
 }

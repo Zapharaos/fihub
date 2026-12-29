@@ -18,7 +18,7 @@ import (
 )
 
 // analyse runs the analysis on "date payee amount mcc" payments, sorted by date
-func analyse(t *testing.T, now string, choices map[string]bool, budget string, payments ...[4]string) models.SpendingAnalysis {
+func analyse(t *testing.T, now string, choices map[string]string, budget string, payments ...[4]string) models.SpendingAnalysis {
 	t.Helper()
 	var rows []models.TransactionStatsRow
 	original := map[uuid.UUID]decimal.Decimal{}
@@ -36,7 +36,7 @@ func analyse(t *testing.T, now string, choices map[string]bool, budget string, p
 
 func TestRecurringPayments(t *testing.T) {
 	gym := [][4]string{{"2026-07-31", "City Gym 0731", "30", ""}, {"2026-08-31", "CITY GYM 0831", "30", ""}, {"2026-10-01", "City Gym 1001", "30", ""}, {"2026-10-30", "City Gym 1030", "33", ""}}
-	one := func(now string, choices map[string]bool, payments ...[4]string) *models.RecurringPayment {
+	one := func(now string, choices map[string]string, payments ...[4]string) *models.RecurringPayment {
 		got := analyse(t, now, choices, "", payments...)
 		if len(got.Recurring) == 0 {
 			return nil
@@ -49,7 +49,7 @@ func TestRecurringPayments(t *testing.T) {
 	require.NotNil(t, got)
 	assert.Equal(t, "city gym", got.Payee)
 	assert.Equal(t, "City Gym 1030", got.Name)
-	assert.Equal(t, int32(1), got.Months)
+	assert.Equal(t, "1m", got.Period)
 	assert.Equal(t, []string{"33", "30", "2026-10-30", "2026-11-30", models.RecurringActive},
 		[]string{got.Amount, got.PreviousAmount, got.LastDate, got.NextDate, got.State})
 	assert.Equal(t, models.RecurringLate, one("2026-12-05", nil, gym...).State)
@@ -58,11 +58,11 @@ func TestRecurringPayments(t *testing.T) {
 	assert.Equal(t, models.RecurringNew, one("2026-11-10", nil, append([][4]string{{"2026-01-01", "Shop", "5", ""}}, gym...)...).State)
 
 	// what the user said wins
-	assert.Nil(t, one("2026-11-10", map[string]bool{"city gym": false}, gym...))
-	picked := one("2026-11-10", map[string]bool{"baker": true}, [4]string{"2026-10-02", "Baker", "3", ""}, [4]string{"2026-10-20", "Baker", "4", ""}, [4]string{"2026-11-03", "Baker", "2", ""})
+	assert.Nil(t, one("2026-11-10", map[string]string{"city gym": "none"}, gym...))
+	picked := one("2026-11-10", map[string]string{"baker": "auto"}, [4]string{"2026-10-02", "Baker", "3", ""}, [4]string{"2026-10-20", "Baker", "4", ""}, [4]string{"2026-11-03", "Baker", "2", ""})
 	require.NotNil(t, picked)
 	assert.True(t, picked.Manual)
-	assert.Equal(t, int32(1), picked.Months)
+	assert.Equal(t, "1m", picked.Period)
 	assert.Equal(t, "2", picked.Amount)
 
 	// a subscription next to purchases, a yearly bill, a bill which varies
@@ -70,11 +70,27 @@ func TestRecurringPayments(t *testing.T) {
 		[4]string{"2026-09-07", "Store", "12", ""}, [4]string{"2026-10-05", "Store", "7", ""}, [4]string{"2026-11-05", "Store", "7", ""})
 	require.NotNil(t, mixed)
 	assert.Equal(t, "7", mixed.Amount)
-	assert.Equal(t, int32(12), one("2026-11-10", nil, [4]string{"2025-10-02", "Insurer", "300", ""}, [4]string{"2026-10-05", "Insurer", "310", ""}).Months)
+	assert.Equal(t, "12m", one("2026-11-10", nil, [4]string{"2025-10-02", "Insurer", "300", ""}, [4]string{"2026-10-05", "Insurer", "310", ""}).Period)
 	energy := one("2026-07-01", nil, [4]string{"2026-01-10", "Power", "120", ""}, [4]string{"2026-02-10", "Power", "110", ""}, [4]string{"2026-03-10", "Power", "95", ""},
 		[4]string{"2026-04-10", "Power", "80", ""}, [4]string{"2026-05-10", "Power", "70", ""}, [4]string{"2026-06-10", "Power", "65", ""})
 	require.NotNil(t, energy)
 	assert.Empty(t, energy.PreviousAmount)
+
+	// a lesson every week, and the period picked by the user
+	var lessons [][4]string
+	for day := time.Date(2026, 10, 6, 0, 0, 0, 0, time.UTC); day.Before(time.Date(2026, 11, 10, 0, 0, 0, 0, time.UTC)); day = day.AddDate(0, 0, 7) {
+		lessons = append(lessons, [4]string{day.Format(time.DateOnly), "Lessons", "20", ""})
+	}
+	lesson := one("2026-11-04", nil, lessons...)
+	require.NotNil(t, lesson)
+	assert.Equal(t, []string{"1w", "2026-11-10"}, []string{lesson.Period, lesson.NextDate})
+	assert.Equal(t, "1w", one("2026-11-04", map[string]string{"lessons": "auto"}, lessons...).Period)
+	assert.Equal(t, models.RecurringStopped, one("2026-11-15", nil, lessons...).State)
+	// 10, 17 and 24 November
+	assert.Equal(t, "60", analyse(t, "2026-11-04", nil, "", lessons...).Forecast.Recurring)
+	quarterly := one("2026-11-10", map[string]string{"city gym": "3m"}, gym...)
+	assert.Equal(t, []string{"3m", "2027-01-30"}, []string{quarterly.Period, quarterly.NextDate})
+	assert.True(t, quarterly.Manual)
 
 	// weekly groceries, and two purchases a year apart, are no subscription
 	var weekly [][4]string
@@ -94,7 +110,7 @@ func TestForecastMonth(t *testing.T) {
 		{"2026-11-02", "Market", "150", "5411"},
 	}
 	payments[1], payments[2] = payments[2], payments[1]
-	got := analyse(t, "2026-11-10", map[string]bool{"market": false}, "200", payments...).Forecast
+	got := analyse(t, "2026-11-10", map[string]string{"market": "none"}, "200", payments...).Forecast
 	require.NotNil(t, got)
 	assert.Equal(t, int32(3), got.Months)
 	assert.Equal(t, int32(20), got.DaysLeft)
@@ -103,7 +119,7 @@ func TestForecastMonth(t *testing.T) {
 	// 50 left at 10.33 per day: exceeded on the fifth day
 	assert.Equal(t, []models.SpendingBudgetForecast{{CategoryID: groceriesID, Budget: "200", Spent: "150", Total: "356.67", OverOn: "2026-11-15"}}, got.Budgets)
 
-	over := analyse(t, "2026-11-10", map[string]bool{"market": false}, "100", payments...).Forecast
+	over := analyse(t, "2026-11-10", map[string]string{"market": "none"}, "100", payments...).Forecast
 	assert.Empty(t, over.Budgets[0].OverOn, "already over")
 	assert.Equal(t, "800", analyse(t, "2026-11-30", nil, "", payments...).Forecast.Recurring, "late, on the last day")
 	assert.Equal(t, "0", analyse(t, "2026-12-15", nil, "", payments...).Forecast.Spent)
@@ -114,17 +130,18 @@ func TestForecastMonth(t *testing.T) {
 func TestSetRecurringPayee(t *testing.T) {
 	repo := &fakeSpending{rows: spendingFixture()}
 	defer repositories.ReplaceSpendingGlobals(repo)()
-	user, yes := uuid.NewString(), true
-	set := func(payee string, recurring *bool) error {
-		_, err := (&Service{}).SetRecurringPayee(context.Background(), &transactionpb.SetRecurringPayeeRequest{UserId: user, Payee: payee, Recurring: recurring})
+	user := uuid.NewString()
+	set := func(payee, choice string) error {
+		_, err := (&Service{}).SetRecurringPayee(context.Background(), &transactionpb.SetRecurringPayeeRequest{UserId: user, Payee: payee, Choice: choice})
 		return err
 	}
-	require.NoError(t, set("Café  N°12", &yes))
-	assert.Equal(t, map[string]bool{"cafe n": true}, repo.choices)
+	require.NoError(t, set("Café  N°12", "3m"))
+	assert.Equal(t, map[string]string{"cafe n": "3m"}, repo.choices)
 	response, err := (&Service{}).GetSpendingAnalysis(context.Background(), &transactionpb.GetSpendingAnalysisRequest{UserId: user, Currency: "EUR"})
 	require.NoError(t, err)
 	assert.Equal(t, repo.choices, response.GetChoices())
-	require.NoError(t, set("cafe n", nil))
+	require.NoError(t, set("cafe n", ""))
 	assert.Empty(t, repo.choices)
-	assert.Equal(t, codes.InvalidArgument, status.Code(set(" - ", &yes)))
+	assert.Equal(t, codes.InvalidArgument, status.Code(set(" - ", "auto")))
+	assert.Equal(t, codes.InvalidArgument, status.Code(set("cafe", "5m")))
 }

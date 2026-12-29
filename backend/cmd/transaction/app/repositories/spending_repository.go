@@ -39,10 +39,10 @@ type SpendingRepository interface {
 	BudgetUsers(only uuid.NullUUID) ([]models.BudgetUser, error)
 	// MarkBudgetAlert records an alert and tells whether it is the first one for this budget, threshold and month
 	MarkBudgetAlert(userID, categoryID uuid.UUID, budget string, threshold int64, month time.Time) (bool, error)
-	// RecurringChoices returns the payees said to be recurring (true) or not by the user
-	RecurringChoices(userID uuid.UUID) (map[string]bool, error)
-	// SetRecurringChoice stores what the user says about a payee (nil: back to the detection)
-	SetRecurringChoice(userID uuid.UUID, payee string, recurring *bool) error
+	// RecurringChoices returns what the user said about some payees
+	RecurringChoices(userID uuid.UUID) (map[string]string, error)
+	// SetRecurringChoice stores what the user says about a payee (empty: back to the detection)
+	SetRecurringChoice(userID uuid.UUID, payee, choice string) error
 	ListRules(userID uuid.UUID) ([]models.SpendingRule, error)
 	CreateRule(userID uuid.UUID, pattern string, categoryID uuid.UUID) (models.SpendingRule, error)
 	UpdateRule(userID, ruleID uuid.UUID, pattern string, categoryID uuid.UUID) (models.SpendingRule, error)
@@ -323,28 +323,28 @@ func (r *PostgresSpendingRepository) DeleteRule(userID, ruleID uuid.UUID) error 
 }
 
 // RecurringChoices implements SpendingRepository
-func (r *PostgresSpendingRepository) RecurringChoices(userID uuid.UUID) (map[string]bool, error) {
+func (r *PostgresSpendingRepository) RecurringChoices(userID uuid.UUID) (map[string]string, error) {
 	var rows []struct {
-		Payee     string `db:"payee"`
-		Recurring bool   `db:"recurring"`
+		Payee  string `db:"payee"`
+		Choice string `db:"choice"`
 	}
-	err := r.conn.Select(&rows, `SELECT payee, recurring FROM spending_recurring WHERE user_id = $1`, userID)
-	choices := make(map[string]bool, len(rows))
+	err := r.conn.Select(&rows, `SELECT payee, choice FROM spending_recurring WHERE user_id = $1`, userID)
+	choices := make(map[string]string, len(rows))
 	for _, row := range rows {
-		choices[row.Payee] = row.Recurring
+		choices[row.Payee] = row.Choice
 	}
 	return choices, err
 }
 
 // SetRecurringChoice implements SpendingRepository
-func (r *PostgresSpendingRepository) SetRecurringChoice(userID uuid.UUID, payee string, recurring *bool) error {
-	if recurring == nil {
+func (r *PostgresSpendingRepository) SetRecurringChoice(userID uuid.UUID, payee, choice string) error {
+	if choice == "" {
 		_, err := r.conn.Exec(`DELETE FROM spending_recurring WHERE user_id = $1 AND payee = $2`, userID, payee)
 		return err
 	}
-	result, err := r.conn.Exec(`INSERT INTO spending_recurring (user_id, payee, recurring)
+	result, err := r.conn.Exec(`INSERT INTO spending_recurring (user_id, payee, choice)
 		SELECT $1, $2::varchar, $3 WHERE (SELECT COUNT(*) FROM spending_recurring WHERE user_id = $1 AND payee <> $2) < $4
-		ON CONFLICT (user_id, payee) DO UPDATE SET recurring = EXCLUDED.recurring`, userID, payee, *recurring, models.SpendingMaxRecurring)
+		ON CONFLICT (user_id, payee) DO UPDATE SET choice = EXCLUDED.choice`, userID, payee, choice, models.SpendingMaxRecurring)
 	return affectedOr(result, err, models.ErrSpendingLimitExceeded)
 }
 

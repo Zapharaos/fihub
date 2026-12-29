@@ -14,9 +14,9 @@ import { ModelsRecurringPayment } from './modelsRecurringPayment';
 
 export interface ModelsSpendingAnalysis { 
     /**
-     * Choices is what the user said about some payees: recurring, or not
+     * Choices is what the user said about some payees: \"none\" (not recurring), \"auto\" (recurring) or a period
      */
-    choices?: { [key: string]: boolean; };
+    choices?: { [key: string]: string; };
     currency?: string;
     /**
      * Forecast is null without any earlier month to compare with

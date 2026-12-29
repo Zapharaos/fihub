@@ -2,21 +2,21 @@ import {Component, computed, inject, OnInit, signal} from '@angular/core';
 import {toSignal} from '@angular/core/rxjs-interop';
 import {FormsModule} from '@angular/forms';
 import {TranslatePipe, TranslateService} from '@ngx-translate/core';
-import {concatMap, finalize, forkJoin, Observable, of, tap} from 'rxjs';
+import {catchError, concatMap, finalize, forkJoin, Observable, of, tap} from 'rxjs';
 import {Button, ButtonDirective} from 'primeng/button';
 import {DatePicker} from 'primeng/datepicker';
 import {Dialog} from 'primeng/dialog';
 import {InputNumber} from 'primeng/inputnumber';
 import {InputText} from 'primeng/inputtext';
 import {Select} from 'primeng/select';
-import {ModelsSpendingBudget, ModelsSpendingCategory, ModelsSpendingRule, SpendingService} from '@core/api';
+import {ModelsSpending, ModelsSpendingBudget, ModelsSpendingCategory, ModelsSpendingRule, SpendingService} from '@core/api';
 import {ListSkeletonComponent} from '@shared/components/list-skeleton/list-skeleton.component';
 import {AuthService} from '@core/services/auth.service';
 import {MoneyPipe} from '@shared/pipes/money.pipe';
 import {ConfirmService} from '@shared/services/confirm.service';
 import {NotificationService} from '@shared/services/notification.service';
 import {handleErrors, ResponseError} from '@shared/utils/errors';
-import {CATEGORY_ICONS, CategoryOption, categoryOptions, CUSTOM_ICON, fileToIcon, isImage} from '../spending-utils';
+import {addMonths, budgetSuggestion, CATEGORY_ICONS, CategoryOption, categoryOptions, CUSTOM_ICON, fileToIcon, isImage} from '../spending-utils';
 import {CategoryIconComponent} from '../components/category-icon.component';
 
 /** Refusals explained by a message of their own (spending.errors.*). */
@@ -40,6 +40,8 @@ export class SpendingCategoriesComponent implements OnInit {
   protected readonly failed = signal(false);
   protected readonly saving = signal(false);
   private readonly categories = signal<ModelsSpendingCategory[]>([]);
+  /** Last 12 full months, for the suggested budgets (undefined: no suggestion). */
+  private readonly year = signal<ModelsSpending | undefined>(undefined);
   protected readonly rules = signal<ModelsSpendingRule[]>([]);
   protected readonly options = computed(() => {
     this.langChange();
@@ -68,6 +70,8 @@ export class SpendingCategoriesComponent implements OnInit {
 
   ngOnInit(): void {
     this.load();
+    // the page does not wait for the suggestions, nor fail without them
+    this.spendingService.getSpending(addMonths(this.monthOf(this.today), -1), 12).pipe(catchError(() => of(undefined))).subscribe(s => this.year.set(s));
   }
 
   protected load(): void {
@@ -116,6 +120,18 @@ export class SpendingCategoriesComponent implements OnInit {
       from.setMonth(from.getMonth() - 1);
     }
     this.budgets = [{from, amount: null}, ...this.budgets];
+  }
+
+  protected suggestion(id: string) {
+    return budgetSuggestion(this.year(), id);
+  }
+
+  /** Fills the budget starting this month, added if needed: the past ones are kept. */
+  protected useAmount(amount: number): void {
+    if (!this.budgets[0]?.from || this.monthOf(this.budgets[0].from) !== this.monthOf(this.today)) {
+      this.addBudget();
+    }
+    this.budgets[0].amount = amount;
   }
 
   protected removeBudget(index: number): void {

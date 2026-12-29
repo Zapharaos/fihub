@@ -219,7 +219,7 @@ error.spending-category-invalid: "The category is invalid."
 error.spending-category-exists: "A category with this name already exists."
 error.spending-rule-exists: "A rule with this text already exists."
 error.spending-limit-exceeded: "You have reached the maximum number of categories, rules or recurring payments."
-error.spending-payee-invalid: "The payee is invalid."
+error.spending-payee-invalid: "The payee or its frequency is invalid."
 error.spending-period-invalid: "The period is invalid (24 months maximum)."
 
 # Portfolio

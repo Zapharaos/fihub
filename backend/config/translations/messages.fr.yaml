@@ -219,7 +219,7 @@ error.spending-category-invalid: "La catégorie est invalide."
 error.spending-category-exists: "Une catégorie porte déjà ce nom."
 error.spending-rule-exists: "Une règle avec ce texte existe déjà."
 error.spending-limit-exceeded: "Vous avez atteint le nombre maximum de catégories, de règles ou de paiements récurrents."
-error.spending-payee-invalid: "Le bénéficiaire est invalide."
+error.spending-payee-invalid: "Le bénéficiaire ou sa fréquence est invalide."
 error.spending-period-invalid: "La période est invalide (24 mois maximum)."
 
 # Portefeuille

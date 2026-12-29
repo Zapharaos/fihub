@@ -11,12 +11,12 @@
 
 export interface HandlersRecurringPayeeInput { 
     /**
+     * Choice is \"none\" (not recurring), \"auto\" (recurring, with the closest period), or the period: 1w, 2w, 1m, 2m, 3m, 6m, 12m. Empty goes back to the detection.
+     */
+    choice?: string;
+    /**
      * Payee is the one of a recurring payment, or of the list of payees
      */
     payee?: string;
-    /**
-     * Recurring is null to go back to the detection
-     */
-    recurring?: boolean | null;
 }
 

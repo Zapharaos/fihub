@@ -501,7 +501,7 @@ export class SpendingService {
 
     /**
      * Recurring payments and forecast of the current month
-     * recurring lists the payments of the bank accounts coming back every 1, 2, 3, 6 or 12 months, found in the last 25 months or picked with SetRecurringPayee. forecast is what is spent this month, the recurring payments still to come, and the usual spending of the last months for the days left. Amounts are converted as in GetSpending.
+     * recurring lists the payments of the bank accounts coming back every 1 or 2 weeks, or 1, 2, 3, 6 or 12 months, found in the last 25 months or picked with SetRecurringPayee. forecast is what is spent this month, the recurring payments still to come, and the usual spending of the last months for the days left. Amounts are converted as in GetSpending.
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
@@ -870,7 +870,7 @@ export class SpendingService {
     }
 
     /**
-     * Tell whether a payee is a recurring payment, or not
+     * Tell whether a payee is a recurring payment, and how often
      * @param choice choice (json)
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.

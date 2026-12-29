@@ -1,5 +1,5 @@
 import {TranslateService} from '@ngx-translate/core';
-import {addMonths, assignSlots, budgetAt, budgetHistory, budgetProgress, categoryChanges, categoryOptions, chartSeries, cumulativeSpending, elapsedMonths, figures, monthlyAverage, monthlyCost, periodBudget,
+import {addMonths, assignSlots, budgetAt, budgetHistory, budgetProgress, budgetSuggestion, categoryChanges, categoryOptions, chartSeries, cumulativeSpending, elapsedMonths, figures, monthlyAverage, monthlyCost, periodBudget,
   previousAverage, topPayees, yearlyAverages} from './spending-utils';
 
 describe('spending utils', () => {
@@ -28,7 +28,16 @@ describe('spending utils', () => {
   });
 
   it('adds up the recurring payments per month', () => {
-    expect(monthlyCost([{amount: '30', months: 1, state: 'active'}, {amount: '120', months: 12, state: 'late'}, {amount: '99', months: 1, state: 'stopped'}])).toBe(40);
+    expect(monthlyCost([{amount: '30', period: '1m', state: 'active'}, {amount: '120', period: '12m', state: 'late'}, {amount: '99', period: '1m', state: 'stopped'},
+      {amount: '12', period: '2w', state: 'active'}])).toBeCloseTo(30 + 10 + 26);
+  });
+
+  it('suggests a budget from the months since the first payment', () => {
+    const spending = {totals: ['0', '10', '10', '10'], categories: [{category_id: 'a', amounts: ['0', '12', '0', '31']}, {category_id: 'refunded', amounts: ['0', '-5', '0', '0']}]};
+    expect(budgetSuggestion(spending, 'a')).toEqual({average: 15, highest: 35, count: 3});
+    expect(budgetSuggestion(spending, 'refunded')).toBeUndefined();
+    expect(budgetSuggestion(spending, 'b')).toBeUndefined();
+    expect(budgetSuggestion({...spending, totals: ['0', '0', '10', '10']}, 'a')).toBeUndefined();
   });
 
   it('counts the started months of a year', () => {

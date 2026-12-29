@@ -49,8 +49,9 @@ type SpendingChecksInput struct {
 type RecurringPayeeInput struct {
 	// Payee is the one of a recurring payment, or of the list of payees
 	Payee string `json:"payee" example:"city gym"`
-	// Recurring is null to go back to the detection
-	Recurring *bool `json:"recurring" extensions:"x-nullable"`
+	// Choice is "none" (not recurring), "auto" (recurring, with the closest period), or the period: 1w, 2w, 1m, 2m, 3m,
+	// 6m, 12m. Empty goes back to the detection.
+	Choice string `json:"choice" example:"3m"`
 }
 
 // spendingRequest reads the user and, when the route has one, the id of a spending request
@@ -131,7 +132,7 @@ func GetSpending(w http.ResponseWriter, r *http.Request) {
 // @Id 				GetSpendingAnalysis
 //
 // @Summary 		Recurring payments and forecast of the current month
-// @Description 	recurring lists the payments of the bank accounts coming back every 1, 2, 3, 6 or 12 months, found in the
+// @Description 	recurring lists the payments of the bank accounts coming back every 1 or 2 weeks, or 1, 2, 3, 6 or 12 months, found in the
 // @Description 	last 25 months or picked with SetRecurringPayee. forecast is what is spent this month, the recurring
 // @Description 	payments still to come, and the usual spending of the last months for the days left.
 // @Description 	Amounts are converted as in GetSpending.
@@ -161,7 +162,7 @@ func GetSpendingAnalysis(w http.ResponseWriter, r *http.Request) {
 //
 // @Id 				SetRecurringPayee
 //
-// @Summary 		Tell whether a payee is a recurring payment, or not
+// @Summary 		Tell whether a payee is a recurring payment, and how often
 // @Tags 			Spending
 // @Accept 			json
 // @Param 			choice body 	handlers.RecurringPayeeInput true "choice (json)"
@@ -182,7 +183,7 @@ func SetRecurringPayee(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if _, err := clients.C().Transaction().SetRecurringPayee(r.Context(), &transactionpb.SetRecurringPayeeRequest{
-		UserId: userID, Payee: input.Payee, Recurring: input.Recurring}); err != nil {
+		UserId: userID, Payee: input.Payee, Choice: input.Choice}); err != nil {
 		spendingFailed(w, r, err)
 		return
 	}

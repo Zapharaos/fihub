@@ -14,6 +14,7 @@ import {Select} from 'primeng/select';
 import {SelectButton} from 'primeng/selectbutton';
 import {TableModule} from 'primeng/table';
 import {Tab, TabList, TabPanel, TabPanels, Tabs} from 'primeng/tabs';
+import {Tooltip} from 'primeng/tooltip';
 import {ExportService, ModelsSpending, ModelsSpendingAnalysis, ModelsSpendingCategory, ModelsSpendingPayment, SpendingService} from '@core/api';
 import {AllocationDonutComponent} from '@modules/dashboard/pages/overview/allocation-donut.component';
 import {PAGE_SIZES, preferredPageSize, savePageSize} from '@modules/dashboard/transactions/utils/transaction-filters';
@@ -60,7 +61,7 @@ const sumOf = (amounts: string[]) => amounts.reduce((total, a) => total + Number
 /** Recap of a month or a year: income, spending per category, comparison with another period, and payments. Each month can be marked as checked. */
 @Component({
   selector: 'app-spending',
-  imports: [NgTemplateOutlet, FormsModule, RouterLink, TranslatePipe, Button, DatePicker, Message, MultiSelect, Select, SelectButton, TableModule, Tab, TabList, TabPanel, TabPanels, Tabs,
+  imports: [NgTemplateOutlet, FormsModule, RouterLink, TranslatePipe, Button, DatePicker, Message, MultiSelect, Select, SelectButton, TableModule, Tooltip, Tab, TabList, TabPanel, TabPanels, Tabs,
     AllocationDonutComponent, BarChartComponent, LineChartComponent, SpendingAnalysisComponent, SpendingCategoriesComponent, SpendingEvolutionComponent, SpendingExportDialogComponent, ListSkeletonComponent, EntityAvatarComponent, CategoryIconComponent, PaymentCategoryComponent, UncategorizedLinkComponent, MoneyPipe, UtcDatePipe],
   templateUrl: './spending.component.html',
   // the tabs are narrower on a phone
@@ -366,6 +367,7 @@ export class SpendingComponent implements OnInit {
     return id === undefined ? this.payments() : this.payments().filter(p => p.counted && (p.category_id ?? NONE) === id);
   });
 
+  protected readonly capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
   protected readonly tabList = viewChild.required(TabList);
 
   constructor() {

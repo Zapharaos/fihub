@@ -253,16 +253,28 @@
                     }
                   </div>
                   @if (comparison(); as comparison) {
-                  <ul class="flex flex-col gap-3 m-0 p-0 list-none">
+                  <div class="hidden lg:grid lg:grid-cols-[12rem_minmax(0,1fr)_8rem_8rem_11rem] items-end gap-x-4 -mb-2 text-xs font-medium text-surface-500" data-testid="comparison-columns">
+                    <span>{{ 'spending.category-label' | translate }}</span>
+                    <span class="grid grid-cols-2"><span class="text-right pr-2">{{ 'spending.compare-under' | translate }}</span><span class="pl-2">{{ 'spending.compare-over' | translate }}</span></span>
+                    <span class="text-right first-letter:uppercase">{{ comparedName() }}</span>
+                    <span class="text-right first-letter:uppercase">{{ periodLabel() }}</span>
+                    <span class="text-right">{{ 'spending.compare-gap' | translate }}</span>
+                  </div>
+                  <p class="lg:hidden text-xs text-surface-500 m-0"><span class="block first-letter:uppercase">{{ comparedName() }} → {{ periodLabel() }}</span></p>
+                  <ul class="flex flex-col gap-1 m-0 p-0 list-none">
                     @for (row of comparison.rows; track row.id) {
-                      <li class="grid grid-cols-[minmax(0,1fr)_auto] lg:grid-cols-[13rem_minmax(0,1fr)_15rem_11rem] items-center gap-x-4 gap-y-0.5 text-sm">
+                      @let gap = row.change.sign + (row.change.amount | money: s.currency) + (row.change.percent ? ' (' + row.change.percent + ')' : '');
+                      <li class="grid grid-cols-[minmax(0,1fr)_auto] lg:grid-cols-[12rem_minmax(0,1fr)_8rem_8rem_11rem] items-center gap-x-4 gap-y-0.5 py-1 rounded text-sm hover:bg-surface-100 dark:hover:bg-surface-800/50">
                         <span class="flex items-center gap-2 min-w-0"><app-category-icon [icon]="icon(row.id)" /><span class="truncate">{{ label(row.id) }}</span></span>
                         <!-- less on the left, more on the right -->
-                        <span class="grid grid-cols-2 max-lg:hidden" aria-hidden="true">
+                        <span class="grid grid-cols-2 max-lg:hidden" aria-hidden="true" tooltipPosition="top"
+                              [pTooltip]="'spending.compare-tip' | translate: {name: label(row.id), other: capitalize(comparedName()), before: row.before | money: s.currency, period: capitalize(periodLabel()), now: row.now | money: s.currency, gap}">
                           <span class="flex justify-end border-r border-surface-300 dark:border-surface-700 py-1">@if (row.diff < 0) { <span class="h-2 rounded-l bg-green-500" [style.width.%]="row.width"></span> }</span>
                           <span class="flex py-1">@if (row.diff > 0) { <span class="h-2 rounded-r bg-red-500" [style.width.%]="row.width"></span> }</span>
                         </span>
-                        <span class="text-surface-500 amount max-lg:order-last max-lg:text-xs lg:text-right">{{ row.before | money: s.currency }} → {{ row.now | money: s.currency }}</span>
+                        <span class="text-surface-500 amount order-last text-xs lg:hidden">{{ row.before | money: s.currency }} → {{ row.now | money: s.currency }}</span>
+                        <span class="text-surface-500 amount text-right max-lg:hidden">{{ row.before | money: s.currency }}</span>
+                        <span class="amount text-right max-lg:hidden">{{ row.now | money: s.currency }}</span>
                         <span class="amount text-right font-medium">{{ row.change.sign }}{{ row.change.amount | money: s.currency }}@if (row.change.percent) { <span class="text-surface-500 font-normal"> ({{ row.change.percent }})</span> }</span>
                       </li>
                     }

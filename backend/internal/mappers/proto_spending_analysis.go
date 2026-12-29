@@ -10,7 +10,7 @@ func SpendingAnalysisToProto(a models.SpendingAnalysis) *transactionpb.GetSpendi
 	response := &transactionpb.GetSpendingAnalysisResponse{Currency: a.Currency, Choices: a.Choices}
 	for _, r := range a.Recurring {
 		response.Recurring = append(response.Recurring, &transactionpb.RecurringPayment{Payee: r.Payee, Name: r.Name, CategoryId: uuidPtrToString(r.CategoryID),
-			Months: r.Months, Amount: r.Amount, PreviousAmount: r.PreviousAmount, FirstDate: r.FirstDate, LastDate: r.LastDate, NextDate: r.NextDate,
+			Period: r.Period, Amount: r.Amount, PreviousAmount: r.PreviousAmount, FirstDate: r.FirstDate, LastDate: r.LastDate, NextDate: r.NextDate,
 			State: r.State, Manual: r.Manual, TransactionId: r.TransactionID.String()})
 	}
 	for _, p := range a.Payees {
@@ -31,11 +31,11 @@ func SpendingAnalysisToProto(a models.SpendingAnalysis) *transactionpb.GetSpendi
 func SpendingAnalysisFromProto(a *transactionpb.GetSpendingAnalysisResponse) models.SpendingAnalysis {
 	analysis := models.SpendingAnalysis{Currency: a.GetCurrency(), Recurring: []models.RecurringPayment{}, Payees: []models.SpendingPayee{}, Choices: a.GetChoices()}
 	if analysis.Choices == nil {
-		analysis.Choices = map[string]bool{}
+		analysis.Choices = map[string]string{}
 	}
 	for _, r := range a.GetRecurring() {
 		analysis.Recurring = append(analysis.Recurring, models.RecurringPayment{Payee: r.GetPayee(), Name: r.GetName(), CategoryID: uuidPtrFromString(r.CategoryId),
-			Months: r.GetMonths(), Amount: r.GetAmount(), PreviousAmount: r.GetPreviousAmount(), FirstDate: r.GetFirstDate(), LastDate: r.GetLastDate(),
+			Period: r.GetPeriod(), Amount: r.GetAmount(), PreviousAmount: r.GetPreviousAmount(), FirstDate: r.GetFirstDate(), LastDate: r.GetLastDate(),
 			NextDate: r.GetNextDate(), State: r.GetState(), Manual: r.GetManual(), TransactionID: parseUUIDOrNil(r.GetTransactionId())})
 	}
 	for _, p := range a.GetPayees() {

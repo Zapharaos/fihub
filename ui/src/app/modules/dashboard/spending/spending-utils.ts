@@ -51,6 +51,7 @@ export function elapsedMonths(year: number, now = new Date()): number {
   return year === now.getFullYear() ? now.getMonth() + 1 : 12;
 }
 
+const sumNumbers = (amounts: number[]) => amounts.reduce((total, a) => total + a, 0);
 const sum = (amounts: string[]) => amounts.reduce((total, a) => total + Number(a), 0);
 
 /** Average per month, from the first month with any spending. undefined without spending. */
@@ -158,9 +159,23 @@ export function periodBudget(budgets: ModelsSpendingBudget[] | undefined, months
     ? budgetProgress(budgeted.reduce((total, m) => total + m.budget, 0).toFixed(2), budgeted.reduce((total, m) => total + m.spent, 0).toFixed(2)) : undefined;
 }
 
+/** A budget is a round amount: the next multiple of 5. */
+const roundUp = (amount: number) => Math.ceil(amount / 5) * 5;
+
+/** Budgets to suggest for a category, from what was spent on it: the average and the highest month. undefined before 3 months of payments. */
+export function budgetSuggestion(s: ModelsSpending | undefined, id: string) {
+  const first = (s?.totals ?? []).findIndex(t => Number(t) !== 0);
+  const amounts = first < 0 ? [] : (s?.categories?.find(c => c.category_id === id)?.amounts ?? []).slice(first).map(Number);
+  const average = roundUp(sumNumbers(amounts) / amounts.length);
+  return amounts.length >= 3 && average > 0 ? {average, highest: roundUp(Math.max(...amounts)), count: amounts.length} : undefined;
+}
+
 /** What the recurring payments cost per month, without those which seem stopped. */
 export function monthlyCost(recurring: ModelsRecurringPayment[]): number {
-  return recurring.filter(r => r.state !== 'stopped').reduce((total, r) => total + Number(r.amount) / (r.months || 1), 0);
+  return recurring.filter(r => r.state !== 'stopped').reduce((total, r) => {
+    const count = parseInt(r.period ?? '1m', 10);
+    return total + Number(r.amount) * (r.period?.endsWith('w') ? 52 / 12 / count : 1 / count);
+  }, 0);
 }
 
 /** How the budget of each category was kept over the months, from the first one with any spending. Only the categories with a budget in the last month. */
@@ -171,7 +186,7 @@ export function budgetHistory(options: CategoryOption[], s: ModelsSpending | und
     const amounts = (s?.categories?.find(c => c.category_id === id)?.amounts ?? []).slice(first);
     const history = months.map((month, i) => {
       const [budget, spent] = [budgetAt(budgets, month) || '0', amounts[i] ?? '0'];
-      return {month, budget, spent, state: !Number(budget) ? 'none' : Number(spent) > Number(budget) ? 'over' : 'kept'};
+      return {month, budget, spent, left: Math.abs(Number(budget) - Number(spent)).toFixed(2), state: !Number(budget) ? 'none' : Number(spent) > Number(budget) ? 'over' : 'kept'};
     });
     const budget = history.at(-1)?.budget ?? '0';
     if (!Number(budget)) {
@@ -181,9 +196,9 @@ export function budgetHistory(options: CategoryOption[], s: ModelsSpending | und
     const spent = budgeted.map(m => Number(m.spent));
     const count = budgeted.length;
     const kept = budgeted.filter(m => m.state === 'kept').length;
-    const average = spent.reduce((total, amount) => total + amount, 0) / count;
+    const average = sumNumbers(spent) / count;
     // round amounts, and nothing before 3 months
-    const [usual, highest] = [average, Math.max(...spent)].map(amount => Math.ceil(amount / 5) * 5);
+    const [usual, highest] = [average, Math.max(...spent)].map(roundUp);
     const advice = count < 3 ? undefined
       : kept * 2 <= count && usual > Number(budget) ? {key: 'raise', amount: `${usual}`}
         : kept === count && highest > 0 && highest <= Number(budget) * 0.7 ? {key: 'lower', amount: `${highest}`} : undefined;

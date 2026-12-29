@@ -22,15 +22,33 @@ const (
 	analysisMonths = 25
 	// forecastMonths is the number of full months giving the usual spending
 	forecastMonths = 6
-	// recurringLateDays is how late a recurring payment can be before it is said to be stopped
-	recurringLateDays = 10
 	// recurringMaxPayees bounds the list of the other payees
 	recurringMaxPayees = 500
 )
 
-// recurringPeriods are the detected periods: their number of months, the accepted difference in days, and the number
-// of payments needed
-var recurringPeriods = []struct{ months, tolerance, count int }{{1, 6, 3}, {2, 8, 3}, {3, 10, 3}, {6, 12, 3}, {12, 15, 2}}
+// recurringPeriod is a time between two payments: weeks or months
+type recurringPeriod struct {
+	key           string // one of models.RecurringPeriods
+	weeks, months int
+	// tolerance is the accepted difference between two payments, in days, and count the number of payments needed
+	tolerance, count int
+	// late is the number of days after which a payment is said to be stopped
+	late int
+}
+
+var recurringPeriods = []recurringPeriod{{"1w", 1, 0, 2, 4, 4}, {"2w", 2, 0, 3, 4, 6},
+	{"1m", 0, 1, 6, 3, 10}, {"2m", 0, 2, 8, 3, 10}, {"3m", 0, 3, 10, 3, 10}, {"6m", 0, 6, 12, 3, 10}, {"12m", 0, 12, 15, 2, 10}}
+
+// days is the average length of the period
+func (p recurringPeriod) days() float64 { return float64(p.weeks)*7 + float64(p.months)*30.44 }
+
+// after returns the date of the next payment
+func (p recurringPeriod) after(t time.Time) time.Time {
+	if p.weeks > 0 {
+		return time.Date(t.Year(), t.Month(), t.Day()+7*p.weeks, 0, 0, 0, 0, time.UTC)
+	}
+	return addMonths(t, p.months)
+}
 
 // payeePayment is a payment counted as spending. original is its amount before any conversion: an exchange rate must
 // not look like a change of price.
@@ -45,6 +63,7 @@ type payeePayment struct {
 type recurringSeries struct {
 	models.RecurringPayment
 	category uuid.NullUUID
+	period   recurringPeriod
 	next     time.Time
 	payments []payeePayment
 }
@@ -80,17 +99,17 @@ func (s *Service) GetSpendingAnalysis(ctx context.Context, req *transactionpb.Ge
 	return mappers.SpendingAnalysisToProto(ComputeSpendingAnalysis(rows, original, categorizer, categories, choices, currency, now)), nil
 }
 
-// SetRecurringPayee implements the SetRecurringPayee RPC method (no value: back to the detection)
+// SetRecurringPayee implements the SetRecurringPayee RPC method (no choice: back to the detection)
 func (s *Service) SetRecurringPayee(_ context.Context, req *transactionpb.SetRecurringPayeeRequest) (*transactionpb.SetRecurringPayeeResponse, error) {
 	userID, err := uuid.Parse(req.GetUserId())
 	if err != nil {
 		return nil, spendingError(models.ErrUserIDInvalid)
 	}
 	payee := bankclass.PayeeKey(req.GetPayee())
-	if payee == "" {
+	if payee == "" || req.GetChoice() != "" && !models.IsRecurringChoice(req.GetChoice()) {
 		return nil, spendingError(models.ErrSpendingPayeeInvalid)
 	}
-	if err = repositories.Spending().SetRecurringChoice(userID, payee, req.Recurring); err != nil {
+	if err = repositories.Spending().SetRecurringChoice(userID, payee, req.GetChoice()); err != nil {
 		return nil, spendingError(err)
 	}
 	return &transactionpb.SetRecurringPayeeResponse{}, nil
@@ -99,7 +118,7 @@ func (s *Service) SetRecurringPayee(_ context.Context, req *transactionpb.SetRec
 // ComputeSpendingAnalysis finds the recurring payments in the rows (chronological, up to the end of the current month)
 // and estimates the spending of the current month. choices is what the user said about some payees.
 func ComputeSpendingAnalysis(rows []models.TransactionStatsRow, original map[uuid.UUID]decimal.Decimal, categorizer bankclass.Categorizer,
-	categories []models.SpendingCategory, choices map[string]bool, currency string, now time.Time) models.SpendingAnalysis {
+	categories []models.SpendingCategory, choices map[string]string, currency string, now time.Time) models.SpendingAnalysis {
 	currency, _ = selectStatsCurrency(rows, currency)
 	analysis := models.SpendingAnalysis{Currency: currency, Recurring: []models.RecurringPayment{}, Payees: []models.SpendingPayee{}, Choices: choices}
 	payments, all := map[string][]payeePayment{}, []payeePayment{}
@@ -125,8 +144,8 @@ func ComputeSpendingAnalysis(rows []models.TransactionStatsRow, original map[uui
 	for payee, list := range payments {
 		choice, chosen := choices[payee]
 		var found []recurringSeries
-		if chosen && choice {
-			found = []recurringSeries{chosenSeries(list)}
+		if chosen && choice != models.RecurringNone {
+			found = []recurringSeries{chosenSeries(list, choice)}
 		} else if !chosen {
 			found = findSeries(list)
 		}
@@ -166,8 +185,8 @@ func ComputeSpendingAnalysis(rows []models.TransactionStatsRow, original map[uui
 // findSeries returns the recurring payments among those of a payee: all of them, or else those of the same amount (a
 // subscription next to other purchases)
 func findSeries(payments []payeePayment) []recurringSeries {
-	if run, months := findRun(payments); run != nil {
-		return []recurringSeries{newSeries(run, months, payments)}
+	if run, period := findRun(payments); run != nil {
+		return []recurringSeries{newSeries(run, period, payments)}
 	}
 	var found []recurringSeries
 	sorted := slices.Clone(payments)
@@ -183,50 +202,80 @@ func findSeries(payments []payeePayment) []recurringSeries {
 			break // already tried
 		}
 		sort.SliceStable(same, func(i, j int) bool { return same[i].date.Before(same[j].date) })
-		if run, months := findRun(same); run != nil {
-			found = append(found, newSeries(run, months, same))
+		if run, period := findRun(same); run != nil {
+			found = append(found, newSeries(run, period, same))
 		}
 	}
 	return found
 }
 
-// findRun returns the latest payments (chronological) coming at a regular pace, and the number of months between two
-// (nil: none)
-func findRun(payments []payeePayment) ([]payeePayment, int) {
+// findRun returns the latest payments (chronological) coming at a regular pace, and their period (nil: none)
+func findRun(payments []payeePayment) ([]payeePayment, recurringPeriod) {
 	for _, period := range recurringPeriods {
-		// a bill can vary a lot from one month to the next, once there are enough of them to tell; a few purchases cannot
-		if run := latestRun(payments, period.months, period.tolerance, 2); len(run) >= 6 {
-			return run, period.months
-		}
 		ratio := 1.25
-		if period.count == 2 {
+		switch {
+		case period.weeks > 0:
+			ratio = 1.05 // the groceries of every week are no subscription
+		case period.months == 12:
 			ratio = 1.1
+		default:
+			// a bill can vary a lot from one month to the next, once there are enough of them to tell; a few purchases cannot
+			if run := latestRun(payments, period, 2); len(run) >= 6 {
+				return run, period
+			}
 		}
-		if run := latestRun(payments, period.months, period.tolerance, ratio); len(run) >= period.count {
-			return run, period.months
+		if run := latestRun(payments, period, ratio); len(run) >= period.count {
+			return run, period
 		}
 	}
-	return nil, 0
+	return nil, recurringPeriod{}
 }
 
-// latestRun returns the last payments which are count months apart, give or take tolerance days, and whose amounts are
-// at most ratio times higher or lower than the last one
-func latestRun(payments []payeePayment, months, tolerance int, ratio float64) []payeePayment {
+// latestRun returns the last payments which come at this period, and whose amounts are at most ratio times higher or
+// lower than the last one
+func latestRun(payments []payeePayment, period recurringPeriod, ratio float64) []payeePayment {
 	last := len(payments) - 1
 	start := last
 	for ; start > 0; start-- {
 		gap := daysBetween(payments[start-1].date, payments[start].date)
 		amount := payments[start-1].original.InexactFloat64() / payments[last].original.InexactFloat64()
-		if math.Abs(gap-monthDays(months)) > float64(tolerance) || amount > ratio || amount < 1/ratio {
+		if math.Abs(gap-period.days()) > float64(period.tolerance) || amount > ratio || amount < 1/ratio {
 			break
 		}
 	}
 	return payments[start:]
 }
 
-// chosenSeries is the recurring payment of a payee picked by the user: the payments of a month count as one, and the
-// closest period is used
-func chosenSeries(payments []payeePayment) recurringSeries {
+// chosenSeries is the recurring payment of a payee picked by the user, with its period or the closest one
+func chosenSeries(payments []payeePayment, choice string) recurringSeries {
+	if i := slices.IndexFunc(recurringPeriods, func(p recurringPeriod) bool { return p.key == choice }); i >= 0 && recurringPeriods[i].weeks > 0 {
+		return newSeries(payments, recurringPeriods[i], payments)
+	} else if i >= 0 {
+		return newSeries(byMonth(payments), recurringPeriods[i], payments)
+	}
+	gap := medianGap(payments)
+	for _, period := range recurringPeriods {
+		if period.weeks > 0 && math.Abs(gap-period.days()) <= float64(period.tolerance) {
+			return newSeries(payments, period, payments)
+		}
+	}
+	run := byMonth(payments)
+	gap = medianGap(run)
+	best := recurringPeriods[slices.IndexFunc(recurringPeriods, func(p recurringPeriod) bool { return p.months == 1 })]
+	for _, period := range recurringPeriods {
+		if gap > 0 && period.months > 0 && math.Abs(gap-period.days()) < math.Abs(gap-best.days()) {
+			best = period
+		}
+	}
+	return newSeries(run, best, payments)
+}
+
+// byMonth counts the payments of a month as one, for a payee paid several times a month: a monthly payment can come on
+// the 1st and the 30th of the same one
+func byMonth(payments []payeePayment) []payeePayment {
+	if medianGap(payments) > 20 {
+		return payments
+	}
 	var run []payeePayment
 	for _, p := range payments {
 		if n := len(run); n > 0 && monthStart(run[n-1].date).Equal(monthStart(p.date)) {
@@ -235,29 +284,28 @@ func chosenSeries(payments []payeePayment) recurringSeries {
 		}
 		run = append(run, p)
 	}
-	months := 1
-	if len(run) > 1 {
-		gaps := make([]float64, len(run)-1)
-		for i := range gaps {
-			gaps[i] = daysBetween(run[i].date, run[i+1].date)
-		}
-		sort.Float64s(gaps)
-		gap := gaps[len(gaps)/2]
-		for _, period := range recurringPeriods {
-			if math.Abs(gap-monthDays(period.months)) < math.Abs(gap-monthDays(months)) {
-				months = period.months
-			}
-		}
+	return run
+}
+
+// medianGap returns the usual number of days between two payments (0: a single one)
+func medianGap(payments []payeePayment) float64 {
+	if len(payments) < 2 {
+		return 0
 	}
-	return newSeries(run, months, payments)
+	gaps := make([]float64, len(payments)-1)
+	for i := range gaps {
+		gaps[i] = daysBetween(payments[i].date, payments[i+1].date)
+	}
+	sort.Float64s(gaps)
+	return gaps[len(gaps)/2]
 }
 
 // newSeries describes a run of payments. payments holds everything the series explains.
-func newSeries(run []payeePayment, months int, payments []payeePayment) recurringSeries {
+func newSeries(run []payeePayment, period recurringPeriod, payments []payeePayment) recurringSeries {
 	last := run[len(run)-1]
-	next := addMonths(last.date, months)
-	r := recurringSeries{category: last.category, next: next, payments: payments, RecurringPayment: models.RecurringPayment{
-		Months: int32(months), Amount: money(last.amount), FirstDate: run[0].date.Format(time.DateOnly), LastDate: last.date.Format(time.DateOnly),
+	next := period.after(last.date)
+	r := recurringSeries{category: last.category, period: period, next: next, payments: payments, RecurringPayment: models.RecurringPayment{
+		Period: period.key, Amount: money(last.amount), FirstDate: run[0].date.Format(time.DateOnly), LastDate: last.date.Format(time.DateOnly),
 		NextDate: next.Format(time.DateOnly), TransactionID: last.id}}
 	if last.category.Valid {
 		r.CategoryID = &last.category.UUID
@@ -267,7 +315,7 @@ func newSeries(run []payeePayment, months int, payments []payeePayment) recurrin
 	for i > 0 && sameAmount(run[i-1], last) {
 		i--
 	}
-	stable := i >= 2 && sameAmount(run[i-1], run[i-2]) || i == 1 && months == 12
+	stable := i >= 2 && sameAmount(run[i-1], run[i-2]) || i == 1 && period.months == 12
 	if stable && daysBetween(run[i].date, last.date) < 100 {
 		r.PreviousAmount = money(run[i-1].amount)
 	}
@@ -279,7 +327,7 @@ func newSeries(run []payeePayment, months int, payments []payeePayment) recurrin
 func (r *recurringSeries) setState(first, now time.Time) {
 	start := r.payments[0].date
 	switch late := daysBetween(r.next, now); {
-	case late > recurringLateDays:
+	case late > float64(r.period.late):
 		r.State = models.RecurringStopped
 	case late >= 1:
 		r.State = models.RecurringLate
@@ -316,16 +364,18 @@ func forecastMonth(payments []payeePayment, series []recurringSeries, categories
 		if r.State == models.RecurringStopped || !r.next.Before(end) {
 			continue
 		}
-		day := today.Day() + 1 // late: any time now
-		if r.next.After(today) {
-			day = r.next.Day()
-		}
 		if due[r.category] == nil {
 			due[r.category] = map[int]decimal.Decimal{}
 		}
 		amount, _ := decimal.NewFromString(r.Amount)
-		due[r.category][day] = due[r.category][day].Add(amount)
-		dueTotal = dueTotal.Add(amount)
+		for next := r.next; next.Before(end); next = r.period.after(next) {
+			day := today.Day() + 1 // late: any time now
+			if next.After(today) {
+				day = next.Day()
+			}
+			due[r.category][day] = due[r.category][day].Add(amount)
+			dueTotal = dueTotal.Add(amount)
+		}
 	}
 
 	months := decimal.NewFromInt(int64(count))
@@ -382,8 +432,6 @@ func sameAmount(a, b payeePayment) bool {
 }
 
 func daysBetween(from, to time.Time) float64 { return to.Sub(from).Hours() / 24 }
-
-func monthDays(months int) float64 { return float64(months) * 30.44 }
 
 // addMonths returns the same day some months later, or the last one of a shorter month
 func addMonths(t time.Time, months int) time.Time {

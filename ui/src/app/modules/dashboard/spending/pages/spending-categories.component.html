@@ -23,9 +23,13 @@
                   <span class="text-xs text-surface-500">
                     @if (c.budget) { <span class="amount ![font-family:inherit]">{{ 'spending.budget-month' | translate: {amount: c.budget | money: currency()} }}</span> }
                     @if (c.budgets!.length > 1 || !c.budget) {
-                      <button type="button" class="border-0 bg-transparent p-0 text-xs text-primary-500 hover:underline cursor-pointer" (click)="edit(c)">{{ 'spending.budget-history' | translate: {count: c.budgets!.length} }}</button>
+                      <button type="button" class="ml-1 border-0 bg-transparent p-0 text-xs text-primary-500 hover:underline cursor-pointer" (click)="edit(c)">{{ 'spending.budget-history' | translate: {count: c.budgets!.length} }}</button>
                     }
                   </span>
+                }
+                @if (!c.budget && !isInvestments(c.id) && suggestion(c.id); as suggested) {
+                  <button type="button" class="self-start border-0 bg-transparent p-0 text-left text-xs text-primary-500 hover:underline cursor-pointer" (click)="edit(c); useAmount(suggested.average)"
+                    >{{ 'spending.suggest.list' | translate: {amount: suggested.average + '' | money: currency()} }}</button>
                 }
                 @if (isInvestments(c.id)) { <span class="text-xs text-surface-500">{{ 'spending.investments-hint' | translate }}</span> }
               </span>
@@ -126,6 +130,15 @@
           }
           @if (budgetsInvalid()) { <p class="text-xs text-red-500 m-0" role="alert">{{ 'spending.budget-twice' | translate }}</p> }
           <p-button type="button" size="small" severity="secondary" [text]="true" icon="pi pi-plus" [label]="'spending.budget-add' | translate" (click)="addBudget()" />
+          @if (suggestion(c.id); as suggested) {
+            <div class="flex flex-wrap items-center gap-2 text-xs" data-testid="budget-suggestions">
+              <span class="text-surface-500">{{ 'spending.suggest.from' | translate: {count: suggested.count} }}</span>
+              <p-button type="button" size="small" severity="secondary" [outlined]="true" [label]="'spending.suggest.average' | translate: {amount: suggested.average + '' | money: currency()}" (onClick)="useAmount(suggested.average)" />
+              @if (suggested.highest !== suggested.average) {
+                <p-button type="button" size="small" severity="secondary" [outlined]="true" [label]="'spending.suggest.highest' | translate: {amount: suggested.highest + '' | money: currency()}" (onClick)="useAmount(suggested.highest)" />
+              }
+            </div>
+          }
           <p class="text-xs text-surface-500 m-0">{{ 'spending.budget-hint' | translate }}</p>
         </fieldset>
       }
