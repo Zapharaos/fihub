@@ -17,8 +17,7 @@ import (
 	"google.golang.org/grpc/status"
 )
 
-// GetGoals implements the GetGoals RPC method: the goals with their progress and their projection, from the last snapshot
-// (today without any). Without exchange rate the figures of a goal are left empty: it can still be edited and exported.
+// GetGoals implements the GetGoals RPC method: the goals with their progress until the last snapshot (today without any). Without exchange rate the figures of a goal are left empty: it can still be edited and exported.
 func (s *Service) GetGoals(ctx context.Context, req *portfoliopb.GetGoalsRequest) (*portfoliopb.GetGoalsResponse, error) {
 	sc, err := s.scope(ctx, req.GetUserId(), nil, false)
 	if err != nil {
@@ -36,7 +35,13 @@ func (s *Service) GetGoals(ctx context.Context, req *portfoliopb.GetGoalsRequest
 	var snapshots []portfolio.AccountSnapshot
 	if !sc.empty() {
 		last = *sc.last
-		if snapshots, err = repositories.R().AccountSnapshots(ctx, sc.filter(portfolio.SavingFrom(last), last)); err != nil {
+		from := portfolio.GoalFrom(last, last)
+		for _, g := range goals {
+			if start, _ := models.ParseDay(g.StartDate); portfolio.GoalFrom(start, last).Before(from) {
+				from = portfolio.GoalFrom(start, last)
+			}
+		}
+		if snapshots, err = repositories.R().AccountSnapshots(ctx, sc.filter(from, last)); err != nil {
 			return nil, internal(err, "Failed to get the account snapshots")
 		}
 	}
@@ -74,48 +79,56 @@ func (s *Service) goalRate(ctx context.Context, base, currency string, day time.
 	return rates[dayString(day)], nil
 }
 
-// goalFigures fills the progress and the projection of a goal; rate converts the base currency into the one of the goal
+// goalFigures fills the progress of a goal; rate converts the base currency into the one of the goal, the past amounts
+// included: the history then ends on the value shown.
 func goalFigures(detail *portfoliopb.GoalDetail, g models.Goal, snapshots []portfolio.AccountSnapshot, last time.Time, rate decimal.Decimal) {
 	counted := make([]portfolio.AccountSnapshot, 0, len(snapshots))
-	value := decimal.Zero
 	for _, a := range snapshots {
-		if !g.AllAccounts && !slices.Contains(g.AccountIDs, a.AccountID) {
-			continue
-		}
-		counted = append(counted, a)
-		if a.Date.Equal(last) {
-			value = value.Add(a.MarketValue)
+		if g.AllAccounts || slices.Contains(g.AccountIDs, a.AccountID) {
+			counted = append(counted, a)
 		}
 	}
-	value = value.Mul(rate)
+	start, _ := models.ParseDay(g.StartDate)
+	track := portfolio.TrackGoal(counted, start, last, g.Kind == models.GoalKindSaving)
+	factor := rate.Mul(g.Share).Div(decimal.NewFromInt(100))
+	value := track.Value.Mul(factor)
 	detail.Value, detail.Progress = amount(value), percent(value, g.Target)
+	for _, p := range track.Points {
+		detail.Points = append(detail.Points, &portfoliopb.GoalPoint{Date: dayString(p.Date), Value: amount(p.Value.Mul(factor))})
+	}
+	for _, m := range track.Months {
+		detail.Months = append(detail.Months, &portfoliopb.GoalMonth{Month: dayString(m.Month), Saved: amount(m.Saved.Mul(factor))})
+	}
 
-	monthly, known := portfolio.SuggestedSaving(counted, last)
-	if monthly = monthly.Mul(rate).Round(2); known {
-		detail.SuggestedMonthly = amount(monthly)
+	var required, monthly decimal.Decimal
+	var ahead bool
+	if g.TargetDate != nil {
+		to, _ := models.ParseDay(*g.TargetDate)
+		if required, ahead = portfolio.GoalRequired(value, g.Target, last, to); ahead {
+			detail.RequiredMonthly = amount(required)
+		}
 	}
-	if g.Monthly != nil {
-		monthly = *g.Monthly
-	}
-	to, _ := models.ParseDay(g.TargetDate)
-	plan := portfolio.GoalPlan{Value: value, Target: g.Target, Monthly: monthly, From: last, To: to, ReturnRate: g.ReturnRate, Inflation: g.Inflation}
-	required, ahead := plan.Required()
-	if ahead {
-		detail.RequiredMonthly = amount(required)
+	if track.Monthly != nil {
+		monthly = track.Monthly.Mul(factor).Round(2)
+		detail.Monthly, detail.MonthlyFrom = amount(monthly), dayString(track.MonthlyFrom)
+		if estimated, points, ok := portfolio.GoalEstimate(value, g.Target, monthly, last); ok {
+			detail.EstimatedDate = dayString(estimated)
+			for _, p := range points {
+				detail.Points = append(detail.Points, &portfoliopb.GoalPoint{Date: dayString(p.Date), Value: amount(p.Value), Projected: true})
+			}
+		}
 	}
 	switch {
 	case !value.LessThan(g.Target):
 		detail.Status = models.GoalReached
-	case !ahead:
+	case g.TargetDate != nil && !ahead:
 		detail.Status = models.GoalOverdue
+	case g.TargetDate == nil || track.Monthly == nil:
+		detail.Status = models.GoalInProgress
 	case monthly.LessThan(required):
 		detail.Status = models.GoalBehind
 	default:
 		detail.Status = models.GoalOnTrack
-	}
-	for _, p := range plan.Project() {
-		detail.Points = append(detail.Points, &portfoliopb.GoalPoint{Date: dayString(p.Date), Cautious: amount(p.Cautious), Central: amount(p.Central),
-			Optimistic: amount(p.Optimistic)})
 	}
 }
 

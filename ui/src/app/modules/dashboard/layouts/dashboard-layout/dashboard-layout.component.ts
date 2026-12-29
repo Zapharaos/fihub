@@ -27,7 +27,6 @@ export class DashboardLayoutComponent {
           {label: 'assets.list.title', route: '/dashboard/assets', icon: 'pi-chart-pie'},
           {label: 'accounts.title', route: '/dashboard/accounts', icon: 'pi-wallet'},
           {label: 'property.title', route: '/dashboard/property', icon: 'pi-warehouse'},
-          {label: 'goals.title', route: '/dashboard/goals', icon: 'pi-flag'},
           {label: 'brokers.title', route: '/dashboard/brokers', icon: 'pi-building'},
         ],
       },
@@ -37,6 +36,7 @@ export class DashboardLayoutComponent {
         items: [
           {label: 'analysis.nav', route: '/dashboard/analysis', icon: 'pi-chart-line'},
           {label: 'analysis.compare.title', route: '/dashboard/compare', icon: 'pi-arrows-h'},
+          {label: 'goals.title', route: '/dashboard/goals', icon: 'pi-flag'},
         ],
       },
       {

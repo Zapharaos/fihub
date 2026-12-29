@@ -3631,10 +3631,10 @@
     },
     "goals": {
         "title": "Objectifs",
-        "subtitle": "Les montants que vous voulez atteindre, et si vous êtes en bonne voie.",
+        "subtitle": "Les montants que vous voulez atteindre, ce que vous épargnez chaque mois, et quand vous y serez.",
         "learn-more": "Comment ça marche",
         "error": "Impossible de charger vos objectifs.",
-        "empty": "Aucun objectif pour l'instant. Ajoutez un montant à atteindre avant une date pour voir votre progression et une projection.",
+        "empty": "Aucun objectif pour l'instant. Ajoutez un montant à atteindre pour suivre votre progression mois par mois.",
         "add": "Ajouter un objectif",
         "new": "Nouvel objectif",
         "edit": "Modifier l'objectif",
@@ -3645,37 +3645,29 @@
         "no-account": "Plus aucun compte : modifiez l'objectif pour en choisir d'autres",
         "value": "Valeur actuelle",
         "progress": "Progression",
-        "monthly": "Épargne mensuelle",
-        "monthly-suggested": "Épargne mensuelle (moyenne récente)",
+        "monthly": "Épargne mensuelle moyenne",
         "required": "Épargne mensuelle nécessaire",
-        "projection": "Projection de {{name}}",
-        "assumptions": "Hypothèses, et non une prévision : {{return}} par an, 2 points de moins ou de plus dans les autres scénarios, et {{inflation}} d'inflation. Montants en monnaie d'aujourd'hui, avec une épargne qui suit l'inflation.",
         "status": {
             "reached": "Atteint",
             "on_track": "En bonne voie",
             "behind": "En retard",
-            "overdue": "Date dépassée"
-        },
-        "scenario": {
-            "cautious": "Prudent",
-            "central": "Central",
-            "optimistic": "Optimiste",
-            "target": "Cible"
+            "overdue": "Date dépassée",
+            "in_progress": "En cours"
         },
         "form": {
             "name": "Nom",
+            "kind": "Type d'objectif",
+            "kind-value": "Ce que valent les comptes choisis, hausses et baisses des cours comprises.",
+            "kind-saving": "Vos versements moins vos retraits depuis la date de début. La bourse ne compte pas.",
             "currency": "Devise",
             "target": "Montant cible",
-            "target-hint": "En monnaie d'aujourd'hui.",
-            "target-date": "Date cible",
             "amount-required": "Saisissez un montant supérieur à 0.",
-            "monthly": "Épargne mensuelle",
-            "monthly-hint": "Laissez vide pour utiliser la moyenne récente de vos versements moins vos retraits.",
-            "monthly-suggested": "Actuellement {{amount}}.",
-            "return": "Rendement annuel attendu (%)",
-            "return-hint": "Une hypothèse, avant inflation. Vos performances passées ne sont pas utilisées.",
-            "inflation": "Inflation annuelle (%)",
-            "inflation-hint": "Retirée du rendement.",
+            "share": "Part réservée à cet objectif (%)",
+            "share-hint": "Part de ces comptes et de ce que vous y épargnez. Répartissez-la quand plusieurs objectifs utilisent les mêmes comptes.",
+            "start-date": "Suivi depuis",
+            "start-hint": "Peut être dans le passé.",
+            "target-date": "Date cible (facultative)",
+            "target-date-hint": "Pour savoir si vous êtes dans les temps.",
             "all-accounts": "Compter tous mes comptes, y compris les futurs",
             "accounts": "Choisissez les comptes"
         },
@@ -3683,10 +3675,29 @@
             "goal-name-invalid": "Saisissez un nom de 100 caractères maximum.",
             "goal-currency-invalid": "Cette devise n'est pas prise en charge.",
             "goal-amount-invalid": "Un montant est invalide.",
-            "goal-date-invalid": "La date cible est invalide ou à plus de 60 ans.",
-            "goal-rate-invalid": "Le taux doit être compris entre 0 et 30 %.",
+            "goal-date-invalid": "La date cible doit venir après le début, à 60 ans au plus.",
             "goal-accounts-invalid": "Choisissez au moins un compte.",
-            "goal-limit-exceeded": "Vous avez atteint le nombre maximum d'objectifs."
+            "goal-limit-exceeded": "Vous avez atteint le nombre maximum d'objectifs.",
+            "goal-share-invalid": "La part doit être supérieure à 0 et de 100 % au plus."
+        },
+        "saved": "Épargné depuis le début",
+        "estimate": "À {{amount}} par mois, objectif atteint vers {{date}}.",
+        "no-estimate": "À ce rythme, aucune date ne peut être estimée.",
+        "no-history": "Pas encore assez d'historique : il faut un mois complet pour une estimation.",
+        "average-since": "Moyenne depuis {{date}}.",
+        "by-month": "Épargné chaque mois",
+        "progress-of": "Progression de {{name}}",
+        "overbooked": "Plus de 100 % de ces comptes est réservé à vos objectifs, le même argent compte donc plusieurs fois : {{accounts}}. Baissez la part de certains objectifs.",
+        "kind": {
+            "value": "Atteindre un montant",
+            "saving": "Épargner un montant"
+        },
+        "chart": {
+            "history": "Jusqu'ici",
+            "projection": "À votre épargne moyenne",
+            "target": "Cible",
+            "saved": "Épargné",
+            "withdrawn": "Retiré"
         }
     }
 }

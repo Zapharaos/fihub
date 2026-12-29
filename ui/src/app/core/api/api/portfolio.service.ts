@@ -134,7 +134,6 @@ export class PortfolioService {
 
     /**
      * Create a goal
-     * Without a monthly saving, the projection uses the average of the recent net flows.
      * @param goal goal (json)
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
@@ -595,7 +594,7 @@ export class PortfolioService {
 
     /**
      * List the goals
-     * Returns the goals with their progress, the monthly saving needed and a projection until the target date in three scenarios: the expected return, 2 points less and 2 points more. The figures are in the currency of the goal and in the money of today. Properties and loans are left out.
+     * Returns the goals with their history, what was saved each month, the average saving and when it reaches the target. The figures are in the currency of the goal and for its share of the accounts. The market is never projected. Properties and loans are left out.
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
@@ -1970,7 +1969,6 @@ export class PortfolioService {
 
     /**
      * Update a goal
-     * Without a monthly saving, the projection uses the average of the recent net flows.
      * @param id goal ID
      * @param goal goal (json)
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.

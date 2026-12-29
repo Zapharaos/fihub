@@ -3,7 +3,7 @@ import {handleErrors, ResponseError} from '@shared/utils/errors';
 
 /** Refusals explained by a message of their own (goals.errors.*). */
 const REFUSALS = [
-  'goal-name-invalid', 'goal-currency-invalid', 'goal-amount-invalid', 'goal-date-invalid', 'goal-rate-invalid', 'goal-accounts-invalid',
+  'goal-name-invalid', 'goal-currency-invalid', 'goal-amount-invalid', 'goal-date-invalid', 'goal-share-invalid', 'goal-accounts-invalid',
   'goal-limit-exceeded',
 ];
 

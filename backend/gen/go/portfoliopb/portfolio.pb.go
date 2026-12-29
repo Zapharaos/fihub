@@ -8076,19 +8076,19 @@ func (x *GetNetWorthResponse) GetPoints() []*NetWorthPoint {
 	return nil
 }
 
-// Amounts in the currency of the goal and in the money of today; the rates are yearly, in %
 type Goal struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Empty to create
-	Id         string `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	Name       string `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
-	Currency   string `protobuf:"bytes,3,opt,name=currency,proto3" json:"currency,omitempty"`
-	Target     string `protobuf:"bytes,4,opt,name=target,proto3" json:"target,omitempty"`
-	TargetDate string `protobuf:"bytes,5,opt,name=target_date,json=targetDate,proto3" json:"target_date,omitempty"`
-	// Monthly saving (absent: the suggested one)
-	Monthly    *string `protobuf:"bytes,6,opt,name=monthly,proto3,oneof" json:"monthly,omitempty"`
-	ReturnRate string  `protobuf:"bytes,7,opt,name=return_rate,json=returnRate,proto3" json:"return_rate,omitempty"`
-	Inflation  string  `protobuf:"bytes,8,opt,name=inflation,proto3" json:"inflation,omitempty"`
+	Id   string `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Name string `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	// value (what the accounts are worth) | saving (their net deposits since start_date)
+	Kind       string  `protobuf:"bytes,3,opt,name=kind,proto3" json:"kind,omitempty"`
+	Currency   string  `protobuf:"bytes,4,opt,name=currency,proto3" json:"currency,omitempty"`
+	Target     string  `protobuf:"bytes,5,opt,name=target,proto3" json:"target,omitempty"`
+	StartDate  string  `protobuf:"bytes,6,opt,name=start_date,json=startDate,proto3" json:"start_date,omitempty"`
+	TargetDate *string `protobuf:"bytes,7,opt,name=target_date,json=targetDate,proto3,oneof" json:"target_date,omitempty"`
+	// Part of the accounts kept for this goal, in %
+	Share string `protobuf:"bytes,8,opt,name=share,proto3" json:"share,omitempty"`
 	// Every account counts, else only account_ids
 	AllAccounts   bool     `protobuf:"varint,9,opt,name=all_accounts,json=allAccounts,proto3" json:"all_accounts,omitempty"`
 	AccountIds    []string `protobuf:"bytes,10,rep,name=account_ids,json=accountIds,proto3" json:"account_ids,omitempty"`
@@ -8140,6 +8140,13 @@ func (x *Goal) GetName() string {
 	return ""
 }
 
+func (x *Goal) GetKind() string {
+	if x != nil {
+		return x.Kind
+	}
+	return ""
+}
+
 func (x *Goal) GetCurrency() string {
 	if x != nil {
 		return x.Currency
@@ -8154,30 +8161,23 @@ func (x *Goal) GetTarget() string {
 	return ""
 }
 
+func (x *Goal) GetStartDate() string {
+	if x != nil {
+		return x.StartDate
+	}
+	return ""
+}
+
 func (x *Goal) GetTargetDate() string {
-	if x != nil {
-		return x.TargetDate
+	if x != nil && x.TargetDate != nil {
+		return *x.TargetDate
 	}
 	return ""
 }
 
-func (x *Goal) GetMonthly() string {
-	if x != nil && x.Monthly != nil {
-		return *x.Monthly
-	}
-	return ""
-}
-
-func (x *Goal) GetReturnRate() string {
+func (x *Goal) GetShare() string {
 	if x != nil {
-		return x.ReturnRate
-	}
-	return ""
-}
-
-func (x *Goal) GetInflation() string {
-	if x != nil {
-		return x.Inflation
+		return x.Share
 	}
 	return ""
 }
@@ -8197,11 +8197,11 @@ func (x *Goal) GetAccountIds() []string {
 }
 
 type GoalPoint struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Date          string                 `protobuf:"bytes,1,opt,name=date,proto3" json:"date,omitempty"`
-	Cautious      string                 `protobuf:"bytes,2,opt,name=cautious,proto3" json:"cautious,omitempty"`
-	Central       string                 `protobuf:"bytes,3,opt,name=central,proto3" json:"central,omitempty"`
-	Optimistic    string                 `protobuf:"bytes,4,opt,name=optimistic,proto3" json:"optimistic,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Date  string                 `protobuf:"bytes,1,opt,name=date,proto3" json:"date,omitempty"`
+	Value string                 `protobuf:"bytes,2,opt,name=value,proto3" json:"value,omitempty"`
+	// After today, at the average saving
+	Projected     bool `protobuf:"varint,3,opt,name=projected,proto3" json:"projected,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -8243,45 +8243,95 @@ func (x *GoalPoint) GetDate() string {
 	return ""
 }
 
-func (x *GoalPoint) GetCautious() string {
+func (x *GoalPoint) GetValue() string {
 	if x != nil {
-		return x.Cautious
+		return x.Value
 	}
 	return ""
 }
 
-func (x *GoalPoint) GetCentral() string {
+func (x *GoalPoint) GetProjected() bool {
 	if x != nil {
-		return x.Central
+		return x.Projected
+	}
+	return false
+}
+
+type GoalMonth struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// First day of the month
+	Month         string `protobuf:"bytes,1,opt,name=month,proto3" json:"month,omitempty"`
+	Saved         string `protobuf:"bytes,2,opt,name=saved,proto3" json:"saved,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GoalMonth) Reset() {
+	*x = GoalMonth{}
+	mi := &file_portfolio_proto_msgTypes[101]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GoalMonth) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GoalMonth) ProtoMessage() {}
+
+func (x *GoalMonth) ProtoReflect() protoreflect.Message {
+	mi := &file_portfolio_proto_msgTypes[101]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GoalMonth.ProtoReflect.Descriptor instead.
+func (*GoalMonth) Descriptor() ([]byte, []int) {
+	return file_portfolio_proto_rawDescGZIP(), []int{101}
+}
+
+func (x *GoalMonth) GetMonth() string {
+	if x != nil {
+		return x.Month
 	}
 	return ""
 }
 
-func (x *GoalPoint) GetOptimistic() string {
+func (x *GoalMonth) GetSaved() string {
 	if x != nil {
-		return x.Optimistic
+		return x.Saved
 	}
 	return ""
 }
 
-// The figures are empty when the exchange rate is unknown
+// In the currency of the goal. The figures are empty when the exchange rate is unknown
 type GoalDetail struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Goal  *Goal                  `protobuf:"bytes,1,opt,name=goal,proto3" json:"goal,omitempty"`
-	// reached | on_track | behind | overdue
-	Status           string       `protobuf:"bytes,2,opt,name=status,proto3" json:"status,omitempty"`
-	Value            string       `protobuf:"bytes,3,opt,name=value,proto3" json:"value,omitempty"`
-	Progress         string       `protobuf:"bytes,4,opt,name=progress,proto3" json:"progress,omitempty"`
-	SuggestedMonthly string       `protobuf:"bytes,5,opt,name=suggested_monthly,json=suggestedMonthly,proto3" json:"suggested_monthly,omitempty"`
-	RequiredMonthly  string       `protobuf:"bytes,6,opt,name=required_monthly,json=requiredMonthly,proto3" json:"required_monthly,omitempty"`
-	Points           []*GoalPoint `protobuf:"bytes,7,rep,name=points,proto3" json:"points,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// reached | on_track | behind | overdue | in_progress
+	Status   string `protobuf:"bytes,2,opt,name=status,proto3" json:"status,omitempty"`
+	Value    string `protobuf:"bytes,3,opt,name=value,proto3" json:"value,omitempty"`
+	Progress string `protobuf:"bytes,4,opt,name=progress,proto3" json:"progress,omitempty"`
+	// Average saving of the complete months since monthly_from
+	Monthly         string       `protobuf:"bytes,5,opt,name=monthly,proto3" json:"monthly,omitempty"`
+	MonthlyFrom     string       `protobuf:"bytes,6,opt,name=monthly_from,json=monthlyFrom,proto3" json:"monthly_from,omitempty"`
+	RequiredMonthly string       `protobuf:"bytes,7,opt,name=required_monthly,json=requiredMonthly,proto3" json:"required_monthly,omitempty"`
+	EstimatedDate   string       `protobuf:"bytes,8,opt,name=estimated_date,json=estimatedDate,proto3" json:"estimated_date,omitempty"`
+	Points          []*GoalPoint `protobuf:"bytes,9,rep,name=points,proto3" json:"points,omitempty"`
+	Months          []*GoalMonth `protobuf:"bytes,10,rep,name=months,proto3" json:"months,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *GoalDetail) Reset() {
 	*x = GoalDetail{}
-	mi := &file_portfolio_proto_msgTypes[101]
+	mi := &file_portfolio_proto_msgTypes[102]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8293,7 +8343,7 @@ func (x *GoalDetail) String() string {
 func (*GoalDetail) ProtoMessage() {}
 
 func (x *GoalDetail) ProtoReflect() protoreflect.Message {
-	mi := &file_portfolio_proto_msgTypes[101]
+	mi := &file_portfolio_proto_msgTypes[102]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8306,7 +8356,7 @@ func (x *GoalDetail) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GoalDetail.ProtoReflect.Descriptor instead.
 func (*GoalDetail) Descriptor() ([]byte, []int) {
-	return file_portfolio_proto_rawDescGZIP(), []int{101}
+	return file_portfolio_proto_rawDescGZIP(), []int{102}
 }
 
 func (x *GoalDetail) GetGoal() *Goal {
@@ -8337,9 +8387,16 @@ func (x *GoalDetail) GetProgress() string {
 	return ""
 }
 
-func (x *GoalDetail) GetSuggestedMonthly() string {
+func (x *GoalDetail) GetMonthly() string {
 	if x != nil {
-		return x.SuggestedMonthly
+		return x.Monthly
+	}
+	return ""
+}
+
+func (x *GoalDetail) GetMonthlyFrom() string {
+	if x != nil {
+		return x.MonthlyFrom
 	}
 	return ""
 }
@@ -8351,9 +8408,23 @@ func (x *GoalDetail) GetRequiredMonthly() string {
 	return ""
 }
 
+func (x *GoalDetail) GetEstimatedDate() string {
+	if x != nil {
+		return x.EstimatedDate
+	}
+	return ""
+}
+
 func (x *GoalDetail) GetPoints() []*GoalPoint {
 	if x != nil {
 		return x.Points
+	}
+	return nil
+}
+
+func (x *GoalDetail) GetMonths() []*GoalMonth {
+	if x != nil {
+		return x.Months
 	}
 	return nil
 }
@@ -8367,7 +8438,7 @@ type GetGoalsRequest struct {
 
 func (x *GetGoalsRequest) Reset() {
 	*x = GetGoalsRequest{}
-	mi := &file_portfolio_proto_msgTypes[102]
+	mi := &file_portfolio_proto_msgTypes[103]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8379,7 +8450,7 @@ func (x *GetGoalsRequest) String() string {
 func (*GetGoalsRequest) ProtoMessage() {}
 
 func (x *GetGoalsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_portfolio_proto_msgTypes[102]
+	mi := &file_portfolio_proto_msgTypes[103]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8392,7 +8463,7 @@ func (x *GetGoalsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetGoalsRequest.ProtoReflect.Descriptor instead.
 func (*GetGoalsRequest) Descriptor() ([]byte, []int) {
-	return file_portfolio_proto_rawDescGZIP(), []int{102}
+	return file_portfolio_proto_rawDescGZIP(), []int{103}
 }
 
 func (x *GetGoalsRequest) GetUserId() string {
@@ -8411,7 +8482,7 @@ type GetGoalsResponse struct {
 
 func (x *GetGoalsResponse) Reset() {
 	*x = GetGoalsResponse{}
-	mi := &file_portfolio_proto_msgTypes[103]
+	mi := &file_portfolio_proto_msgTypes[104]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8423,7 +8494,7 @@ func (x *GetGoalsResponse) String() string {
 func (*GetGoalsResponse) ProtoMessage() {}
 
 func (x *GetGoalsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_portfolio_proto_msgTypes[103]
+	mi := &file_portfolio_proto_msgTypes[104]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8436,7 +8507,7 @@ func (x *GetGoalsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetGoalsResponse.ProtoReflect.Descriptor instead.
 func (*GetGoalsResponse) Descriptor() ([]byte, []int) {
-	return file_portfolio_proto_rawDescGZIP(), []int{103}
+	return file_portfolio_proto_rawDescGZIP(), []int{104}
 }
 
 func (x *GetGoalsResponse) GetGoals() []*GoalDetail {
@@ -8456,7 +8527,7 @@ type SaveGoalRequest struct {
 
 func (x *SaveGoalRequest) Reset() {
 	*x = SaveGoalRequest{}
-	mi := &file_portfolio_proto_msgTypes[104]
+	mi := &file_portfolio_proto_msgTypes[105]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8468,7 +8539,7 @@ func (x *SaveGoalRequest) String() string {
 func (*SaveGoalRequest) ProtoMessage() {}
 
 func (x *SaveGoalRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_portfolio_proto_msgTypes[104]
+	mi := &file_portfolio_proto_msgTypes[105]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8481,7 +8552,7 @@ func (x *SaveGoalRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SaveGoalRequest.ProtoReflect.Descriptor instead.
 func (*SaveGoalRequest) Descriptor() ([]byte, []int) {
-	return file_portfolio_proto_rawDescGZIP(), []int{104}
+	return file_portfolio_proto_rawDescGZIP(), []int{105}
 }
 
 func (x *SaveGoalRequest) GetUserId() string {
@@ -8508,7 +8579,7 @@ type DeleteGoalRequest struct {
 
 func (x *DeleteGoalRequest) Reset() {
 	*x = DeleteGoalRequest{}
-	mi := &file_portfolio_proto_msgTypes[105]
+	mi := &file_portfolio_proto_msgTypes[106]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8520,7 +8591,7 @@ func (x *DeleteGoalRequest) String() string {
 func (*DeleteGoalRequest) ProtoMessage() {}
 
 func (x *DeleteGoalRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_portfolio_proto_msgTypes[105]
+	mi := &file_portfolio_proto_msgTypes[106]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8533,7 +8604,7 @@ func (x *DeleteGoalRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteGoalRequest.ProtoReflect.Descriptor instead.
 func (*DeleteGoalRequest) Descriptor() ([]byte, []int) {
-	return file_portfolio_proto_rawDescGZIP(), []int{105}
+	return file_portfolio_proto_rawDescGZIP(), []int{106}
 }
 
 func (x *DeleteGoalRequest) GetUserId() string {
@@ -8558,7 +8629,7 @@ type DeleteGoalResponse struct {
 
 func (x *DeleteGoalResponse) Reset() {
 	*x = DeleteGoalResponse{}
-	mi := &file_portfolio_proto_msgTypes[106]
+	mi := &file_portfolio_proto_msgTypes[107]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8570,7 +8641,7 @@ func (x *DeleteGoalResponse) String() string {
 func (*DeleteGoalResponse) ProtoMessage() {}
 
 func (x *DeleteGoalResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_portfolio_proto_msgTypes[106]
+	mi := &file_portfolio_proto_msgTypes[107]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8583,7 +8654,7 @@ func (x *DeleteGoalResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteGoalResponse.ProtoReflect.Descriptor instead.
 func (*DeleteGoalResponse) Descriptor() ([]byte, []int) {
-	return file_portfolio_proto_rawDescGZIP(), []int{106}
+	return file_portfolio_proto_rawDescGZIP(), []int{107}
 }
 
 var File_portfolio_proto protoreflect.FileDescriptor
@@ -9395,40 +9466,43 @@ const file_portfolio_proto_rawDesc = "" +
 	"\x13GetNetWorthResponse\x12#\n" +
 	"\rbase_currency\x18\x01 \x01(\tR\fbaseCurrency\x12!\n" +
 	"\fhas_property\x18\x02 \x01(\bR\vhasProperty\x120\n" +
-	"\x06points\x18\x03 \x03(\v2\x18.portfolio.NetWorthPointR\x06points\"\xad\x02\n" +
+	"\x06points\x18\x03 \x03(\v2\x18.portfolio.NetWorthPointR\x06points\"\xa1\x02\n" +
 	"\x04Goal\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
-	"\x04name\x18\x02 \x01(\tR\x04name\x12\x1a\n" +
-	"\bcurrency\x18\x03 \x01(\tR\bcurrency\x12\x16\n" +
-	"\x06target\x18\x04 \x01(\tR\x06target\x12\x1f\n" +
-	"\vtarget_date\x18\x05 \x01(\tR\n" +
-	"targetDate\x12\x1d\n" +
-	"\amonthly\x18\x06 \x01(\tH\x00R\amonthly\x88\x01\x01\x12\x1f\n" +
-	"\vreturn_rate\x18\a \x01(\tR\n" +
-	"returnRate\x12\x1c\n" +
-	"\tinflation\x18\b \x01(\tR\tinflation\x12!\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x12\x12\n" +
+	"\x04kind\x18\x03 \x01(\tR\x04kind\x12\x1a\n" +
+	"\bcurrency\x18\x04 \x01(\tR\bcurrency\x12\x16\n" +
+	"\x06target\x18\x05 \x01(\tR\x06target\x12\x1d\n" +
+	"\n" +
+	"start_date\x18\x06 \x01(\tR\tstartDate\x12$\n" +
+	"\vtarget_date\x18\a \x01(\tH\x00R\n" +
+	"targetDate\x88\x01\x01\x12\x14\n" +
+	"\x05share\x18\b \x01(\tR\x05share\x12!\n" +
 	"\fall_accounts\x18\t \x01(\bR\vallAccounts\x12\x1f\n" +
 	"\vaccount_ids\x18\n" +
 	" \x03(\tR\n" +
-	"accountIdsB\n" +
-	"\n" +
-	"\b_monthly\"u\n" +
+	"accountIdsB\x0e\n" +
+	"\f_target_date\"S\n" +
 	"\tGoalPoint\x12\x12\n" +
-	"\x04date\x18\x01 \x01(\tR\x04date\x12\x1a\n" +
-	"\bcautious\x18\x02 \x01(\tR\bcautious\x12\x18\n" +
-	"\acentral\x18\x03 \x01(\tR\acentral\x12\x1e\n" +
-	"\n" +
-	"optimistic\x18\x04 \x01(\tR\n" +
-	"optimistic\"\x81\x02\n" +
+	"\x04date\x18\x01 \x01(\tR\x04date\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value\x12\x1c\n" +
+	"\tprojected\x18\x03 \x01(\bR\tprojected\"7\n" +
+	"\tGoalMonth\x12\x14\n" +
+	"\x05month\x18\x01 \x01(\tR\x05month\x12\x14\n" +
+	"\x05saved\x18\x02 \x01(\tR\x05saved\"\xe6\x02\n" +
 	"\n" +
 	"GoalDetail\x12#\n" +
 	"\x04goal\x18\x01 \x01(\v2\x0f.portfolio.GoalR\x04goal\x12\x16\n" +
 	"\x06status\x18\x02 \x01(\tR\x06status\x12\x14\n" +
 	"\x05value\x18\x03 \x01(\tR\x05value\x12\x1a\n" +
-	"\bprogress\x18\x04 \x01(\tR\bprogress\x12+\n" +
-	"\x11suggested_monthly\x18\x05 \x01(\tR\x10suggestedMonthly\x12)\n" +
-	"\x10required_monthly\x18\x06 \x01(\tR\x0frequiredMonthly\x12,\n" +
-	"\x06points\x18\a \x03(\v2\x14.portfolio.GoalPointR\x06points\"*\n" +
+	"\bprogress\x18\x04 \x01(\tR\bprogress\x12\x18\n" +
+	"\amonthly\x18\x05 \x01(\tR\amonthly\x12!\n" +
+	"\fmonthly_from\x18\x06 \x01(\tR\vmonthlyFrom\x12)\n" +
+	"\x10required_monthly\x18\a \x01(\tR\x0frequiredMonthly\x12%\n" +
+	"\x0eestimated_date\x18\b \x01(\tR\restimatedDate\x12,\n" +
+	"\x06points\x18\t \x03(\v2\x14.portfolio.GoalPointR\x06points\x12,\n" +
+	"\x06months\x18\n" +
+	" \x03(\v2\x14.portfolio.GoalMonthR\x06months\"*\n" +
 	"\x0fGetGoalsRequest\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\"?\n" +
 	"\x10GetGoalsResponse\x12+\n" +
@@ -9489,7 +9563,7 @@ func file_portfolio_proto_rawDescGZIP() []byte {
 	return file_portfolio_proto_rawDescData
 }
 
-var file_portfolio_proto_msgTypes = make([]protoimpl.MessageInfo, 107)
+var file_portfolio_proto_msgTypes = make([]protoimpl.MessageInfo, 108)
 var file_portfolio_proto_goTypes = []any{
 	(*GetStatusRequest)(nil),                // 0: portfolio.GetStatusRequest
 	(*GetStatusResponse)(nil),               // 1: portfolio.GetStatusResponse
@@ -9592,12 +9666,13 @@ var file_portfolio_proto_goTypes = []any{
 	(*GetNetWorthResponse)(nil),             // 98: portfolio.GetNetWorthResponse
 	(*Goal)(nil),                            // 99: portfolio.Goal
 	(*GoalPoint)(nil),                       // 100: portfolio.GoalPoint
-	(*GoalDetail)(nil),                      // 101: portfolio.GoalDetail
-	(*GetGoalsRequest)(nil),                 // 102: portfolio.GetGoalsRequest
-	(*GetGoalsResponse)(nil),                // 103: portfolio.GetGoalsResponse
-	(*SaveGoalRequest)(nil),                 // 104: portfolio.SaveGoalRequest
-	(*DeleteGoalRequest)(nil),               // 105: portfolio.DeleteGoalRequest
-	(*DeleteGoalResponse)(nil),              // 106: portfolio.DeleteGoalResponse
+	(*GoalMonth)(nil),                       // 101: portfolio.GoalMonth
+	(*GoalDetail)(nil),                      // 102: portfolio.GoalDetail
+	(*GetGoalsRequest)(nil),                 // 103: portfolio.GetGoalsRequest
+	(*GetGoalsResponse)(nil),                // 104: portfolio.GetGoalsResponse
+	(*SaveGoalRequest)(nil),                 // 105: portfolio.SaveGoalRequest
+	(*DeleteGoalRequest)(nil),               // 106: portfolio.DeleteGoalRequest
+	(*DeleteGoalResponse)(nil),              // 107: portfolio.DeleteGoalResponse
 }
 var file_portfolio_proto_depIdxs = []int32{
 	4,   // 0: portfolio.Position.accounts:type_name -> portfolio.PositionAccount
@@ -9660,77 +9735,78 @@ var file_portfolio_proto_depIdxs = []int32{
 	97,  // 57: portfolio.GetNetWorthResponse.points:type_name -> portfolio.NetWorthPoint
 	99,  // 58: portfolio.GoalDetail.goal:type_name -> portfolio.Goal
 	100, // 59: portfolio.GoalDetail.points:type_name -> portfolio.GoalPoint
-	101, // 60: portfolio.GetGoalsResponse.goals:type_name -> portfolio.GoalDetail
-	99,  // 61: portfolio.SaveGoalRequest.goal:type_name -> portfolio.Goal
-	0,   // 62: portfolio.PortfolioService.GetStatus:input_type -> portfolio.GetStatusRequest
-	2,   // 63: portfolio.PortfolioService.Refresh:input_type -> portfolio.RefreshRequest
-	7,   // 64: portfolio.PortfolioService.GetPositions:input_type -> portfolio.GetPositionsRequest
-	10,  // 65: portfolio.PortfolioService.GetAssetPosition:input_type -> portfolio.GetAssetPositionRequest
-	14,  // 66: portfolio.PortfolioService.GetValueSeries:input_type -> portfolio.GetValueSeriesRequest
-	17,  // 67: portfolio.PortfolioService.GetAllocation:input_type -> portfolio.GetAllocationRequest
-	21,  // 68: portfolio.PortfolioService.GetPerformance:input_type -> portfolio.GetPerformanceRequest
-	24,  // 69: portfolio.PortfolioService.GetTopFlop:input_type -> portfolio.GetTopFlopRequest
-	27,  // 70: portfolio.PortfolioService.GetIncome:input_type -> portfolio.GetIncomeRequest
-	35,  // 71: portfolio.PortfolioService.GetTaxReport:input_type -> portfolio.GetTaxReportRequest
-	37,  // 72: portfolio.PortfolioService.GetAccountSummaries:input_type -> portfolio.GetAccountSummariesRequest
-	40,  // 73: portfolio.PortfolioService.GetAnalysisPositions:input_type -> portfolio.GetAnalysisPositionsRequest
-	45,  // 74: portfolio.PortfolioService.GetAnalysisPortfolio:input_type -> portfolio.GetAnalysisPortfolioRequest
-	54,  // 75: portfolio.PortfolioService.CompareAnalysis:input_type -> portfolio.CompareAnalysisRequest
-	59,  // 76: portfolio.PortfolioService.GetAnalysisSignals:input_type -> portfolio.GetAnalysisSignalsRequest
-	62,  // 77: portfolio.PortfolioService.GetAnalysisSettings:input_type -> portfolio.GetAnalysisSettingsRequest
-	64,  // 78: portfolio.PortfolioService.UpdateAnalysisSettings:input_type -> portfolio.UpdateAnalysisSettingsRequest
-	65,  // 79: portfolio.PortfolioService.GetAnalysisBenchmarks:input_type -> portfolio.GetAnalysisBenchmarksRequest
-	69,  // 80: portfolio.PortfolioService.SetAnalysisBenchmark:input_type -> portfolio.SetAnalysisBenchmarkRequest
-	71,  // 81: portfolio.PortfolioService.SimulateSale:input_type -> portfolio.SimulateSaleRequest
-	74,  // 82: portfolio.PortfolioService.Rebalance:input_type -> portfolio.RebalanceRequest
-	80,  // 83: portfolio.PortfolioService.GetAllocationTargets:input_type -> portfolio.GetAllocationTargetsRequest
-	81,  // 84: portfolio.PortfolioService.ReplaceAllocationTargets:input_type -> portfolio.ReplaceAllocationTargetsRequest
-	86,  // 85: portfolio.PortfolioService.GetProperties:input_type -> portfolio.GetPropertiesRequest
-	90,  // 86: portfolio.PortfolioService.SaveProperty:input_type -> portfolio.SavePropertyRequest
-	91,  // 87: portfolio.PortfolioService.DeleteProperty:input_type -> portfolio.DeletePropertyRequest
-	93,  // 88: portfolio.PortfolioService.SaveLoan:input_type -> portfolio.SaveLoanRequest
-	94,  // 89: portfolio.PortfolioService.DeleteLoan:input_type -> portfolio.DeleteLoanRequest
-	96,  // 90: portfolio.PortfolioService.GetNetWorth:input_type -> portfolio.GetNetWorthRequest
-	102, // 91: portfolio.PortfolioService.GetGoals:input_type -> portfolio.GetGoalsRequest
-	104, // 92: portfolio.PortfolioService.SaveGoal:input_type -> portfolio.SaveGoalRequest
-	105, // 93: portfolio.PortfolioService.DeleteGoal:input_type -> portfolio.DeleteGoalRequest
-	1,   // 94: portfolio.PortfolioService.GetStatus:output_type -> portfolio.GetStatusResponse
-	3,   // 95: portfolio.PortfolioService.Refresh:output_type -> portfolio.RefreshResponse
-	8,   // 96: portfolio.PortfolioService.GetPositions:output_type -> portfolio.GetPositionsResponse
-	11,  // 97: portfolio.PortfolioService.GetAssetPosition:output_type -> portfolio.GetAssetPositionResponse
-	15,  // 98: portfolio.PortfolioService.GetValueSeries:output_type -> portfolio.GetValueSeriesResponse
-	18,  // 99: portfolio.PortfolioService.GetAllocation:output_type -> portfolio.GetAllocationResponse
-	22,  // 100: portfolio.PortfolioService.GetPerformance:output_type -> portfolio.GetPerformanceResponse
-	25,  // 101: portfolio.PortfolioService.GetTopFlop:output_type -> portfolio.GetTopFlopResponse
-	28,  // 102: portfolio.PortfolioService.GetIncome:output_type -> portfolio.GetIncomeResponse
-	36,  // 103: portfolio.PortfolioService.GetTaxReport:output_type -> portfolio.GetTaxReportResponse
-	39,  // 104: portfolio.PortfolioService.GetAccountSummaries:output_type -> portfolio.GetAccountSummariesResponse
-	44,  // 105: portfolio.PortfolioService.GetAnalysisPositions:output_type -> portfolio.GetAnalysisPositionsResponse
-	53,  // 106: portfolio.PortfolioService.GetAnalysisPortfolio:output_type -> portfolio.GetAnalysisPortfolioResponse
-	58,  // 107: portfolio.PortfolioService.CompareAnalysis:output_type -> portfolio.CompareAnalysisResponse
-	61,  // 108: portfolio.PortfolioService.GetAnalysisSignals:output_type -> portfolio.GetAnalysisSignalsResponse
-	63,  // 109: portfolio.PortfolioService.GetAnalysisSettings:output_type -> portfolio.AnalysisSettings
-	63,  // 110: portfolio.PortfolioService.UpdateAnalysisSettings:output_type -> portfolio.AnalysisSettings
-	68,  // 111: portfolio.PortfolioService.GetAnalysisBenchmarks:output_type -> portfolio.GetAnalysisBenchmarksResponse
-	70,  // 112: portfolio.PortfolioService.SetAnalysisBenchmark:output_type -> portfolio.SetAnalysisBenchmarkResponse
-	73,  // 113: portfolio.PortfolioService.SimulateSale:output_type -> portfolio.SimulateSaleResponse
-	77,  // 114: portfolio.PortfolioService.Rebalance:output_type -> portfolio.RebalanceResponse
-	79,  // 115: portfolio.PortfolioService.GetAllocationTargets:output_type -> portfolio.AllocationTargets
-	79,  // 116: portfolio.PortfolioService.ReplaceAllocationTargets:output_type -> portfolio.AllocationTargets
-	89,  // 117: portfolio.PortfolioService.GetProperties:output_type -> portfolio.GetPropertiesResponse
-	83,  // 118: portfolio.PortfolioService.SaveProperty:output_type -> portfolio.Property
-	92,  // 119: portfolio.PortfolioService.DeleteProperty:output_type -> portfolio.DeletePropertyResponse
-	85,  // 120: portfolio.PortfolioService.SaveLoan:output_type -> portfolio.Loan
-	95,  // 121: portfolio.PortfolioService.DeleteLoan:output_type -> portfolio.DeleteLoanResponse
-	98,  // 122: portfolio.PortfolioService.GetNetWorth:output_type -> portfolio.GetNetWorthResponse
-	103, // 123: portfolio.PortfolioService.GetGoals:output_type -> portfolio.GetGoalsResponse
-	99,  // 124: portfolio.PortfolioService.SaveGoal:output_type -> portfolio.Goal
-	106, // 125: portfolio.PortfolioService.DeleteGoal:output_type -> portfolio.DeleteGoalResponse
-	94,  // [94:126] is the sub-list for method output_type
-	62,  // [62:94] is the sub-list for method input_type
-	62,  // [62:62] is the sub-list for extension type_name
-	62,  // [62:62] is the sub-list for extension extendee
-	0,   // [0:62] is the sub-list for field type_name
+	101, // 60: portfolio.GoalDetail.months:type_name -> portfolio.GoalMonth
+	102, // 61: portfolio.GetGoalsResponse.goals:type_name -> portfolio.GoalDetail
+	99,  // 62: portfolio.SaveGoalRequest.goal:type_name -> portfolio.Goal
+	0,   // 63: portfolio.PortfolioService.GetStatus:input_type -> portfolio.GetStatusRequest
+	2,   // 64: portfolio.PortfolioService.Refresh:input_type -> portfolio.RefreshRequest
+	7,   // 65: portfolio.PortfolioService.GetPositions:input_type -> portfolio.GetPositionsRequest
+	10,  // 66: portfolio.PortfolioService.GetAssetPosition:input_type -> portfolio.GetAssetPositionRequest
+	14,  // 67: portfolio.PortfolioService.GetValueSeries:input_type -> portfolio.GetValueSeriesRequest
+	17,  // 68: portfolio.PortfolioService.GetAllocation:input_type -> portfolio.GetAllocationRequest
+	21,  // 69: portfolio.PortfolioService.GetPerformance:input_type -> portfolio.GetPerformanceRequest
+	24,  // 70: portfolio.PortfolioService.GetTopFlop:input_type -> portfolio.GetTopFlopRequest
+	27,  // 71: portfolio.PortfolioService.GetIncome:input_type -> portfolio.GetIncomeRequest
+	35,  // 72: portfolio.PortfolioService.GetTaxReport:input_type -> portfolio.GetTaxReportRequest
+	37,  // 73: portfolio.PortfolioService.GetAccountSummaries:input_type -> portfolio.GetAccountSummariesRequest
+	40,  // 74: portfolio.PortfolioService.GetAnalysisPositions:input_type -> portfolio.GetAnalysisPositionsRequest
+	45,  // 75: portfolio.PortfolioService.GetAnalysisPortfolio:input_type -> portfolio.GetAnalysisPortfolioRequest
+	54,  // 76: portfolio.PortfolioService.CompareAnalysis:input_type -> portfolio.CompareAnalysisRequest
+	59,  // 77: portfolio.PortfolioService.GetAnalysisSignals:input_type -> portfolio.GetAnalysisSignalsRequest
+	62,  // 78: portfolio.PortfolioService.GetAnalysisSettings:input_type -> portfolio.GetAnalysisSettingsRequest
+	64,  // 79: portfolio.PortfolioService.UpdateAnalysisSettings:input_type -> portfolio.UpdateAnalysisSettingsRequest
+	65,  // 80: portfolio.PortfolioService.GetAnalysisBenchmarks:input_type -> portfolio.GetAnalysisBenchmarksRequest
+	69,  // 81: portfolio.PortfolioService.SetAnalysisBenchmark:input_type -> portfolio.SetAnalysisBenchmarkRequest
+	71,  // 82: portfolio.PortfolioService.SimulateSale:input_type -> portfolio.SimulateSaleRequest
+	74,  // 83: portfolio.PortfolioService.Rebalance:input_type -> portfolio.RebalanceRequest
+	80,  // 84: portfolio.PortfolioService.GetAllocationTargets:input_type -> portfolio.GetAllocationTargetsRequest
+	81,  // 85: portfolio.PortfolioService.ReplaceAllocationTargets:input_type -> portfolio.ReplaceAllocationTargetsRequest
+	86,  // 86: portfolio.PortfolioService.GetProperties:input_type -> portfolio.GetPropertiesRequest
+	90,  // 87: portfolio.PortfolioService.SaveProperty:input_type -> portfolio.SavePropertyRequest
+	91,  // 88: portfolio.PortfolioService.DeleteProperty:input_type -> portfolio.DeletePropertyRequest
+	93,  // 89: portfolio.PortfolioService.SaveLoan:input_type -> portfolio.SaveLoanRequest
+	94,  // 90: portfolio.PortfolioService.DeleteLoan:input_type -> portfolio.DeleteLoanRequest
+	96,  // 91: portfolio.PortfolioService.GetNetWorth:input_type -> portfolio.GetNetWorthRequest
+	103, // 92: portfolio.PortfolioService.GetGoals:input_type -> portfolio.GetGoalsRequest
+	105, // 93: portfolio.PortfolioService.SaveGoal:input_type -> portfolio.SaveGoalRequest
+	106, // 94: portfolio.PortfolioService.DeleteGoal:input_type -> portfolio.DeleteGoalRequest
+	1,   // 95: portfolio.PortfolioService.GetStatus:output_type -> portfolio.GetStatusResponse
+	3,   // 96: portfolio.PortfolioService.Refresh:output_type -> portfolio.RefreshResponse
+	8,   // 97: portfolio.PortfolioService.GetPositions:output_type -> portfolio.GetPositionsResponse
+	11,  // 98: portfolio.PortfolioService.GetAssetPosition:output_type -> portfolio.GetAssetPositionResponse
+	15,  // 99: portfolio.PortfolioService.GetValueSeries:output_type -> portfolio.GetValueSeriesResponse
+	18,  // 100: portfolio.PortfolioService.GetAllocation:output_type -> portfolio.GetAllocationResponse
+	22,  // 101: portfolio.PortfolioService.GetPerformance:output_type -> portfolio.GetPerformanceResponse
+	25,  // 102: portfolio.PortfolioService.GetTopFlop:output_type -> portfolio.GetTopFlopResponse
+	28,  // 103: portfolio.PortfolioService.GetIncome:output_type -> portfolio.GetIncomeResponse
+	36,  // 104: portfolio.PortfolioService.GetTaxReport:output_type -> portfolio.GetTaxReportResponse
+	39,  // 105: portfolio.PortfolioService.GetAccountSummaries:output_type -> portfolio.GetAccountSummariesResponse
+	44,  // 106: portfolio.PortfolioService.GetAnalysisPositions:output_type -> portfolio.GetAnalysisPositionsResponse
+	53,  // 107: portfolio.PortfolioService.GetAnalysisPortfolio:output_type -> portfolio.GetAnalysisPortfolioResponse
+	58,  // 108: portfolio.PortfolioService.CompareAnalysis:output_type -> portfolio.CompareAnalysisResponse
+	61,  // 109: portfolio.PortfolioService.GetAnalysisSignals:output_type -> portfolio.GetAnalysisSignalsResponse
+	63,  // 110: portfolio.PortfolioService.GetAnalysisSettings:output_type -> portfolio.AnalysisSettings
+	63,  // 111: portfolio.PortfolioService.UpdateAnalysisSettings:output_type -> portfolio.AnalysisSettings
+	68,  // 112: portfolio.PortfolioService.GetAnalysisBenchmarks:output_type -> portfolio.GetAnalysisBenchmarksResponse
+	70,  // 113: portfolio.PortfolioService.SetAnalysisBenchmark:output_type -> portfolio.SetAnalysisBenchmarkResponse
+	73,  // 114: portfolio.PortfolioService.SimulateSale:output_type -> portfolio.SimulateSaleResponse
+	77,  // 115: portfolio.PortfolioService.Rebalance:output_type -> portfolio.RebalanceResponse
+	79,  // 116: portfolio.PortfolioService.GetAllocationTargets:output_type -> portfolio.AllocationTargets
+	79,  // 117: portfolio.PortfolioService.ReplaceAllocationTargets:output_type -> portfolio.AllocationTargets
+	89,  // 118: portfolio.PortfolioService.GetProperties:output_type -> portfolio.GetPropertiesResponse
+	83,  // 119: portfolio.PortfolioService.SaveProperty:output_type -> portfolio.Property
+	92,  // 120: portfolio.PortfolioService.DeleteProperty:output_type -> portfolio.DeletePropertyResponse
+	85,  // 121: portfolio.PortfolioService.SaveLoan:output_type -> portfolio.Loan
+	95,  // 122: portfolio.PortfolioService.DeleteLoan:output_type -> portfolio.DeleteLoanResponse
+	98,  // 123: portfolio.PortfolioService.GetNetWorth:output_type -> portfolio.GetNetWorthResponse
+	104, // 124: portfolio.PortfolioService.GetGoals:output_type -> portfolio.GetGoalsResponse
+	99,  // 125: portfolio.PortfolioService.SaveGoal:output_type -> portfolio.Goal
+	107, // 126: portfolio.PortfolioService.DeleteGoal:output_type -> portfolio.DeleteGoalResponse
+	95,  // [95:127] is the sub-list for method output_type
+	63,  // [63:95] is the sub-list for method input_type
+	63,  // [63:63] is the sub-list for extension type_name
+	63,  // [63:63] is the sub-list for extension extendee
+	0,   // [0:63] is the sub-list for field type_name
 }
 
 func init() { file_portfolio_proto_init() }
@@ -9762,7 +9838,7 @@ func file_portfolio_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_portfolio_proto_rawDesc), len(file_portfolio_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   107,
+			NumMessages:   108,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

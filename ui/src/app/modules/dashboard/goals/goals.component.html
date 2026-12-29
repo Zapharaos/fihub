@@ -19,6 +19,9 @@
       <p-button size="small" severity="secondary" [outlined]="true" icon="pi pi-replay" [label]="'actions.retry' | translate" (onClick)="load()" />
     </div>
   } @else {
+    @if (overbooked(); as names) {
+      <p class="text-sm m-0 rounded-xl border border-amber-500/50 p-4" role="status"><i class="pi pi-exclamation-triangle text-amber-500 text-xs mr-1" aria-hidden="true"></i>{{ 'goals.overbooked' | translate: {accounts: names} }}</p>
+    }
     @for (v of views(); track v.goal.id) {
       @let g = v.goal;
       <section class="section-card p-5 flex flex-col gap-4" data-testid="goal" [attr.aria-label]="g.name">
@@ -28,7 +31,8 @@
               <h2 class="text-sm font-semibold m-0 break-words min-w-0">{{ g.name }}</h2>
               @if (g.status) { <p-tag [severity]="v.severity" [value]="'goals.status.' + g.status | translate" /> }
             </div>
-            <p class="text-xs text-surface-500 m-0 break-words">{{ 'goals.by' | translate: {amount: g.target | money: g.currency, date: g.target_date | utcDate} }} · {{ v.accounts }}</p>
+            <p class="text-xs text-surface-500 m-0 break-words">{{ 'goals.kind.' + g.kind | translate }} · {{ g.target_date ? ('goals.by' | translate: {amount: g.target | money: g.currency, date: g.target_date | utcDate}) : (g.target | money: g.currency) }} · {{ v.accounts }}
+              @if (g.share !== '100') { ({{ g.share | pct }}) }</p>
           </div>
           <span class="flex shrink-0">
             <p-button icon="pi pi-pencil" severity="secondary" [text]="true" [ariaLabel]="('actions.edit' | translate) + ' ' + g.name" (onClick)="edited.set(g)" />
@@ -44,19 +48,33 @@
             <div class="h-full rounded-full bg-primary-500" [style.width.%]="v.progress"></div>
           </div>
           <dl class="grid grid-cols-2 lg:grid-cols-4 gap-3 m-0 text-sm">
-            <div class="flex flex-col min-w-0"><dt class="text-xs text-surface-500">{{ 'goals.value' | translate }}</dt>
+            <div class="flex flex-col min-w-0"><dt class="text-xs text-surface-500">{{ (g.kind === 'saving' ? 'goals.saved' : 'goals.value') | translate }}</dt>
               <dd class="m-0 font-medium tabular-nums break-words">{{ g.value | money: g.currency }}</dd></div>
             <div class="flex flex-col min-w-0"><dt class="text-xs text-surface-500">{{ 'goals.progress' | translate }}</dt>
               <dd class="m-0 font-medium tabular-nums">{{ g.progress | pct: 'percent' : 1 }}</dd></div>
-            <div class="flex flex-col min-w-0"><dt class="text-xs text-surface-500">{{ (g.monthly ? 'goals.monthly' : 'goals.monthly-suggested') | translate }}</dt>
-              <dd class="m-0 font-medium tabular-nums break-words">{{ (v.monthly | money: g.currency) || '—' }}</dd></div>
+            <div class="flex flex-col min-w-0"><dt class="text-xs text-surface-500">{{ 'goals.monthly' | translate }}</dt>
+              <dd class="m-0 font-medium tabular-nums break-words">{{ (g.monthly | money: g.currency) || '—' }}</dd></div>
             <div class="flex flex-col min-w-0"><dt class="text-xs text-surface-500">{{ 'goals.required' | translate }}</dt>
               <dd class="m-0 font-medium tabular-nums break-words">{{ (g.required_monthly | money: g.currency) || '—' }}</dd></div>
           </dl>
-          @if (v.dates.length) {
+          @if (g.status !== 'reached') {
+            <p class="text-sm m-0" data-testid="goal-estimate">
+              @if (g.estimated_date) {
+                {{ 'goals.estimate' | translate: {amount: g.monthly | money: g.currency, date: g.estimated_date | utcDate: month} }}
+              } @else {
+                {{ (g.monthly ? 'goals.no-estimate' : 'goals.no-history') | translate }}
+              }
+              @if (g.monthly_from) { <span class="text-surface-500">{{ 'goals.average-since' | translate: {date: g.monthly_from | utcDate: month} }}</span> }
+            </p>
+          }
+          @if (v.dates.length > 1) {
             <app-line-chart [dates]="v.dates" [lines]="v.lines" [includeZero]="true" granularity="month" [locale]="lang()" [currency]="g.currency"
-                            [ariaLabel]="'goals.projection' | translate: {name: g.name}" />
-            <p class="text-xs text-surface-500 m-0">{{ 'goals.assumptions' | translate: {return: g.return_rate | pct, inflation: g.inflation | pct} }}</p>
+                            [ariaLabel]="'goals.progress-of' | translate: {name: g.name}" />
+          }
+          @if (v.bars.length > 1) {
+            <h3 class="text-xs font-semibold m-0">{{ 'goals.by-month' | translate }}</h3>
+            <app-bar-chart [rows]="v.bars" [colors]="barColors" [legends]="['goals.chart.saved' | translate, 'goals.chart.withdrawn' | translate]" granularity="month" [locale]="lang()"
+                           [currency]="g.currency" [ariaLabel]="'goals.by-month' | translate" />
           }
         }
       </section>

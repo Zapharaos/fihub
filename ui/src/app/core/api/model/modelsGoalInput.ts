@@ -17,22 +17,33 @@ export interface ModelsGoalInput {
     all_accounts?: boolean;
     currency?: string;
     /**
-     * Inflation is the yearly inflation, in %
+     * Kind is value (what the accounts are worth) or saving (the deposits minus the withdrawals since the start date)
      */
-    inflation?: string;
-    /**
-     * Monthly is the monthly saving, in the money of today (null: the suggested one)
-     */
-    monthly?: string;
+    kind?: ModelsGoalInput.KindEnum;
     name?: string;
     /**
-     * ReturnRate is the expected yearly return of the central scenario before inflation, in %
+     * Share is the part of the accounts kept for this goal, in %
      */
-    return_rate?: string;
+    share?: string;
     /**
-     * Target is the amount to reach, in the money of today
+     * StartDate is the day from which the saving is followed
+     */
+    start_date?: string;
+    /**
+     * Target is the amount to reach
      */
     target?: string;
+    /**
+     * TargetDate is optional
+     */
     target_date?: string;
 }
+export namespace ModelsGoalInput {
+    export type KindEnum = 'value' | 'saving';
+    export const KindEnum = {
+        Value: 'value' as KindEnum,
+        Saving: 'saving' as KindEnum
+    };
+}
+
 

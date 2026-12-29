@@ -42,7 +42,7 @@ service PortfolioService {
   rpc SaveLoan(SaveLoanRequest) returns (Loan);
   rpc DeleteLoan(DeleteLoanRequest) returns (DeleteLoanResponse);
   rpc GetNetWorth(GetNetWorthRequest) returns (GetNetWorthResponse);
-  // Goals and their projection
+  // Goals and their progress
   rpc GetGoals(GetGoalsRequest) returns (GetGoalsResponse);
   rpc SaveGoal(SaveGoalRequest) returns (Goal);
   rpc DeleteGoal(DeleteGoalRequest) returns (DeleteGoalResponse);
@@ -966,18 +966,18 @@ message GetNetWorthResponse {
   repeated NetWorthPoint points = 3;
 }
 
-// Amounts in the currency of the goal and in the money of today; the rates are yearly, in %
 message Goal {
   // Empty to create
   string id = 1;
   string name = 2;
-  string currency = 3;
-  string target = 4;
-  string target_date = 5;
-  // Monthly saving (absent: the suggested one)
-  optional string monthly = 6;
-  string return_rate = 7;
-  string inflation = 8;
+  // value (what the accounts are worth) | saving (their net deposits since start_date)
+  string kind = 3;
+  string currency = 4;
+  string target = 5;
+  string start_date = 6;
+  optional string target_date = 7;
+  // Part of the accounts kept for this goal, in %
+  string share = 8;
   // Every account counts, else only account_ids
   bool all_accounts = 9;
   repeated string account_ids = 10;
@@ -985,21 +985,31 @@ message Goal {
 
 message GoalPoint {
   string date = 1;
-  string cautious = 2;
-  string central = 3;
-  string optimistic = 4;
+  string value = 2;
+  // After today, at the average saving
+  bool projected = 3;
 }
 
-// The figures are empty when the exchange rate is unknown
+message GoalMonth {
+  // First day of the month
+  string month = 1;
+  string saved = 2;
+}
+
+// In the currency of the goal. The figures are empty when the exchange rate is unknown
 message GoalDetail {
   Goal goal = 1;
-  // reached | on_track | behind | overdue
+  // reached | on_track | behind | overdue | in_progress
   string status = 2;
   string value = 3;
   string progress = 4;
-  string suggested_monthly = 5;
-  string required_monthly = 6;
-  repeated GoalPoint points = 7;
+  // Average saving of the complete months since monthly_from
+  string monthly = 5;
+  string monthly_from = 6;
+  string required_monthly = 7;
+  string estimated_date = 8;
+  repeated GoalPoint points = 9;
+  repeated GoalMonth months = 10;
 }
 
 message GetGoalsRequest {

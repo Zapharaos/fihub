@@ -36,12 +36,12 @@ func TestGoalsIntegration(t *testing.T) {
 	}
 	repo := NewGoalsPostgres(db)
 
-	goal := models.Goal{GoalInput: models.GoalInput{Name: "House", Currency: "EUR", Target: d("100000"), TargetDate: "2035-01-01", ReturnRate: d("4"),
-		Inflation: d("2"), AccountIDs: []uuid.UUID{accounts[userID]}}}
+	goal := models.Goal{GoalInput: models.GoalInput{Name: "House", Kind: models.GoalKindValue, Currency: "EUR", Target: d("100000"),
+		StartDate: "2026-01-01", Share: d("60"), AccountIDs: []uuid.UUID{accounts[userID]}}}
 	goal.ID, err = repo.SaveGoal(ctx, userID, goal)
 	require.NoError(t, err)
-	monthly := d("500")
-	goal.Monthly = &monthly
+	to := "2035-01-01"
+	goal.TargetDate, goal.Kind = &to, models.GoalKindSaving
 	_, err = repo.SaveGoal(ctx, userID, goal)
 	require.NoError(t, err)
 
@@ -55,8 +55,10 @@ func TestGoalsIntegration(t *testing.T) {
 	require.NoError(t, err)
 	require.Len(t, goals, 1)
 	assert.Equal(t, "House", goals[0].Name)
-	assert.Equal(t, "2035-01-01", goals[0].TargetDate)
-	assert.Equal(t, "500", goals[0].Monthly.String())
+	assert.Equal(t, to, *goals[0].TargetDate)
+	assert.Equal(t, "60", goals[0].Share.String())
+	assert.Equal(t, models.GoalKindSaving, goals[0].Kind)
+	assert.Equal(t, "2026-01-01", goals[0].StartDate)
 	assert.Equal(t, goal.AccountIDs, goals[0].AccountIDs)
 
 	// another user sees and changes nothing

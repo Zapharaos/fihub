@@ -12,7 +12,7 @@ import (
 )
 
 // importGoals adds the goals of a bundle; accountIDs maps its accounts to the ones of this instance. The goals the user
-// already has (same name and target date) are kept. An account which was not imported keeps its id: the service refuses
+// already has (same name and start date) are kept. An account which was not imported keeps its id: the service refuses
 // it unless it is one of the user, so that a goal never silently counts less than it did.
 func importGoals(ctx context.Context, userID string, goals []models.Goal, accountIDs map[uuid.UUID]uuid.UUID, result *ProfileImportResult) error {
 	client := clients.C().Portfolio()
@@ -21,7 +21,7 @@ func importGoals(ctx context.Context, userID string, goals []models.Goal, accoun
 		return err
 	}
 	key := func(g models.Goal) string {
-		return strings.ToLower(strings.TrimSpace(g.Name)) + "/" + strings.TrimSpace(g.TargetDate)
+		return strings.ToLower(strings.TrimSpace(g.Name)) + "/" + strings.TrimSpace(g.StartDate)
 	}
 	existing := map[string]bool{}
 	for _, g := range mappers.GoalsFromProto(response).Goals {

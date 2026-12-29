@@ -10,9 +10,8 @@
 
 
 export interface ModelsGoalPoint { 
-    cautious?: string;
-    central?: string;
     date?: string;
-    optimistic?: string;
+    projected?: boolean;
+    value?: string;
 }
 

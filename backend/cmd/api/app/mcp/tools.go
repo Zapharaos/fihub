@@ -289,7 +289,7 @@ func registerTools(s *mcpsdk.Server) {
 			response, err := clients.C().Portfolio().GetNetWorth(ctx, &portfoliopb.GetNetWorthRequest{UserId: userID, From: in.From, To: in.To, Granularity: orMonth(in.Granularity)})
 			return mappers.NetWorthFromProto(response), err
 		})
-	addTool(s, "goals_get", "Get the savings goals: progress, monthly saving needed, and a projection in three scenarios, in the money of today. The returns are assumptions of the user, not forecasts.",
+	addTool(s, "goals_get", "Get the savings goals: progress, what was saved each month, average saving, saving needed, and the estimated date at that average. The market is not projected.",
 		func(ctx context.Context, userID string, _ noInput) (models.Goals, error) {
 			response, err := clients.C().Portfolio().GetGoals(ctx, &portfoliopb.GetGoalsRequest{UserId: userID})
 			return mappers.GoalsFromProto(response), err

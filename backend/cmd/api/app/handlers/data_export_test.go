@@ -245,9 +245,10 @@ func TestProfileProperties(t *testing.T) {
 
 // savingGoals: a goal on every account, a goal on one account
 func savingGoals(accountID string) *portfoliopb.GetGoalsResponse {
+	day := "2030-01-01"
 	return &portfoliopb.GetGoalsResponse{Goals: []*portfoliopb.GoalDetail{
-		{Goal: &portfoliopb.Goal{Id: uuid.NewString(), Name: "Retirement", Currency: "EUR", Target: "500000", TargetDate: "2050-01-01", ReturnRate: "4", Inflation: "2", AllAccounts: true}},
-		{Goal: &portfoliopb.Goal{Id: uuid.NewString(), Name: "House", Currency: "EUR", Target: "50000", TargetDate: "2030-01-01", ReturnRate: "3", Inflation: "2", AccountIds: []string{accountID}}},
+		{Goal: &portfoliopb.Goal{Id: uuid.NewString(), Name: "Retirement", Kind: "value", Currency: "EUR", Target: "500000", StartDate: "2026-01-01", Share: "60", AllAccounts: true}},
+		{Goal: &portfoliopb.Goal{Id: uuid.NewString(), Name: "House", Kind: "saving", Currency: "EUR", Target: "50000", StartDate: "2026-01-01", TargetDate: &day, Share: "40", AccountIds: []string{accountID}}},
 	}}
 }
 
@@ -275,6 +276,7 @@ func TestProfileGoals(t *testing.T) {
 		assert.Empty(t, req.GetGoal().GetId(), "created")
 		assert.Equal(t, "House", req.GetGoal().GetName())
 		assert.Equal(t, []string{imported}, req.GetGoal().GetAccountIds())
+		assert.Equal(t, []string{"saving", "40", "2030-01-01"}, []string{req.GetGoal().GetKind(), req.GetGoal().GetShare(), req.GetGoal().GetTargetDate()})
 		return req.GetGoal(), nil
 	})
 	response = serve(handlers.ImportProfile, http.MethodPost, "/api/v1/import/profile?include=accounts,goals", bytes.NewReader(exported), "application/json")

@@ -6,6 +6,7 @@ import {catchError, forkJoin, of} from 'rxjs';
 import {Button} from 'primeng/button';
 import {Tag} from 'primeng/tag';
 import {AccountsService, ModelsAccount, ModelsGoalDetail, PortfolioService} from '@core/api';
+import {BarChartComponent} from '@shared/components/charts/bar-chart.component';
 import {LineChartComponent} from '@shared/components/charts/line-chart.component';
 import {ListSkeletonComponent} from '@shared/components/list-skeleton/list-skeleton.component';
 import {MoneyPipe} from '@shared/pipes/money.pipe';
@@ -13,16 +14,18 @@ import {PercentValuePipe} from '@shared/pipes/percent-value.pipe';
 import {UtcDatePipe} from '@shared/pipes/utc-date.pipe';
 import {ConfirmService} from '@shared/services/confirm.service';
 import {NotificationService} from '@shared/services/notification.service';
-import {LineInput, num} from '@shared/utils/portfolio-charts';
+import {BarInput, LineInput, num} from '@shared/utils/portfolio-charts';
 import {showGoalError} from './goal-errors';
 import {GoalFormDialogComponent} from './goal-form-dialog.component';
 
-const SEVERITIES = {reached: 'success', on_track: 'info', behind: 'warn', overdue: 'danger'} as const;
+const SEVERITIES = {reached: 'success', on_track: 'info', behind: 'warn', overdue: 'danger', in_progress: 'secondary'} as const;
+/** Saved, withdrawn. */
+const BAR_COLORS = ['var(--p-primary-500, #6366f1)', 'var(--p-amber-500, #f59e0b)'];
 
-/** Amounts to reach by a day: progress, saving needed and projection in three scenarios, computed by the API. */
+/** Amounts to reach: what was saved each month, and when the average saving reaches the target. Computed by the API. */
 @Component({
   selector: 'app-goals',
-  imports: [RouterLink, TranslatePipe, Button, Tag, LineChartComponent, ListSkeletonComponent, MoneyPipe, PercentValuePipe, UtcDatePipe, GoalFormDialogComponent],
+  imports: [RouterLink, TranslatePipe, Button, Tag, BarChartComponent, LineChartComponent, ListSkeletonComponent, MoneyPipe, PercentValuePipe, UtcDatePipe, GoalFormDialogComponent],
   templateUrl: './goals.component.html',
 })
 export class GoalsComponent implements OnInit {
@@ -44,11 +47,17 @@ export class GoalsComponent implements OnInit {
     this.langChange();
     return this.translate.getCurrentLang() || 'en';
   });
+  protected readonly month: Intl.DateTimeFormatOptions = {month: 'long', year: 'numeric'};
+  protected readonly barColors = BAR_COLORS;
+  /** Accounts whose shares go over 100 %: their money counts more than once. */
+  protected readonly overbooked = computed(() => this.accounts().map(account => ({
+    name: account.name, share: this.goals().filter(g => g.all_accounts || g.account_ids?.includes(account.id ?? '')).reduce((sum, g) => sum + num(g.share), 0),
+  })).filter(a => a.share > 100).map(a => a.name).join(', '));
   protected readonly views = computed(() => {
     this.lang();
     return this.goals().map(goal => ({
       goal, severity: goal.status && SEVERITIES[goal.status], progress: Math.min(100, Math.max(0, num(goal.progress))),
-      monthly: goal.monthly ?? goal.suggested_monthly, accounts: this.accountNames(goal),
+      accounts: this.accountNames(goal), bars: this.bars(goal),
       dates: (goal.points ?? []).map(p => p.date ?? ''), lines: this.lines(goal),
     }));
   });
@@ -99,14 +108,19 @@ export class GoalsComponent implements OnInit {
     return ids.length ? this.accounts().filter(a => ids.includes(a.id ?? '')).map(a => a.name).join(', ') : this.translate.instant('goals.no-account');
   }
 
+  /** The history, then the average saving from the last known value. */
   private lines(goal: ModelsGoalDetail): LineInput[] {
     const points = goal.points ?? [];
-    const label = (key: string) => this.translate.instant(`goals.scenario.${key}`) as string;
-    return [
-      {key: 'optimistic', label: label('optimistic'), color: 'var(--p-emerald-500, #10b981)', values: points.map(p => num(p.optimistic))},
-      {key: 'central', label: label('central'), color: 'var(--p-primary-500, #6366f1)', values: points.map(p => num(p.central))},
-      {key: 'cautious', label: label('cautious'), color: 'var(--p-amber-500, #f59e0b)', values: points.map(p => num(p.cautious))},
-      {key: 'target', label: label('target'), color: 'var(--p-surface-500, #64748b)', dashed: true, values: points.map(() => num(goal.target))},
-    ];
+    const last = points.filter(p => !p.projected).length - 1;
+    const label = (key: string) => this.translate.instant(`goals.chart.${key}`) as string;
+    const lines: LineInput[] = [{key: 'history', label: label('history'), color: BAR_COLORS[0], values: points.map(p => p.projected ? null : num(p.value))}];
+    if (last < points.length - 1) {
+      lines.push({key: 'projection', label: label('projection'), color: 'var(--p-primary-300, #a5b4fc)', dashed: true, values: points.map((p, i) => i < last ? null : num(p.value))});
+    }
+    return [...lines, {key: 'target', label: label('target'), color: 'var(--p-surface-500, #64748b)', dashed: true, values: points.map(() => num(goal.target))}];
+  }
+
+  private bars(goal: ModelsGoalDetail): BarInput[] {
+    return (goal.months ?? []).map(m => ({label: m.month ?? '', parts: [Math.max(0, num(m.saved)), Math.max(0, -num(m.saved))]}));
   }
 }

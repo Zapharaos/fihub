@@ -9,9 +9,9 @@ import {Dialog} from 'primeng/dialog';
 import {InputText} from 'primeng/inputtext';
 import {Message} from 'primeng/message';
 import {MultiSelect} from 'primeng/multiselect';
+import {RadioButton} from 'primeng/radiobutton';
 import {Select} from 'primeng/select';
 import {ModelsAccount, ModelsGoalDetail, ModelsGoalInput, PortfolioService} from '@core/api';
-import {MoneyPipe} from '@shared/pipes/money.pipe';
 import {NotificationService} from '@shared/services/notification.service';
 import {DEFAULT_CURRENCY, FIAT_CURRENCIES, normalizeCurrency} from '@shared/utils/currency';
 import {fromIsoDay, toIsoDay} from '@shared/utils/date';
@@ -19,17 +19,14 @@ import {normalizeDecimal} from '@shared/utils/decimal';
 import {currencyValidator, decimalValidator} from '@shared/validators/decimal';
 import {showGoalError} from './goal-errors';
 
-/** Neutral assumptions of a new goal, in % a year: never taken from the past performance of the user. */
-const DEFAULT_RETURN = '4';
-const DEFAULT_INFLATION = '2';
 /** Limits of the API. */
-const MAX_RATE = 30;
+const MAX_SHARE = 100;
 const MAX_YEARS = 60;
 
-/** Create / edit a goal and the assumptions of its projection (dialog, open as long as it is displayed). */
+/** Create / edit a goal (dialog, open as long as it is displayed). */
 @Component({
   selector: 'app-goal-form-dialog',
-  imports: [ReactiveFormsModule, TranslatePipe, Button, Checkbox, DatePicker, Dialog, InputText, Message, MultiSelect, Select, MoneyPipe],
+  imports: [ReactiveFormsModule, TranslatePipe, Button, Checkbox, DatePicker, Dialog, InputText, Message, MultiSelect, RadioButton, Select],
   templateUrl: './goal-form-dialog.component.html',
 })
 export class GoalFormDialogComponent implements OnInit {
@@ -45,25 +42,30 @@ export class GoalFormDialogComponent implements OnInit {
 
   protected readonly saving = signal(false);
   protected readonly currencies = FIAT_CURRENCIES;
+  protected readonly kinds = Object.values(ModelsGoalInput.KindEnum);
+  protected readonly today = fromToday(0, 0);
   protected readonly minDate = fromToday(0, 1);
   protected readonly maxDate = fromToday(MAX_YEARS, 0);
   readonly form = this.fb.group({
     name: ['', [Validators.required, Validators.maxLength(100)]],
+    kind: [ModelsGoalInput.KindEnum.Value as ModelsGoalInput.KindEnum, Validators.required],
     currency: [DEFAULT_CURRENCY as string | null, [Validators.required, currencyValidator()]],
     target: ['', [Validators.required, decimalValidator(true)]],
-    target_date: [null as Date | null, Validators.required],
-    monthly: ['', decimalValidator()],
-    return_rate: [DEFAULT_RETURN, [Validators.required, decimalValidator(), Validators.max(MAX_RATE)]],
-    inflation: [DEFAULT_INFLATION, [Validators.required, decimalValidator(), Validators.max(MAX_RATE)]],
+    start_date: [fromToday(0, 0) as Date | null, Validators.required],
+    target_date: [null as Date | null],
+    share: [String(MAX_SHARE), [Validators.required, decimalValidator(true), Validators.max(MAX_SHARE)]],
     all_accounts: [true],
     account_ids: [[] as string[]],
   }, {validators: group => group.value.all_accounts || group.value.account_ids?.length ? null : {accounts: true}});
 
   ngOnInit(): void {
     const g = this.goal();
+    if (!g.id) {
+      return;
+    }
     this.form.patchValue({
-      name: g.name ?? '', currency: g.currency ?? DEFAULT_CURRENCY, target: g.target ?? '', target_date: fromIsoDay(g.target_date), monthly: g.monthly ?? '',
-      return_rate: g.return_rate ?? DEFAULT_RETURN, inflation: g.inflation ?? DEFAULT_INFLATION, all_accounts: g.all_accounts ?? true, account_ids: g.account_ids ?? [],
+      name: g.name, kind: g.kind, currency: g.currency, target: g.target, start_date: fromIsoDay(g.start_date), target_date: fromIsoDay(g.target_date), share: g.share,
+      all_accounts: g.all_accounts, account_ids: g.account_ids ?? [],
     });
   }
 
@@ -75,8 +77,8 @@ export class GoalFormDialogComponent implements OnInit {
   buildInput(): ModelsGoalInput {
     const v = this.form.getRawValue();
     return {
-      name: v.name!.trim(), currency: normalizeCurrency(v.currency)!, target: normalizeDecimal(v.target)!, target_date: toIsoDay(v.target_date!),
-      monthly: normalizeDecimal(v.monthly) ?? undefined, return_rate: normalizeDecimal(v.return_rate)!, inflation: normalizeDecimal(v.inflation)!,
+      name: v.name!.trim(), kind: v.kind!, currency: normalizeCurrency(v.currency)!, target: normalizeDecimal(v.target)!, start_date: toIsoDay(v.start_date!),
+      target_date: v.target_date ? toIsoDay(v.target_date) : undefined, share: normalizeDecimal(v.share)!,
       all_accounts: !!v.all_accounts, account_ids: v.all_accounts ? [] : v.account_ids!,
     };
   }

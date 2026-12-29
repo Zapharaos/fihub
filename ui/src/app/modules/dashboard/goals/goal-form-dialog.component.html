@@ -1,6 +1,16 @@
 <p-dialog appendTo="body" [visible]="true" (visibleChange)="$event ? null : closed.emit()" [modal]="true" [draggable]="false" [style]="{width: '40rem'}" [breakpoints]="{'640px': '95vw'}"
           [header]="(goal().id ? 'goals.edit' : 'goals.new') | translate">
   <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-5">
+    <fieldset class="flex flex-col gap-3 border-0 m-0 p-0 min-w-0">
+      <legend class="font-medium p-0 mb-2">{{ 'goals.form.kind' | translate }}</legend>
+      @for (kind of kinds; track kind) {
+        <div class="flex items-start gap-2">
+          <p-radiobutton formControlName="kind" [value]="kind" [inputId]="'goal-kind-' + kind" />
+          <label [for]="'goal-kind-' + kind" class="flex flex-col cursor-pointer">{{ 'goals.kind.' + kind | translate }}
+            <small class="text-light">{{ 'goals.form.kind-' + kind | translate }}</small></label>
+        </div>
+      }
+    </fieldset>
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
       <div class="flex flex-col gap-2">
         <label for="goal-name" class="font-medium">{{ 'goals.form.name' | translate }}</label>
@@ -14,33 +24,25 @@
       </div>
       <div class="flex flex-col gap-2">
         <label for="goal-target" class="font-medium">{{ 'goals.form.target' | translate }}</label>
-        <input pInputText id="goal-target" formControlName="target" inputmode="decimal" autocomplete="off" aria-describedby="goal-target-hint" />
-        <small id="goal-target-hint" class="text-light">{{ 'goals.form.target-hint' | translate }}</small>
+        <input pInputText id="goal-target" formControlName="target" inputmode="decimal" autocomplete="off" />
         @if (invalid('target')) { <p-message severity="error" variant="simple" size="small">{{ 'goals.form.amount-required' | translate }}</p-message> }
       </div>
       <div class="flex flex-col gap-2">
+        <label for="goal-share" class="font-medium">{{ 'goals.form.share' | translate }}</label>
+        <input pInputText id="goal-share" formControlName="share" inputmode="decimal" autocomplete="off" aria-describedby="goal-share-hint" />
+        <small id="goal-share-hint" class="text-light">{{ 'goals.form.share-hint' | translate }}</small>
+        @if (invalid('share')) { <p-message severity="error" variant="simple" size="small">{{ 'goals.errors.goal-share-invalid' | translate }}</p-message> }
+      </div>
+      <div class="flex flex-col gap-2">
+        <label for="goal-start" class="font-medium">{{ 'goals.form.start-date' | translate }}</label>
+        <p-datePicker formControlName="start_date" inputId="goal-start" [showIcon]="true" [maxDate]="today" appendTo="body" fluid />
+        <small class="text-light">{{ 'goals.form.start-hint' | translate }}</small>
+        @if (invalid('start_date')) { <p-message severity="error" variant="simple" size="small">{{ 'error.required' | translate }}</p-message> }
+      </div>
+      <div class="flex flex-col gap-2">
         <label for="goal-date" class="font-medium">{{ 'goals.form.target-date' | translate }}</label>
-        <p-datePicker formControlName="target_date" inputId="goal-date" [showIcon]="true" [minDate]="minDate" [maxDate]="maxDate" appendTo="body" fluid />
-        @if (invalid('target_date')) { <p-message severity="error" variant="simple" size="small">{{ 'error.required' | translate }}</p-message> }
-      </div>
-      <div class="flex flex-col gap-2 md:col-span-2">
-        <label for="goal-monthly" class="font-medium">{{ 'goals.form.monthly' | translate }}</label>
-        <input pInputText id="goal-monthly" formControlName="monthly" inputmode="decimal" autocomplete="off" aria-describedby="goal-monthly-hint" />
-        <small id="goal-monthly-hint" class="text-light">{{ 'goals.form.monthly-hint' | translate }}
-          @if (goal().suggested_monthly) { {{ 'goals.form.monthly-suggested' | translate: {amount: goal().suggested_monthly | money: goal().currency} }} }</small>
-        @if (invalid('monthly')) { <p-message severity="error" variant="simple" size="small">{{ 'error.decimal' | translate }}</p-message> }
-      </div>
-      <div class="flex flex-col gap-2">
-        <label for="goal-return" class="font-medium">{{ 'goals.form.return' | translate }}</label>
-        <input pInputText id="goal-return" formControlName="return_rate" inputmode="decimal" autocomplete="off" aria-describedby="goal-return-hint" />
-        <small id="goal-return-hint" class="text-light">{{ 'goals.form.return-hint' | translate }}</small>
-        @if (invalid('return_rate')) { <p-message severity="error" variant="simple" size="small">{{ 'goals.errors.goal-rate-invalid' | translate }}</p-message> }
-      </div>
-      <div class="flex flex-col gap-2">
-        <label for="goal-inflation" class="font-medium">{{ 'goals.form.inflation' | translate }}</label>
-        <input pInputText id="goal-inflation" formControlName="inflation" inputmode="decimal" autocomplete="off" aria-describedby="goal-inflation-hint" />
-        <small id="goal-inflation-hint" class="text-light">{{ 'goals.form.inflation-hint' | translate }}</small>
-        @if (invalid('inflation')) { <p-message severity="error" variant="simple" size="small">{{ 'goals.errors.goal-rate-invalid' | translate }}</p-message> }
+        <p-datePicker formControlName="target_date" inputId="goal-date" [showIcon]="true" [showClear]="true" [minDate]="minDate" [maxDate]="maxDate" appendTo="body" fluid />
+        <small class="text-light">{{ 'goals.form.target-date-hint' | translate }}</small>
       </div>
     </div>
 

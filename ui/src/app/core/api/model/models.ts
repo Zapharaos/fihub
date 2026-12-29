@@ -85,6 +85,7 @@ export * from './modelsEmailSettingsInput';
 export * from './modelsGoal';
 export * from './modelsGoalDetail';
 export * from './modelsGoalInput';
+export * from './modelsGoalMonth';
 export * from './modelsGoalPoint';
 export * from './modelsGoals';
 export * from './modelsImportCommitInput';

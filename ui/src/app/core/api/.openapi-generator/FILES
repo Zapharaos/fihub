@@ -118,6 +118,7 @@ model/modelsEmailSettingsInput.ts
 model/modelsGoal.ts
 model/modelsGoalDetail.ts
 model/modelsGoalInput.ts
+model/modelsGoalMonth.ts
 model/modelsGoalPoint.ts
 model/modelsGoals.ts
 model/modelsImportCommitInput.ts

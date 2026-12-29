@@ -17,9 +17,9 @@ import (
 // @Id 				GetGoals
 //
 // @Summary 		List the goals
-// @Description 	Returns the goals with their progress, the monthly saving needed and a projection until the target date in three
-// @Description 	scenarios: the expected return, 2 points less and 2 points more. The figures are in the currency of the goal and in the
-// @Description 	money of today. Properties and loans are left out.
+// @Description 	Returns the goals with their history, what was saved each month, the average saving and when it reaches the
+// @Description 	target. The figures are in the currency of the goal and for its share of the accounts. The market is never projected.
+// @Description 	Properties and loans are left out.
 // @Tags 			Portfolio
 // @Produce 		json
 // @Security 		Bearer
@@ -45,14 +45,13 @@ func GetGoals(w http.ResponseWriter, r *http.Request) {
 // @Id 				CreateGoal
 //
 // @Summary 		Create a goal
-// @Description 	Without a monthly saving, the projection uses the average of the recent net flows.
 // @Tags 			Portfolio
 // @Accept 			json
 // @Produce 		json
 // @Param 			goal 	body 	models.GoalInput 	true 	"goal (json)"
 // @Security 		Bearer
 // @Success 		200 {object} 	models.Goal 				"goal"
-// @Failure 		400 {object} 	render.ErrorResponse 		"Bad Request (body-invalid, goal-name-invalid, goal-currency-invalid, goal-amount-invalid, goal-date-invalid, goal-rate-invalid, goal-accounts-invalid, goal-limit-exceeded)"
+// @Failure 		400 {object} 	render.ErrorResponse 		"Bad Request (body-invalid, goal-invalid, goal-name-invalid, goal-currency-invalid, goal-amount-invalid, goal-date-invalid, goal-share-invalid, goal-accounts-invalid, goal-limit-exceeded)"
 // @Failure 		401 {string} 	string 						"Permission denied"
 // @Failure 		500 {object} 	render.ErrorResponse 		"Internal Server Error"
 // @Router /api/v1/portfolio/goals [post]
@@ -65,7 +64,6 @@ func CreateGoal(w http.ResponseWriter, r *http.Request) {
 // @Id 				UpdateGoal
 //
 // @Summary 		Update a goal
-// @Description 	Without a monthly saving, the projection uses the average of the recent net flows.
 // @Tags 			Portfolio
 // @Accept 			json
 // @Produce 		json
@@ -73,7 +71,7 @@ func CreateGoal(w http.ResponseWriter, r *http.Request) {
 // @Param 			goal 	body 	models.GoalInput 	true 	"goal (json)"
 // @Security 		Bearer
 // @Success 		200 {object} 	models.Goal 				"goal"
-// @Failure 		400 {object} 	render.ErrorResponse 		"Bad Request (body-invalid, goal-name-invalid, goal-currency-invalid, goal-amount-invalid, goal-date-invalid, goal-rate-invalid, goal-accounts-invalid)"
+// @Failure 		400 {object} 	render.ErrorResponse 		"Bad Request (body-invalid, goal-invalid, goal-name-invalid, goal-currency-invalid, goal-amount-invalid, goal-date-invalid, goal-share-invalid, goal-accounts-invalid)"
 // @Failure 		401 {string} 	string 						"Permission denied"
 // @Failure 		404 {string} 	string 						"Not Found"
 // @Failure 		500 {object} 	render.ErrorResponse 		"Internal Server Error"

@@ -8,6 +8,7 @@
  * Do not edit the class manually.
  */
 import { ModelsGoalPoint } from './modelsGoalPoint';
+import { ModelsGoalMonth } from './modelsGoalMonth';
 
 
 export interface ModelsGoalDetail { 
@@ -17,18 +18,27 @@ export interface ModelsGoalDetail {
      */
     all_accounts?: boolean;
     currency?: string;
+    /**
+     * EstimatedDate is when the average saving reaches the target (empty: reached, never or too far)
+     */
+    estimated_date?: string;
     id?: string;
     /**
-     * Inflation is the yearly inflation, in %
+     * Kind is value (what the accounts are worth) or saving (the deposits minus the withdrawals since the start date)
      */
-    inflation?: string;
+    kind?: ModelsGoalDetail.KindEnum;
     /**
-     * Monthly is the monthly saving, in the money of today (null: the suggested one)
+     * Monthly is the average saving of the complete months since MonthlyFrom (empty: not enough history)
      */
     monthly?: string;
+    /**
+     * MonthlyFrom is the first month of the average: the start of the goal, or up to 12 months ago while less than 3 are complete
+     */
+    monthly_from?: string;
+    months?: Array<ModelsGoalMonth>;
     name?: string;
     /**
-     * Points by month, from the last snapshot to the target date (empty: the date is past)
+     * Points by month: the history, then the projection until the estimated date
      */
     points?: Array<ModelsGoalPoint>;
     /**
@@ -36,35 +46,44 @@ export interface ModelsGoalDetail {
      */
     progress?: string;
     /**
-     * RequiredMonthly is the monthly saving which reaches the target in the central scenario (empty: the date is past)
+     * RequiredMonthly is the monthly saving which reaches the target in time (empty: no date to come)
      */
     required_monthly?: string;
     /**
-     * ReturnRate is the expected yearly return of the central scenario before inflation, in %
+     * Share is the part of the accounts kept for this goal, in %
      */
-    return_rate?: string;
+    share?: string;
     /**
-     * Status is reached, on_track, behind or overdue
+     * StartDate is the day from which the saving is followed
+     */
+    start_date?: string;
+    /**
+     * Status is reached, on_track, behind, overdue or in_progress (no target date, or not enough history)
      */
     status?: ModelsGoalDetail.StatusEnum;
     /**
-     * SuggestedMonthly is the average of the net flows of the last complete months, at most 12 (empty: not enough history)
-     */
-    suggested_monthly?: string;
-    /**
-     * Target is the amount to reach, in the money of today
+     * Target is the amount to reach
      */
     target?: string;
+    /**
+     * TargetDate is optional
+     */
     target_date?: string;
     value?: string;
 }
 export namespace ModelsGoalDetail {
-    export type StatusEnum = 'reached' | 'on_track' | 'behind' | 'overdue';
+    export type KindEnum = 'value' | 'saving';
+    export const KindEnum = {
+        Value: 'value' as KindEnum,
+        Saving: 'saving' as KindEnum
+    };
+    export type StatusEnum = 'reached' | 'on_track' | 'behind' | 'overdue' | 'in_progress';
     export const StatusEnum = {
         Reached: 'reached' as StatusEnum,
         OnTrack: 'on_track' as StatusEnum,
         Behind: 'behind' as StatusEnum,
-        Overdue: 'overdue' as StatusEnum
+        Overdue: 'overdue' as StatusEnum,
+        InProgress: 'in_progress' as StatusEnum
     };
 }
 

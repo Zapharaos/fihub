@@ -25,18 +25,20 @@ func TestGoalHandlersRequireAuthentication(t *testing.T) {
 func TestGoalHandlers(t *testing.T) {
 	user, id := uuid.NewString(), uuid.New()
 	pc := setPortfolioClient(t, user, true, id, "")
-	body := `{"id":"` + uuid.NewString() + `","name":"House","currency":"EUR","target":"1000","target_date":"2035-01-01","monthly":null,"return_rate":"4","inflation":"2","all_accounts":true}`
+	body := `{"id":"` + uuid.NewString() + `","name":"House","kind":"saving","currency":"EUR","target":"1000","start_date":"2026-01-01","target_date":null,"share":"50","all_accounts":true}`
 
 	pc.EXPECT().SaveGoal(gomock.Any(), gomock.Any()).DoAndReturn(func(_ any, req *portfoliopb.SaveGoalRequest, _ ...any) (*portfoliopb.Goal, error) {
 		assert.Equal(t, user, req.GetUserId())
 		assert.Equal(t, id.String(), req.GetGoal().GetId(), "the id of the path, not the one of the body")
-		assert.Nil(t, req.GetGoal().Monthly)
+		assert.Nil(t, req.GetGoal().TargetDate)
 		return req.GetGoal(), nil
 	})
 	resp := serve(handlers.UpdateGoal, "PUT", "/portfolio/goals/x", strings.NewReader(body), "application/json")
 	require.Equal(t, http.StatusOK, resp.StatusCode)
 	goal := decodeJSON(t, resp)
 	assert.Equal(t, "1000", goal["target"])
+	assert.Equal(t, "saving", goal["kind"])
+	assert.Equal(t, "50", goal["share"])
 	assert.Equal(t, []any{}, goal["account_ids"])
 
 	pc.EXPECT().SaveGoal(gomock.Any(), gomock.Any()).Return(nil, status.Error(codes.InvalidArgument, "goal-name-invalid"))

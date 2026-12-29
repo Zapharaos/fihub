@@ -95,7 +95,7 @@ type PortfolioServiceClient interface {
 	SaveLoan(ctx context.Context, in *SaveLoanRequest, opts ...grpc.CallOption) (*Loan, error)
 	DeleteLoan(ctx context.Context, in *DeleteLoanRequest, opts ...grpc.CallOption) (*DeleteLoanResponse, error)
 	GetNetWorth(ctx context.Context, in *GetNetWorthRequest, opts ...grpc.CallOption) (*GetNetWorthResponse, error)
-	// Goals and their projection
+	// Goals and their progress
 	GetGoals(ctx context.Context, in *GetGoalsRequest, opts ...grpc.CallOption) (*GetGoalsResponse, error)
 	SaveGoal(ctx context.Context, in *SaveGoalRequest, opts ...grpc.CallOption) (*Goal, error)
 	DeleteGoal(ctx context.Context, in *DeleteGoalRequest, opts ...grpc.CallOption) (*DeleteGoalResponse, error)
@@ -471,7 +471,7 @@ type PortfolioServiceServer interface {
 	SaveLoan(context.Context, *SaveLoanRequest) (*Loan, error)
 	DeleteLoan(context.Context, *DeleteLoanRequest) (*DeleteLoanResponse, error)
 	GetNetWorth(context.Context, *GetNetWorthRequest) (*GetNetWorthResponse, error)
-	// Goals and their projection
+	// Goals and their progress
 	GetGoals(context.Context, *GetGoalsRequest) (*GetGoalsResponse, error)
 	SaveGoal(context.Context, *SaveGoalRequest) (*Goal, error)
 	DeleteGoal(context.Context, *DeleteGoalRequest) (*DeleteGoalResponse, error)

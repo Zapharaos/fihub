@@ -12,7 +12,7 @@ import (
 
 // GoalsRepository stores the goals. Every method is restricted to the rows of the user.
 type GoalsRepository interface {
-	// ListGoals returns the goals of a user, with their accounts, sorted by target date
+	// ListGoals returns the goals of a user, with their accounts, sorted by target date (the ones without last)
 	ListGoals(ctx context.Context, userID uuid.UUID) ([]models.Goal, error)
 	// SaveGoal creates a goal (nil id) or replaces it with its accounts (ErrGoalNotFound when unknown, ErrGoalAccountsInvalid
 	// when an account is not one of the user)
@@ -34,8 +34,8 @@ func NewGoalsPostgres(conn *sqlx.DB) GoalsRepository {
 // ListGoals implements GoalsRepository
 func (r *GoalsPostgres) ListGoals(ctx context.Context, userID uuid.UUID) ([]models.Goal, error) {
 	goals := []models.Goal{}
-	if err := r.conn.SelectContext(ctx, &goals, `SELECT id, name, currency, target, target_date::text AS target_date, monthly, return_rate,
-			inflation, all_accounts
+	if err := r.conn.SelectContext(ctx, &goals, `SELECT id, name, kind, currency, target, start_date::text AS start_date,
+			target_date::text AS target_date, share, all_accounts
 		FROM goals WHERE user_id = $1 ORDER BY goals.target_date, created_at, id`, userID); err != nil {
 		return nil, err
 	}
@@ -68,13 +68,13 @@ func (r *GoalsPostgres) SaveGoal(ctx context.Context, userID uuid.UUID, g models
 	defer func() { _ = tx.Rollback() }()
 	if g.ID == uuid.Nil {
 		g.ID = uuid.New()
-		_, err = tx.ExecContext(ctx, `INSERT INTO goals (id, user_id, name, currency, target, target_date, monthly, return_rate, inflation, all_accounts)
+		_, err = tx.ExecContext(ctx, `INSERT INTO goals (id, user_id, name, kind, currency, target, start_date, target_date, share, all_accounts)
 			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
-			g.ID, userID, g.Name, g.Currency, g.Target, g.TargetDate, g.Monthly, g.ReturnRate, g.Inflation, g.AllAccounts)
+			g.ID, userID, g.Name, g.Kind, g.Currency, g.Target, g.StartDate, g.TargetDate, g.Share, g.AllAccounts)
 	} else {
-		err = found(models.ErrGoalNotFound)(tx.ExecContext(ctx, `UPDATE goals SET name = $3, currency = $4, target = $5, target_date = $6,
-			monthly = $7, return_rate = $8, inflation = $9, all_accounts = $10 WHERE id = $1 AND user_id = $2`,
-			g.ID, userID, g.Name, g.Currency, g.Target, g.TargetDate, g.Monthly, g.ReturnRate, g.Inflation, g.AllAccounts))
+		err = found(models.ErrGoalNotFound)(tx.ExecContext(ctx, `UPDATE goals SET name = $3, kind = $4, currency = $5, target = $6,
+			start_date = $7, target_date = $8, share = $9, all_accounts = $10 WHERE id = $1 AND user_id = $2`,
+			g.ID, userID, g.Name, g.Kind, g.Currency, g.Target, g.StartDate, g.TargetDate, g.Share, g.AllAccounts))
 	}
 	if err != nil {
 		return uuid.Nil, err
