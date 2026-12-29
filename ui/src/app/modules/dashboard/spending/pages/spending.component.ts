@@ -6,10 +6,8 @@ import {FormsModule} from '@angular/forms';
 import {ActivatedRoute, Router, RouterLink} from '@angular/router';
 import {TranslatePipe, TranslateService} from '@ngx-translate/core';
 import {catchError, finalize, forkJoin, of, Subject, switchMap} from 'rxjs';
-import {MenuItem} from 'primeng/api';
 import {Button} from 'primeng/button';
 import {DatePicker} from 'primeng/datepicker';
-import {Menu} from 'primeng/menu';
 import {Message} from 'primeng/message';
 import {MultiSelect} from 'primeng/multiselect';
 import {Select} from 'primeng/select';
@@ -18,21 +16,27 @@ import {TableModule} from 'primeng/table';
 import {Tab, TabList, TabPanel, TabPanels, Tabs} from 'primeng/tabs';
 import {ExportService, ModelsSpending, ModelsSpendingCategory, ModelsSpendingPayment, SpendingService} from '@core/api';
 import {AllocationDonutComponent} from '@modules/dashboard/pages/overview/allocation-donut.component';
+import {buildDonutSlices} from '@modules/dashboard/pages/overview/chart-utils';
 import {PAGE_SIZES, preferredPageSize, savePageSize} from '@modules/dashboard/transactions/utils/transaction-filters';
-import {exportFilename, ExportFormat} from '@modules/dashboard/transactions/utils/transaction-export';
+import {exportFilename} from '@modules/dashboard/transactions/utils/transaction-export';
 import {BarChartComponent} from '@shared/components/charts/bar-chart.component';
 import {LineChartComponent} from '@shared/components/charts/line-chart.component';
 import {ListSkeletonComponent} from '@shared/components/list-skeleton/list-skeleton.component';
 import {EntityAvatarComponent} from '@shared/components/entity-avatar/entity-avatar.component';
-import {MoneyPipe} from '@shared/pipes/money.pipe';
+import {formatChartValue} from '@shared/components/charts/chart-format';
+import {MONEY_DECIMALS, MoneyPipe} from '@shared/pipes/money.pipe';
 import {UtcDatePipe} from '@shared/pipes/utc-date.pipe';
 import {BrokerImageService, BrokerWithImage} from '@shared/services/broker-image.service';
 import {NotificationService} from '@shared/services/notification.service';
+import {formatChartDate, formatUtcDate} from '@shared/utils/date';
+import {formatDecimal} from '@shared/utils/decimal';
 import {handleErrors} from '@shared/utils/errors';
 import {CategoryIconComponent} from '../components/category-icon.component';
 import {PaymentCategoryComponent} from '../components/payment-category.component';
 import {SpendingEvolutionComponent} from '../components/spending-evolution.component';
+import {SpendingExportDialogComponent, SpendingExportFormat} from '../components/spending-export-dialog.component';
 import {UncategorizedLinkComponent} from '../components/uncategorized-link.component';
+import {barSvg, donutSvg, lineSvg, printHtml, Report, reportHtml} from '../spending-report';
 import {addMonths, categoryChanges, categoryOptions, chartSeries, cumulativeSpending, daysOf, difference, elapsedMonths, Figures, figures, monthLabel, monthlyAverage,
   periodBudget, previousAverage, SERIES, topPayees} from '../spending-utils';
 import {SpendingCategoriesComponent} from './spending-categories.component';
@@ -60,8 +64,8 @@ const sumOf = (amounts: string[]) => amounts.reduce((total, a) => total + Number
 /** Recap of a month or a year: income, spending per category, comparison with another period, and payments. Each month can be marked as checked. */
 @Component({
   selector: 'app-spending',
-  imports: [NgTemplateOutlet, FormsModule, RouterLink, TranslatePipe, Button, DatePicker, Menu, Message, MultiSelect, Select, SelectButton, TableModule, Tab, TabList, TabPanel, TabPanels, Tabs,
-    AllocationDonutComponent, BarChartComponent, LineChartComponent, SpendingCategoriesComponent, SpendingEvolutionComponent, ListSkeletonComponent, EntityAvatarComponent, CategoryIconComponent, PaymentCategoryComponent, UncategorizedLinkComponent, MoneyPipe, UtcDatePipe],
+  imports: [NgTemplateOutlet, FormsModule, RouterLink, TranslatePipe, Button, DatePicker, Message, MultiSelect, Select, SelectButton, TableModule, Tab, TabList, TabPanel, TabPanels, Tabs,
+    AllocationDonutComponent, BarChartComponent, LineChartComponent, SpendingCategoriesComponent, SpendingEvolutionComponent, SpendingExportDialogComponent, ListSkeletonComponent, EntityAvatarComponent, CategoryIconComponent, PaymentCategoryComponent, UncategorizedLinkComponent, MoneyPipe, UtcDatePipe],
   templateUrl: './spending.component.html',
 })
 export class SpendingComponent implements OnInit {
@@ -166,6 +170,7 @@ export class SpendingComponent implements OnInit {
   private readonly compared = signal<ModelsSpending | undefined>(undefined);
   protected readonly checking = signal(false);
   protected readonly exporting = signal(false);
+  protected readonly exportDialog = signal(false);
   protected readonly payments = signal<ModelsSpendingPayment[]>([]);
   /** Payments of the month before, for the pace of the month. */
   private readonly previousPayments = signal<ModelsSpendingPayment[]>([]);
@@ -274,8 +279,6 @@ export class SpendingComponent implements OnInit {
     .sort((a, b) => Number(b.converted) - Number(a.converted)).slice(0, 5));
   /** A month is checked from the header, a year from its table. */
   protected readonly canCheck = computed(() => !this.wholeYear() && !this.loading() && !!this.spending()?.account_count);
-  protected readonly exportItems: MenuItem[] = ([['xlsx', 'Excel'], ['csv', 'CSV'], ['json', 'JSON']] as [ExportFormat, string][])
-    .map(([format, label]) => ({label, command: () => this.export(format)}));
   /** One row per category with something to show, then the total (without id). */
   protected readonly rows = computed(() => {
     const s = this.spending();
@@ -314,7 +317,7 @@ export class SpendingComponent implements OnInit {
     const line = (m: string, payments: ModelsSpendingPayment[], until?: number) => ({key: m, label: this.monthLabel(m, {month: 'long', year: 'numeric'}), values: cumulativeSpending(payments, m, until)});
     return {
       dates: Array.from({length: days}, (_, i) => `${i + 1}`),
-      lines: [line(month, this.payments(), month === this.currentMonth ? new Date().getDate() : undefined),
+      lines: [{...line(month, this.payments(), month === this.currentMonth ? new Date().getDate() : undefined), color: SERIES[0]},
         {...line(previous, this.previousPayments()), color: OTHERS_COLOR, dashed: true}],
     };
   });
@@ -330,16 +333,7 @@ export class SpendingComponent implements OnInit {
   private readonly chartRange = computed(() => [12, 12 + this.elapsed()]);
   private readonly series = computed(() => {
     this.langChange();
-    const categories = (this.spending()?.categories ?? []).map(c => ({id: c.category_id ?? NONE, amounts: (c.amounts ?? []).slice(...this.chartRange())}));
-    const hidden = this.hidden();
-    return chartSeries(categories, hidden).map(x => {
-      const visible = x.categories.filter(c => !hidden.includes(c.id));
-      return {
-        ...x, visible, color: x.color === undefined ? OTHERS_COLOR : SERIES[x.color],
-        label: x.categories.length === 1 ? this.label(x.categories[0].id)
-          : this.translate.instant('spending.others', {count: (x.hidden ? x.categories : visible).length}) as string,
-      };
-    });
+    return this.seriesOf(this.hidden());
   });
   /** Choices of the list of the chart, and those which are visible. */
   protected readonly chartOptions = computed(() => this.series().flatMap(x => x.categories).map(({id}) => ({id, label: this.label(id), icon: this.icon(id)})));
@@ -362,8 +356,8 @@ export class SpendingComponent implements OnInit {
     };
   });
   protected readonly chartLines = computed(() => {
-    const {rows, legends, colors, hidden} = this.chart();
-    return legends.map((label, i) => ({key: `${i}`, label, color: colors[i], values: rows.map(row => row.parts[i])})).filter((_, i) => !hidden?.[i]);
+    const {rows, legends, colors} = this.chart();
+    return legends.map((label, i) => ({key: `${i}`, label, color: colors[i], values: rows.map(row => row.parts[i])}));
   });
   protected readonly chartDates = computed(() => this.chart().rows.map(row => row.label));
   protected readonly shownPayments = computed(() => {
@@ -472,21 +466,114 @@ export class SpendingComponent implements OnInit {
     });
   }
 
-  private export(format: ExportFormat): void {
+  protected export(format: SpendingExportFormat, payments: boolean): void {
+    if (format === 'pdf' || format === 'html') {
+      const months = this.reportMonths();
+      const [first, last] = [months[0], months[months.length - 1]];
+      const period = first === last ? first : this.rolling() ? `${first}_${last}` : first.slice(0, 4);
+      const name = `fihub_${this.translate.instant('spending.report.file')}_${period}`;
+      const html = reportHtml(this.report(payments));
+      this.exportDialog.set(false);
+      if (format === 'pdf') {
+        printHtml(this.document, html, name);
+      } else {
+        this.download(new Blob([html], {type: 'text/html'}), `${name}.html`);
+      }
+      return;
+    }
     this.exporting.set(true);
     // a whole year is named after it: its months to come are left out by the API
     const [month, months] = this.wholeYear() && !this.rolling() ? [`${this.year()}-12`, 12] : [this.period().month, this.period().months];
     this.exportService.exportSpending(format, month, months, this.lang(), 'response').pipe(finalize(() => this.exporting.set(false))).subscribe({
       next: (response: HttpResponse<Blob>) => {
-        const url = URL.createObjectURL(response.body!);
-        const link = this.document.createElement('a');
-        link.href = url;
-        link.download = exportFilename(response.headers.get('Content-Disposition'), format, undefined, 'spending');
-        link.click();
-        URL.revokeObjectURL(url);
+        this.download(response.body!, exportFilename(response.headers.get('Content-Disposition'), format, undefined, 'spending'));
+        this.exportDialog.set(false);
       },
       error: e => handleErrors(e, this.notificationService),
     });
+  }
+
+  private download(file: Blob, name: string): void {
+    const url = URL.createObjectURL(file);
+    const link = this.document.createElement('a');
+    link.href = url;
+    link.download = name;
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
+  private reportMonths(): string[] {
+    return (this.spending()?.months ?? []).slice(...this.range());
+  }
+
+  /** The displayed period as a document: every category, also those hidden from the chart, and the amounts even when the page masks them. */
+  private report(withPayments: boolean): Report {
+    const t = (key: string, params?: object) => this.translate.instant(`spending.${key}`, params) as string;
+    const currency = this.spending()?.currency;
+    const money = (amount: string | undefined, of = currency) => formatDecimal(amount, this.lang(), of, undefined, MONEY_DECIMALS);
+    const date = (value?: string) => formatUtcDate(value, this.lang());
+    const axis = (value: number) => formatChartValue(value, this.lang(), 'amount', currency);
+    const change = (c: {sign: string; amount: string; percent: string}) => `${c.sign}${money(c.amount)}${c.percent ? ` (${c.percent})` : ''}`;
+    const yearly = this.wholeYear();
+    const check = this.check();
+    const comparison = this.comparison();
+    const slices = buildDonutSlices(this.distribution().items, this.translate.instant('dashboard.allocation.other'), 5);
+    const series = this.seriesOf([]);
+    const pace = this.pace();
+
+    const charts: Report['charts'] = yearly ? [{
+      title: t('by-month'),
+      svg: barSvg(this.reportMonths().map((label, m) => ({label, parts: series.map(x => x.visible.reduce((sum, c) => sum + Number(c.amounts[m]), 0))})),
+        series.map(x => x.color), axis, month => formatChartDate(month, this.lang(), 'month')),
+      legend: series,
+    }] : [
+      {title: t('distribution'), svg: donutSvg(slices), legend: slices.map(s => ({color: s.color, label: `${s.label} ${Math.round(s.weight)} %`}))},
+      {title: t('pace'), svg: lineSvg(pace.dates, pace.lines, axis), legend: pace.lines.map(l => ({label: l.label, color: l.color}))},
+    ];
+    const tables: Report['tables'] = [{
+      title: t('by-category'), note: t('hint'), total: true,
+      columns: [{label: t('category-label')}, {label: t('amount'), num: true}, ...(yearly ? [{label: t('monthly-average'), num: true}] : []),
+        {label: t('share'), num: true}, ...(this.hasBudget() ? [{label: t('budget')}] : [])],
+      rows: this.rows().map(r => [r.id === undefined ? t('total') : this.label(r.id), money(r.amount), ...(yearly ? [r.average ? money(r.average) : '—'] : []),
+        r.share === undefined ? '—' : `${r.share} %`,
+        ...(this.hasBudget() ? [r.budget ? t(r.budget.state === 'over' ? 'budget-over' : 'budget-left', {amount: money(r.budget.left), budget: money(r.budget.amount)}) : ''] : [])]),
+    }];
+    if (yearly) {
+      tables.push({
+        title: t('by-month'),
+        columns: [{label: t('month')}, ...['income', 'spending', 'saved', 'invested'].map(key => ({label: t(`tile.${key}`), num: true})), {label: t('check.title')}],
+        rows: this.monthRows().map(r => [r.label, money(r.income), money(r.spending), money(r.saved), money(r.invested), r.check === 'none' ? '' : t(`check.state-${r.check}`)]),
+      });
+    }
+    if (comparison?.rows.length) {
+      tables.push({
+        title: t('comparison', {period: this.periodLabel(), other: this.comparedName()}), note: t(`compare-${comparison.total.key}`, {amount: money(comparison.total.amount)}),
+        columns: [{label: t('category-label')}, {label: t('report.before'), num: true}, {label: t('report.now'), num: true}, {label: t('report.change'), num: true}],
+        rows: comparison.rows.map(r => [this.label(r.id), money(r.before), money(r.now), change(r.change)]),
+      });
+    }
+    if (this.payees().length) {
+      tables.push({title: t('top-payees'), columns: [{label: t('payment')}, {label: t('amount'), num: true}],
+        rows: this.payees().map(p => [`${p.name}${p.payments > 1 ? ` × ${p.payments}` : ''}`, money(p.amount)])});
+    }
+    if (withPayments && this.payments().length) {
+      tables.push({
+        title: t('payments', {period: this.periodLabel()}),
+        columns: [{label: t('date')}, {label: t('payment')}, {label: t('report.account')}, {label: t('category-label')}, {label: t('amount'), num: true}],
+        rows: this.payments().map(p => [date(p.date), p.counterparty || p.description || '—', p.account_name ?? '',
+          p.category_id ? this.label(p.category_id) : p.counted ? t('uncategorized') : '',
+          // money in is negative for the API: a deduction from the spending
+          p.amount?.startsWith('-') ? `+${money(p.amount.slice(1), p.currency)}` : money(p.amount, p.currency)]),
+      });
+    }
+    return {
+      lang: this.lang(), title: `${t('title')} · ${this.periodLabel()}`,
+      subtitle: [t('report.made', {date: date(new Date().toISOString()), currency}), ...(!yearly && check.state === 'done' ? [t('check.done', {date: date(check.at)})] : [])].join(' · '),
+      tiles: this.tiles().map(tile => ({label: t(`tile.${tile.key}`), value: money(tile.amount), details: [
+        ...(tile.hint ? [t('saving-rate', {rate: tile.hint})] : []),
+        ...tile.changes.map(c => `${c.percent || `${c.sign}${money(c.amount)}`} ${t('versus', {other: c.label})}`)]})),
+      charts: this.current()?.spending ? charts : [], tables,
+    };
   }
 
   protected onTab(tab: string | number | undefined): void {
@@ -503,6 +590,19 @@ export class SpendingComponent implements OnInit {
     if (this.selected() !== undefined) {
       this.onTab('payments');
     }
+  }
+
+  /** Series of the chart of the year without the hidden categories. */
+  private seriesOf(hidden: string[]) {
+    const categories = (this.spending()?.categories ?? []).map(c => ({id: c.category_id ?? NONE, amounts: (c.amounts ?? []).slice(...this.chartRange())}));
+    return chartSeries(categories, hidden).map(x => {
+      const visible = x.categories.filter(c => !hidden.includes(c.id));
+      return {
+        ...x, visible, color: x.color === undefined ? OTHERS_COLOR : SERIES[x.color],
+        label: x.categories.length === 1 ? this.label(x.categories[0].id)
+          : this.translate.instant('spending.others', {count: (x.hidden ? x.categories : visible).length}) as string,
+      };
+    });
   }
 
   /** From the list of the chart. The categories absent from this year stay as they were. */

@@ -1,16 +1,3 @@
-<ng-template #iconGrid let-form="form" let-current="current">
-  <div class="w-full grid grid-cols-[repeat(auto-fill,minmax(2.5rem,1fr))] gap-1" role="group" [attr.aria-label]="'spending.icon' | translate">
-    @for (icon of icons; track icon) {
-      <button type="button" class="h-10 rounded-md border bg-transparent text-lg cursor-pointer hover:border-primary-500"
-              [class]="icon === current ? 'border-primary-500' : 'border-transparent'" [attr.aria-pressed]="icon === current" (click)="pickIcon(form, icon)">{{ icon }}</button>
-    }
-  </div>
-  <div class="w-full pt-1">
-    <input #file type="file" accept="image/*" class="hidden" [attr.aria-label]="'spending.upload' | translate" (change)="pickImage(form, file)" />
-    <p-button type="button" size="small" severity="secondary" [outlined]="true" icon="pi pi-image" [label]="'spending.upload' | translate" (click)="file.click()" />
-  </div>
-</ng-template>
-
 <div class="flex flex-col gap-6 max-md:gap-4">
   @if (loading()) {
     <app-list-skeleton [rows]="8" />
@@ -22,51 +9,21 @@
   } @else {
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 max-md:gap-4 items-start">
       <section class="section-card p-5 flex flex-col gap-4" data-testid="categories">
-        <h2 class="text-sm font-semibold m-0">{{ 'spending.categories' | translate }}</h2>
-        <form class="flex gap-2" (ngSubmit)="addCategory()">
-          <button type="button" class="w-10 shrink-0 rounded-md border border-surface-300 dark:border-surface-700 bg-transparent text-lg cursor-pointer hover:border-primary-500"
-                  [attr.aria-label]="iconLabel(newIcon)" [attr.aria-expanded]="picking() === 'new'" (click)="togglePicker('new')"><app-category-icon [icon]="newIcon" /></button>
-          <input pInputText name="name" class="flex-1 min-w-0" maxlength="60" [(ngModel)]="newName"
-                 [placeholder]="'spending.new-category' | translate" [attr.aria-label]="'spending.new-category' | translate" />
-          <p-button type="submit" icon="pi pi-plus" [label]="'spending.add' | translate" [loading]="saving()" [disabled]="!newName.trim()" />
-        </form>
-        @if (picking() === 'new') { <ng-container [ngTemplateOutlet]="iconGrid" [ngTemplateOutletContext]="{form: 'new', current: newIcon}" /> }
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-sm font-semibold m-0">{{ 'spending.categories' | translate }}</h2>
+          <p-button size="small" icon="pi pi-plus" [label]="'spending.add' | translate" (onClick)="edit()" />
+        </div>
         <ul class="flex flex-col m-0 p-0 list-none divide-y divide-surface-200 dark:divide-surface-800">
           @for (c of options(); track c.id) {
-            <li class="flex flex-wrap items-center gap-1 py-1.5">
-              @if (editing() === c.id) {
-                <form class="flex flex-1 flex-wrap min-w-0 gap-1" (ngSubmit)="update(c)">
-                  <button type="button" class="w-10 shrink-0 rounded-md border border-surface-300 dark:border-surface-700 bg-transparent text-lg cursor-pointer hover:border-primary-500"
-                          [attr.aria-label]="iconLabel(editedIcon)" [attr.aria-expanded]="picking() === 'edit'" (click)="togglePicker('edit')"><app-category-icon [icon]="editedIcon" /></button>
-                  <input pInputText name="edited" class="flex-1 min-w-32" maxlength="60" [(ngModel)]="editedName" [attr.aria-label]="'spending.rename' | translate" />
-                  @if (!isInvestments(c.id)) {
-                    <p-inputnumber name="budget" class="w-44" inputStyleClass="w-full" [(ngModel)]="editedBudget" [min]="0" [max]="1000000000" [maxFractionDigits]="2" [locale]="locale()"
-                                   [suffix]="' ' + currency()" [placeholder]="'spending.monthly-budget' | translate" [ariaLabel]="'spending.monthly-budget' | translate" />
-                    <span class="flex items-center gap-2 text-sm text-surface-500">{{ 'spending.budget-from' | translate }}
-                      <p-datepicker name="budget-from" class="w-32" inputStyleClass="w-full" view="month" dateFormat="mm/yy" appendTo="body" [maxDate]="today" [(ngModel)]="budgetFrom" [ariaLabel]="'spending.budget-from' | translate" />
-                    </span>
-                  }
-                  <p-button type="submit" icon="pi pi-check" [text]="true" [ariaLabel]="'actions.save' | translate" [disabled]="saving() || !editedName.trim()" />
-                  <p-button type="button" icon="pi pi-times" severity="secondary" [text]="true" [ariaLabel]="'spending.cancel' | translate" (click)="editing.set(undefined)" />
-                </form>
-                @if (c.budgets?.length && !isInvestments(c.id)) {
-                  <ul class="w-full flex flex-col gap-0.5 m-0 pl-0 list-none text-xs text-surface-500" [attr.aria-label]="'spending.budget-history' | translate">
-                    @for (b of c.budgets; track b.month) {
-                      <li class="amount ![font-family:inherit]">{{ (b.amount ? 'spending.budget-since' : 'spending.budget-none-since') | translate: {amount: b.amount | money: currency(), month: monthLabel(b.month)} }}</li>
-                    }
-                  </ul>
-                }
-                @if (picking() === 'edit') { <ng-container [ngTemplateOutlet]="iconGrid" [ngTemplateOutletContext]="{form: 'edit', current: editedIcon}" /> }
-              } @else {
-                <app-category-icon class="text-lg mr-1" [icon]="c.icon" />
-                <span class="flex flex-col flex-1 min-w-0">
-                  <span class="text-sm break-words">{{ c.label }}</span>
-                  @if (c.budget && !isInvestments(c.id)) { <span class="text-xs text-surface-500 amount ![font-family:inherit]">{{ 'spending.budget-month' | translate: {amount: c.budget | money: currency()} }}</span> }
-                  @if (isInvestments(c.id)) { <span class="text-xs text-surface-500">{{ 'spending.investments-hint' | translate }}</span> }
-                </span>
-                <p-button icon="pi pi-pencil" severity="secondary" [text]="true" [ariaLabel]="('spending.edit' | translate) + ' ' + c.label" (click)="edit(c)" />
-                <p-button icon="pi pi-trash" severity="danger" [text]="true" [ariaLabel]="('actions.delete' | translate) + ' ' + c.label" (click)="deleteCategory($event, c)" />
-              }
+            <li class="flex items-center gap-1 py-1.5">
+              <app-category-icon class="text-lg mr-1" [icon]="c.icon" />
+              <span class="flex flex-col flex-1 min-w-0">
+                <span class="text-sm break-words">{{ c.label }}</span>
+                @if (c.budget && !isInvestments(c.id)) { <span class="text-xs text-surface-500 amount ![font-family:inherit]">{{ 'spending.budget-month' | translate: {amount: c.budget | money: currency()} }}</span> }
+                @if (isInvestments(c.id)) { <span class="text-xs text-surface-500">{{ 'spending.investments-hint' | translate }}</span> }
+              </span>
+              <p-button icon="pi pi-pencil" severity="secondary" [text]="true" [ariaLabel]="('spending.edit' | translate) + ' ' + c.label" (click)="edit(c)" />
+              <p-button icon="pi pi-trash" severity="danger" [text]="true" [ariaLabel]="('actions.delete' | translate) + ' ' + c.label" (click)="deleteCategory($event, c)" />
             </li>
           }
         </ul>
@@ -102,7 +59,7 @@
                       <ng-template #item let-o><app-category-icon class="mr-2" [icon]="o.icon" />{{ o.label }}</ng-template>
                     </p-select>
                     <p-button type="submit" icon="pi pi-check" [text]="true" [ariaLabel]="'actions.save' | translate" [disabled]="saving() || !editedPattern.trim() || !editedRuleCategory" />
-                    <p-button type="button" icon="pi pi-times" severity="secondary" [text]="true" [ariaLabel]="'spending.cancel' | translate" (click)="editingRule.set(undefined)" />
+                    <p-button type="button" icon="pi pi-times" severity="secondary" [text]="true" [ariaLabel]="'actions.cancel' | translate" (click)="editingRule.set(undefined)" />
                   </form>
                 } @else {
                   <span class="flex-1 min-w-0 break-words">“{{ r.pattern }}” <i class="pi pi-arrow-right !text-[10px] text-surface-400 mx-1" aria-hidden="true"></i> @if (option(r.category_id); as o) { <app-category-icon [icon]="o.icon" /> {{ o.label }} }</span>
@@ -117,3 +74,57 @@
     </div>
   }
 </div>
+
+<p-dialog appendTo="body" [visible]="editing() !== undefined" (visibleChange)="$event ? null : editing.set(undefined)" [modal]="true" [draggable]="false" [style]="{width: '30rem'}" [breakpoints]="{'640px': '95vw'}"
+          [header]="editing()?.id ? ('spending.edit' | translate) + ' ' + editing()!.label : ('spending.new-category' | translate)">
+  @if (editing(); as c) {
+    <form id="category-form" class="flex flex-col gap-4" (ngSubmit)="submit(c)">
+      <div class="flex flex-col gap-1.5">
+        <label for="category-name" class="text-sm">{{ 'spending.name' | translate }}</label>
+        <div class="flex gap-2">
+          <button type="button" class="w-10 shrink-0 rounded-md border border-surface-300 dark:border-surface-700 bg-transparent text-lg cursor-pointer hover:border-primary-500"
+                  [attr.aria-label]="iconLabel(icon)" [attr.aria-expanded]="picking()" (click)="picking.set(!picking())"><app-category-icon [icon]="icon" /></button>
+          <input pInputText id="category-name" name="name" class="flex-1 min-w-0" maxlength="60" [(ngModel)]="name" />
+        </div>
+      </div>
+      @if (picking()) {
+        <div class="flex flex-col gap-2">
+          <div class="grid grid-cols-[repeat(auto-fill,minmax(2.5rem,1fr))] gap-1" role="group" [attr.aria-label]="'spending.icon' | translate">
+            @for (choice of icons; track choice) {
+              <button type="button" class="h-10 rounded-md border bg-transparent text-lg cursor-pointer hover:border-primary-500"
+                      [class]="choice === icon ? 'border-primary-500' : 'border-transparent'" [attr.aria-pressed]="choice === icon" (click)="pickIcon(choice)">{{ choice }}</button>
+            }
+          </div>
+          <input #file type="file" accept="image/*" class="hidden" [attr.aria-label]="'spending.upload' | translate" (change)="pickImage(file)" />
+          <p-button type="button" size="small" severity="secondary" [outlined]="true" icon="pi pi-image" [label]="'spending.upload' | translate" (click)="file.click()" />
+        </div>
+      }
+      @if (!isInvestments(c.id)) {
+        <div class="grid grid-cols-[minmax(0,1fr)_8rem] gap-3">
+          <div class="flex flex-col gap-1.5">
+            <label for="category-budget" class="text-sm">{{ 'spending.monthly-budget' | translate }}</label>
+            <p-inputnumber inputId="category-budget" name="budget" class="w-full" inputStyleClass="w-full" [(ngModel)]="budget" [min]="0" [max]="1000000000" [maxFractionDigits]="2" [locale]="locale()" [suffix]="' ' + currency()" />
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <label for="category-budget-from" class="text-sm">{{ 'spending.budget-from' | translate }}</label>
+            <p-datepicker inputId="category-budget-from" name="budget-from" class="w-full" inputStyleClass="w-full" view="month" dateFormat="mm/yy" appendTo="body" [maxDate]="today" [(ngModel)]="budgetFrom" />
+          </div>
+        </div>
+        @if (c.budgets?.length) {
+          <div class="flex flex-col gap-1.5 text-sm">
+            <span id="budget-history">{{ 'spending.budget-history' | translate }}</span>
+            <ul class="flex flex-col gap-0.5 m-0 pl-0 list-none text-xs text-surface-500" aria-labelledby="budget-history">
+              @for (b of c.budgets; track b.month) {
+                <li class="amount ![font-family:inherit]">{{ (b.amount ? 'spending.budget-since' : 'spending.budget-none-since') | translate: {amount: b.amount | money: currency(), month: monthLabel(b.month)} }}</li>
+              }
+            </ul>
+          </div>
+        }
+      }
+    </form>
+  }
+  <ng-template #footer>
+    <p-button severity="secondary" [text]="true" [label]="'actions.cancel' | translate" (onClick)="editing.set(undefined)" />
+    <button pButton type="submit" form="category-form" [loading]="saving()" [disabled]="saving() || !name.trim()">{{ 'actions.save' | translate }}</button>
+  </ng-template>
+</p-dialog>

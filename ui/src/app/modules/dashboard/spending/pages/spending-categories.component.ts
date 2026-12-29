@@ -1,11 +1,11 @@
 import {Component, computed, inject, OnInit, signal} from '@angular/core';
 import {toSignal} from '@angular/core/rxjs-interop';
-import {NgTemplateOutlet} from '@angular/common';
 import {FormsModule} from '@angular/forms';
 import {TranslatePipe, TranslateService} from '@ngx-translate/core';
-import {concatMap, finalize, forkJoin, Observable, of} from 'rxjs';
-import {Button} from 'primeng/button';
+import {concatMap, finalize, forkJoin, Observable, of, tap} from 'rxjs';
+import {Button, ButtonDirective} from 'primeng/button';
 import {DatePicker} from 'primeng/datepicker';
+import {Dialog} from 'primeng/dialog';
 import {InputNumber} from 'primeng/inputnumber';
 import {InputText} from 'primeng/inputtext';
 import {Select} from 'primeng/select';
@@ -25,7 +25,7 @@ const REFUSALS = ['spending-category-exists', 'spending-rule-exists', 'spending-
 /** Spending categories (add, rename, icon, budget, delete) and the rules assigning them. */
 @Component({
   selector: 'app-spending-categories',
-  imports: [NgTemplateOutlet, FormsModule, TranslatePipe, Button, DatePicker, InputNumber, InputText, Select, ListSkeletonComponent, CategoryIconComponent, MoneyPipe],
+  imports: [FormsModule, TranslatePipe, Button, ButtonDirective, DatePicker, Dialog, InputNumber, InputText, Select, ListSkeletonComponent, CategoryIconComponent, MoneyPipe],
   templateUrl: './spending-categories.component.html',
 })
 export class SpendingCategoriesComponent implements OnInit {
@@ -48,15 +48,13 @@ export class SpendingCategoriesComponent implements OnInit {
   private readonly investmentsId = computed(() => this.categories().find(c => c.key === 'investments')?.id);
 
   protected readonly icons = CATEGORY_ICONS;
-  protected newName = '';
-  protected newIcon = CUSTOM_ICON;
-  /** Form whose icons are displayed. */
-  protected readonly picking = signal<'new' | 'edit' | undefined>(undefined);
-  /** Category being edited. */
-  protected readonly editing = signal<string | undefined>(undefined);
-  protected editedName = '';
-  protected editedIcon = '';
-  protected editedBudget: number | null = null;
+  /** Category of the dialog (without id: a new one, undefined: closed). */
+  protected readonly editing = signal<CategoryOption | undefined>(undefined);
+  /** The icons are displayed. */
+  protected readonly picking = signal(false);
+  protected name = '';
+  protected icon = CUSTOM_ICON;
+  protected budget: number | null = null;
   /** First month of the edited budget: the months before keep theirs. */
   protected budgetFrom: Date | null = null;
   protected readonly today = new Date();
@@ -104,44 +102,27 @@ export class SpendingCategoriesComponent implements OnInit {
     return id === this.investmentsId();
   }
 
-  protected addCategory(): void {
-    if (this.newName.trim()) {
-      this.save(this.spendingService.createSpendingCategory({name: this.newName, icon: this.newIcon}), () => {
-        this.newName = '';
-        this.newIcon = CUSTOM_ICON;
-        this.picking.set(undefined);
-      });
-    }
-  }
-
-  protected edit(category: CategoryOption): void {
-    this.editedName = category.label;
-    this.editedIcon = category.icon;
-    this.editedBudget = category.budget ? Number(category.budget) : null;
+  /** Opens the dialog, for a new category by default. */
+  protected edit(category: CategoryOption = {id: '', label: '', icon: CUSTOM_ICON}): void {
+    this.name = category.label;
+    this.icon = category.icon;
+    this.budget = category.budget ? Number(category.budget) : null;
     this.budgetFrom = this.today;
-    this.picking.set(undefined);
-    this.editing.set(category.id);
+    this.picking.set(false);
+    this.editing.set(category);
   }
 
-  protected togglePicker(form: 'new' | 'edit'): void {
-    this.picking.update(current => current === form ? undefined : form);
+  protected pickIcon(icon: string): void {
+    this.icon = icon;
+    this.picking.set(false);
   }
 
-  protected pickIcon(form: 'new' | 'edit', icon: string): void {
-    if (form === 'new') {
-      this.newIcon = icon;
-    } else {
-      this.editedIcon = icon;
-    }
-    this.picking.set(undefined);
-  }
-
-  protected async pickImage(form: 'new' | 'edit', input: HTMLInputElement): Promise<void> {
+  protected async pickImage(input: HTMLInputElement): Promise<void> {
     const file = input.files?.[0];
     input.value = ''; // the same file can be picked again
     if (file) {
       try {
-        this.pickIcon(form, await fileToIcon(file));
+        this.pickIcon(await fileToIcon(file));
       } catch {
         this.notificationService.showToastError('spending.errors.image-invalid');
       }
@@ -153,22 +134,31 @@ export class SpendingCategoriesComponent implements OnInit {
     return `${this.translate.instant('spending.icon')} ${isImage(icon) ? '' : icon}`.trim();
   }
 
-  protected update(category: CategoryOption): void {
-    if (this.editedName.trim()) {
-      // what was not changed is sent as stored: a default name stays translated
-      const stored = this.categories().find(c => c.id === category.id);
-      const name = this.editedName.trim() === category.label ? stored?.name : this.editedName;
-      const icon = this.editedIcon === category.icon ? stored?.icon : this.editedIcon;
-      const amount = this.editedBudget ? String(this.editedBudget) : '';
-      const from = this.budgetFrom ?? this.today;
-      const month = `${from.getFullYear()}-${String(from.getMonth() + 1).padStart(2, '0')}`;
-      const request = this.spendingService.updateSpendingCategory(category.id, {name, icon}).pipe(
-        concatMap(() => amount === budgetAt(category.budgets, month) ? of(null) : this.spendingService.setSpendingBudget(category.id, {amount, month})));
-      this.save(request, () => {
-        this.editing.set(undefined);
-        this.picking.set(undefined);
-      });
+  protected submit(category: CategoryOption): void {
+    if (!this.name.trim() || this.saving()) {
+      return;
     }
+    const amount = this.budget ? String(this.budget) : '';
+    const from = this.budgetFrom ?? this.today;
+    const month = `${from.getFullYear()}-${String(from.getMonth() + 1).padStart(2, '0')}`;
+    this.save(this.saveCategory(category).pipe(
+      concatMap(({id}) => amount === budgetAt(category.budgets, month) ? of(null) : this.spendingService.setSpendingBudget(id ?? '', {amount, month}))),
+      () => this.editing.set(undefined));
+  }
+
+  private saveCategory(category: CategoryOption): Observable<ModelsSpendingCategory> {
+    if (!category.id) {
+      return this.spendingService.createSpendingCategory({name: this.name, icon: this.icon}).pipe(tap(created => {
+        // saving again after a refused budget must not create it twice
+        this.categories.update(list => [...list, created]);
+        this.editing.set(this.option(created.id));
+      }));
+    }
+    // what was not changed is sent as stored: a default name stays translated
+    const stored = this.categories().find(c => c.id === category.id);
+    const name = this.name.trim() === category.label ? stored?.name : this.name;
+    const icon = this.icon === category.icon ? stored?.icon : this.icon;
+    return this.spendingService.updateSpendingCategory(category.id, {name, icon});
   }
 
   protected deleteCategory(event: Event, category: CategoryOption): void {

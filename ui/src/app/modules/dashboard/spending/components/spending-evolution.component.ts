@@ -42,10 +42,10 @@ const MAX_MONTHS = 240;
       @if (failed()) {
         <p class="text-sm text-surface-500 m-0">{{ 'spending.error' | translate }}</p>
       } @else if (chart().lines.length) {
-        <app-line-chart [dates]="chart().dates" [lines]="chart().lines" [includeZero]="true" granularity="month" [locale]="lang()" [currency]="spending()?.currency"
+        <app-line-chart [dates]="chart().dates" [lines]="chart().lines" [hidden]="chart().hidden" (legendClick)="toggle($event)" [includeZero]="true" granularity="month" [locale]="lang()" [currency]="spending()?.currency"
                         [ariaLabel]="'spending.evolution' | translate" />
       } @else {
-        <p class="h-48 m-0 flex items-center justify-center text-sm text-surface-500">{{ (spending() ? 'spending.evolution-empty' : 'spending.loading') | translate }}</p>
+        <p class="h-48 m-0 flex items-center justify-center text-sm text-surface-500">{{ (spending() ? 'spending.empty' : 'spending.loading') | translate }}</p>
       }
     </section>
   `,
@@ -64,9 +64,10 @@ export class SpendingEvolutionComponent implements OnInit {
   protected readonly failed = signal(false);
   protected readonly spending = signal<ModelsSpending | undefined>(undefined);
   protected readonly span = signal<'12' | '36' | 'years'>('12');
-  /** Picked line of each color (undefined: free). A line keeps its color when others come and go. */
-  private readonly slots = signal<(string | undefined)[]>([]);
-  protected readonly picked = computed(() => this.slots().filter((id): id is string => id !== undefined));
+  /** Line of each color, which it keeps when others come and go: the legend. */
+  private readonly slots = signal<string[]>([]);
+  /** Displayed lines, from the list or the legend. */
+  protected readonly picked = signal<string[]>([]);
   protected readonly spans = computed(() => {
     this.langChange();
     const years = new Date().getFullYear() - this.firstYear() + 1;
@@ -87,10 +88,10 @@ export class SpendingEvolutionComponent implements OnInit {
     const recent = -Number(yearly ? 0 : this.span());
     const lines = this.slots().flatMap((id, i) => {
       const amounts = id === TOTAL ? totals : s?.categories?.find(c => (c.category_id ?? '') === id)?.amounts;
-      return id === undefined || !amounts ? [] : [{key: id, label: labels.get(id) ?? '', color: SERIES[i],
+      return !amounts ? [] : [{key: id, label: labels.get(id) ?? '', color: SERIES[i],
         values: yearly ? yearlyAverages(months, amounts, totals).map(y => y.average) : amounts.slice(recent).map(Number)}];
     });
-    return {lines, dates: yearly ? yearlyAverages(months, totals, totals).map(y => y.year) : months.slice(recent)};
+    return {lines, hidden: lines.map(l => !this.picked().includes(l.key)), dates: yearly ? yearlyAverages(months, totals, totals).map(y => y.year) : months.slice(recent)};
   });
 
   ngOnInit(): void {
@@ -100,7 +101,7 @@ export class SpendingEvolutionComponent implements OnInit {
       next: s => {
         const total = (amounts?: string[]) => (amounts ?? []).slice(-12).reduce((sum, a) => sum + Number(a), 0);
         const biggest = [...s.categories ?? []].sort((a, b) => total(b.amounts) - total(a.amounts)).slice(0, DEFAULT_LINES);
-        this.slots.set(biggest.map(c => c.category_id ?? ''));
+        this.pick(biggest.map(c => c.category_id ?? ''));
         this.spending.set(s);
       },
       error: () => this.failed.set(true),
@@ -109,6 +110,13 @@ export class SpendingEvolutionComponent implements OnInit {
 
   protected pick(ids: string[] | null): void {
     this.slots.update(slots => assignSlots(slots, ids ?? []));
+    this.picked.set(ids ?? []);
+  }
+
+  protected toggle(index: number): void {
+    const {key} = this.chart().lines[index];
+    const picked = this.picked();
+    this.pick(picked.includes(key) ? picked.filter(id => id !== key) : [...picked, key]);
   }
 
   protected lang(): string {

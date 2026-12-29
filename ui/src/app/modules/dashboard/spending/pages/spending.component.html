@@ -25,9 +25,9 @@
           </span>
         }
         @if (spending()?.account_count) {
-          <p-button class="max-sm:hidden" severity="secondary" [outlined]="true" icon="pi pi-download" [label]="'spending.export' | translate" [loading]="exporting()" (onClick)="exportMenu.toggle($event)" />
-          <p-button class="sm:hidden" severity="secondary" [outlined]="true" icon="pi pi-download" [ariaLabel]="'spending.export' | translate" [loading]="exporting()" (onClick)="exportMenu.toggle($event)" />
-          <p-menu #exportMenu [model]="exportItems" [popup]="true" appendTo="body" />
+          <p-button class="max-sm:hidden" severity="secondary" [outlined]="true" icon="pi pi-download" [label]="'spending.export' | translate" [loading]="exporting()" (onClick)="exportDialog.set(true)" />
+          <p-button class="sm:hidden" severity="secondary" [outlined]="true" icon="pi pi-download" [ariaLabel]="'spending.export' | translate" [loading]="exporting()" (onClick)="exportDialog.set(true)" />
+          <app-spending-export-dialog [(visible)]="exportDialog" [period]="periodLabel()" [exporting]="exporting()" (export)="export($event.format, $event.payments)" />
         }
       </div>
     }
@@ -120,7 +120,7 @@
                     @if (chart().legends.length === 0) {
                       <p class="h-48 m-0 flex items-center justify-center text-sm text-surface-500">{{ 'spending.chart-empty' | translate }}</p>
                     } @else if (chartView() === 'lines') {
-                      <app-line-chart [dates]="chartDates()" [lines]="chartLines()" [includeZero]="true" granularity="month" [locale]="lang()" [currency]="s.currency" [ariaLabel]="'spending.by-month' | translate" />
+                      <app-line-chart [dates]="chartDates()" [lines]="chartLines()" [hidden]="chart().hidden" [legendTitles]="chart().titles" (legendClick)="toggleSeries($event)" [includeZero]="true" granularity="month" [locale]="lang()" [currency]="s.currency" [ariaLabel]="'spending.by-month' | translate" />
                     } @else {
                     <app-bar-chart [rows]="chart().rows" [legends]="chart().legends" [legendTitles]="chart().titles" [colors]="chart().colors" [hidden]="chart().hidden" (legendClick)="toggleSeries($event)" granularity="month" [locale]="lang()" [currency]="s.currency"
                                    [ariaLabel]="'spending.by-month' | translate" />

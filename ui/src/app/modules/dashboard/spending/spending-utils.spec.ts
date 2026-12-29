@@ -94,8 +94,8 @@ describe('spending utils', () => {
   });
 
   it('keeps the color of a line when others come and go', () => {
-    const slots = assignSlots(['a', 'b', 'c'], ['a', 'c']);
-    expect(slots).toEqual(['a', undefined, 'c']);
-    expect(assignSlots(slots, ['a', 'c', '', 'd'])).toEqual(['a', '', 'c', 'd']);
+    // an unpicked line stays in the legend, until a new one needs its color
+    expect(assignSlots(['a', 'b', 'c'], ['a', 'c', ''])).toEqual(['a', 'b', 'c', '']);
+    expect(assignSlots(['a', 'b', 'c', 'd', 'e', 'f', 'g'], ['a', 'c', 'h'])).toEqual(['a', 'h', 'c', 'd', 'e', 'f', 'g']);
   });
 });

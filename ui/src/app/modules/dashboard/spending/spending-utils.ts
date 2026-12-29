@@ -189,12 +189,14 @@ export function yearlyAverages(months: string[], amounts: string[], totals: stri
   return [...years].map(([year, values]) => ({year, average: values.reduce((total, v) => total + v, 0) / values.length}));
 }
 
-/** Slots after a change of the picked ids: those which stay keep their slot, the new ones take the free ones. */
-export function assignSlots(slots: (string | undefined)[], ids: string[]): (string | undefined)[] {
-  const result = slots.map(id => id !== undefined && ids.includes(id) ? id : undefined);
-  for (const id of ids.filter(i => !result.includes(i))) {
-    const free = result.indexOf(undefined);
-    result[free < 0 ? result.length : free] = id;
+/** Slots (at most `SERIES.length`) after a change of the picked ids. An id keeps its slot once unpicked, until a new one needs it. */
+export function assignSlots(slots: string[], ids: string[]): string[] {
+  const result = [...slots];
+  for (const id of ids.filter(i => !slots.includes(i))) {
+    const free = result.length < SERIES.length ? result.length : result.findIndex(s => !ids.includes(s));
+    if (free >= 0) {
+      result[free] = id;
+    }
   }
   return result;
 }
