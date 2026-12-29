@@ -3162,6 +3162,7 @@ type OIDCSettings struct {
 	SkipEmailVerified bool                   `protobuf:"varint,13,opt,name=skip_email_verified,json=skipEmailVerified,proto3" json:"skip_email_verified,omitempty"` // insecure: trust unverified emails
 	SkipIssuerCheck   bool                   `protobuf:"varint,14,opt,name=skip_issuer_check,json=skipIssuerCheck,proto3" json:"skip_issuer_check,omitempty"`       // insecure: accept a different issuer name than the discovery URL
 	IconUrl           string                 `protobuf:"bytes,15,opt,name=icon_url,json=iconUrl,proto3" json:"icon_url,omitempty"`                                  // image shown on the login button (http, https or data:image URL)
+	SignupEnabled     *bool                  `protobuf:"varint,16,opt,name=signup_enabled,json=signupEnabled,proto3,oneof" json:"signup_enabled,omitempty"`         // create an account at the first login of an unknown email (unset: follows the signup setting)
 	unknownFields     protoimpl.UnknownFields
 	sizeCache         protoimpl.SizeCache
 }
@@ -3299,6 +3300,13 @@ func (x *OIDCSettings) GetIconUrl() string {
 		return x.IconUrl
 	}
 	return ""
+}
+
+func (x *OIDCSettings) GetSignupEnabled() bool {
+	if x != nil && x.SignupEnabled != nil {
+		return *x.SignupEnabled
+	}
+	return false
 }
 
 var File_auth_proto protoreflect.FileDescriptor
@@ -3540,7 +3548,7 @@ const file_auth_proto_rawDesc = "" +
 	"\x0eSignupSettings\x12\x18\n" +
 	"\aenabled\x18\x01 \x01(\bR\aenabled\x12\x16\n" +
 	"\x06locked\x18\x02 \x01(\bR\x06locked\"\x18\n" +
-	"\x16GetOIDCSettingsRequest\"\xa9\x04\n" +
+	"\x16GetOIDCSettingsRequest\"\xe8\x04\n" +
 	"\fOIDCSettings\x12\x18\n" +
 	"\aenabled\x18\x01 \x01(\bR\aenabled\x12#\n" +
 	"\rprovider_name\x18\x02 \x01(\tR\fproviderName\x12\x1d\n" +
@@ -3560,7 +3568,9 @@ const file_auth_proto_rawDesc = "" +
 	"\frole_mapping\x18\f \x03(\tR\vroleMapping\x12.\n" +
 	"\x13skip_email_verified\x18\r \x01(\bR\x11skipEmailVerified\x12*\n" +
 	"\x11skip_issuer_check\x18\x0e \x01(\bR\x0fskipIssuerCheck\x12\x19\n" +
-	"\bicon_url\x18\x0f \x01(\tR\aiconUrl*i\n" +
+	"\bicon_url\x18\x0f \x01(\tR\aiconUrl\x12*\n" +
+	"\x0esignup_enabled\x18\x10 \x01(\bH\x00R\rsignupEnabled\x88\x01\x01B\x11\n" +
+	"\x0f_signup_enabled*i\n" +
 	"\n" +
 	"OtpPurpose\x12\x0f\n" +
 	"\vUNSPECIFIED\x10\x00\x12\x12\n" +
@@ -3768,6 +3778,7 @@ func file_auth_proto_init() {
 	}
 	file_auth_proto_msgTypes[7].OneofWrappers = []any{}
 	file_auth_proto_msgTypes[29].OneofWrappers = []any{}
+	file_auth_proto_msgTypes[54].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{

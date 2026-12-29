@@ -176,7 +176,8 @@ ENCRYPTION_PREVIOUS_KEYS = ""
 TOTP_ISSUER = "Fihub"
 
 # Allow new accounts (email signup and first SSO login). "false" disables them for good: the admin panel setting
-# can then not enable them. With "true", the admin panel decides (enabled until changed there).
+# can then not enable them. With "true", the admin panel decides (enabled until changed there), with a separate
+# switch for single sign-on.
 # Default value: "true"
 SIGNUP_ENABLED = "true"
 

@@ -189,7 +189,7 @@ func OIDCLogin(w http.ResponseWriter, r *http.Request) {
 //	@Id				OIDCCallback
 //
 //	@Summary		Single sign-on callback
-//	@Description	Verifies the provider's answer, opens a session (creating the user when signups are enabled),
+//	@Description	Verifies the provider's answer, opens a session (creating the user when the settings allow it),
 //	@Description	syncs the roles mapped from the provider's groups, then redirects to the UI.
 //	@Tags			Auth
 //	@Success		302	"Redirect to the UI"
@@ -557,7 +557,7 @@ func oidcSettingsToModel(s *authpb.OIDCSettings) models.OIDCSettings {
 		ClientSecretSet: s.GetClientSecretSet(), RedirectURL: s.GetRedirectUrl(), AdditionalScopes: s.GetAdditionalScopes(),
 		RoleClaim: s.GetRoleClaim(), AllowedRoles: s.GetAllowedRoles(), AdminRoles: s.GetAdminRoles(),
 		RoleMapping: s.GetRoleMapping(), SkipEmailVerified: s.GetSkipEmailVerified(), SkipIssuerCheck: s.GetSkipIssuerCheck(),
-		IconURL: s.GetIconUrl(),
+		IconURL: s.GetIconUrl(), SignupEnabled: s.SignupEnabled,
 	}
 }
 
@@ -610,6 +610,7 @@ func SetOIDCSettings(w http.ResponseWriter, r *http.Request) {
 		ClientSecret: in.ClientSecret, RedirectUrl: in.RedirectURL, AdditionalScopes: in.AdditionalScopes,
 		RoleClaim: in.RoleClaim, AllowedRoles: in.AllowedRoles, AdminRoles: in.AdminRoles, RoleMapping: in.RoleMapping,
 		SkipEmailVerified: in.SkipEmailVerified, SkipIssuerCheck: in.SkipIssuerCheck, IconUrl: in.IconURL,
+		SignupEnabled: in.SignupEnabled,
 	})
 	if err != nil {
 		if status.Code(err) == codes.InvalidArgument {

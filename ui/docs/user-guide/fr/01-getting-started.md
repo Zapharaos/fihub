@@ -28,10 +28,10 @@ Si l'administrateur de votre instance l'a activée, la page de connexion affiche
 - Si un compte Fihub existe déjà avec la même adresse e-mail, c'est ce compte qui est ouvert. La première fois, Fihub l'associe au fournisseur :
   - avec l'authentification à deux facteurs, vous saisissez une fois un code de votre application (ou un code de récupération) ; votre mot de passe est conservé ;
   - sans elle, le mot de passe, les sessions ouvertes et les jetons MCP du compte sont supprimés, au cas où une autre personne les détiendrait. Pour vous reconnecter avec un mot de passe, utilisez **Mot de passe oublié**.
-- Sinon, un compte est créé avec votre nom et votre e-mail, à condition que les inscriptions soient ouvertes.
+- Sinon, un compte est créé avec votre nom et votre e-mail, à condition que l'administrateur l'autorise (c'est possible même si les inscriptions sont fermées).
 - Vos rôles peuvent être fixés par le fournisseur et mis à jour à chaque connexion.
 
-Messages possibles : « Aucun compte n'existe pour cet email et les inscriptions sont fermées », « Votre compte n'a aucun des rôles autorisés à se connecter », « La connexion unique a expiré, veuillez réessayer ». En cas de doute, contactez l'administrateur.
+Messages possibles : « Aucun compte n'existe pour cet email, et l'authentification unique ne peut pas en créer ici », « Votre compte n'a aucun des rôles autorisés à se connecter », « La connexion unique a expiré, veuillez réessayer ». En cas de doute, contactez l'administrateur.
 
 ## Mot de passe oublié (`/auth/password`)
 

@@ -28,10 +28,10 @@ If your instance administrator has enabled it, the sign-in page shows a **Contin
 - If a Fihub account already exists with the same email address, that account is opened. The first time, Fihub links it to the provider:
   - with two-factor authentication, you enter a code of your authenticator app (or a recovery code) once; your password is kept;
   - without it, the password, the open sessions and the MCP tokens of the account are removed, in case someone else had them. To log in with a password again, use **Forgot password**.
-- Otherwise an account is created with your name and email, provided sign-ups are open.
+- Otherwise an account is created with your name and email, provided the administrator allows it (this can be allowed even when sign-ups are closed).
 - Your roles can be set by the provider and are updated at each sign-in.
 
-Possible messages: "No account exists for this email and sign-ups are closed", "Your account has none of the roles allowed to sign in", "Single sign-on has expired, please try again". If in doubt, contact your administrator.
+Possible messages: "No account exists for this email, and single sign-on cannot create one here", "Your account has none of the roles allowed to sign in", "Single sign-on has expired, please try again". If in doubt, contact your administrator.
 
 ## Forgot password (`/auth/password`)
 

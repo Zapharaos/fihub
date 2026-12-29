@@ -56,6 +56,7 @@ func TestSignupSettings(t *testing.T) {
 func TestGenerateExternalToken_UnknownUserWithSignupsDisabled(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	repository := mocks.NewAuthRepository(ctrl)
+	repository.EXPECT().GetSetting(oidcSettingKey).Return("", false, nil)
 	repository.EXPECT().GetSetting(signupSettingKey).Return("false", true, nil)
 	repository.EXPECT().GetUserIDByIdentity("iss", "sub").Return(uuid.Nil, false, nil)
 	t.Cleanup(repositories.ReplaceGlobals(repository))
@@ -67,6 +68,39 @@ func TestGenerateExternalToken_UnknownUserWithSignupsDisabled(t *testing.T) {
 	_, err := NewAuthService(userClient).GenerateExternalToken(context.Background(),
 		&authpb.GenerateExternalTokenRequest{Email: "new@test.com", Issuer: "iss", Subject: "sub"})
 	assert.Equal(t, codes.PermissionDenied, status.Code(err))
+}
+
+// Single sign-on has its own setting: unset, it follows the signups; the configuration lock wins over both
+func TestRequireExternalSignupEnabled(t *testing.T) {
+	yes, no := true, false
+	for name, tc := range map[string]struct {
+		signups string
+		sso     *bool
+		locked  bool
+		allowed bool
+	}{
+		"unset, signups open":   {signups: "true", allowed: true},
+		"unset, signups closed": {signups: "false"},
+		"on, signups closed":    {signups: "false", sso: &yes, allowed: true},
+		"off, signups open":     {signups: "true", sso: &no},
+		"on, locked":            {signups: "true", sso: &yes, locked: true},
+	} {
+		t.Run(name, func(t *testing.T) {
+			store := memorySettings(t)
+			store[signupSettingKey] = tc.signups
+			saved, err := NewAuthService(nil).SetOIDCSettings(context.Background(), &authpb.OIDCSettings{SignupEnabled: tc.sso})
+			assert.NoError(t, err)
+			assert.Equal(t, tc.sso, saved.SignupEnabled)
+			viper.Set("SIGNUP_ENABLED", !tc.locked)
+			t.Cleanup(func() { viper.Set("SIGNUP_ENABLED", true) })
+
+			if tc.allowed {
+				assert.NoError(t, requireExternalSignupEnabled())
+			} else {
+				assert.Equal(t, ErrSignupDisabled, requireExternalSignupEnabled())
+			}
+		})
+	}
 }
 
 func TestGenerateExternalToken_EmailRequired(t *testing.T) {

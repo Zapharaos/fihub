@@ -23,6 +23,7 @@ export interface ModelsOIDCSettings {
     redirect_url?: string;
     role_claim?: string;
     role_mapping?: Array<string>;
+    signup_enabled?: boolean;
     skip_email_verified?: boolean;
     skip_issuer_check?: boolean;
 }

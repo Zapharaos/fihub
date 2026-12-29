@@ -10,6 +10,17 @@
         </div>
         <p-toggleswitch class="shrink-0" inputId="sso-enabled" name="enabled" [(ngModel)]="settings.enabled" />
       </div>
+      <div class="flex items-center justify-between gap-4">
+        <div class="flex flex-col gap-1.5">
+          <label for="sso-signup" class="text-sm font-medium">{{ 'admin.sso.signup' | translate }}</label>
+          <span class="text-xs text-surface-500">{{ (authConfig().signup_locked ? 'admin.overview.signup.locked' : 'admin.sso.signup-hint') | translate }}</span>
+        </div>
+        <p-toggleswitch class="shrink-0" inputId="sso-signup" name="signup_enabled" [disabled]="!!authConfig().signup_locked"
+                        [ngModel]="signupEnabled()" (ngModelChange)="settings.signup_enabled = $event" />
+      </div>
+      @if (signupEnabled() && !lists.allowed_roles.trim()) {
+        <p-message severity="warn" icon="pi pi-exclamation-triangle">{{ 'admin.sso.signup-open-warning' | translate }}</p-message>
+      }
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
         <div class="flex flex-col gap-1.5">

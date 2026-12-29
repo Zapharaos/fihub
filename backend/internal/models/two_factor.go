@@ -104,7 +104,8 @@ type SignupSettingsInput struct {
 }
 
 // OIDCSettings are the single sign-on settings of the admin panel. ClientSecret is write only: empty keeps the
-// stored one, ClientSecretSet tells whether one is stored.
+// stored one, ClientSecretSet tells whether one is stored. SignupEnabled allows the first login of an unknown email to
+// create an account: absent, it follows the signup setting.
 type OIDCSettings struct {
 	Enabled           bool     `json:"enabled"`
 	ProviderName      string   `json:"provider_name"`
@@ -121,4 +122,5 @@ type OIDCSettings struct {
 	SkipEmailVerified bool     `json:"skip_email_verified"`
 	SkipIssuerCheck   bool     `json:"skip_issuer_check"`
 	IconURL           string   `json:"icon_url"`
+	SignupEnabled     *bool    `json:"signup_enabled,omitempty"`
 }

@@ -99,7 +99,7 @@
             },
             "signup": {
                 "title": "Inscriptions",
-                "hint": "Autoriser les nouveaux comptes (inscription par email et première connexion unique).",
+                "hint": "Autoriser les nouveaux comptes par email. L'authentification unique suit ce réglage tant qu'il n'est pas changé sur sa propre page.",
                 "locked": "Désactivées par la configuration du serveur (SIGNUP_ENABLED).",
                 "update-error": "Le réglage des inscriptions n'a pas pu être enregistré."
             },
@@ -372,6 +372,9 @@
             "title": "Authentification unique",
             "enabled": "Activer l'authentification unique",
             "enabled-hint": "Affiche un bouton de connexion pour le fournisseur OpenID Connect ci-dessous.",
+            "signup": "Créer un compte à la première connexion",
+            "signup-hint": "Pour les personnes sans compte fihub. Fonctionne même si les inscriptions sont fermées. Les comptes existants peuvent toujours se connecter.",
+            "signup-open-warning": "Aucun rôle n'est exigé ci-dessous : toute personne ayant un compte chez ce fournisseur peut entrer. Renseignez les rôles si le fournisseur est ouvert au public.",
             "provider-name": "Nom du fournisseur (bouton de connexion)",
             "issuer-url": "URL de l'émetteur",
             "client-id": "ID client",
@@ -560,7 +563,7 @@
                 "token-invalid": "La réponse du fournisseur d'identité est invalide.",
                 "email-missing": "Le fournisseur d'identité n'a pas partagé votre email.",
                 "email-unverified": "Votre email n'est pas vérifié par le fournisseur d'identité.",
-                "signup-disabled": "Aucun compte n'existe pour cet email et les inscriptions sont fermées.",
+                "signup-disabled": "Aucun compte n'existe pour cet email, et l'authentification unique ne peut pas en créer ici.",
                 "login-failed": "La connexion unique a échoué.",
                 "role-sync-failed": "Vos rôles n'ont pas pu être synchronisés, contactez un administrateur.",
                 "role-denied": "Votre compte n'a aucun des rôles autorisés à se connecter.",
