@@ -3401,13 +3401,13 @@
             "state-done": "Checked",
             "state-changed": "Changed since"
         },
-        "title": "Spending",
+        "title": "Income and spending",
         "subtitle": "What came in and went out of your bank accounts, by month or by year.",
         "year": "Year",
         "month": "Month",
         "all-months": "All",
-        "error": "Could not load your spending.",
-        "no-account": "No bank account is linked yet: the spending is computed from your bank transactions.",
+        "error": "Could not load your income and spending.",
+        "no-account": "No bank account is linked yet: the income and spending are computed from your bank transactions.",
         "missing-rates": "{{count}} payment(s) left out: no exchange rate available.",
         "by-month": "Month by month",
         "chart-shown": "Categories to show in the chart",
@@ -3444,7 +3444,6 @@
         "automatic": "Automatic",
         "manual": "Chosen by you",
         "category-of": "Category of {{name}}",
-        "categories": "Categories",
         "new-category": "New category",
         "add": "Add",
         "edit": "Edit",
@@ -3453,7 +3452,7 @@
         "investments-hint": "Left out of the spending. Transfers to your brokers go here automatically, except brokers where you also have a bank account.",
         "delete-category": "Delete the category \"{{name}}\"? Its rules are deleted too, and its payments go back to their automatic category.",
         "rules": "Rules",
-        "rules-hint": "When the counterparty contains the text, the payment gets the category, past payments included. The longest text wins, and a category you chose on a payment is never changed.",
+        "rules-hint": "When the counterparty contains the text, the payment gets the category, past payments included. The longest text wins, and a category you chose on a payment is never changed. A rule to an income category only applies to money in.",
         "pattern": "Counterparty contains…",
         "no-rule": "No rule yet.",
         "errors": {
@@ -3478,7 +3477,12 @@
             "taxes": "Taxes",
             "cash": "Cash withdrawals",
             "fees": "Bank fees",
-            "investments": "Investments"
+            "investments": "Investments",
+            "salary": "Salary",
+            "benefits": "Benefits",
+            "rental": "Rent received",
+            "interest": "Interest and dividends",
+            "sales": "Sales"
         },
         "export-name": {
             "pdf": "PDF report",
@@ -3489,6 +3493,25 @@
         "budget-none": "No budget",
         "budget-add": "New amount",
         "budget-twice": "Each amount must start in a different month.",
-        "budget-hint": "Each amount applies until the next one. To change the budget without touching the past months, add a new amount."
+        "budget-hint": "Each amount applies until the next one. To change the budget without touching the past months, add a new amount.",
+        "kind": "Shown",
+        "other-income": "Other income",
+        "refund-of": "Spending (refund)",
+        "categories-spending": "Spending categories",
+        "categories-income": "Income categories",
+        "new-income-category": "New income category",
+        "income": {
+            "evolution": "Income over time",
+            "empty": "No income over this period.",
+            "chart-empty": "No income in these categories over this period.",
+            "pace": "Income day by day",
+            "hint": "Internal transfers and money back from your investments are left out. Money in without a category goes to “Other income”.",
+            "add-rule": "Add a rule to sort your salary every month",
+            "compare-more": "You received {{amount}} more.",
+            "compare-less": "You received {{amount}} less.",
+            "compare-same": "You received the same amount.",
+            "top-payees": "Where the money comes from",
+            "biggest": "Biggest amounts received"
+        }
     }
 }

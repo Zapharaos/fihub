@@ -8,13 +8,15 @@
     </div>
   } @else {
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 max-md:gap-4 items-start">
-      <section class="section-card p-5 flex flex-col gap-4" data-testid="categories">
+      <div class="flex flex-col gap-6 max-md:gap-4">
+      @for (group of groups(); track group.income) {
+      <section class="section-card p-5 flex flex-col gap-4" [attr.data-testid]="group.income ? 'income-categories' : 'categories'">
         <div class="flex items-center justify-between gap-2">
-          <h2 class="text-sm font-semibold m-0">{{ 'spending.categories' | translate }}</h2>
-          <p-button size="small" icon="pi pi-plus" [label]="'spending.add' | translate" (onClick)="edit()" />
+          <h2 class="text-sm font-semibold m-0">{{ (group.income ? 'spending.categories-income' : 'spending.categories-spending') | translate }}</h2>
+          <p-button size="small" icon="pi pi-plus" [label]="'spending.add' | translate" (onClick)="add(group.income)" />
         </div>
         <ul class="flex flex-col m-0 p-0 list-none divide-y divide-surface-200 dark:divide-surface-800">
-          @for (c of options(); track c.id) {
+          @for (c of group.options; track c.id) {
             <li class="flex items-center gap-1 py-1.5">
               <app-category-icon class="text-lg mr-1" [icon]="c.icon" />
               <span class="flex flex-col flex-1 min-w-0">
@@ -27,7 +29,7 @@
                     }
                   </span>
                 }
-                @if (!isInvestments(c.id) && advice(c); as suggested) {
+                @if (!group.income && !isInvestments(c.id) && advice(c); as suggested) {
                   <button type="button" class="self-start border-0 bg-transparent p-0 text-left text-xs text-primary-500 hover:underline cursor-pointer" (click)="edit(c); useAmount(suggested.amount)"
                     >{{ 'spending.suggest.' + suggested.key | translate: {amount: suggested.amount + '' | money: currency()} }}</button>
                 }
@@ -39,6 +41,8 @@
           }
         </ul>
       </section>
+      }
+      </div>
 
       <section class="section-card p-5 flex flex-col gap-4" data-testid="rules">
         <div class="flex flex-col gap-1">
@@ -48,7 +52,7 @@
         <form class="flex flex-wrap gap-2" (ngSubmit)="addRule()">
           <input pInputText name="pattern" class="flex-1 min-w-40" maxlength="100" [(ngModel)]="pattern"
                  [placeholder]="'spending.pattern' | translate" [attr.aria-label]="'spending.pattern' | translate" />
-          <p-select name="category" class="flex-1 min-w-40" [options]="options()" optionValue="id" optionLabel="label" [filter]="true" filterBy="label" appendTo="body"
+          <p-select name="category" class="flex-1 min-w-40" [options]="ruleOptions()" [group]="true" optionValue="id" optionLabel="label" [filter]="true" filterBy="label" appendTo="body"
                     [(ngModel)]="ruleCategory" [placeholder]="'spending.category-label' | translate" [ariaLabel]="'spending.category-label' | translate">
             <ng-template #selectedItem let-o><app-category-icon class="mr-2" [icon]="o.icon" />{{ o.label }}</ng-template>
             <ng-template #item let-o><app-category-icon class="mr-2" [icon]="o.icon" />{{ o.label }}</ng-template>
@@ -64,7 +68,7 @@
                 @if (editingRule() === r.id) {
                   <form class="flex flex-1 flex-wrap min-w-0 gap-1" (ngSubmit)="updateRule(r)">
                     <input pInputText name="edited-pattern" class="flex-1 min-w-32" maxlength="100" [(ngModel)]="editedPattern" [attr.aria-label]="'spending.pattern' | translate" />
-                    <p-select name="edited-category" class="flex-1 min-w-32" [options]="options()" optionValue="id" optionLabel="label" [filter]="true" filterBy="label" appendTo="body"
+                    <p-select name="edited-category" class="flex-1 min-w-32" [options]="ruleOptions()" [group]="true" optionValue="id" optionLabel="label" [filter]="true" filterBy="label" appendTo="body"
                               [(ngModel)]="editedRuleCategory" [ariaLabel]="'spending.category-label' | translate">
                       <ng-template #selectedItem let-o><app-category-icon class="mr-2" [icon]="o.icon" />{{ o.label }}</ng-template>
                       <ng-template #item let-o><app-category-icon class="mr-2" [icon]="o.icon" />{{ o.label }}</ng-template>
@@ -87,7 +91,7 @@
 </div>
 
 <p-dialog appendTo="body" [visible]="editing() !== undefined" (visibleChange)="$event ? null : editing.set(undefined)" [modal]="true" [draggable]="false" [style]="{width: '30rem'}" [breakpoints]="{'640px': '95vw'}"
-          [header]="editing()?.id ? ('spending.edit' | translate) + ' ' + editing()!.label : ('spending.new-category' | translate)">
+          [header]="editing()?.id ? ('spending.edit' | translate) + ' ' + editing()!.label : ((editing()?.income ? 'spending.new-income-category' : 'spending.new-category') | translate)">
   @if (editing(); as c) {
     <form id="category-form" class="flex flex-col gap-4" (ngSubmit)="submit(c)">
       <div class="flex flex-col gap-1.5">
@@ -110,7 +114,7 @@
           <p-button type="button" size="small" severity="secondary" [outlined]="true" icon="pi pi-image" [label]="'spending.upload' | translate" (click)="file.click()" />
         </div>
       }
-      @if (!isInvestments(c.id)) {
+      @if (!c.income && !isInvestments(c.id)) {
         <fieldset class="flex flex-col gap-2 m-0 p-0 border-0 min-w-0" data-testid="budgets">
           <legend class="text-sm p-0 mb-1">{{ 'spending.monthly-budget' | translate }}</legend>
           @if (budgets.length) {

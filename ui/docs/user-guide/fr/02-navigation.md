@@ -14,7 +14,7 @@ Une fois connecté, le menu latéral (ou le bouton **Menu** sur mobile) est orga
 | Analyses | Analyse | `/dashboard/analysis` |
 | | Comparer | `/dashboard/compare` |
 | | Fiscalité | `/dashboard/tax` |
-| | Dépenses | `/dashboard/spending` |
+| | Revenus et dépenses | `/dashboard/spending` |
 | Synchronisation | Historique des synchros | `/dashboard/sync` |
 | — | Notifications (badge du nombre de non lues) | `/notifications` |
 | — | Administration (si vous avez la permission) | `/dashboard/admin` |

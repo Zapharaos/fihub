@@ -6,6 +6,7 @@
     </div>
     @if (tab() !== 'categories' && tab() !== 'analysis') {
       <div class="flex flex-wrap items-center gap-2">
+        <p-selectbutton [options]="kinds()" optionValue="value" optionLabel="label" [allowEmpty]="false" [ngModel]="income()" (ngModelChange)="onKindChange($event)" [ariaLabel]="'spending.kind' | translate" />
         <p-select [options]="yearOptions()" optionValue="value" optionLabel="label" [ngModel]="year()" (ngModelChange)="onYearChange($event)" [ariaLabel]="'spending.year' | translate" />
         @if (!rolling()) {
           <p-select [options]="months()" optionValue="value" optionLabel="label" scrollHeight="20rem" [ngModel]="month()" (ngModelChange)="onMonthChange($event)"
@@ -86,7 +87,7 @@
                     </div>
                   }
                 </div>
-                @if (forecast(); as f) {
+                @if (!income() && forecast(); as f) {
                   <p class="text-sm m-0" data-testid="spending-end">{{ 'spending.forecast.line' | translate: {amount: f.total | money: s.currency} }}
                     <button type="button" class="bg-transparent border-0 p-0 text-sm text-primary-500 cursor-pointer hover:underline" (click)="onTab('analysis')">{{ 'spending.forecast.detail' | translate }}</button></p>
                 }
@@ -97,8 +98,8 @@
                       <app-allocation-donut [items]="distribution().items" [total]="distribution().total" [maxSlices]="5" [currency]="s.currency" [ariaLabel]="'spending.distribution' | translate" />
                     </section>
                     <section class="section-card p-5 flex flex-col gap-4" data-testid="spending-pace">
-                      <h2 class="text-sm font-semibold m-0">{{ 'spending.pace' | translate }}</h2>
-                      <app-line-chart [dates]="pace().dates" [lines]="pace().lines" [includeZero]="true" [locale]="lang()" [currency]="s.currency" [ariaLabel]="'spending.pace' | translate" />
+                      <h2 class="text-sm font-semibold m-0">{{ text('pace') | translate }}</h2>
+                      <app-line-chart [dates]="pace().dates" [lines]="pace().lines" [includeZero]="true" [locale]="lang()" [currency]="s.currency" [ariaLabel]="text('pace') | translate" />
                     </section>
                   </div>
                 }
@@ -123,7 +124,7 @@
                       </div>
                     </div>
                     @if (chart().legends.length === 0) {
-                      <p class="h-48 m-0 flex items-center justify-center text-sm text-surface-500">{{ 'spending.chart-empty' | translate }}</p>
+                      <p class="h-48 m-0 flex items-center justify-center text-sm text-surface-500">{{ text('chart-empty') | translate }}</p>
                     } @else if (chartView() === 'lines') {
                       <app-line-chart [dates]="chartDates()" [lines]="chartLines()" [hidden]="chart().hidden" [legendTitles]="chart().titles" (legendClick)="toggleSeries($event)" [includeZero]="true" granularity="month" [locale]="lang()" [currency]="s.currency" [ariaLabel]="'spending.by-month' | translate" />
                     } @else {
@@ -136,7 +137,7 @@
                 <section class="section-card p-5 flex flex-col gap-4" data-testid="spending-categories">
                   <h2 class="text-sm font-semibold m-0">{{ 'spending.by-category' | translate }}</h2>
                   @if (rows().length === 0) {
-                    <p class="text-sm text-surface-500 m-0">{{ 'spending.empty' | translate }}</p>
+                    <p class="text-sm text-surface-500 m-0">{{ text('empty') | translate }}</p>
                   } @else {
                     <p-table [value]="rows()" styleClass="data-table data-table-fold data-table-compact">
                       <ng-template pTemplate="header">
@@ -182,11 +183,12 @@
                       </div>
                     </ng-template>
                   }
-                  @if (!wholeYear() && !hasBudget()) {
+                  @if (!income() && !wholeYear() && !hasBudget()) {
                     <p class="text-xs text-surface-500 m-0">{{ 'spending.no-budget' | translate }}
                       <button type="button" class="bg-transparent border-0 p-0 text-xs text-primary-500 cursor-pointer hover:underline" (click)="onTab('categories')">{{ 'spending.tabs.categories' | translate }}</button>.</p>
                   }
-                  <p class="text-xs text-surface-500 m-0">{{ 'spending.hint' | translate }}</p>
+                  <p class="text-xs text-surface-500 m-0">{{ text('hint') | translate }}
+                    @if (income()) { <button type="button" class="bg-transparent border-0 p-0 text-xs text-primary-500 cursor-pointer hover:underline" (click)="onTab('categories')">{{ 'spending.income.add-rule' | translate }}</button> }</p>
                 </section>
 
                 @if (wholeYear()) {
@@ -217,7 +219,7 @@
                           <td><button type="button" class="bg-transparent border-0 p-0 font-medium first-letter:uppercase cursor-pointer hover:text-primary-500" (click)="openMonth(row.month)">{{ row.label }}</button>
                             <span class="md:hidden ml-1.5"><ng-container [ngTemplateOutlet]="state" [ngTemplateOutletContext]="{$implicit: row.check}" /></span></td>
                           <td class="num max-md:hidden">{{ row.income | money: s.currency }}</td>
-                          <td class="num">{{ row.spending | money: s.currency }}<span class="cell-sub md:!hidden">{{ 'spending.tile.saved' | translate }} {{ row.saved | money: s.currency }}</span></td>
+                          <td class="num">{{ row.spending | money: s.currency }}<span class="cell-sub md:!hidden">{{ 'spending.tile.income' | translate }} {{ row.income | money: s.currency }}</span><span class="cell-sub md:!hidden">{{ 'spending.tile.saved' | translate }} {{ row.saved | money: s.currency }}</span></td>
                           <td class="num max-md:hidden">{{ row.saved | money: s.currency }}</td>
                           <td class="num max-md:hidden">{{ row.invested | money: s.currency }}</td>
                           <td class="max-md:hidden"><ng-container [ngTemplateOutlet]="state" [ngTemplateOutletContext]="{$implicit: row.check}" /></td>
@@ -239,7 +241,7 @@
                   <div class="flex flex-wrap items-center justify-between gap-3">
                     <div class="flex flex-col gap-1">
                       <h2 class="text-sm font-semibold m-0">{{ 'spending.comparison' | translate: {period: periodLabel(), other: comparedName()} }}</h2>
-                      @if (comparison(); as comparison) { <p class="text-sm text-surface-500 m-0">{{ 'spending.compare-' + comparison.total.key | translate: {amount: comparison.total.amount | money: s.currency} }}</p> }
+                      @if (comparison(); as comparison) { <p class="text-sm text-surface-500 m-0">{{ text('compare-' + comparison.total.key) | translate: {amount: comparison.total.amount | money: s.currency} }}</p> }
                     </div>
                     @if (compareOptions().length > 1) {
                       <div class="flex flex-wrap items-center gap-2">
@@ -253,6 +255,7 @@
                     }
                   </div>
                   @if (comparison(); as comparison) {
+                  @if (comparison.rows.length) {
                   <div class="hidden lg:grid lg:grid-cols-[12rem_minmax(0,1fr)_8rem_8rem_11rem] items-end gap-x-4 -mb-2 text-xs font-medium text-surface-500" data-testid="comparison-columns">
                     <span>{{ 'spending.category-label' | translate }}</span>
                     <span class="text-center">{{ 'spending.compare-change' | translate }}</span>
@@ -269,8 +272,8 @@
                         <!-- less on the left, more on the right -->
                         <span class="grid grid-cols-2 max-lg:hidden" aria-hidden="true" tooltipPosition="top"
                               [pTooltip]="'spending.compare-tip' | translate: {name: label(row.id), other: comparedColumn(), before: row.before | money: s.currency, period: capitalize(periodLabel()), now: row.now | money: s.currency, gap}">
-                          <span class="flex justify-end border-r border-surface-300 dark:border-surface-700 py-1">@if (row.diff < 0) { <span class="h-2 rounded-l bg-green-500" [style.width.%]="row.width"></span> }</span>
-                          <span class="flex py-1">@if (row.diff > 0) { <span class="h-2 rounded-r bg-red-500" [style.width.%]="row.width"></span> }</span>
+                          <span class="flex justify-end border-r border-surface-300 dark:border-surface-700 py-1">@if (row.diff < 0) { <span class="h-2 rounded-l" [class]="income() ? 'bg-red-500' : 'bg-green-500'" [style.width.%]="row.width"></span> }</span>
+                          <span class="flex py-1">@if (row.diff > 0) { <span class="h-2 rounded-r" [class]="income() ? 'bg-green-500' : 'bg-red-500'" [style.width.%]="row.width"></span> }</span>
                         </span>
                         <span class="text-surface-500 amount order-last text-xs lg:hidden">{{ row.before | money: s.currency }} → {{ row.now | money: s.currency }}</span>
                         <span class="text-surface-500 amount text-right max-lg:hidden">{{ row.before | money: s.currency }}</span>
@@ -279,11 +282,16 @@
                       </li>
                     }
                   </ul>
+                  }
                   } @else {
                     <p class="text-sm text-surface-500 m-0">{{ 'spending.compare-empty' | translate }}</p>
                   }
                 </section>
-                <app-spending-evolution [firstYear]="firstYear()" [options]="options()" />
+                @if (income()) {
+                  <app-spending-evolution [firstYear]="firstYear()" [options]="options()" [income]="true" />
+                } @else {
+                  <app-spending-evolution [firstYear]="firstYear()" [options]="options()" />
+                }
               } @else if (tab() === 'analysis') {
                 @if (analysis(); as a) {
                   <app-spending-analysis [analysis]="a" [options]="options()" (changed)="refresh()" />
@@ -294,7 +302,7 @@
                 @if (payees().length) {
                   <div class="grid lg:grid-cols-2 gap-6 max-md:gap-4">
                     <section class="section-card p-5 flex flex-col gap-3" data-testid="spending-payees">
-                      <h2 class="text-sm font-semibold m-0">{{ 'spending.top-payees' | translate }}</h2>
+                      <h2 class="text-sm font-semibold m-0">{{ text('top-payees') | translate }}</h2>
                       <ul class="flex flex-col gap-2 m-0 p-0 list-none text-sm">
                         @for (p of payees(); track p.name) {
                           <li class="flex items-baseline justify-between gap-3"><span class="truncate">{{ p.name }} @if (p.payments > 1) { <span class="text-xs text-surface-500">× {{ p.payments }}</span> }</span><span class="amount">{{ p.amount | money: s.currency }}</span></li>
@@ -302,7 +310,7 @@
                       </ul>
                     </section>
                     <section class="section-card p-5 flex flex-col gap-3">
-                      <h2 class="text-sm font-semibold m-0">{{ 'spending.biggest' | translate }}</h2>
+                      <h2 class="text-sm font-semibold m-0">{{ text('biggest') | translate }}</h2>
                       <ul class="flex flex-col gap-2 m-0 p-0 list-none text-sm">
                         @for (p of biggest(); track p.id) {
                           <li class="flex items-baseline justify-between gap-3">
@@ -322,7 +330,7 @@
                       @if (selected() !== undefined) {
                         <p-button size="small" severity="secondary" [text]="true" icon="pi pi-times" [label]="'spending.show-all' | translate" (click)="selected.set(undefined)" />
                       }
-                      <app-uncategorized-link [refresh]="payments()" />
+                      @if (!income()) { <app-uncategorized-link [refresh]="kindPayments()" /> }
                     </div>
                   </div>
                   @if (shownPayments().length === 0) {

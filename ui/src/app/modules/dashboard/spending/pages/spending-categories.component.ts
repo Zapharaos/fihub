@@ -16,13 +16,13 @@ import {MoneyPipe} from '@shared/pipes/money.pipe';
 import {ConfirmService} from '@shared/services/confirm.service';
 import {NotificationService} from '@shared/services/notification.service';
 import {handleErrors, ResponseError} from '@shared/utils/errors';
-import {addMonths, budgetAdvice, budgetSuggestion, CATEGORY_ICONS, CategoryOption, categoryOptions, CUSTOM_ICON, fileToIcon, isImage} from '../spending-utils';
+import {addMonths, budgetAdvice, budgetSuggestion, CATEGORY_ICONS, CategoryOption, categoryOptions, CUSTOM_ICON, fileToIcon, groupedOptions, isImage} from '../spending-utils';
 import {CategoryIconComponent} from '../components/category-icon.component';
 
 /** Refusals explained by a message of their own (spending.errors.*). */
 const REFUSALS = ['spending-category-exists', 'spending-rule-exists', 'spending-limit-exceeded'];
 
-/** Spending categories (add, rename, icon, budget, delete) and the rules assigning them. */
+/** Categories of the spending and of the income (add, rename, icon, budget, delete) and the rules assigning them. */
 @Component({
   selector: 'app-spending-categories',
   imports: [FormsModule, TranslatePipe, Button, ButtonDirective, DatePicker, Dialog, InputNumber, InputText, Select, ListSkeletonComponent, CategoryIconComponent, MoneyPipe],
@@ -46,6 +46,11 @@ export class SpendingCategoriesComponent implements OnInit {
   protected readonly options = computed(() => {
     this.langChange();
     return categoryOptions(this.categories(), this.translate);
+  });
+  protected readonly groups = computed(() => [false, true].map(income => ({income, options: this.options().filter(o => !!o.income === income)})));
+  protected readonly ruleOptions = computed(() => {
+    this.langChange();
+    return groupedOptions(this.options(), this.translate);
   });
   private readonly investmentsId = computed(() => this.categories().find(c => c.key === 'investments')?.id);
 
@@ -101,8 +106,11 @@ export class SpendingCategoriesComponent implements OnInit {
     return id === this.investmentsId();
   }
 
-  /** Opens the dialog, for a new category by default. */
-  protected edit(category: CategoryOption = {id: '', label: '', icon: CUSTOM_ICON}): void {
+  protected add(income: boolean): void {
+    this.edit({id: '', label: '', icon: CUSTOM_ICON, income});
+  }
+
+  protected edit(category: CategoryOption): void {
     this.name = category.label;
     this.icon = category.icon;
     this.budgets = (category.budgets ?? []).map(b => ({from: new Date(`${b.month}-01T00:00:00`), amount: b.amount ? Number(b.amount) : null})).reverse();
@@ -190,7 +198,7 @@ export class SpendingCategoriesComponent implements OnInit {
 
   private saveCategory(category: CategoryOption): Observable<ModelsSpendingCategory> {
     if (!category.id) {
-      return this.spendingService.createSpendingCategory({name: this.name, icon: this.icon}).pipe(tap(created => {
+      return this.spendingService.createSpendingCategory({name: this.name, icon: this.icon, income: !!category.income}).pipe(tap(created => {
         // saving again after a refused budget must not create it twice
         this.categories.update(list => [...list, created]);
         this.editing.set(this.option(created.id));

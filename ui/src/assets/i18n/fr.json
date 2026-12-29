@@ -3401,13 +3401,13 @@
             "state-done": "Vérifié",
             "state-changed": "Modifié depuis"
         },
-        "title": "Dépenses",
+        "title": "Revenus et dépenses",
         "subtitle": "Ce qui entre et sort de vos comptes bancaires, par mois ou par année.",
         "year": "Année",
         "month": "Mois",
         "all-months": "Tous",
-        "error": "Impossible de charger vos dépenses.",
-        "no-account": "Aucun compte bancaire n'est encore lié : les dépenses sont calculées à partir de vos transactions bancaires.",
+        "error": "Impossible de charger vos revenus et dépenses.",
+        "no-account": "Aucun compte bancaire n'est encore lié : les revenus et dépenses sont calculés à partir de vos transactions bancaires.",
         "missing-rates": "{{count}} paiement(s) non compté(s) : aucun taux de change disponible.",
         "by-month": "Mois par mois",
         "chart-shown": "Catégories à afficher dans le graphique",
@@ -3444,7 +3444,6 @@
         "automatic": "Automatique",
         "manual": "Choisie par vous",
         "category-of": "Catégorie de {{name}}",
-        "categories": "Catégories",
         "new-category": "Nouvelle catégorie",
         "add": "Ajouter",
         "edit": "Modifier",
@@ -3453,7 +3452,7 @@
         "investments-hint": "Non comptés dans les dépenses. Les virements vers vos courtiers y vont automatiquement, sauf ceux chez qui vous avez aussi un compte bancaire.",
         "delete-category": "Supprimer la catégorie « {{name}} » ? Ses règles sont aussi supprimées, et ses paiements reprennent leur catégorie automatique.",
         "rules": "Règles",
-        "rules-hint": "Quand la contrepartie contient le texte, le paiement reçoit la catégorie, y compris les paiements passés. Le texte le plus long l'emporte, et une catégorie choisie par vous sur un paiement n'est jamais modifiée.",
+        "rules-hint": "Quand la contrepartie contient le texte, le paiement reçoit la catégorie, y compris les paiements passés. Le texte le plus long l'emporte, et une catégorie choisie par vous sur un paiement n'est jamais modifiée. Une règle vers une catégorie de revenus ne s'applique qu'à l'argent reçu.",
         "pattern": "La contrepartie contient…",
         "no-rule": "Aucune règle.",
         "errors": {
@@ -3478,7 +3477,12 @@
             "taxes": "Impôts",
             "cash": "Retraits d'espèces",
             "fees": "Frais bancaires",
-            "investments": "Investissements"
+            "investments": "Investissements",
+            "salary": "Salaire",
+            "benefits": "Aides et allocations",
+            "rental": "Loyers perçus",
+            "interest": "Intérêts et dividendes",
+            "sales": "Ventes"
         },
         "export-name": {
             "pdf": "Rapport PDF",
@@ -3489,6 +3493,25 @@
         "budget-none": "Aucun budget",
         "budget-add": "Nouveau montant",
         "budget-twice": "Chaque montant doit commencer à un mois différent.",
-        "budget-hint": "Chaque montant vaut jusqu'au suivant. Pour changer de budget sans modifier les mois passés, ajoutez un nouveau montant."
+        "budget-hint": "Chaque montant vaut jusqu'au suivant. Pour changer de budget sans modifier les mois passés, ajoutez un nouveau montant.",
+        "kind": "Affichage",
+        "other-income": "Autres revenus",
+        "refund-of": "Dépenses (remboursement)",
+        "categories-spending": "Catégories de dépenses",
+        "categories-income": "Catégories de revenus",
+        "new-income-category": "Nouvelle catégorie de revenus",
+        "income": {
+            "evolution": "Revenus dans le temps",
+            "empty": "Aucun revenu sur cette période.",
+            "chart-empty": "Aucun revenu dans ces catégories sur cette période.",
+            "pace": "Revenus au fil des jours",
+            "hint": "Les virements internes et l'argent récupéré de vos investissements ne sont pas comptés. L'argent reçu sans catégorie va dans « Autres revenus ».",
+            "add-rule": "Ajouter une règle pour classer votre salaire chaque mois",
+            "compare-more": "Vous avez reçu {{amount}} de plus.",
+            "compare-less": "Vous avez reçu {{amount}} de moins.",
+            "compare-same": "Vous avez reçu autant.",
+            "top-payees": "D'où vient l'argent",
+            "biggest": "Plus gros montants reçus"
+        }
     }
 }

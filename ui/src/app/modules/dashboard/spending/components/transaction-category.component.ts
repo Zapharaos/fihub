@@ -5,7 +5,7 @@ import {catchError, forkJoin, of, Subject, merge, switchMap} from 'rxjs';
 import {ModelsSpendingCategory, ModelsSpendingPayment, SpendingService} from '@core/api';
 import {NotificationService} from '@shared/services/notification.service';
 import {handleErrors} from '@shared/utils/errors';
-import {categoryOptions} from '../spending-utils';
+import {categoryOptions, isIncome} from '../spending-utils';
 import {PaymentCategoryComponent} from './payment-category.component';
 
 /** Spending category of a transaction of a bank account. Nothing for what is not a payment (e.g. an internal transfer). */
@@ -17,7 +17,7 @@ import {PaymentCategoryComponent} from './payment-category.component';
       <section class="section-card p-5 flex flex-col gap-3" data-testid="transaction-category">
         <h2 class="section-title">{{ 'spending.category-label' | translate }}</h2>
         <div><app-payment-category [payment]="p" [options]="options()" (categoryChange)="setCategory($event)" /></div>
-        @if (!p.counted) { <span class="text-xs text-surface-500">{{ 'spending.not-counted' | translate }}</span> }
+        @if (!p.counted && !isIncome(p, categories())) { <span class="text-xs text-surface-500">{{ 'spending.not-counted' | translate }}</span> }
       </section>
     }
   `,
@@ -33,7 +33,8 @@ export class TransactionCategoryComponent {
   readonly date = input.required<string>();
 
   protected readonly payment = signal<ModelsSpendingPayment | undefined>(undefined);
-  private readonly categories = signal<ModelsSpendingCategory[]>([]);
+  protected readonly isIncome = isIncome;
+  protected readonly categories = signal<ModelsSpendingCategory[]>([]);
   protected readonly options = computed(() => {
     this.langChange();
     return categoryOptions(this.categories(), this.translate);

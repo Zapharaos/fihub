@@ -205,6 +205,37 @@ test('a rule and a manual choice categorize the payments of the month', async ({
   await evolution.getByRole('button', {name: 'Pets'}).click();
   await expect(evolution.locator('app-line-chart svg path')).toHaveCount(3);
 
+  // the income: the same page, with its own categories
+  const kind = (name: string) => page.getByRole('button', {name, exact: true}).click();
+  await tab('Overview');
+  await kind('Income');
+  await expect(page).toHaveURL(/kind=income/);
+  await expect(categories.getByRole('row', {name: 'Other income'})).toContainText('€100.00');
+  await tab('Payments');
+  await expect(payments.getByRole('combobox', {name: /^Category of/})).toHaveCount(1); // not the payments
+  await payments.getByRole('combobox', {name: 'Category of VETERINARY CLINIC 2'}).click();
+  await expect(page.getByRole('option', {name: 'Travel'})).toBeVisible(); // a refund
+  await page.getByRole('option', {name: 'Salary'}).click();
+  await expect(payments).toContainText('Chosen by you');
+  await tab('Compare');
+  await expect(comparison).toContainText('You received €100.00 more.');
+  await expect(evolution.getByRole('listitem').filter({hasText: 'Salary'})).toBeVisible();
+  await tab('Overview');
+  await expect(categories.getByRole('row', {name: 'Salary'})).toContainText('€100.00');
+  await check.getByRole('button', {name: 'Check again'}).click();
+  await expect(check).toContainText('Checked on');
+  await kind('Spending');
+  await expect(categories.getByRole('row', {name: 'Pets'})).toBeVisible();
+  await expect(categories.getByRole('row', {name: 'Salary'})).toHaveCount(0);
+  // a category of one's own, without budget
+  await tab('Categories');
+  const incomeCategories = page.getByTestId('income-categories');
+  await incomeCategories.getByRole('button', {name: 'Add'}).click();
+  await expect(page.getByTestId('budgets')).toHaveCount(0);
+  await page.getByRole('textbox', {name: 'Name'}).fill('Bonus');
+  await page.getByRole('button', {name: 'Save'}).click();
+  await expect(incomeCategories).toContainText('Bonus');
+
   // the analysis: a recurring payment due today, hidden, found again, then one added by hand
   const monthsAgo = (count: number) => {
     const date = new Date(`${today.slice(0, 7)}-01T00:00:00Z`);
@@ -278,6 +309,10 @@ test('a rule and a manual choice categorize the payments of the month', async ({
   await expect(other.getByTestId('spending-recurring').getByRole('combobox', {name: 'Frequency of CORNER SHOP'})).toBeVisible();
   await other.getByRole('tab', {name: 'Payments'}).click();
   await expect(other.getByTestId('spending-payments')).toContainText('Chosen by you');
+  await other.getByRole('button', {name: 'Income', exact: true}).click();
+  await expect(other.getByRole('combobox', {name: /^Category of VETERINARY/})).toContainText('Salary');
+  await other.getByRole('tab', {name: 'Categories'}).click();
+  await expect(other.getByTestId('income-categories')).toContainText('Bonus');
   await context.close();
 
   // the category on the page of the transaction

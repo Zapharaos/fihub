@@ -6,7 +6,7 @@ import {MultiSelect} from 'primeng/multiselect';
 import {SelectButton} from 'primeng/selectbutton';
 import {ModelsSpending, SpendingService} from '@core/api';
 import {LineChartComponent} from '@shared/components/charts/line-chart.component';
-import {assignSlots, CategoryOption, SERIES, yearlyAverages} from '../spending-utils';
+import {assignSlots, CategoryOption, incomeView, SERIES, yearlyAverages} from '../spending-utils';
 import {CategoryIconComponent} from './category-icon.component';
 
 /** Line of the whole spending, next to the ones of the categories. */
@@ -16,7 +16,7 @@ const DEFAULT_LINES = 5;
 /** Longest period of the API. */
 const MAX_MONTHS = 240;
 
-/** Spending of the picked categories over time, up to the whole history. */
+/** Spending, or income, of the picked categories over time, up to the whole history. */
 @Component({
   selector: 'app-spending-evolution',
   imports: [FormsModule, TranslatePipe, MultiSelect, SelectButton, LineChartComponent, CategoryIconComponent],
@@ -24,7 +24,7 @@ const MAX_MONTHS = 240;
     <section class="section-card p-5 flex flex-col gap-4" data-testid="spending-evolution">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-col gap-1">
-          <h2 class="text-sm font-semibold m-0">{{ 'spending.evolution' | translate }}</h2>
+          <h2 class="text-sm font-semibold m-0">{{ text('evolution') | translate }}</h2>
           @if (span() === 'years') { <p class="text-sm text-surface-500 m-0">{{ 'spending.evolution-years' | translate }}</p> }
         </div>
         <div class="flex flex-wrap items-center gap-2">
@@ -43,9 +43,9 @@ const MAX_MONTHS = 240;
         <p class="text-sm text-surface-500 m-0">{{ 'spending.error' | translate }}</p>
       } @else if (chart().lines.length) {
         <app-line-chart [dates]="chart().dates" [lines]="chart().lines" [hidden]="chart().hidden" (legendClick)="toggle($event)" [includeZero]="true" granularity="month" [locale]="lang()" [currency]="spending()?.currency"
-                        [ariaLabel]="'spending.evolution' | translate" />
+                        [ariaLabel]="text('evolution') | translate" />
       } @else {
-        <p class="h-48 m-0 flex items-center justify-center text-sm text-surface-500">{{ (spending() ? 'spending.empty' : 'spending.loading') | translate }}</p>
+        <p class="h-48 m-0 flex items-center justify-center text-sm text-surface-500">{{ (spending() ? text('empty') : 'spending.loading') | translate }}</p>
       }
     </section>
   `,
@@ -59,6 +59,8 @@ export class SpendingEvolutionComponent implements OnInit {
   /** Year of the first payment. */
   readonly firstYear = input.required<number>();
   readonly options = input.required<CategoryOption[]>();
+  /** Shows the income instead of the spending (read once). */
+  readonly income = input(false);
 
   protected readonly limit = SERIES.length;
   protected readonly failed = signal(false);
@@ -78,7 +80,7 @@ export class SpendingEvolutionComponent implements OnInit {
     this.langChange();
     const spent = new Set((this.spending()?.categories ?? []).map(c => c.category_id ?? ''));
     return [{id: TOTAL, label: this.translate.instant('spending.total') as string, icon: '∑'}, ...this.options().filter(o => spent.has(o.id)),
-      ...(spent.has('') ? [{id: '', label: this.translate.instant('spending.uncategorized') as string, icon: '❔'}] : [])];
+      ...(spent.has('') ? [{id: '', label: this.translate.instant(this.income() ? 'spending.other-income' : 'spending.uncategorized') as string, icon: this.income() ? '💰' : '❔'}] : [])];
   });
   protected readonly chart = computed(() => {
     const s = this.spending();
@@ -98,7 +100,8 @@ export class SpendingEvolutionComponent implements OnInit {
     const now = new Date();
     const months = Math.min(MAX_MONTHS, Math.max(12, (now.getFullYear() - this.firstYear()) * 12 + now.getMonth() + 1));
     this.spendingService.getSpending(`${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`, months).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: s => {
+      next: loaded => {
+        const s = this.income() ? incomeView(loaded) : loaded;
         const total = (amounts?: string[]) => (amounts ?? []).slice(-12).reduce((sum, a) => sum + Number(a), 0);
         const biggest = [...s.categories ?? []].sort((a, b) => total(b.amounts) - total(a.amounts)).slice(0, DEFAULT_LINES);
         this.pick(biggest.map(c => c.category_id ?? ''));
@@ -117,6 +120,10 @@ export class SpendingEvolutionComponent implements OnInit {
     const {key} = this.chart().lines[index];
     const picked = this.picked();
     this.pick(picked.includes(key) ? picked.filter(id => id !== key) : [...picked, key]);
+  }
+
+  protected text(key: string): string {
+    return `spending.${this.income() ? 'income.' : ''}${key}`;
   }
 
   protected lang(): string {

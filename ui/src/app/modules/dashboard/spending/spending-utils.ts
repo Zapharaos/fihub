@@ -9,6 +9,8 @@ export interface CategoryOption {
   id: string;
   label: string;
   icon: string;
+  /** Category of the money in. */
+  income?: boolean;
   /** Budget of the current month (absent: none). */
   budget?: string;
   /** History of the budget, oldest first. */
@@ -19,6 +21,7 @@ export interface CategoryOption {
 const DEFAULT_ICONS: Record<string, string> = {
   housing: '🏠', utilities: '💡', groceries: '🛒', dining: '🍽️', transport: '🚆', travel: '✈️', shopping: '🛍️', leisure: '🎬',
   health: '🩺', education: '🎓', insurance: '🛡️', taxes: '🏛️', cash: '💶', fees: '🧾', investments: '📈',
+  salary: '💼', benefits: '👪', rental: '🔑', interest: '🐷', sales: '📦',
 };
 /** Icon of a category created without one. */
 export const CUSTOM_ICON = '🏷️';
@@ -42,8 +45,29 @@ export function needsCategory(t: ModelsTransaction): boolean {
 export function categoryOptions(categories: ModelsSpendingCategory[], translate: TranslateService): CategoryOption[] {
   return categories
     .map(c => ({id: c.id ?? '', label: c.name || translate.instant(`spending.category.${c.key}`) as string,
-      icon: c.icon || DEFAULT_ICONS[c.key ?? ''] || CUSTOM_ICON, budget: c.budget || undefined, budgets: c.budgets}))
+      icon: c.icon || DEFAULT_ICONS[c.key ?? ''] || CUSTOM_ICON, income: c.income || undefined, budget: c.budget || undefined, budgets: c.budgets}))
     .sort((a, b) => a.label.localeCompare(b.label));
+}
+
+/** Categories in two groups, the spending first (`incomeFirst`: last). */
+export function groupedOptions(options: CategoryOption[], translate: TranslateService, incomeFirst = false) {
+  const groups = [false, true].map(income => ({label: translate.instant(income ? 'spending.tile.income' : 'spending.tile.spending') as string, items: options.filter(o => !!o.income === income)}));
+  return (incomeFirst ? groups.reverse() : groups).filter(g => g.items.length);
+}
+
+/** Whether a payment is part of the income: neither the spending nor the investments. */
+export function isIncome(p: ModelsSpendingPayment, categories: ModelsSpendingCategory[]): boolean {
+  return !p.counted && categories.find(c => c.id === p.category_id)?.key !== 'investments';
+}
+
+/** The income in place of the spending: every chart and table then works the same for both. */
+export function incomeView(s: ModelsSpending): ModelsSpending {
+  return {...s, categories: s.income_categories, totals: s.income};
+}
+
+/** The payments of the income, counted and positive. `amount` keeps its sign. */
+export function incomePayments(payments: ModelsSpendingPayment[], categories: ModelsSpendingCategory[]): ModelsSpendingPayment[] {
+  return payments.filter(p => isIncome(p, categories)).map(p => ({...p, counted: true, converted: p.converted && `${-Number(p.converted)}`}));
 }
 
 /** Number of months of a year that have started. */
